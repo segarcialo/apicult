@@ -1,0 +1,19 @@
+{
+  "dependencies": {
+    "graphql": "^15.6.1",
+    "lodash": "^4.17.21",
+    "nexus": "^1.1.0"
+  },
+  "devDependencies": {
+    "@types/lodash": "^4.14.175",
+    "@types/node": "^16.11.1",
+    "prettier": "^2.4.1",
+    "ts-node": "^10.3.0",
+    "typescript": "^4.4.4"
+  },
+  "scripts": {
+    "dev": "ts-node src/main.ts",
+    "build": "tsc --removeComments --outDir dist --pretty",
+    "start": "node dist/main.js"
+  }
+}
