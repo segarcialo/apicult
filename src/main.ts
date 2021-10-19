@@ -1,7 +1,7 @@
 import { makeSchema } from "nexus";
 import { resolve } from "path";
 import map from "lodash/map";
-import convertToNexus from "./convertToNexus";
+import { toType, toRootQuery } from "./transformTypes";
 
 import models from "./models";
 // type Query {
@@ -11,7 +11,7 @@ import models from "./models";
 // }
 
 const schema = makeSchema({
-  types: map(models, convertToNexus),
+  types: [...map(models, toType), toRootQuery(models)],
   outputs: {
     typegen: resolve(__dirname, "../.persimon/nexus-typegen.ts"),
     schema: resolve(__dirname, "../.persimon/schema.graphql"),

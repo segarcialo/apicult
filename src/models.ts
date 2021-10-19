@@ -29,7 +29,7 @@ const models: Model[] = [
         description: "Asunto",
         required: true,
       },
-      assignee: {
+      Assigned_user: {
         type: "User",
         description: "Usuario asignado",
         required: true,
