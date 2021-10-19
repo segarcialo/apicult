@@ -1,10 +1,8 @@
 import { objectType } from "nexus";
 import type { Model } from "./models";
-import { plural } from "pluralize";
+import { plural, singular } from "pluralize";
 
-import keys from "lodash/keys";
-import each from "lodash/each";
-import camelCase from "lodash/camelCase";
+import { keys, each, camelCase, isString } from "lodash";
 
 export const toType = (model: Model) =>
   objectType({
@@ -49,10 +47,27 @@ export const toRootQuery = (models: Model[]) =>
       each(models, (model) => {
         const safeAttributeName = camelCase(plural(model.name));
 
-        t.nonNull.list.field(safeAttributeName, {
-          description: model.description || model.name,
-          type: model.name,
-        });
+        if (model.blueprints?.findMany) {
+          const findManyName = isString(model.blueprints?.findMany)
+            ? model.blueprints?.findMany
+            : camelCase(plural(model.name));
+
+          t.nonNull.list.field(findManyName, {
+            description: model.description || model.name,
+            type: model.name,
+          });
+        }
+
+        if (model.blueprints?.findOne) {
+          const findOneName = isString(model.blueprints?.findOne)
+            ? model.blueprints?.findOne
+            : camelCase(singular(model.name));
+
+          t.nullable.field(findOneName, {
+            description: model.description || model.name,
+            type: model.name,
+          });
+        }
       });
     },
   });

@@ -7,10 +7,16 @@ export interface Attribute {
   required?: boolean;
 }
 
+export interface Blueprints {
+  findMany?: string | boolean;
+  findOne?: string | boolean;
+}
+
 export interface Model {
   name: string;
   description?: string;
   attributes: Record<string, Attribute>;
+  blueprints?: Blueprints;
 }
 
 const models: Model[] = [
@@ -35,6 +41,9 @@ const models: Model[] = [
         required: true,
       },
     },
+    blueprints: {
+      findMany: true,
+    },
   },
 
   // User
@@ -57,6 +66,10 @@ const models: Model[] = [
         description: "Correo electrónico",
         required: true,
       },
+    },
+    blueprints: {
+      findMany: "usuarios",
+      findOne: true,
     },
   },
 ];
