@@ -1,29 +1,11 @@
-export interface Attribute {
-  type: string;
-  description?: string;
-  allowNull?: boolean;
-  defaultsTo?: string | number;
-  deprecated?: string;
-  required?: boolean;
-}
+import type { IModel } from "../classes/Model";
 
-export interface Blueprints {
-  findMany?: string | boolean;
-  findOne?: string | boolean;
-}
-
-export interface Model {
-  name: string;
-  description?: string;
-  attributes: Record<string, Attribute>;
-  blueprints?: Blueprints;
-}
-
-const models: Model[] = [
+const models: IModel[] = [
   // Ticket
   {
     name: "Ticket",
     description: "Incidencias",
+    primaryKey: "id",
     attributes: {
       id: {
         type: "number",
@@ -36,7 +18,7 @@ const models: Model[] = [
         required: true,
       },
       Assigned_user: {
-        type: "User",
+        model: "User",
         description: "Usuario asignado",
         required: true,
       },
@@ -49,6 +31,7 @@ const models: Model[] = [
   // User
   {
     name: "User",
+    primaryKey: "id",
     description: "Usuarios asignables",
     attributes: {
       username: {

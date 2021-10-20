@@ -1,0 +1,47 @@
+// dependencies
+import { camelCase, endsWith } from "lodash";
+
+export interface IModelAttribute {
+  name?: string;
+  type?: string;
+  model?: string;
+  description?: string;
+  allowNull?: boolean;
+  defaultsTo?: string | number;
+  deprecated?: string;
+  required?: boolean;
+}
+
+export default class ModelAttribute {
+  name: string;
+  type: string;
+  model: string;
+  description: string;
+  allowNull: boolean;
+  defaultsTo: string | number;
+  deprecation: string;
+  required: boolean;
+  isArray: boolean;
+
+  constructor(params: IModelAttribute) {
+    this.name = camelCase(params.name);
+    this.description = params.description || this.name;
+    this.deprecation = params.deprecated || null;
+
+    // TODO comprobar si el type es válido
+    this.isArray = endsWith(params.type, "[]");
+
+    if (params.model) {
+      // TODO chequear si existe ese modelo concretos
+      this.model = params.model;
+      this.type = "model";
+    } else {
+      // TODO Chequear que el type es válido
+      this.type = (
+        this.isArray ? params.type.slice(0, -2) : params.type
+      ).toLowerCase();
+    }
+
+    this.allowNull = !this.required || this.allowNull;
+  }
+}
