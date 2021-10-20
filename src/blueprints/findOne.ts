@@ -1,13 +1,12 @@
 import { isString, camelCase } from "lodash";
 import { singular } from "pluralize";
+import { arg, nonNull, queryField } from "nexus";
 
-import type { ObjectDefinitionBlock } from "nexus/dist/definitions/objectType";
 import type Model from "../classes/Model";
 
-export const registerFindOneQuery = (
-  t: ObjectDefinitionBlock<"Query">,
-  model: Model
-) => {
+import { toGraphQLType } from "../graphQL/transformTypes";
+
+export const getFindOneDef = (model: Model) => {
   const findOne = Boolean(model.blueprints?.findOne);
 
   if (!findOne) {
@@ -18,12 +17,19 @@ export const registerFindOneQuery = (
     ? findOne
     : camelCase(singular(model.name));
 
-  // Calcular filtros
+  const primaryKeyAttribute = model.attributes[model.primaryKey];
 
-  t.nonNull.list.field(queryName, {
-    description: `Get a single ${model.name} record`,
-    type: model.name,
+  return queryField((t) => {
+    t.nullable.field(queryName, {
+      description: `Get a single ${model.name} record`,
+      type: model.name,
+      args: {
+        [primaryKeyAttribute.name]: arg({
+          type: nonNull(toGraphQLType(primaryKeyAttribute.type)),
+          description: `${model.name} identifier (${primaryKeyAttribute.name})`,
+        }),
+      },
+      // resolve(parent, args, context) { }
+    });
   });
 };
-
-export const findOneGraphQLResolver = (model: Model) => {};

@@ -1,0 +1,25 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Ticket {
+  id                Int    @id @default(autoincrement())
+  subject           String
+  assignee          User   @relation(fields: [assignee_username], references: [username])
+  assignee_username String
+}
+
+model User {
+  username String   @id @unique
+  name     String
+  email    String
+  tickets  Ticket[]
+}

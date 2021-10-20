@@ -17,7 +17,7 @@ const models: IModel[] = [
         description: "Asunto",
         required: true,
       },
-      Assigned_user: {
+      assignee: {
         model: "User",
         description: "Usuario asignado",
         required: true,
@@ -31,7 +31,7 @@ const models: IModel[] = [
   // User
   {
     name: "User",
-    primaryKey: "id",
+    primaryKey: "username",
     description: "Usuarios asignables",
     attributes: {
       username: {

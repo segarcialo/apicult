@@ -1,13 +1,14 @@
 // dependencies
 import { singular, plural } from "pluralize";
 import { camelCase, has, reduce } from "lodash";
-import { toType } from "../graphQL/transformTypes";
+// import { modelToGraphQL } from "../graphQL/transformTypes";
 
-// types
-import type { NexusObjectTypeDef } from "nexus/dist/definitions/objectType";
+// // types
+// import type { NexusObjectTypeDef } from "nexus/dist/definitions/objectType";
 
 // models
 import ModelAttribute, { IModelAttribute } from "./ModelAttribute";
+// import { NexusExtendTypeDef } from "nexus/dist/core";
 
 export interface IModel {
   name: string;
@@ -35,7 +36,11 @@ export default class Model {
     findOne: true,
     findMany: true,
   };
-  graphQLDef: NexusObjectTypeDef<string>;
+  // graphQLDef: (
+  //   | NexusObjectTypeDef<string>
+  //   | NexusExtendTypeDef<"Query">
+  //   | NexusExtendTypeDef<"Mutation">
+  // )[];
 
   constructor(params: IModel) {
     this.name = params.name;
@@ -70,7 +75,7 @@ export default class Model {
     );
 
     // Nexus type?
-    this.graphQLDef = toType(this);
     this.blueprints = params.blueprints;
+    // this.graphQLDef = modelToGraphQL(this);
   }
 }

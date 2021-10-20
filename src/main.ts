@@ -1,34 +1,30 @@
 import { makeSchema } from "nexus";
 import { resolve } from "path";
-import { map, reduce } from "lodash";
-import { toRootQuery } from "./graphQL/transformTypes";
-import { toResolver } from "./graphQL/transformResolvers";
+import { map } from "lodash";
+import { ApolloServer } from "apollo-server";
+import { PrismaClient } from "@prisma/client";
 
-import models from "./data/models";
+import modelData from "./data/models";
 import Model from "./classes/Model";
-// type Query {
-//   tickets: [Ticket!]!
-//   ticket(id: Int): Ticket
-//   users: [User!]!
-// }
 
-const _models = map(models, (model) => new Model(model));
+import { modelsToGraphQL } from "./graphQL/transformTypes";
 
-const resolvers = reduce(
-  _models,
-  (memo, model) => ({
-    ...memo,
-    [model.name]: toResolver(model),
+const models = map(modelData, (model) => new Model(model));
+
+const server = new ApolloServer({
+  schema: makeSchema({
+    types: modelsToGraphQL(models),
+
+    outputs: {
+      typegen: resolve(__dirname, "../.persimon/nexus-typegen.ts"),
+      schema: resolve(__dirname, "../.persimon/schema.graphql"),
+    },
   }),
-  {}
-);
-
-const schema = makeSchema({
-  types: [...map(_models, (model) => model.graphQLDef), toRootQuery(_models)],
-  outputs: {
-    typegen: resolve(__dirname, "../.persimon/nexus-typegen.ts"),
-    schema: resolve(__dirname, "../.persimon/schema.graphql"),
+  context: {
+    db: new PrismaClient(),
   },
 });
 
-console.log(resolvers);
+server.listen().then(({ url }) => {
+  console.log(`🚀  Server ready at ${url}`);
+});

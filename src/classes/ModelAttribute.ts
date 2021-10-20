@@ -37,11 +37,12 @@ export default class ModelAttribute {
       this.type = "model";
     } else {
       // TODO Chequear que el type es válido
+      // TODO El type no puede ser PK y array a la vez
       this.type = (
         this.isArray ? params.type.slice(0, -2) : params.type
       ).toLowerCase();
     }
 
-    this.allowNull = !this.required || this.allowNull;
+    this.allowNull = !this.required && this.allowNull;
   }
 }
