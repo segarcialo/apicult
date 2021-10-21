@@ -1,60 +1,37 @@
+import { readdirSync } from "fs";
+import { resolve } from "path";
+import { map, endsWith, compact } from "lodash";
+
+import Model from "../classes/Model";
 import type { IModel } from "../classes/Model";
 
-const models: IModel[] = [
-  // Ticket
-  {
-    name: "Ticket",
-    description: "Incidencias",
-    primaryKey: "id",
-    attributes: {
-      id: {
-        type: "number",
-        description: "Identificador autogenerado de incidencia",
-        required: true,
-      },
-      subject: {
-        type: "string",
-        description: "Asunto",
-        required: true,
-      },
-      assignee: {
-        model: "User",
-        description: "Usuario asignado",
-        required: true,
-      },
-    },
-    blueprints: {
-      findMany: true,
-    },
-  },
+const MODEL_DIR_PATH = "../../api/models";
 
-  // User
-  {
-    name: "User",
-    primaryKey: "username",
-    description: "Usuarios asignables",
-    attributes: {
-      username: {
-        type: "string",
-        description: "Nombre de usuario",
-        required: true,
-      },
-      name: {
-        type: "string",
-        description: "Nombre complet",
-        allowNull: true,
-      },
-      email: {
-        type: "string",
-        description: "Correo electrónico",
-        allowNull: true,
-      },
-    },
-    blueprints: {
-      findMany: "usuarios",
-      findOne: true,
-    },
-  },
-];
+export default () => {
+  const modelDir = resolve(__dirname, MODEL_DIR_PATH);
+  const files = readdirSync(modelDir);
 
-export default models;
+  return compact(
+    map(files, (filename) => {
+      if (!endsWith(filename, ".ts") && !endsWith(filename, ".js")) {
+        // TODO Error
+        return;
+      }
+
+      try {
+        const modelContent: IModel = require(resolve(
+          modelDir,
+          filename
+        )).default;
+
+        return new Model({
+          ...modelContent,
+          name: modelContent.name || filename.slice(0, -3),
+        });
+      } catch (e) {
+        // TODO Error
+        return;
+      }
+    })
+  );
+};

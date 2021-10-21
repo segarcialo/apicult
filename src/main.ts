@@ -1,16 +1,16 @@
 import { makeSchema } from "nexus";
 import { resolve } from "path";
-import { map } from "lodash";
 import { ApolloServer } from "apollo-server";
 import { PrismaClient } from "@prisma/client";
 
-import modelData from "./data/models";
+// import modelData from "./data/models";
+import getModels from "./data/models";
 import Model from "./classes/Model";
 
 import { modelsToGraphQL } from "./graphQL/transformTypes";
 import staticTypes from "./graphQL/staticTypes";
 
-const models = map(modelData, (model) => new Model(model));
+const models = getModels();
 
 const server = new ApolloServer({
   schema: makeSchema({

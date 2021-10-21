@@ -17,7 +17,6 @@
     "typescript": "^4.4.4"
   },
   "scripts": {
-    "predev": "ts-node src/prisma.ts && prisma format --schema ./.persimon/schema.prisma && prisma generate --schema ./.persimon/schema.prisma",
     "dev": "ts-node src/main.ts",
     "build": "tsc --removeComments --outDir dist --pretty",
     "start": "node dist/main.js",
