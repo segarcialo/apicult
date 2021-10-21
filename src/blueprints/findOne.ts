@@ -29,7 +29,13 @@ export const getFindOneDef = (model: Model) => {
           description: `${model.name} identifier (${primaryKeyAttribute.name})`,
         }),
       },
-      // resolve(parent, args, context) { }
+      resolve(_, args, { db }) {
+        return db[model.singularName].findUnique({
+          where: {
+            [primaryKeyAttribute.name]: args[primaryKeyAttribute.name],
+          },
+        });
+      },
     });
   });
 };
