@@ -14,7 +14,7 @@ export const toGraphQLType = (type: string) =>
     string: "String",
     number: "Int",
     boolean: "Boolean",
-  }[type] || null);
+  }[type] || type);
 
 export const modelsToGraphQL = (models: Model[]) =>
   chain(models)

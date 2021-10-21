@@ -10,6 +10,8 @@ export interface IModelAttribute {
   defaultsTo?: string | number;
   deprecated?: string;
   required?: boolean;
+  unique?: boolean;
+  autoincrement?: boolean;
 }
 
 export default class ModelAttribute {
@@ -21,7 +23,9 @@ export default class ModelAttribute {
   defaultsTo: string | number;
   deprecation: string;
   required: boolean;
+  unique: boolean;
   isArray: boolean;
+  autoincrement?: boolean;
 
   constructor(params: IModelAttribute) {
     this.name = camelCase(params.name);
@@ -44,5 +48,7 @@ export default class ModelAttribute {
     }
 
     this.allowNull = !this.required && this.allowNull;
+    this.unique = this.unique || false;
+    this.autoincrement = this.autoincrement && this.type === "number";
   }
 }
