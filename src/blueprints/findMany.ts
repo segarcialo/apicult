@@ -22,20 +22,23 @@ export const getFindManyDef = (model: Model) => {
       args: {
         skip: arg({
           type: "Int",
-          description: `# of entries to skip`,
+          description: `# of results to skip`,
         }),
         take: arg({
           type: "Int",
-          description: "Max # of entries to retrieve",
+          description: "Max # of results to retrieve",
         }),
-        // TODO sort asc/desc con ENUM
+        sort: arg({
+          type: "SortDirection",
+          description: "Direction for sorting results",
+        }),
       },
       resolve(_, params, context) {
         return context.db[model.singularName].findMany({
           skip: params.skip || 0,
           take: params.take || 15,
           orderBy: {
-            [model.primaryKey]: "asc",
+            [model.primaryKey]: (params.sort || "ASC").toLowerCase(),
           },
         });
       },

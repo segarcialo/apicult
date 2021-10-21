@@ -8,12 +8,13 @@ import modelData from "./data/models";
 import Model from "./classes/Model";
 
 import { modelsToGraphQL } from "./graphQL/transformTypes";
+import staticTypes from "./graphQL/staticTypes";
 
 const models = map(modelData, (model) => new Model(model));
 
 const server = new ApolloServer({
   schema: makeSchema({
-    types: modelsToGraphQL(models),
+    types: [...modelsToGraphQL(models), staticTypes],
 
     outputs: {
       typegen: resolve(__dirname, "../.persimon/nexus-typegen.ts"),
