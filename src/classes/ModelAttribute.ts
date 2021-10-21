@@ -47,7 +47,7 @@ export default class ModelAttribute {
       ).toLowerCase();
     }
 
-    this.allowNull = !this.required && this.allowNull;
+    this.allowNull = !Boolean(params.required) && Boolean(params.allowNull);
     this.unique = this.unique || false;
     this.autoincrement = this.autoincrement && this.type === "number";
   }

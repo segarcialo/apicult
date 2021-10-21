@@ -47,7 +47,7 @@ const models: IModel[] = [
       email: {
         type: "string",
         description: "Correo electrónico",
-        required: true,
+        allowNull: true,
       },
     },
     blueprints: {

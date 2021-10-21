@@ -8,7 +8,7 @@ import type Model from "../classes/Model";
 
 // config
 const STATIC_SCHEMA_PATH = "./static.prisma";
-const OUTPUT_SCHEMA_PATH = "../../prisma/schema.prisma";
+const OUTPUT_SCHEMA_PATH = "../../.persimon/schema.prisma";
 
 interface PrismaAttributeConfig {
   name: string;
@@ -79,7 +79,7 @@ export default (models: Model[]) => {
                 ...(memo[model.name] || []),
                 {
                   name: attribute.name,
-                  type: foreignModel.name,
+                  type: `${foreignModel.name}${attribute.allowNull ? "?" : ""}`,
                   decorators: [
                     `@relation(fields: [${foreignFieldName}], references: [${foreignModelAttribute.name}])`,
                   ],
@@ -99,7 +99,9 @@ export default (models: Model[]) => {
               ...(memo[model.name] || []),
               {
                 name: attribute.name,
-                type: toPrismaType(attribute.type),
+                type: `${toPrismaType(attribute.type)}${
+                  attribute.allowNull ? "?" : ""
+                }`,
                 decorators: compact([
                   `@map("${snakeCase(attribute.name)}")`,
                   model.primaryKey === attribute.name ? "@id" : null,
