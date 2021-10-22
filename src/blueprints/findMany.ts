@@ -3,8 +3,9 @@ import { plural } from "pluralize";
 import { arg, queryField } from "nexus";
 
 import type Model from "../classes/Model";
+import type Scalar from "../classes/Scalar";
 
-export const getFindManyDef = (model: Model) => {
+export const getFindManyDef = (model: Model, scalars?: Scalar[]) => {
   const findMany = Boolean(model.blueprints?.findMany);
 
   if (!findMany) {

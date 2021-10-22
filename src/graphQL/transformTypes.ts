@@ -1,6 +1,6 @@
 // dependencies
 import { objectType } from "nexus";
-import { chain, find, each } from "lodash";
+import { chain, find, each, reduce } from "lodash";
 
 // blueprints
 import { getFindManyDef } from "../blueprints/findMany";
@@ -8,15 +8,25 @@ import { getFindOneDef } from "../blueprints/findOne";
 
 // types
 import type Model from "../classes/Model";
+import type Scalar from "../classes/Scalar";
 
-export const toGraphQLType = (type: string) =>
+export const toGraphQLType = (type: string, scalars: Scalar[]) =>
   ({
     string: "String",
-    number: "Int",
+    integer: "Int",
+    float: "Float",
     boolean: "Boolean",
-  }[type] || type);
+    ...reduce(
+      scalars,
+      (memo, scalar) => ({
+        ...memo,
+        [scalar.name.toLowerCase()]: scalar.name,
+      }),
+      {}
+    ),
+  }[type.toLowerCase()] || "String");
 
-export const modelsToGraphQL = (models: Model[]) =>
+export const modelsToGraphQL = (models: Model[], scalars: Scalar[]) =>
   chain(models)
     .map((model) => {
       // Primero se calcula el tipo del atributo
@@ -71,7 +81,7 @@ export const modelsToGraphQL = (models: Model[]) =>
               return;
             }
 
-            if (attribute.type === "number") {
+            if (attribute.type === "integer") {
               tAttribute.int(attribute.name, attributeOptions);
               return;
             }
@@ -86,8 +96,8 @@ export const modelsToGraphQL = (models: Model[]) =>
         },
       });
       // Después se calculan los blueprints
-      const findManyDef = getFindManyDef(model);
-      const findOneDef = getFindOneDef(model);
+      const findManyDef = getFindManyDef(model, scalars);
+      const findOneDef = getFindOneDef(model, scalars);
 
       return [typeDef, findManyDef, findOneDef];
     })

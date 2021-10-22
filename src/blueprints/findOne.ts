@@ -3,10 +3,11 @@ import { singular } from "pluralize";
 import { arg, nonNull, queryField } from "nexus";
 
 import type Model from "../classes/Model";
+import type Scalar from "../classes/Scalar";
 
 import { toGraphQLType } from "../graphQL/transformTypes";
 
-export const getFindOneDef = (model: Model) => {
+export const getFindOneDef = (model: Model, scalars: Scalar[]) => {
   const findOne = Boolean(model.blueprints?.findOne);
 
   if (!findOne) {
@@ -25,7 +26,7 @@ export const getFindOneDef = (model: Model) => {
       type: model.name,
       args: {
         [primaryKeyAttribute.name]: arg({
-          type: nonNull(toGraphQLType(primaryKeyAttribute.type)),
+          type: nonNull(toGraphQLType(primaryKeyAttribute.type, scalars)),
           description: `${model.name} identifier (${primaryKeyAttribute.name})`,
         }),
       },

@@ -4,6 +4,7 @@
     "apollo-server": "^3.4.0",
     "graphql": "^15.6.1",
     "lodash": "^4.17.21",
+    "moment": "^2.29.1",
     "nexus": "^1.1.0",
     "pluralize": "^8.0.0",
     "prisma": "^3.3.0"
@@ -16,12 +17,17 @@
     "ts-node": "^10.3.0",
     "typescript": "^4.4.4"
   },
+  "prisma": {
+    "schema": ".persimon/schema.prisma"
+  },
   "scripts": {
+    "predev": "ts-node src/prisma.ts && prisma format && prisma generate",
     "dev": "ts-node src/main.ts",
     "build": "tsc --removeComments --outDir dist --pretty",
     "start": "node dist/main.js",
     "prisma:init": "prisma init",
     "prisma:migrate": "prisma migrate dev",
+    "prisma:pull": "prisma db pull",
     "prisma:studio": "prisma studio"
   }
 }

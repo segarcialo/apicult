@@ -9,7 +9,7 @@ export default {
 
   attributes: {
     id: {
-      type: "number",
+      type: "integer",
       description: "Identificador autogenerado de incidencia",
       required: true,
     },
@@ -22,6 +22,11 @@ export default {
       model: "User",
       description: "Usuario asignado",
       required: true,
+    },
+    creationDate: {
+      type: "DateTime",
+      description: "Fecha de apertura",
+      autoCreatedAt: true,
     },
   },
 };

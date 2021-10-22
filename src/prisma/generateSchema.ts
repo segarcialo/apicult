@@ -1,14 +1,22 @@
 // dependencies
-import { readFileSync, writeFileSync, appendFileSync } from "fs";
+import {
+  readFileSync,
+  writeFileSync,
+  appendFileSync,
+  mkdirSync,
+  existsSync,
+} from "fs";
 import { resolve } from "path";
-import { map, flatten, find, compact, snakeCase, chain } from "lodash";
+import { map, flatten, find, compact, snakeCase, chain, reduce } from "lodash";
 
 // types
 import type Model from "../classes/Model";
+import type Scalar from "../classes/Scalar";
 
 // config
-const STATIC_SCHEMA_PATH = "./static.prisma";
-const OUTPUT_SCHEMA_PATH = "../../.persimon/schema.prisma";
+const STATIC_SCHEMA_PATH = "./headers.prisma";
+const PERSIMON_DIR_PATH = "../../.persimon";
+const OUTPUT_SCHEMA_FILENAME = "schema.prisma";
 
 interface PrismaAttributeConfig {
   name: string;
@@ -16,15 +24,29 @@ interface PrismaAttributeConfig {
   decorators: string[];
 }
 
-export const toPrismaType = (type: string) =>
+export const toPrismaType = (type: string, scalars: Scalar[]) =>
   ({
     string: "String",
-    number: "Int",
+    integer: "Int",
+    float: "Float",
     boolean: "Boolean",
-  }[type] || type);
+    ...reduce(
+      scalars,
+      (memo, scalar) => ({
+        ...memo,
+        [scalar.name.toLowerCase()]: scalar.fallbackPrisma,
+      }),
+      {}
+    ),
+  }[type.toLowerCase()] || "String");
 
 export const writePrismaSchema = (content: string, override = false) => {
-  const outputSchemaPath = resolve(__dirname, OUTPUT_SCHEMA_PATH);
+  const persimonDirPath = resolve(__dirname, PERSIMON_DIR_PATH);
+  const outputSchemaPath = resolve(persimonDirPath, OUTPUT_SCHEMA_FILENAME);
+
+  if (!existsSync(persimonDirPath)) {
+    mkdirSync(persimonDirPath);
+  }
 
   if (override) {
     writeFileSync(outputSchemaPath, content);
@@ -34,7 +56,7 @@ export const writePrismaSchema = (content: string, override = false) => {
   appendFileSync(outputSchemaPath, content);
 };
 
-export default (models: Model[]) => {
+export default (models: Model[], scalars: Scalar[]) => {
   // Se crean los headers estáticos de Prisma
   const staticSchemaPath = resolve(__dirname, STATIC_SCHEMA_PATH);
   const staticSchemaContent = readFileSync(staticSchemaPath, "utf8").toString();
@@ -86,7 +108,7 @@ export default (models: Model[]) => {
                 },
                 {
                   name: foreignFieldName,
-                  type: toPrismaType(foreignModelAttribute.type),
+                  type: toPrismaType(foreignModelAttribute.type, scalars),
                   decorators: [],
                 },
               ],
@@ -99,7 +121,7 @@ export default (models: Model[]) => {
               ...(memo[model.name] || []),
               {
                 name: attribute.name,
-                type: `${toPrismaType(attribute.type)}${
+                type: `${toPrismaType(attribute.type, scalars)}${
                   attribute.allowNull ? "?" : ""
                 }`,
                 decorators: compact([
@@ -107,6 +129,7 @@ export default (models: Model[]) => {
                   model.primaryKey === attribute.name ? "@id" : null,
                   attribute.unique ? "@unique" : null,
                   attribute.autoincrement ? "@default(autoincrement())" : null,
+                  attribute.autoCreatedAt ? "@default(now())" : null,
                 ]),
               },
             ],

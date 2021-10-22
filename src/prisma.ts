@@ -1,9 +1,8 @@
-import { map } from "lodash";
-
-import modelData from "./data/models";
-import Model from "./classes/Model";
+import getModels from "./data/models";
+import getScalars from "./data/scalars";
 import generatePrismaSchema from "./prisma/generateSchema";
 
-const models = map(modelData, (model) => new Model(model));
+const models = getModels();
+const scalars = getScalars();
 
-generatePrismaSchema(models);
+generatePrismaSchema(models, scalars);

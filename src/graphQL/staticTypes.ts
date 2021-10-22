@@ -18,6 +18,4 @@ export const SortDirection = enumType({
   ],
 });
 
-export default {
-  SortDirection,
-};
+export default [SortDirection];
