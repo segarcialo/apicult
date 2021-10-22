@@ -5,7 +5,7 @@ import { map, endsWith, compact } from "lodash";
 import Model from "../classes/Model";
 import type { IModel } from "../classes/Model";
 
-const MODEL_DIR_PATH = "../../api/models";
+const MODEL_DIR_PATH = "../api/models";
 
 export default () => {
   const modelDir = resolve(__dirname, MODEL_DIR_PATH);

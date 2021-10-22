@@ -3,8 +3,9 @@ import { objectType } from "nexus";
 import { chain, find, each, reduce } from "lodash";
 
 // blueprints
-import { getFindManyDef } from "../blueprints/findMany";
-import { getFindOneDef } from "../blueprints/findOne";
+import getFindManyDef from "../blueprints/findMany";
+import getFindOneDef from "../blueprints/findOne";
+import getCreateOneDef from "../blueprints/createOne";
 
 // types
 import type Model from "../classes/Model";
@@ -45,7 +46,7 @@ export const modelsToGraphQL = (models: Model[], scalars: Scalar[]) =>
                 ? t.nullable
                 : t.nonNull;
 
-            if (attribute.model) {
+            if (attribute.type === "model") {
               const foreignModel = find(
                 models,
                 (m) => m.name === attribute.model
@@ -85,21 +86,15 @@ export const modelsToGraphQL = (models: Model[], scalars: Scalar[]) =>
               tAttribute.int(attribute.name, attributeOptions);
               return;
             }
-
-            if (attribute.type === "model") {
-              tAttribute.field(attribute.model, {
-                ...attributeOptions,
-                type: attribute.type,
-              });
-            }
           });
         },
       });
       // Después se calculan los blueprints
-      const findManyDef = getFindManyDef(model, scalars);
-      const findOneDef = getFindOneDef(model, scalars);
+      const findManyDef = getFindManyDef(model, models, scalars);
+      const findOneDef = getFindOneDef(model, models, scalars);
+      const createOneDef = getCreateOneDef(model, models, scalars);
 
-      return [typeDef, findManyDef, findOneDef];
+      return [typeDef, findManyDef, findOneDef, createOneDef];
     })
     .flatten()
     .compact()

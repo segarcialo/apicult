@@ -3,6 +3,7 @@ import { resolve } from "path";
 import { ApolloServer } from "apollo-server";
 import { PrismaClient } from "@prisma/client";
 import { map } from "lodash";
+import { config as loadEnv } from "dotenv";
 
 // import modelData from "./data/models";
 import getModels from "./data/models";
@@ -10,6 +11,8 @@ import getScalars from "./data/scalars";
 import staticTypes from "./graphQL/staticTypes";
 
 import { modelsToGraphQL } from "./graphQL/transformTypes";
+
+loadEnv();
 
 const models = getModels();
 const scalars = getScalars();
@@ -23,7 +26,6 @@ const server = new ApolloServer({
     ],
 
     outputs: {
-      typegen: resolve(__dirname, "../.persimon/nexus-typegen.ts"),
       schema: resolve(__dirname, "../.persimon/schema.graphql"),
     },
   }),

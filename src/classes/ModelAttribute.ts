@@ -11,7 +11,7 @@ export interface IModelAttribute {
   deprecated?: string;
   required?: boolean;
   unique?: boolean;
-  autoincrement?: boolean;
+  autoIncrement?: boolean;
   autoCreatedAt?: boolean;
 }
 
@@ -26,8 +26,10 @@ export default class ModelAttribute {
   required: boolean;
   unique: boolean;
   isArray: boolean;
-  autoincrement?: boolean;
+  autoIncrement?: boolean;
   autoCreatedAt: boolean;
+
+  asCreateOneArg: boolean;
 
   constructor(params: IModelAttribute) {
     this.name = camelCase(params.name);
@@ -51,8 +53,11 @@ export default class ModelAttribute {
 
     this.allowNull = !Boolean(params.required) && Boolean(params.allowNull);
     this.unique = this.unique || false;
-    this.autoincrement = this.autoincrement && this.type === "number";
-
+    this.autoIncrement = params.autoIncrement && this.type === "integer";
     this.autoCreatedAt = this.type === "datetime" && params.autoCreatedAt;
+    this.required =
+      !this.allowNull && !this.autoCreatedAt && !this.autoIncrement;
+
+    this.asCreateOneArg = !this.autoIncrement;
   }
 }

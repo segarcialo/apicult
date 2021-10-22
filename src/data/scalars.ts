@@ -5,7 +5,7 @@ import { map, endsWith, compact } from "lodash";
 import Scalar from "../classes/Scalar";
 import type { IScalar } from "../classes/Scalar";
 
-const SCALAR_DIR_PATH = "../../api/scalars";
+const SCALAR_DIR_PATH = "../api/scalars";
 
 export default () => {
   const scalarsDir = resolve(__dirname, SCALAR_DIR_PATH);

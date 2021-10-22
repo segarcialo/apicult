@@ -128,7 +128,7 @@ export default (models: Model[], scalars: Scalar[]) => {
                   `@map("${snakeCase(attribute.name)}")`,
                   model.primaryKey === attribute.name ? "@id" : null,
                   attribute.unique ? "@unique" : null,
-                  attribute.autoincrement ? "@default(autoincrement())" : null,
+                  attribute.autoIncrement ? "@default(autoincrement())" : null,
                   attribute.autoCreatedAt ? "@default(now())" : null,
                 ]),
               },
@@ -155,7 +155,8 @@ export default (models: Model[], scalars: Scalar[]) => {
                 " "
               );
             }),
-            `}`,
+            `@@map("${snakeCase(modelName)}")`,
+            "}",
           ]).join("\n");
 
           return [...memo, "\n", currentModel].join("\n");

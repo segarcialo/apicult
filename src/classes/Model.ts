@@ -23,6 +23,7 @@ export interface IModel {
 export interface IModelBlueprints {
   findMany?: string | boolean;
   findOne?: string | boolean;
+  createOne?: string | boolean;
 }
 
 export default class Model {
@@ -35,12 +36,8 @@ export default class Model {
   blueprints: IModelBlueprints = {
     findOne: true,
     findMany: true,
+    createOne: true,
   };
-  // graphQLDef: (
-  //   | NexusObjectTypeDef<string>
-  //   | NexusExtendTypeDef<"Query">
-  //   | NexusExtendTypeDef<"Mutation">
-  // )[];
 
   constructor(params: IModel) {
     this.name = params.name;

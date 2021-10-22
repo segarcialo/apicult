@@ -5,6 +5,8 @@ export default {
 
   blueprints: {
     findMany: true,
+    createOne: true,
+    findOne: true,
   },
 
   attributes: {
@@ -12,6 +14,7 @@ export default {
       type: "integer",
       description: "Identificador autogenerado de incidencia",
       required: true,
+      autoIncrement: true,
     },
     subject: {
       type: "string",
