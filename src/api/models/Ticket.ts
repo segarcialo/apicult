@@ -31,5 +31,19 @@ export default {
       description: "Fecha de apertura",
       autoCreatedAt: true,
     },
+    status: {
+      type: "string",
+      description: "Estado de la incidencia",
+      options: [
+        {
+          value: "open",
+          description: "Incidencia en curso",
+        },
+        {
+          value: "closed",
+          description: "Incidencia solucionada",
+        },
+      ],
+    },
   },
 };

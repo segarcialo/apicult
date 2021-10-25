@@ -1,10 +1,7 @@
 import { enumType } from "nexus";
 
-// TODO
-// 1. Enums para sort ASC/DES
-
-export const SortDirection = enumType({
-  name: "SortDirection",
+export const SortDirectionEnum = enumType({
+  name: "SortDirectionEnum",
   description: "Possible values for sorting results",
   members: [
     {
@@ -18,4 +15,6 @@ export const SortDirection = enumType({
   ],
 });
 
-export default [SortDirection];
+// https://www.prisma.io/docs/concepts/components/prisma-client/filtering-and-sorting#filter-conditions-and-operators
+
+export default [SortDirectionEnum];

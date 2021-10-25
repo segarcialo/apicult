@@ -1,5 +1,11 @@
 // dependencies
-import { camelCase, endsWith } from "lodash";
+import { camelCase, endsWith, isEmpty, map } from "lodash";
+
+export interface ModelAttributeOption {
+  value: string;
+  label?: string;
+  description?: string;
+}
 
 export interface IModelAttribute {
   name?: string;
@@ -13,6 +19,7 @@ export interface IModelAttribute {
   unique?: boolean;
   autoIncrement?: boolean;
   autoCreatedAt?: boolean;
+  options: ModelAttributeOption[];
 }
 
 export default class ModelAttribute {
@@ -28,6 +35,7 @@ export default class ModelAttribute {
   isArray: boolean;
   autoIncrement?: boolean;
   autoCreatedAt: boolean;
+  options: ModelAttributeOption[];
 
   asCreateOneArg: boolean;
 
@@ -59,5 +67,13 @@ export default class ModelAttribute {
       !this.allowNull && !this.autoCreatedAt && !this.autoIncrement;
 
     this.asCreateOneArg = !this.autoIncrement;
+
+    this.options =
+      this.type !== "string" || isEmpty(params.options)
+        ? null
+        : map(params.options, (option) => ({
+            value: option.value,
+            description: option.description || option.value,
+          }));
   }
 }

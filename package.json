@@ -24,6 +24,7 @@
   "scripts": {
     "predev": "ts-node src/prisma.ts && prisma format && prisma generate",
     "dev": "ts-node src/main.ts",
+    "dev:start": "ts-node src/main.ts",
     "prebuild": "ts-node src/prisma.ts && prisma format && prisma generate",
     "build": "tsc --removeComments --outDir dist --pretty",
     "start": "node dist/main.js",

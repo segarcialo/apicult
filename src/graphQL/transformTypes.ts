@@ -1,6 +1,7 @@
 // dependencies
-import { objectType } from "nexus";
-import { chain, find, each, reduce } from "lodash";
+import { objectType, enumType } from "nexus";
+import { chain, find, each, reduce, map } from "lodash";
+import getEnumName from "../utils/getEnumName";
 
 // blueprints
 import getFindManyDef from "../blueprints/findMany";
@@ -10,6 +11,7 @@ import getCreateOneDef from "../blueprints/createOne";
 // types
 import type Model from "../classes/Model";
 import type Scalar from "../classes/Scalar";
+import ModelAttribute from "../classes/ModelAttribute";
 
 export const toGraphQLType = (type: string, scalars: Scalar[]) =>
   ({
@@ -30,6 +32,22 @@ export const toGraphQLType = (type: string, scalars: Scalar[]) =>
 export const modelsToGraphQL = (models: Model[], scalars: Scalar[]) =>
   chain(models)
     .map((model) => {
+      let enumDefs = map(model.attributes, (attribute) =>
+        attribute.options
+          ? enumType({
+              name: getEnumName(model, attribute),
+              description:
+                attribute.description ||
+                `Possible values for ${model.name}.${attribute.name}`,
+              members: map(attribute.options, (option) => ({
+                name: option.value,
+                value: option.value,
+                description: option.description,
+              })),
+            })
+          : null
+      );
+
       // Primero se calcula el tipo del atributo
       const typeDef = objectType({
         name: model.name,
@@ -78,6 +96,14 @@ export const modelsToGraphQL = (models: Model[], scalars: Scalar[]) =>
             }
 
             if (attribute.type === "string") {
+              if (attribute.options) {
+                tAttribute.field(attribute.name, {
+                  ...attributeOptions,
+                  type: getEnumName(model, attribute),
+                });
+                return;
+              }
+
               tAttribute.string(attribute.name, attributeOptions);
               return;
             }
@@ -90,11 +116,11 @@ export const modelsToGraphQL = (models: Model[], scalars: Scalar[]) =>
         },
       });
       // Después se calculan los blueprints
-      const findManyDef = getFindManyDef(model, models, scalars);
-      const findOneDef = getFindOneDef(model, models, scalars);
-      const createOneDef = getCreateOneDef(model, models, scalars);
+      const findManyDefs = getFindManyDef(model, models, scalars);
+      const findOneDefs = getFindOneDef(model, models, scalars);
+      const createOneDefs = getCreateOneDef(model, models, scalars);
 
-      return [typeDef, findManyDef, findOneDef, createOneDef];
+      return [typeDef, enumDefs, findManyDefs, findOneDefs, createOneDefs];
     })
     .flatten()
     .compact()

@@ -13,6 +13,9 @@ import { map, flatten, find, compact, snakeCase, chain, reduce } from "lodash";
 import type Model from "../classes/Model";
 import type Scalar from "../classes/Scalar";
 
+// utils
+import getEnumName from "../utils/getEnumName";
+
 // config
 const STATIC_SCHEMA_PATH = "./headers.prisma";
 const PERSIMON_DIR_PATH = "../../.persimon";
@@ -22,6 +25,7 @@ interface PrismaAttributeConfig {
   name: string;
   type: string;
   decorators: string[];
+  enum?: string;
 }
 
 export const toPrismaType = (type: string, scalars: Scalar[]) =>
@@ -95,6 +99,7 @@ export default (models: Model[], scalars: Scalar[]) => {
               },
             ];
 
+            // Si es un 1-to-N
             return {
               ...memo,
               [model.name]: [
@@ -115,6 +120,29 @@ export default (models: Model[], scalars: Scalar[]) => {
             };
           }
 
+          // Si contiene un enum
+          if (attribute.options) {
+            return {
+              ...memo,
+              [model.name]: [
+                ...(memo[model.name] || []),
+                {
+                  name: attribute.name,
+                  type: `${getEnumName(model, attribute)}${
+                    attribute.allowNull ? "?" : ""
+                  }`,
+                  decorators: compact([`@map("${snakeCase(attribute.name)}")`]),
+                  enum: [
+                    `enum ${getEnumName(model, attribute)} {`,
+                    ...map(attribute.options, (option) => option.value),
+                    `}`,
+                  ].join("\n"),
+                },
+              ],
+            };
+          }
+
+          // Si es una relación directa
           return {
             ...memo,
             [model.name]: [
@@ -143,7 +171,9 @@ export default (models: Model[], scalars: Scalar[]) => {
           attributeDefs: PrismaAttributeConfig[],
           modelName: string
         ): string => {
-          const currentModel = compact([
+          const enumDefs = compact(map(attributeDefs, (def) => def.enum));
+
+          const modelDef = compact([
             `model ${modelName} {`,
             ...map(attributeDefs, (item) => {
               return [item.name, item.type, item.decorators.join(" ")].join(
@@ -159,7 +189,7 @@ export default (models: Model[], scalars: Scalar[]) => {
             "}",
           ]).join("\n");
 
-          return [...memo, "\n", currentModel].join("\n");
+          return [...memo, ...enumDefs, modelDef].join("\n");
         },
         ""
       )

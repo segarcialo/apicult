@@ -1,14 +1,9 @@
 // dependencies
 import { singular, plural } from "pluralize";
 import { camelCase, has, reduce } from "lodash";
-// import { modelToGraphQL } from "../graphQL/transformTypes";
-
-// // types
-// import type { NexusObjectTypeDef } from "nexus/dist/definitions/objectType";
 
 // models
 import ModelAttribute, { IModelAttribute } from "./ModelAttribute";
-// import { NexusExtendTypeDef } from "nexus/dist/core";
 
 export interface IModel {
   name: string;
@@ -71,8 +66,6 @@ export default class Model {
       {}
     );
 
-    // Nexus type?
     this.blueprints = params.blueprints;
-    // this.graphQLDef = modelToGraphQL(this);
   }
 }

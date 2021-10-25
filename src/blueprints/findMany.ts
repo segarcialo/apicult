@@ -16,33 +16,35 @@ export default (model: Model, models?: Model[], scalars?: Scalar[]) => {
     ? findMany
     : camelCase(plural(model.name));
 
-  return queryField((t) => {
-    t.nonNull.list.field(queryName, {
-      type: model.name,
-      description: `Get many ${model.name} records`,
-      args: {
-        skip: arg({
-          type: "Int",
-          description: `# of results to skip`,
-        }),
-        take: arg({
-          type: "Int",
-          description: "Max # of results to retrieve",
-        }),
-        sort: arg({
-          type: "SortDirection",
-          description: "Direction for sorting results",
-        }),
-      },
-      resolve(_, params, context) {
-        return context.db[model.singularName].findMany({
-          skip: params.skip || 0,
-          take: params.take || 15,
-          orderBy: {
-            [model.primaryKey]: (params.sort || "ASC").toLowerCase(),
-          },
-        });
-      },
-    });
-  });
+  return [
+    queryField((t) => {
+      t.nonNull.list.field(queryName, {
+        type: model.name,
+        description: `Get many ${model.name} records`,
+        args: {
+          skip: arg({
+            type: "Int",
+            description: `# of results to skip`,
+          }),
+          take: arg({
+            type: "Int",
+            description: "Max # of results to retrieve",
+          }),
+          sort: arg({
+            type: "SortDirectionEnum",
+            description: "Direction for sorting results",
+          }),
+        },
+        resolve(_, params, context) {
+          return context.db[model.singularName].findMany({
+            skip: params.skip || 0,
+            take: params.take || 15,
+            orderBy: {
+              [model.primaryKey]: (params.sort || "ASC").toLowerCase(),
+            },
+          });
+        },
+      });
+    }),
+  ];
 };
