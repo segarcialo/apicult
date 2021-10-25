@@ -13,7 +13,7 @@ export interface IModelAttribute {
   model?: string;
   description?: string;
   allowNull?: boolean;
-  defaultsTo?: string | number;
+  defaultsTo?: any;
   deprecated?: string;
   required?: boolean;
   unique?: boolean;
@@ -28,7 +28,7 @@ export default class ModelAttribute {
   model: string;
   description: string;
   allowNull: boolean;
-  defaultsTo: string | number;
+  defaultsTo: any;
   deprecation: string;
   required: boolean;
   unique: boolean;
@@ -59,14 +59,26 @@ export default class ModelAttribute {
       ).toLowerCase();
     }
 
-    this.allowNull = !Boolean(params.required) && Boolean(params.allowNull);
+    this.allowNull =
+      !Boolean(params.required) &&
+      Boolean(params.allowNull) &&
+      !params.defaultsTo;
+
     this.unique = this.unique || false;
+
     this.autoIncrement = params.autoIncrement && this.type === "integer";
+
     this.autoCreatedAt = this.type === "datetime" && params.autoCreatedAt;
+
     this.required =
-      !this.allowNull && !this.autoCreatedAt && !this.autoIncrement;
+      params.required ||
+      (!this.allowNull && !this.autoCreatedAt && !this.autoIncrement);
 
     this.asCreateOneArg = !this.autoIncrement;
+
+    this.defaultsTo = params.defaultsTo;
+
+    // TODO Comprobar si el defaultsTo está contenido en this.options
 
     this.options =
       this.type !== "string" || isEmpty(params.options)

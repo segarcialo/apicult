@@ -9,31 +9,52 @@ import { config as loadEnv } from "dotenv";
 import getModels from "./data/models";
 import getScalars from "./data/scalars";
 import staticTypes from "./graphQL/staticTypes";
+// import initializeMockData from "./data/mockData";
 
 import { modelsToGraphQL } from "./graphQL/transformTypes";
+
+// mock data
+const ticketMockData = require("./api/models/Ticket.mock.json");
+const userMockData = require("./api/models/User.mock.json");
 
 loadEnv();
 
 const models = getModels();
 const scalars = getScalars();
 
-const server = new ApolloServer({
-  schema: makeSchema({
-    types: [
-      ...modelsToGraphQL(models, scalars),
-      ...map(scalars, (s) => s.scalarType),
-      ...staticTypes,
-    ],
+(async () => {
+  const prisma = new PrismaClient();
 
-    outputs: {
-      schema: resolve(__dirname, "../.persimon/schema.graphql"),
+  // Volcado inicial de mock data
+  // await initializeMockData(prisma);
+
+  await prisma.user.createMany({
+    data: userMockData,
+    skipDuplicates: true,
+  });
+  await prisma.ticket.createMany({
+    data: ticketMockData,
+    skipDuplicates: true,
+  });
+
+  const server = new ApolloServer({
+    schema: makeSchema({
+      types: [
+        ...modelsToGraphQL(models, scalars),
+        ...map(scalars, (s) => s.scalarType),
+        ...staticTypes,
+      ],
+
+      outputs: {
+        schema: resolve(__dirname, "../.persimon/schema.graphql"),
+      },
+    }),
+    context: {
+      db: prisma,
     },
-  }),
-  context: {
-    db: new PrismaClient(),
-  },
-});
+  });
 
-server.listen().then(({ url }) => {
-  console.log(`🚀  Server ready at ${url}`);
-});
+  server.listen().then(({ url }) => {
+    console.log(`🚀  Server ready at ${url}`);
+  });
+})();

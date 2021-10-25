@@ -95,23 +95,10 @@ export const modelsToGraphQL = (models: Model[], scalars: Scalar[]) =>
               tAttribute = tAttribute.list;
             }
 
-            if (attribute.type === "string") {
-              if (attribute.options) {
-                tAttribute.field(attribute.name, {
-                  ...attributeOptions,
-                  type: getEnumName(model, attribute),
-                });
-                return;
-              }
-
-              tAttribute.string(attribute.name, attributeOptions);
-              return;
-            }
-
-            if (attribute.type === "integer") {
-              tAttribute.int(attribute.name, attributeOptions);
-              return;
-            }
+            tAttribute.field(attribute.name, {
+              ...attributeOptions,
+              type: toGraphQLType(attribute.type, scalars),
+            });
           });
         },
       });

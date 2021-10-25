@@ -34,6 +34,8 @@ export default {
     status: {
       type: "string",
       description: "Estado de la incidencia",
+      allowNull: false,
+      defaultsTo: "open",
       options: [
         {
           value: "open",

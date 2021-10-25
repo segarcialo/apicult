@@ -106,7 +106,7 @@ export default (models: Model[], scalars: Scalar[]) => {
                 ...(memo[model.name] || []),
                 {
                   name: attribute.name,
-                  type: `${foreignModel.name}${attribute.allowNull ? "?" : ""}`,
+                  type: `${foreignModel.name}${attribute.required ? "" : "?"}`,
                   decorators: [
                     `@relation(fields: [${foreignFieldName}], references: [${foreignModelAttribute.name}])`,
                   ],
@@ -129,9 +129,14 @@ export default (models: Model[], scalars: Scalar[]) => {
                 {
                   name: attribute.name,
                   type: `${getEnumName(model, attribute)}${
-                    attribute.allowNull ? "?" : ""
+                    attribute.required ? "" : "?"
                   }`,
-                  decorators: compact([`@map("${snakeCase(attribute.name)}")`]),
+                  decorators: compact([
+                    `@map("${snakeCase(attribute.name)}")`,
+                    attribute.defaultsTo
+                      ? `@default(${attribute.defaultsTo})`
+                      : null,
+                  ]),
                   enum: [
                     `enum ${getEnumName(model, attribute)} {`,
                     ...map(attribute.options, (option) => option.value),
@@ -150,7 +155,7 @@ export default (models: Model[], scalars: Scalar[]) => {
               {
                 name: attribute.name,
                 type: `${toPrismaType(attribute.type, scalars)}${
-                  attribute.allowNull ? "?" : ""
+                  attribute.required ? "" : "?"
                 }`,
                 decorators: compact([
                   `@map("${snakeCase(attribute.name)}")`,
