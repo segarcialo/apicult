@@ -1,0 +1,7 @@
+.persimon/schema.graphql
+.persimon/schema.prisma
+.persimon/nexus-typegen.ts
+dist
+node_modules
+yarn.error
+.env
