@@ -147,7 +147,7 @@ export default (models: Model[], scalars: Scalar[]) => {
             };
           }
 
-          // Si es una relación directa
+          // Si es un scalar normal
           return {
             ...memo,
             [model.name]: [
@@ -155,8 +155,8 @@ export default (models: Model[], scalars: Scalar[]) => {
               {
                 name: attribute.name,
                 type: `${toPrismaType(attribute.type, scalars)}${
-                  attribute.required ? "" : "?"
-                }`,
+                  attribute.isArray ? "[]" : ""
+                }${attribute.required || attribute.isArray ? "" : "?"}`,
                 decorators: compact([
                   `@map("${snakeCase(attribute.name)}")`,
                   model.primaryKey === attribute.name ? "@id" : null,

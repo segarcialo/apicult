@@ -16,21 +16,25 @@ export default {
       required: true,
       autoIncrement: true,
     },
+
     subject: {
       type: "string",
       description: "Asunto",
       required: true,
     },
+
     assignee: {
       model: "User",
       description: "Usuario asignado",
       required: true,
     },
+
     creationDate: {
       type: "DateTime",
       description: "Fecha de apertura",
       autoCreatedAt: true,
     },
+
     status: {
       type: "string",
       description: "Estado de la incidencia",
@@ -46,6 +50,12 @@ export default {
           description: "Incidencia solucionada",
         },
       ],
+    },
+
+    tags: {
+      type: "string[]",
+      description: "Listado de tags",
+      allowNull: true,
     },
   },
 };

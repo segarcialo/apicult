@@ -60,7 +60,7 @@ export const modelsToGraphQL = (models: Model[], scalars: Scalar[]) =>
             };
 
             let tAttribute =
-              attribute.allowNull && !attribute.required
+              attribute.allowNull && !attribute.required && !attribute.isArray
                 ? t.nullable
                 : t.nonNull;
 
