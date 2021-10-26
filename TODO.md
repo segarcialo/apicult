@@ -2,7 +2,7 @@
 
 - [x] scalars
 - [x] enums
-- [ ] Express middleware
+- [x] Express middleware
 - [ ] findMany filtros
 - [ ] updateOne
 - [ ] permisos

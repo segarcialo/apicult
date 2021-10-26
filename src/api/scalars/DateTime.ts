@@ -10,7 +10,7 @@
 
 import moment from "moment";
 import { Kind } from "graphql/language";
-import { UserInputError } from "apollo-server";
+import { UserInputError } from "apollo-server-core";
 
 import type { Moment } from "moment";
 

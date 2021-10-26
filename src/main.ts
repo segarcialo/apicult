@@ -1,6 +1,9 @@
 import { makeSchema } from "nexus";
 import { resolve } from "path";
-import { ApolloServer } from "apollo-server";
+import { ApolloServer } from "apollo-server-express";
+import { ApolloServerPluginDrainHttpServer } from "apollo-server-core";
+import express from "express";
+import http from "http";
 import { PrismaClient } from "@prisma/client";
 import { map } from "lodash";
 import { config as loadEnv } from "dotenv";
@@ -23,10 +26,9 @@ const models = getModels();
 const scalars = getScalars();
 
 (async () => {
+  const app = express();
+  const httpServer = http.createServer(app);
   const prisma = new PrismaClient();
-
-  // Volcado inicial de mock data
-  // await initializeMockData(prisma);
 
   await prisma.user.createMany({
     data: userMockData,
@@ -52,9 +54,16 @@ const scalars = getScalars();
     context: {
       db: prisma,
     },
+    plugins: [ApolloServerPluginDrainHttpServer({ httpServer })],
   });
 
-  server.listen().then(({ url }) => {
-    console.log(`🚀  Server ready at ${url}`);
-  });
+  await server.start();
+  server.applyMiddleware({ app });
+
+  const port = process.env.PORT || 4000;
+
+  await new Promise<void>((resolve) => httpServer.listen({ port }, resolve));
+  console.log(
+    `🚀 Server ready at http://localhost:${port}${server.graphqlPath}`
+  );
 })();
