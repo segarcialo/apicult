@@ -1,6 +1,5 @@
 // dependencies
 import { resolve } from "path";
-import { config as loadEnv } from "dotenv";
 import express from "express";
 import { createServer } from "http";
 import { PrismaClient } from "@prisma/client";
@@ -26,8 +25,6 @@ const { ApolloServerPluginDrainHttpServer } = require("apollo-server-core");
 export interface PersimonOptions {
   port?: number;
   src?: string;
-  srcModels?: string;
-  configFile?: string;
 }
 
 const getAbsolutePath = (...relativePaths: string[]) =>
@@ -39,7 +36,6 @@ export class Persimon {
 
   // paths
   src = getAbsolutePath(".persimon/dist");
-  configFile = getAbsolutePath(".persimonrc");
 
   // models
   models: Model[] = Model.getModels(this.src);
@@ -56,11 +52,10 @@ export class Persimon {
    * Initializes a new Persimon instance
    */
   constructor(params?: PersimonOptions) {
-    loadEnv();
     // TODO: Comprobar si todos los path existen
 
-    if (params?.configFile) {
-      this.configFile = getAbsolutePath(params.configFile);
+    if (params?.src) {
+      this.src = getAbsolutePath(params.src);
     }
 
     if (params?.port) {

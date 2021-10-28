@@ -1,7 +1,14 @@
 #!/usr/bin/env ts-node-transpile-only
 
+// dependencies
+import rc from "rc";
+
 // actions
 import start from "./actions/start";
+
+export interface PersimonRCConfig {
+  src?: string;
+}
 
 // self-invoked function
 (async (): Promise<void> => {
