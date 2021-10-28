@@ -15,7 +15,7 @@ export interface IScalar {
   parseLiteral: IScalarFn;
 }
 
-export default class Scalar {
+export class Scalar {
   name: string;
   description: string;
   fallbackPrisma: string;

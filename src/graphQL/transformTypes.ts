@@ -9,9 +9,8 @@ import getFindOneDef from "../blueprints/findOne";
 import getCreateOneDef from "../blueprints/createOne";
 
 // types
-import type Model from "../classes/Model";
-import type Scalar from "../classes/Scalar";
-import ModelAttribute from "../classes/ModelAttribute";
+import type { Model } from "../classes/Model";
+import type { Scalar } from "../classes/Scalar";
 
 export const toGraphQLType = (type: string, scalars: Scalar[]) =>
   ({

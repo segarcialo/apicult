@@ -2,8 +2,8 @@ import { isString, camelCase } from "lodash";
 import { singular } from "pluralize";
 import { arg, nonNull, queryField } from "nexus";
 
-import type Model from "../classes/Model";
-import type Scalar from "../classes/Scalar";
+import type { Model } from "../classes/Model";
+import type { Scalar } from "../classes/Scalar";
 
 import { toGraphQLType } from "../graphQL/transformTypes";
 

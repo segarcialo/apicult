@@ -1,28 +1,26 @@
-import { readdirSync } from "fs";
+import { readdirSync, existsSync } from "fs";
 import { resolve } from "path";
 import { map, endsWith, compact } from "lodash";
 
-import Scalar from "../classes/Scalar";
+import { Scalar } from "../classes/Scalar";
 import type { IScalar } from "../classes/Scalar";
 
-const SCALAR_DIR_PATH = "../api/scalars";
+const parseScalars = (dir: string) => {
+  if (!existsSync(dir)) {
+    return [];
+  }
 
-export default () => {
-  const scalarsDir = resolve(__dirname, SCALAR_DIR_PATH);
-  const files = readdirSync(scalarsDir);
+  const files = readdirSync(dir);
 
   return compact(
     map(files, (filename) => {
-      if (!endsWith(filename, ".ts") && !endsWith(filename, ".js")) {
+      if (!endsWith(filename, ".js")) {
         // TODO Error
         return;
       }
 
       try {
-        const scalarContent: IScalar = require(resolve(
-          scalarsDir,
-          filename
-        )).default;
+        const scalarContent: IScalar = require(resolve(dir, filename)).default;
 
         return new Scalar({
           ...scalarContent,
@@ -30,8 +28,14 @@ export default () => {
         });
       } catch (e) {
         // TODO Error
+        console.error(e);
         return;
       }
     })
   );
 };
+
+export default (dir: string) => [
+  ...parseScalars(resolve(__dirname, "../static/scalars")),
+  ...parseScalars(dir),
+];

@@ -3,8 +3,8 @@ import { singular } from "pluralize";
 import { arg, nonNull, nullable, mutationField } from "nexus";
 
 import type { Prisma } from "@prisma/client";
-import type Model from "../classes/Model";
-import type Scalar from "../classes/Scalar";
+import type { Model } from "../classes/Model";
+import type { Scalar } from "../classes/Scalar";
 
 import { toGraphQLType } from "../graphQL/transformTypes";
 import prismaErrorHandler from "../prisma/errorHandler";

@@ -3,7 +3,7 @@ import { singular, plural } from "pluralize";
 import { camelCase, has, reduce } from "lodash";
 
 // models
-import ModelAttribute, { IModelAttribute } from "./ModelAttribute";
+import { ModelAttribute, IModelAttribute } from "./ModelAttribute";
 
 export interface IModel {
   name: string;
@@ -21,7 +21,7 @@ export interface IModelBlueprints {
   createOne?: string | boolean;
 }
 
-export default class Model {
+export class Model {
   name: string;
   pluralName: string;
   singularName: string;

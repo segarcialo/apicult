@@ -8,6 +8,12 @@
     "esModuleInterop": true,
     "target": "es2017",
     "types": ["node"],
-    "moduleResolution": "Node"
-  }
+    "moduleResolution": "Node",
+    "declaration": true,
+    "listFiles": true,
+    "pretty": true,
+    "outDir": "./dist"
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist"]
 }

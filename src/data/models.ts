@@ -2,27 +2,21 @@ import { readdirSync } from "fs";
 import { resolve } from "path";
 import { map, endsWith, compact } from "lodash";
 
-import Model from "../classes/Model";
+import { Model } from "../classes/Model";
 import type { IModel } from "../classes/Model";
 
-const MODEL_DIR_PATH = "../api/models";
-
-export default () => {
-  const modelDir = resolve(__dirname, MODEL_DIR_PATH);
-  const files = readdirSync(modelDir);
+export default (dir: string) => {
+  const files = readdirSync(dir);
 
   return compact(
     map(files, (filename) => {
-      if (!endsWith(filename, ".ts") && !endsWith(filename, ".js")) {
+      if (!endsWith(filename, ".js")) {
         // TODO Error
         return;
       }
 
       try {
-        const modelContent: IModel = require(resolve(
-          modelDir,
-          filename
-        )).default;
+        const modelContent: IModel = require(resolve(dir, filename)).default;
 
         return new Model({
           ...modelContent,
@@ -30,6 +24,8 @@ export default () => {
         });
       } catch (e) {
         // TODO Error
+        console.error(`ERROR EN ${filename}`);
+        console.error(e);
         return;
       }
     })

@@ -22,7 +22,7 @@ export interface IModelAttribute {
   options: ModelAttributeOption[];
 }
 
-export default class ModelAttribute {
+export class ModelAttribute {
   name: string;
   type: string;
   model: string;

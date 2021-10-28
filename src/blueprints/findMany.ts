@@ -2,8 +2,8 @@ import { isString, camelCase } from "lodash";
 import { plural } from "pluralize";
 import { arg, queryField } from "nexus";
 
-import type Model from "../classes/Model";
-import type Scalar from "../classes/Scalar";
+import type { Model } from "../classes/Model";
+import type { Scalar } from "../classes/Scalar";
 
 export default (model: Model, models?: Model[], scalars?: Scalar[]) => {
   const findMany = Boolean(model.blueprints?.findMany);

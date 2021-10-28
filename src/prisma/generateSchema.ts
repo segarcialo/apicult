@@ -1,25 +1,16 @@
 // dependencies
-import {
-  readFileSync,
-  writeFileSync,
-  appendFileSync,
-  mkdirSync,
-  existsSync,
-} from "fs";
+import { writeFileSync } from "fs";
 import { resolve } from "path";
 import { map, flatten, find, compact, snakeCase, chain, reduce } from "lodash";
 
 // types
-import type Model from "../classes/Model";
-import type Scalar from "../classes/Scalar";
+import type { Persimon } from "../classes/Persimon";
+import type { Scalar } from "../classes/Scalar";
 
 // utils
 import getEnumName from "../utils/getEnumName";
 
-// config
-const STATIC_SCHEMA_PATH = "./headers.prisma";
-const PERSIMON_DIR_PATH = "../../.persimon";
-const OUTPUT_SCHEMA_FILENAME = "schema.prisma";
+import staticSchemaContent from "./headers";
 
 interface PrismaAttributeConfig {
   name: string;
@@ -44,32 +35,12 @@ export const toPrismaType = (type: string, scalars: Scalar[]) =>
     ),
   }[type.toLowerCase()] || "String");
 
-export const writePrismaSchema = (content: string, override = false) => {
-  const persimonDirPath = resolve(__dirname, PERSIMON_DIR_PATH);
-  const outputSchemaPath = resolve(persimonDirPath, OUTPUT_SCHEMA_FILENAME);
-
-  if (!existsSync(persimonDirPath)) {
-    mkdirSync(persimonDirPath);
-  }
-
-  if (override) {
-    writeFileSync(outputSchemaPath, content);
-    return;
-  }
-
-  appendFileSync(outputSchemaPath, content);
-};
-
-export default (models: Model[], scalars: Scalar[]) => {
-  // Se crean los headers estáticos de Prisma
-  const staticSchemaPath = resolve(__dirname, STATIC_SCHEMA_PATH);
-  const staticSchemaContent = readFileSync(staticSchemaPath, "utf8").toString();
-
+export default (persimon: Persimon) => {
   // Se guardan los atributos de relaciones inversas de colecciones para usarlos tras definir typeDefs
   const inverseRelationDefs: Record<string, PrismaAttributeConfig[]> = {};
 
   // Se recorren los modelos
-  const typeDefs = map(models, (model) =>
+  const typeDefs = map(persimon.models, (model) =>
     chain(model.attributes)
       .reduce(
         (
@@ -78,7 +49,7 @@ export default (models: Model[], scalars: Scalar[]) => {
         ): Record<string, PrismaAttributeConfig[]> => {
           if (attribute.type === "model") {
             const foreignModel = find(
-              models,
+              persimon.models,
               (m) => m.name === attribute.model
             );
             const foreignModelAttribute =
@@ -113,7 +84,10 @@ export default (models: Model[], scalars: Scalar[]) => {
                 },
                 {
                   name: foreignFieldName,
-                  type: toPrismaType(foreignModelAttribute.type, scalars),
+                  type: toPrismaType(
+                    foreignModelAttribute.type,
+                    persimon.scalars
+                  ),
                   decorators: [],
                 },
               ],
@@ -154,7 +128,7 @@ export default (models: Model[], scalars: Scalar[]) => {
               ...(memo[model.name] || []),
               {
                 name: attribute.name,
-                type: `${toPrismaType(attribute.type, scalars)}${
+                type: `${toPrismaType(attribute.type, persimon.scalars)}${
                   attribute.isArray ? "[]" : ""
                 }${attribute.required || attribute.isArray ? "" : "?"}`,
                 decorators: compact([
@@ -194,7 +168,7 @@ export default (models: Model[], scalars: Scalar[]) => {
             "}",
           ]).join("\n");
 
-          return [...memo, ...enumDefs, modelDef].join("\n");
+          return [memo, ...enumDefs, modelDef].join("\n");
         },
         ""
       )
@@ -202,7 +176,11 @@ export default (models: Model[], scalars: Scalar[]) => {
   );
 
   const prismaSchemaContent = flatten([staticSchemaContent, ...typeDefs]);
-  writePrismaSchema(prismaSchemaContent.join("\n"), true);
+
+  writeFileSync(
+    resolve(".persimon", "schema.prisma"),
+    prismaSchemaContent.join("\n")
+  );
 
   //
 };

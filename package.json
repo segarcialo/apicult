@@ -1,39 +1,53 @@
 {
+  "name": "persimon",
+  "version": "0.0.0",
   "dependencies": {
     "@prisma/client": "^3.3.0",
     "apollo-server-core": "^3.4.0",
     "apollo-server-express": "^3.4.0",
     "dotenv": "^10.0.0",
     "express": "^4.17.1",
+    "fs-extra": "^10.0.0",
     "graphql": "^15.6.1",
     "lodash": "^4.17.21",
     "moment": "^2.29.1",
     "nexus": "^1.1.0",
     "pluralize": "^8.0.0",
-    "prisma": "^3.3.0"
+    "prisma": "^3.3.0",
+    "rc": "^1.2.8"
   },
   "devDependencies": {
     "@types/express": "^4.17.13",
+    "@types/fs-extra": "^9.0.13",
     "@types/lodash": "^4.14.175",
     "@types/node": "^16.11.1",
     "@types/pluralize": "^0.0.29",
     "prettier": "^2.4.1",
-    "ts-node": "^10.3.0",
     "typescript": "^4.4.4"
   },
   "prisma": {
     "schema": ".persimon/schema.prisma"
   },
+  "bin": "dist/bin/cli.js",
+  "files": [
+    "/dist"
+  ],
+  "main": "dist/main.js",
+  "types": "dist/main.d.ts",
   "scripts": {
     "predev": "ts-node src/prisma.ts && prisma format && prisma generate",
-    "dev": "ts-node src/main.ts",
-    "dev:start": "ts-node src/main.ts",
-    "prebuild": "ts-node src/prisma.ts && prisma format && prisma generate",
-    "build": "tsc --removeComments --outDir dist --pretty",
-    "start": "node dist/main.js",
+    "dev": "ts-node src/start.ts",
+    "dev:start": "ts-node src/start.ts",
+    "build": "tsc --project tsconfig.json",
+    "prestart": "node dist/prisma.js && prisma format && prisma generate",
+    "start": "node dist/start.js",
     "prisma:init": "prisma init",
     "prisma:migrate": "prisma migrate dev",
     "prisma:pull": "prisma db pull",
     "prisma:studio": "prisma studio"
+  },
+  "peerDependencies": {
+    "ts-node": "^10.4.0",
+    "typescript": "^4.4.4"
   }
 }
