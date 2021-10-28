@@ -19,7 +19,7 @@ export interface IModelAttribute {
   unique?: boolean;
   autoIncrement?: boolean;
   autoCreatedAt?: boolean;
-  options: ModelAttributeOption[];
+  options?: ModelAttributeOption[];
 }
 
 export class ModelAttribute {

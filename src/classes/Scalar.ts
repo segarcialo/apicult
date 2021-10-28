@@ -1,5 +1,10 @@
 import { scalarType } from "nexus";
 import type { NexusScalarTypeDef } from "nexus/dist/definitions/scalarType";
+import { resolve, basename } from "path";
+import { chain, first } from "lodash";
+
+// utils
+import getFilesOfType from "../utils/getFilesOfType";
 
 interface IScalarFn {
   (value: any): any;
@@ -44,5 +49,33 @@ export class Scalar {
       parseValue: this.parseValue,
       parseLiteral: this.parseLiteral,
     });
+  }
+
+  static getScalars(dir: string) {
+    const files = getFilesOfType(
+      [resolve(__dirname, "../static"), dir],
+      "scalar"
+    );
+
+    return chain(files)
+      .map((path) => {
+        const filename = basename(path);
+
+        try {
+          const content: IScalar = require(path).default;
+
+          return new Scalar({
+            ...content,
+            name: content.name || first(filename.split(".")),
+          });
+        } catch (e) {
+          // TODO Error
+          console.error(`ERROR EN ${filename}`);
+          console.error(e);
+          return;
+        }
+      })
+      .compact()
+      .value();
   }
 }

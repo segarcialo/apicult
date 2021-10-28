@@ -1,6 +1,5 @@
 // dependencies
 import { resolve } from "path";
-import { existsSync } from "fs";
 import { config as loadEnv } from "dotenv";
 import express from "express";
 import { createServer } from "http";
@@ -9,12 +8,10 @@ import { makeSchema } from "nexus";
 import { map } from "lodash";
 
 // classes
-import type { Model } from "./Model";
-import type { Scalar } from "./Scalar";
+import { Model } from "./Model";
+import { Scalar } from "./Scalar";
 
 // getters
-import getModels from "../data/models";
-import getScalars from "../data/scalars";
 import staticTypes from "../graphQL/staticTypes";
 import { modelsToGraphQL } from "../graphQL/transformTypes";
 import generatePrismaSchema from "../prisma/generateSchema";
@@ -45,8 +42,8 @@ export class Persimon {
   configFile = getAbsolutePath(".persimonrc");
 
   // models
-  models: Model[] = getModels(getAbsolutePath(this.src, "models"));
-  scalars: Scalar[] = getScalars(getAbsolutePath(this.src, "scalars"));
+  models: Model[] = Model.getModels(this.src);
+  scalars: Scalar[] = Scalar.getScalars(this.src);
 
   // server
   httpServer: Server;

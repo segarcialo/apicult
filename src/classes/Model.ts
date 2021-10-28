@@ -1,12 +1,15 @@
 // dependencies
 import { singular, plural } from "pluralize";
-import { camelCase, has, reduce } from "lodash";
+import { camelCase, has, reduce, first, chain } from "lodash";
+import { basename } from "path";
+
+// utils
+import getFilesOfType from "../utils/getFilesOfType";
 
 // models
 import { ModelAttribute, IModelAttribute } from "./ModelAttribute";
-
 export interface IModel {
-  name: string;
+  name?: string;
   singularName?: string;
   pluralName?: string;
   description?: string;
@@ -67,5 +70,30 @@ export class Model {
     );
 
     this.blueprints = params.blueprints;
+  }
+
+  static getModels(dir: string) {
+    const files = getFilesOfType([dir], "model");
+
+    return chain(files)
+      .map((path) => {
+        const filename = basename(path);
+
+        try {
+          const content: IModel = require(path).default;
+
+          return new Model({
+            ...content,
+            name: content.name || first(filename.split(".")),
+          });
+        } catch (e) {
+          // TODO Error
+          console.error(`ERROR EN ${filename}`);
+          console.error(e);
+          return;
+        }
+      })
+      .compact()
+      .value();
   }
 }

@@ -5,9 +5,11 @@
  */
 
 // classes/Persimon
-export { Persimon } from "./classes/Persimon";
+export type { Persimon } from "./classes/Persimon";
 export type { PersimonOptions } from "./classes/Persimon";
 
 // classes/Model
-export type { IModel, IModelBlueprints } from "./classes/Model";
-export { Model } from "./classes/Model";
+export type {
+  IModel as PersimonModel,
+  IModelBlueprints as PersimonBlueprints,
+} from "./classes/Model";
