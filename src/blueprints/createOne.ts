@@ -3,7 +3,6 @@ import { singular } from "pluralize";
 import { arg, mutationField, inputObjectType } from "nexus";
 import pascalCase from "../utils/pascalCase";
 
-import type { NexusExtendTypeDef } from "nexus/dist/definitions/extendType";
 import type { Model } from "../classes/Model";
 import type { Scalar } from "../classes/Scalar";
 
@@ -59,7 +58,7 @@ export default (model: Model, models: Model[], scalars: Scalar[]) => {
     },
   });
 
-  const mutationType: NexusExtendTypeDef<"Mutation"> = mutationField((t) => {
+  const mutationType = mutationField((t) => {
     t.nonNull.field(queryName, {
       description: `Creates a single ${model.name} record`,
       type: model.name,
