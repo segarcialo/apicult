@@ -74,7 +74,7 @@ export class ModelAttribute {
       params.required ||
       (!this.allowNull && !this.autoCreatedAt && !this.autoIncrement);
 
-    this.asCreateOneArg = !this.autoIncrement;
+    this.asCreateOneArg = !this.autoIncrement && !this.autoCreatedAt;
 
     this.defaultsTo = params.defaultsTo;
 

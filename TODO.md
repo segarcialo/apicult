@@ -4,6 +4,7 @@
 - [x] enums
 - [x] Express middleware
 - [ ] findMany filtros
+- [ ] blueprints customizados
 - [ ] updateOne
 - [ ] permisos
 - [ ] errores custom
@@ -15,3 +16,4 @@
 - [ ] routes
 - [ ] rest
 - [ ] cron
+- [ ] Mock de servidor utilizando Faker

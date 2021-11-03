@@ -1,13 +1,16 @@
-import { isString, camelCase, reduce, find } from "lodash";
+import { isString, camelCase, reduce, find, each } from "lodash";
 import { singular } from "pluralize";
-import { arg, nonNull, nullable, mutationField } from "nexus";
+import { arg, mutationField, inputObjectType } from "nexus";
+import pascalCase from "../utils/pascalCase";
 
-import type { Prisma } from "@prisma/client";
+import type { NexusExtendTypeDef } from "nexus/dist/definitions/extendType";
 import type { Model } from "../classes/Model";
 import type { Scalar } from "../classes/Scalar";
 
 import { toGraphQLType } from "../graphQL/transformTypes";
 import prismaErrorHandler from "../prisma/errorHandler";
+
+import getEnumName from "../utils/getEnumName";
 
 export default (model: Model, models: Model[], scalars: Scalar[]) => {
   const createOne = Boolean(model.blueprints?.createOne);
@@ -20,45 +23,55 @@ export default (model: Model, models: Model[], scalars: Scalar[]) => {
     ? createOne
     : camelCase(`create_${singular(model.name)}`);
 
-  return mutationField((t) => {
+  const inputTypeName = pascalCase(`create_${singular(model.name)}_input`);
+
+  const inputType = inputObjectType({
+    name: inputTypeName,
+    description: `New ${model.name} record to create`,
+    definition(t) {
+      each(model.attributes, (attribute) => {
+        if (!attribute.asCreateOneArg) {
+          return;
+        }
+
+        let type;
+
+        if (attribute.type === "model") {
+          const foreignModel = find(models, (m) => m.name === attribute.model);
+          const foreignModelPkType =
+            foreignModel.attributes[foreignModel.primaryKey].type;
+          type = toGraphQLType(foreignModelPkType, scalars);
+        } else if (attribute.options) {
+          type = getEnumName(model, attribute);
+        } else {
+          type = toGraphQLType(attribute.type, scalars);
+        }
+        const tAttribute =
+          attribute.required || (attribute.options && !attribute.defaultsTo)
+            ? t.nonNull
+            : t.nullable;
+
+        tAttribute.field(attribute.name, {
+          type,
+          description: attribute.description,
+        });
+      });
+    },
+  });
+
+  const mutationType: NexusExtendTypeDef<"Mutation"> = mutationField((t) => {
     t.nonNull.field(queryName, {
-      description: `Create a single ${model.name} record`,
+      description: `Creates a single ${model.name} record`,
       type: model.name,
-      args: reduce(
-        model.attributes,
-        (memo, attribute) => {
-          if (!attribute.asCreateOneArg) {
-            return memo;
-          }
-
-          let type;
-
-          if (attribute.type === "model") {
-            const foreignModel = find(
-              models,
-              (m) => m.name === attribute.model
-            );
-            const foreignModelPkType =
-              foreignModel.attributes[foreignModel.primaryKey].type;
-            type = toGraphQLType(foreignModelPkType, scalars);
-          } else {
-            type = toGraphQLType(attribute.type, scalars);
-          }
-          const method = attribute.required ? nonNull : nullable;
-
-          return {
-            ...memo,
-            [attribute.name]: arg({
-              type: method(type),
-              description: attribute.description,
-            }),
-          };
-        },
-        {}
-      ),
+      args: {
+        data: arg({
+          type: inputTypeName,
+          description: `New ${model.name} record to create`,
+        }),
+      },
       resolve(_, args, { db }) {
         const data = reduce(
-          args,
+          args?.data,
           (memo, value, key) => {
             const attribute = model.attributes[key];
 
@@ -92,4 +105,6 @@ export default (model: Model, models: Model[], scalars: Scalar[]) => {
       },
     });
   });
+
+  return [inputType, mutationType];
 };

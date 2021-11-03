@@ -27,6 +27,10 @@ export interface PersimonOptions {
   src?: string;
 }
 
+export interface PersimonContext {
+  db: PrismaClient;
+}
+
 const getAbsolutePath = (...relativePaths: string[]) =>
   resolve(...relativePaths);
 

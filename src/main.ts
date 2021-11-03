@@ -6,7 +6,7 @@
 
 // classes/Persimon
 export type { Persimon } from "./classes/Persimon";
-export type { PersimonOptions } from "./classes/Persimon";
+export type { PersimonOptions, PersimonContext } from "./classes/Persimon";
 
 // classes/Model
 export type {
