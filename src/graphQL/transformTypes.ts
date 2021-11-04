@@ -64,24 +64,16 @@ export const modelsToGraphQL = (models: Model[], scalars: Scalar[]) =>
                 : t.nonNull;
 
             if (attribute.type === "model") {
-              const foreignModel = find(
-                models,
-                (m) => m.name === attribute.model
-              );
-
-              if (!foreignModel) {
-                // TODO: ERROR!! Modelo no existe
-                return;
-              }
-
               tAttribute.field(attribute.name, {
                 ...attributeOptions,
                 type: attribute.model,
                 resolve(parent, _, context) {
-                  return context.db[foreignModel.singularName].findUnique({
+                  return context.db[
+                    attribute.foreignModel.singularName
+                  ].findUnique({
                     where: {
-                      [foreignModel.primaryKey]:
-                        parent[`${attribute.name}_${foreignModel.primaryKey}`],
+                      [attribute.foreignModelPrimaryKey.name]:
+                        parent[attribute.foreignFieldName],
                     },
                   });
                 },

@@ -1,6 +1,6 @@
 // dependencies
-import { camelCase, endsWith, isEmpty, map } from "lodash";
-
+import { camelCase, each, endsWith, isEmpty, map, find } from "lodash";
+import type { Model } from "./Model";
 export interface ModelAttributeOption {
   value: string;
   label?: string;
@@ -36,6 +36,9 @@ export class ModelAttribute {
   autoIncrement?: boolean;
   autoCreatedAt: boolean;
   options: ModelAttributeOption[];
+  foreignModel: Model;
+  foreignModelPrimaryKey: ModelAttribute;
+  foreignFieldName: string;
 
   asCreateOneArg: boolean;
 
@@ -87,5 +90,30 @@ export class ModelAttribute {
             value: option.value,
             description: option.description || option.value,
           }));
+  }
+
+  /**
+   * @async
+   * @name createRelations
+   *
+   * Creates relations between ModelAttributes to populate foreignModels
+   */
+  static createRelations(models: Model[]): void {
+    each(models, (Model) => {
+      each(Model.attributes, (attribute) => {
+        if (attribute.type !== "model") {
+          return;
+        }
+
+        const foreignModel = find(models, (m) => m.name === attribute.model);
+
+        attribute.foreignModel = foreignModel;
+        attribute.foreignModelPrimaryKey =
+          foreignModel.attributes[foreignModel.primaryKey];
+        attribute.foreignFieldName = `${attribute.name}_${attribute.foreignModelPrimaryKey.name}`;
+      });
+    });
+
+    return;
   }
 }

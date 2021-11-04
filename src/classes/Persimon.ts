@@ -18,6 +18,7 @@ import generatePrismaSchema from "../prisma/generateSchema";
 // types
 import type { Server } from "http";
 import { ApolloServer, ExpressContext } from "apollo-server-express";
+import { ModelAttribute } from "./ModelAttribute";
 
 // requires
 const { ApolloServerPluginDrainHttpServer } = require("apollo-server-core");
@@ -65,9 +66,12 @@ export class Persimon {
     if (params?.port) {
       this.port = params.port;
     }
+
+    ModelAttribute.createRelations(this.models);
   }
 
   /**
+   * @async
    * @name start
    *
    * Starts both Express and Apollo Server
@@ -113,6 +117,7 @@ export class Persimon {
   }
 
   /**
+   * @async
    * @name generatePrismaSchema
    *
    * Generates the Prisma Schema into `.persimon/schema.prisma`

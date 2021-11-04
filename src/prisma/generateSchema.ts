@@ -48,21 +48,13 @@ export default (persimon: Persimon) => {
           attribute
         ): Record<string, PrismaAttributeConfig[]> => {
           if (attribute.type === "model") {
-            const foreignModel = find(
-              persimon.models,
-              (m) => m.name === attribute.model
-            );
-            const foreignModelAttribute =
-              foreignModel.attributes[foreignModel.primaryKey];
-            const foreignFieldName = `${attribute.name}_${foreignModelAttribute.name}`;
-
             // Las relaciones son N-to-M
             // const relationName = snakeCase(
             //   `${foreignModel.pluralName}_as_${model.name}_${attribute.name}`
             // );
 
-            inverseRelationDefs[foreignModel.name] = [
-              ...(inverseRelationDefs[foreignModel.name] || []),
+            inverseRelationDefs[attribute.foreignModel.name] = [
+              ...(inverseRelationDefs[attribute.foreignModel.name] || []),
               {
                 name: model.pluralName,
                 type: `${model.name}[]`,
@@ -77,15 +69,17 @@ export default (persimon: Persimon) => {
                 ...(memo[model.name] || []),
                 {
                   name: attribute.name,
-                  type: `${foreignModel.name}${attribute.required ? "" : "?"}`,
+                  type: `${attribute.foreignModel.name}${
+                    attribute.required ? "" : "?"
+                  }`,
                   decorators: [
-                    `@relation(fields: [${foreignFieldName}], references: [${foreignModelAttribute.name}])`,
+                    `@relation(fields: [${attribute.foreignFieldName}], references: [${attribute.foreignModelPrimaryKey.name}])`,
                   ],
                 },
                 {
-                  name: foreignFieldName,
+                  name: attribute.foreignFieldName,
                   type: toPrismaType(
-                    foreignModelAttribute.type,
+                    attribute.foreignModelPrimaryKey.type,
                     persimon.scalars
                   ),
                   decorators: [],

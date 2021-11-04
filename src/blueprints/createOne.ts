@@ -36,10 +36,7 @@ export default (model: Model, models: Model[], scalars: Scalar[]) => {
         let type;
 
         if (attribute.type === "model") {
-          const foreignModel = find(models, (m) => m.name === attribute.model);
-          const foreignModelPkType =
-            foreignModel.attributes[foreignModel.primaryKey].type;
-          type = toGraphQLType(foreignModelPkType, scalars);
+          type = toGraphQLType(attribute.foreignModelPrimaryKey.type, scalars);
         } else if (attribute.options) {
           type = getEnumName(model, attribute);
         } else {
@@ -79,14 +76,9 @@ export default (model: Model, models: Model[], scalars: Scalar[]) => {
             }
 
             if (attribute.type === "model") {
-              const foreignModel = find(
-                models,
-                (m) => m.name === attribute.model
-              );
-
               return {
                 ...memo,
-                [`${key}_${foreignModel.primaryKey}`]: value,
+                [attribute.foreignFieldName]: value,
               };
             }
 

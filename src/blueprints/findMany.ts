@@ -9,7 +9,7 @@ import {
   map,
 } from "lodash";
 import { plural } from "pluralize";
-import { arg, queryField, enumType, list } from "nexus";
+import { arg, queryField, enumType, list, inputObjectType } from "nexus";
 import pascalCase from "../utils/pascalCase";
 
 import type { Model } from "../classes/Model";
@@ -62,27 +62,35 @@ export default (model: Model, models?: Model[], scalars?: Scalar[]) => {
       },
       ...reduce(
         model.attributes,
-        (memo, attribute) => {
-          let foreignAttribute;
-
-          if (attribute.type === "model") {
-            const foreignModel = find(
-              models,
-              (m) => m.name === attribute.model
-            );
-
-            foreignAttribute = foreignModel.primaryKey;
-          }
-          return [
-            ...memo,
-            getEnumSortItem(attribute.name, "asc", foreignAttribute),
-            getEnumSortItem(attribute.name, "desc", foreignAttribute),
-          ];
-        },
+        (memo, attribute) => [
+          ...memo,
+          getEnumSortItem(
+            attribute.name,
+            "asc",
+            attribute.foreignModelPrimaryKey?.name
+          ),
+          getEnumSortItem(
+            attribute.name,
+            "desc",
+            attribute.foreignModelPrimaryKey?.name
+          ),
+        ],
         []
       ),
     ],
   });
+
+  // const filterInputType = inputObjectType({
+  //   name: pascalCase(`${model.name}_filter_input`),
+  //   description: `Possible filters for filtering ${model.name} results`,
+  //   definition(t) {
+  //     // TODO
+  //     // Mapear cada atributo para devolver filtros para String, Number o Boolean
+  //     // Para foreignModels, mirar el primaryKey
+  //     // Después, añadir un arg al queryType con el filtro
+  //     // Finalmente, utilizar los filtros de Prisma
+  //   },
+  // });
 
   const queryType = queryField((t) => {
     t.nonNull.list.field(queryName, {
@@ -117,11 +125,7 @@ export default (model: Model, models?: Model[], scalars?: Scalar[]) => {
                 const attribute = model.attributes[sortKey];
 
                 if (attribute.type === "model") {
-                  const foreignModel = find(
-                    models,
-                    (m) => m.name === attribute.model
-                  );
-                  sortKey = `${sortKey}_${foreignModel.primaryKey}`;
+                  sortKey = attribute.foreignFieldName;
                 }
               }
 
@@ -138,5 +142,9 @@ export default (model: Model, models?: Model[], scalars?: Scalar[]) => {
     });
   });
 
-  return [enumSortType, queryType];
+  return [
+    enumSortType,
+    // filterInputType,
+    queryType,
+  ];
 };
