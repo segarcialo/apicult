@@ -17,3 +17,4 @@
 - [ ] rest
 - [ ] cron
 - [ ] Mock de servidor utilizando Faker
+- [ ] Atributos privados (contraseñas)

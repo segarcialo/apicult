@@ -9,7 +9,17 @@ export interface ModelAttributeOption {
 
 export interface IModelAttribute {
   name?: string;
-  type?: string;
+  type:
+    | "string"
+    | "string[]"
+    | "integer"
+    | "integer[]"
+    | "boolean"
+    | "boolean[]"
+    | "datetime"
+    | "datetime[]"
+    | "model"
+    | "password";
   model?: string;
   description?: string;
   allowNull?: boolean;

@@ -31,7 +31,7 @@
   "prisma": {
     "schema": ".persimon/schema.prisma"
   },
-  "bin": "dist/bin/cli.js",
+  "bin": "dist/cli/index.js",
   "files": [
     "/dist"
   ],

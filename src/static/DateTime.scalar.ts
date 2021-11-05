@@ -20,7 +20,7 @@ interface AbstractSyntaxTree {
 }
 
 export default {
-  description: "Date and Time as a Moment.js instance",
+  description: "Moment.js instance",
 
   fallbackGraphQL: "String",
 

@@ -7,11 +7,11 @@ import type { Model } from "../classes/Model";
 import type { Scalar } from "../classes/Scalar";
 
 import { toGraphQLType } from "../graphQL/transformTypes";
-import prismaErrorHandler from "../prisma/errorHandler";
+import prismaErrorHandler from "../prisma/handlePrismaError";
 
 import getEnumName from "../utils/getEnumName";
 
-export default (model: Model, models: Model[], scalars: Scalar[]) => {
+export default (model: Model, scalars: Scalar[]) => {
   const createOne = Boolean(model.blueprints?.createOne);
 
   if (!createOne) {

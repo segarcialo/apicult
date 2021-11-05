@@ -7,7 +7,7 @@ import type { Scalar } from "../classes/Scalar";
 
 import { toGraphQLType } from "../graphQL/transformTypes";
 
-export default (model: Model, models: Model[], scalars: Scalar[]) => {
+export default (model: Model, scalars: Scalar[]) => {
   const findOne = Boolean(model.blueprints?.findOne);
 
   if (!findOne) {

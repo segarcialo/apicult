@@ -44,6 +44,7 @@ export class Scalar {
 
     this.scalarType = scalarType({
       name: this.name,
+      description: this.description || `${this.name} scalar type`,
       asNexusMethod: this.fallbackGraphQL,
       serialize: this.serialize,
       parseValue: this.parseValue,

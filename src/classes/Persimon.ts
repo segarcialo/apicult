@@ -13,7 +13,7 @@ import { Scalar } from "./Scalar";
 // getters
 import staticTypes from "../graphQL/staticTypes";
 import { modelsToGraphQL } from "../graphQL/transformTypes";
-import generatePrismaSchema from "../prisma/generateSchema";
+import generatePrismaSchema from "../prisma/generatePrismaSchema";
 
 // types
 import type { Server } from "http";

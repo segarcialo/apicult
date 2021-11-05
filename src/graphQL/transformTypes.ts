@@ -1,6 +1,6 @@
 // dependencies
 import { objectType, enumType } from "nexus";
-import { chain, find, each, reduce, map } from "lodash";
+import { chain, each, reduce, map } from "lodash";
 import getEnumName from "../utils/getEnumName";
 
 // blueprints
@@ -94,9 +94,9 @@ export const modelsToGraphQL = (models: Model[], scalars: Scalar[]) =>
         },
       });
       // Después se calculan los blueprints
-      const findManyDefs = getFindManyDef(model, models, scalars);
-      const findOneDefs = getFindOneDef(model, models, scalars);
-      const createOneDefs = getCreateOneDef(model, models, scalars);
+      const findManyDefs = getFindManyDef(model, scalars);
+      const findOneDefs = getFindOneDef(model, scalars);
+      const createOneDefs = getCreateOneDef(model, scalars);
 
       return [typeDef, enumDefs, findManyDefs, findOneDefs, createOneDefs];
     })

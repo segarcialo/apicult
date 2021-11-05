@@ -10,7 +10,7 @@ import type { Scalar } from "../classes/Scalar";
 // utils
 import getEnumName from "../utils/getEnumName";
 
-import staticSchemaContent from "./headers";
+import staticSchemaContent from "./prismaSchemaHeaders";
 
 interface PrismaAttributeConfig {
   name: string;

@@ -1,21 +1,14 @@
-import {
-  isString,
-  camelCase,
-  reduce,
-  includes,
-  last,
-  initial,
-  find,
-  map,
-} from "lodash";
+import { isString, camelCase } from "lodash";
 import { plural } from "pluralize";
-import { arg, queryField, enumType, list, inputObjectType } from "nexus";
-import pascalCase from "../utils/pascalCase";
+import { arg, queryField, list } from "nexus";
+
+import { getFilterInputType, toPrismaWhere } from "../graphQL/filterInputType";
+import { getSortEnumType, toPrismaOrderBy } from "../graphQL/sortEnumType";
 
 import type { Model } from "../classes/Model";
 import type { Scalar } from "../classes/Scalar";
 
-export default (model: Model, models?: Model[], scalars?: Scalar[]) => {
+export default (model: Model, scalars?: Scalar[]) => {
   const findMany = Boolean(model.blueprints?.findMany);
 
   if (!findMany) {
@@ -26,71 +19,8 @@ export default (model: Model, models?: Model[], scalars?: Scalar[]) => {
     ? findMany
     : camelCase(plural(model.name));
 
-  const enumSortTypeName = pascalCase(`${model.name}_sort_enum`);
-
-  const getEnumSortItem = (
-    attribute: string,
-    direction: string,
-    foreignAttribute?: string
-  ) => {
-    const extendedDirection = {
-      asc: "ascending",
-      desc: "descending",
-    }[direction];
-
-    const displayedAttribute = foreignAttribute
-      ? `${attribute}.${foreignAttribute}`
-      : attribute;
-
-    return {
-      name: `${attribute}_${direction}`,
-      description: `Sort ${model.name} results by ${displayedAttribute} in ${extendedDirection} order`,
-    };
-  };
-
-  const enumSortType = enumType({
-    name: enumSortTypeName,
-    description: `Possible values for sorting ${model.name} results`,
-    members: [
-      {
-        name: "asc",
-        description: getEnumSortItem(model.primaryKey, "asc").description,
-      },
-      {
-        name: "desc",
-        description: getEnumSortItem(model.primaryKey, "desc").description,
-      },
-      ...reduce(
-        model.attributes,
-        (memo, attribute) => [
-          ...memo,
-          getEnumSortItem(
-            attribute.name,
-            "asc",
-            attribute.foreignModelPrimaryKey?.name
-          ),
-          getEnumSortItem(
-            attribute.name,
-            "desc",
-            attribute.foreignModelPrimaryKey?.name
-          ),
-        ],
-        []
-      ),
-    ],
-  });
-
-  // const filterInputType = inputObjectType({
-  //   name: pascalCase(`${model.name}_filter_input`),
-  //   description: `Possible filters for filtering ${model.name} results`,
-  //   definition(t) {
-  //     // TODO
-  //     // Mapear cada atributo para devolver filtros para String, Number o Boolean
-  //     // Para foreignModels, mirar el primaryKey
-  //     // Después, añadir un arg al queryType con el filtro
-  //     // Finalmente, utilizar los filtros de Prisma
-  //   },
-  // });
+  const enumSortType = getSortEnumType(model);
+  const filterInputType = getFilterInputType(model);
 
   const queryType = queryField((t) => {
     t.nonNull.list.field(queryName, {
@@ -106,45 +36,28 @@ export default (model: Model, models?: Model[], scalars?: Scalar[]) => {
           description: "Max # of results to retrieve",
         }),
         sort: arg({
-          type: list(enumSortTypeName),
+          type: list(enumSortType),
           description: `Result sorting criteria. Defaults to "${model.primaryKey}_asc"`,
+        }),
+        filters: arg({
+          type: filterInputType,
+          description: `Result filtering criteria`,
         }),
       },
       resolve(_, args, context) {
-        const orderBy = args.sort
-          ? map(args.sort, (sortItem) => {
-              let sortKey = model.primaryKey;
-              let sortDir = "asc";
+        console.log(args);
 
-              if (includes(["asc", "desc"], sortItem)) {
-                sortDir = sortItem;
-              } else if (sortItem) {
-                sortDir = last(sortItem.split("_"));
-                sortKey = initial(sortItem.split("_")).join("_");
-
-                const attribute = model.attributes[sortKey];
-
-                if (attribute.type === "model") {
-                  sortKey = attribute.foreignFieldName;
-                }
-              }
-
-              return { [sortKey]: sortDir.toLowerCase() };
-            })
-          : { [model.primaryKey]: "asc" };
+        console.log(toPrismaWhere(model, args.filters));
 
         return context.db[model.singularName].findMany({
           skip: args.skip || 0,
           take: args.take || 15,
-          orderBy,
+          orderBy: toPrismaOrderBy(model, args.sort),
+          where: toPrismaWhere(model, args.filters),
         });
       },
     });
   });
 
-  return [
-    enumSortType,
-    // filterInputType,
-    queryType,
-  ];
+  return [enumSortType, filterInputType, queryType];
 };
