@@ -6,9 +6,8 @@ import { getFilterInputType, toPrismaWhere } from "../graphQL/filterInputType";
 import { getSortEnumType, toPrismaOrderBy } from "../graphQL/sortEnumType";
 
 import type { Model } from "../classes/Model";
-import type { Scalar } from "../classes/Scalar";
 
-export default (model: Model, scalars?: Scalar[]) => {
+export default (model: Model) => {
   const findMany = Boolean(model.blueprints?.findMany);
 
   if (!findMany) {

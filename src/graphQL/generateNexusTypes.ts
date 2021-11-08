@@ -1,6 +1,6 @@
 // dependencies
 import { objectType, enumType } from "nexus";
-import { chain, each, reduce, map } from "lodash";
+import { chain, each, map } from "lodash";
 import getEnumName from "../utils/getEnumName";
 
 // blueprints
@@ -10,27 +10,13 @@ import getCreateOneDef from "../blueprints/createOne";
 
 // types
 import type { Model } from "../classes/Model";
-import type { Scalar } from "../classes/Scalar";
 
-export const toGraphQLType = (type: string, scalars: Scalar[]) =>
-  ({
-    string: "String",
-    integer: "Int",
-    float: "Float",
-    boolean: "Boolean",
-    ...reduce(
-      scalars,
-      (memo, scalar) => ({
-        ...memo,
-        [scalar.name.toLowerCase()]: scalar.name,
-      }),
-      {}
-    ),
-  }[type.toLowerCase()] || "String");
-
-export const modelsToGraphQL = (models: Model[], scalars: Scalar[]) =>
+export default (models: Model[]) =>
+  // Iterates over every model
   chain(models)
     .map((model) => {
+      // Check if attribute has `options` and needs to define an additional enum
+      // before defining the main model type
       let enumDefs = map(model.attributes, (attribute) =>
         attribute.options
           ? enumType({
@@ -47,22 +33,30 @@ export const modelsToGraphQL = (models: Model[], scalars: Scalar[]) =>
           : null
       );
 
-      // Primero se calcula el tipo del atributo
+      // Define model type
       const typeDef = objectType({
         name: model.name,
         description: model.description || model.name,
         definition(t) {
+          // Iterate over every attribute to call Nexus `t` function
           each(model.attributes, (attribute) => {
             const attributeOptions = {
               description: attribute.description,
               deprecation: attribute.deprecation,
             };
 
+            // Check if attribute is null or required
             let tAttribute =
               attribute.allowNull && !attribute.required && !attribute.isArray
                 ? t.nullable
                 : t.nonNull;
 
+            // Check if attribute is an array
+            if (attribute.isArray) {
+              tAttribute = tAttribute.list;
+            }
+
+            // Define attribute based on foreign model if type === 'model'
             if (attribute.type === "model") {
               tAttribute.field(attribute.name, {
                 ...attributeOptions,
@@ -82,22 +76,22 @@ export const modelsToGraphQL = (models: Model[], scalars: Scalar[]) =>
               return;
             }
 
-            if (attribute.isArray) {
-              tAttribute = tAttribute.list;
-            }
-
             tAttribute.field(attribute.name, {
               ...attributeOptions,
-              type: toGraphQLType(attribute.type, scalars),
+              type: attribute.scalar.nexusType,
             });
           });
         },
       });
-      // Después se calculan los blueprints
-      const findManyDefs = getFindManyDef(model, scalars);
-      const findOneDefs = getFindOneDef(model, scalars);
-      const createOneDefs = getCreateOneDef(model, scalars);
 
+      // Define every configured blueprint
+      // If a particular blueprint is disabled, it returns null
+      const findManyDefs = getFindManyDef(model);
+      const findOneDefs = getFindOneDef(model);
+      const createOneDefs = getCreateOneDef(model);
+
+      // Return an array of all definition types
+      // If any type is undefined, it's remove from the array with `compact` afterwards
       return [typeDef, enumDefs, findManyDefs, findOneDefs, createOneDefs];
     })
     .flatten()

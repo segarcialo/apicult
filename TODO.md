@@ -3,7 +3,7 @@
 - [x] scalars
 - [x] enums
 - [x] Express middleware
-- [ ] findMany filtros
+- [x] findMany filtros
 - [ ] blueprints customizados
 - [ ] updateOne
 - [ ] permisos
@@ -18,3 +18,4 @@
 - [ ] cron
 - [ ] Mock de servidor utilizando Faker
 - [ ] Atributos privados (contraseñas)
+- [ ] Blueprint para counts

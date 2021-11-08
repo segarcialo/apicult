@@ -1,6 +1,10 @@
 // dependencies
 import { camelCase, each, endsWith, isEmpty, map, find } from "lodash";
+import { NexusEnumTypeDef } from "nexus/dist/core";
+
+import type { Persimon } from "./Persimon";
 import type { Model } from "./Model";
+import type { Scalar } from "./Scalar";
 export interface ModelAttributeOption {
   value: string;
   label?: string;
@@ -18,6 +22,7 @@ export interface IModelAttribute {
     | "boolean[]"
     | "datetime"
     | "datetime[]"
+    | "json"
     | "model"
     | "password";
   model?: string;
@@ -33,10 +38,11 @@ export interface IModelAttribute {
 }
 
 export class ModelAttribute {
+  // basic info
   name: string;
+  description: string;
   type: string;
   model: string;
-  description: string;
   allowNull: boolean;
   defaultsTo: any;
   deprecation: string;
@@ -46,12 +52,23 @@ export class ModelAttribute {
   autoIncrement?: boolean;
   autoCreatedAt: boolean;
   options: ModelAttributeOption[];
+
+  // foreign relations
   foreignModel: Model;
   foreignModelPrimaryKey: ModelAttribute;
   foreignFieldName: string;
 
+  // blueprints
   asCreateOneArg: boolean;
 
+  // definitions and meta
+  scalar: Scalar;
+  enumDef: NexusEnumTypeDef<string>;
+
+  /**
+   * @name constructor
+   * @param params {ImodelAttribute}
+   */
   constructor(params: IModelAttribute) {
     this.name = camelCase(params.name);
     this.description = params.description || this.name;
@@ -103,27 +120,36 @@ export class ModelAttribute {
   }
 
   /**
-   * @async
-   * @name createRelations
+   * @name defineAttributeRelations
    *
-   * Creates relations between ModelAttributes to populate foreignModels
+   * - Create relations between ModelAttributes to populate foreignModels
+   * - Set `scalar` based on `persimon.scalars`
    */
-  static createRelations(models: Model[]): void {
-    each(models, (Model) => {
+  static defineAttributeRelations(persimon: Persimon): void {
+    each(persimon.models, (Model) => {
       each(Model.attributes, (attribute) => {
         if (attribute.type !== "model") {
+          // Set `scalar` based on `persimon.scalars`
+          attribute.scalar = persimon.scalars[attribute.type];
+
           return;
         }
 
-        const foreignModel = find(models, (m) => m.name === attribute.model);
+        // Create relations between ModelAttributes to populate foreignModels
+        const foreignModel = find(
+          persimon.models,
+          (m) => m.name === attribute.model
+        );
 
         attribute.foreignModel = foreignModel;
         attribute.foreignModelPrimaryKey =
           foreignModel.attributes[foreignModel.primaryKey];
         attribute.foreignFieldName = `${attribute.name}_${attribute.foreignModelPrimaryKey.name}`;
+
+        // Set `scalar` based on `persimon.scalars`
+        attribute.scalar =
+          persimon.scalars[attribute.foreignModelPrimaryKey.type];
       });
     });
-
-    return;
   }
 }

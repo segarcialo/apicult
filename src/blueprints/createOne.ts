@@ -4,14 +4,12 @@ import { arg, mutationField, inputObjectType } from "nexus";
 import pascalCase from "../utils/pascalCase";
 
 import type { Model } from "../classes/Model";
-import type { Scalar } from "../classes/Scalar";
 
-import { toGraphQLType } from "../graphQL/transformTypes";
 import prismaErrorHandler from "../prisma/handlePrismaError";
 
 import getEnumName from "../utils/getEnumName";
 
-export default (model: Model, scalars: Scalar[]) => {
+export default (model: Model) => {
   const createOne = Boolean(model.blueprints?.createOne);
 
   if (!createOne) {
@@ -36,11 +34,11 @@ export default (model: Model, scalars: Scalar[]) => {
         let type;
 
         if (attribute.type === "model") {
-          type = toGraphQLType(attribute.foreignModelPrimaryKey.type, scalars);
+          type = attribute.foreignModelPrimaryKey.scalar.nexusType;
         } else if (attribute.options) {
           type = getEnumName(model, attribute);
         } else {
-          type = toGraphQLType(attribute.type, scalars);
+          type = attribute.scalar.nexusType;
         }
         const tAttribute =
           attribute.required || (attribute.options && !attribute.defaultsTo)

@@ -3,11 +3,8 @@ import { singular } from "pluralize";
 import { arg, nonNull, queryField } from "nexus";
 
 import type { Model } from "../classes/Model";
-import type { Scalar } from "../classes/Scalar";
 
-import { toGraphQLType } from "../graphQL/transformTypes";
-
-export default (model: Model, scalars: Scalar[]) => {
+export default (model: Model) => {
   const findOne = Boolean(model.blueprints?.findOne);
 
   if (!findOne) {
@@ -26,7 +23,7 @@ export default (model: Model, scalars: Scalar[]) => {
       type: model.name,
       args: {
         [primaryKeyAttribute.name]: arg({
-          type: nonNull(toGraphQLType(primaryKeyAttribute.type, scalars)),
+          type: nonNull(primaryKeyAttribute.scalar.nexusType),
           description: `${model.name} identifier (${primaryKeyAttribute.name})`,
         }),
       },

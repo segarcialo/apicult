@@ -1,9 +1,7 @@
 import { inputObjectType } from "nexus";
-import { each, isEmpty, reduce, startsWith, merge, has } from "lodash";
+import { each, isEmpty, reduce, startsWith, merge } from "lodash";
 import pascalCase from "../utils/pascalCase";
-import { isMoment } from "moment";
 
-import type { Moment } from "moment";
 import type { Model } from "../classes/Model";
 
 // Definitions set in ./staticTypes.ts
@@ -61,44 +59,6 @@ export const getFilterInputType = (model: Model) =>
     },
   });
 
-const prismaCriteriaMapping: Record<string, Record<string, string>> = {
-  string: {
-    equals: "equals",
-    notEquals: "equals",
-    in: "in",
-    notIn: "in",
-    contains: "contains",
-    notContains: "contains",
-    startsWith: "startsWith",
-    notStartsWith: "startsWith",
-    endsWith: "endsWith",
-    notEndsWith: "endsWith",
-  },
-  integer: {
-    equals: "equals",
-    notEquals: "equals",
-    biggerThan: "bt",
-    biggerThanOrEqual: "bte",
-    lowerThan: "lt",
-    lowerThanOrEqual: "lte",
-  },
-  datetime: {
-    equals: "equals",
-    notEquals: "equals",
-    before: "lt",
-    after: "gt",
-    beforeOrEqual: "gte",
-    afterOrEqual: "bte",
-  },
-};
-
-const prismaValueMapping: Record<string, any> = {
-  string: (input: string) => input,
-  integer: (input: number) => input,
-  datetime: (input: Moment) =>
-    !isMoment(input) || !input.isValid ? null : input.toDate(),
-};
-
 export const toPrismaWhere = (
   model: Model,
   filters: any,
@@ -128,21 +88,24 @@ export const toPrismaWhere = (
         fieldType = attribute.foreignModelPrimaryKey.type;
       }
 
-      if (!has(prismaCriteriaMapping, fieldType)) {
+      if (!attribute.scalar.prismaFilters) {
         return memo;
       }
 
       return reduce(
         filter,
         (memoItem: any, value, criteria) => {
+          const serializedValue = attribute.scalar.nexusTypeDef
+            ? attribute.scalar.nexusTypeDef.value.serialize(value)
+            : value;
+
           const prismaFilter = {
             [fieldName]: {
               ...(memoItem[fieldName] || {}),
               ...(insensitive && fieldType === "string"
                 ? { mode: "insensitive" }
                 : {}),
-              [prismaCriteriaMapping[fieldType][criteria]]:
-                prismaValueMapping[fieldType](value),
+              [attribute.scalar.prismaFilters[criteria]]: serializedValue,
             },
           };
 

@@ -1,11 +1,10 @@
 // dependencies
 import { writeFileSync } from "fs";
 import { resolve } from "path";
-import { map, flatten, find, compact, snakeCase, chain, reduce } from "lodash";
+import { map, flatten, compact, snakeCase, chain } from "lodash";
 
 // types
 import type { Persimon } from "../classes/Persimon";
-import type { Scalar } from "../classes/Scalar";
 
 // utils
 import getEnumName from "../utils/getEnumName";
@@ -18,22 +17,6 @@ interface PrismaAttributeConfig {
   decorators: string[];
   enum?: string;
 }
-
-export const toPrismaType = (type: string, scalars: Scalar[]) =>
-  ({
-    string: "String",
-    integer: "Int",
-    float: "Float",
-    boolean: "Boolean",
-    ...reduce(
-      scalars,
-      (memo, scalar) => ({
-        ...memo,
-        [scalar.name.toLowerCase()]: scalar.fallbackPrisma,
-      }),
-      {}
-    ),
-  }[type.toLowerCase()] || "String");
 
 export default (persimon: Persimon) => {
   // Se guardan los atributos de relaciones inversas de colecciones para usarlos tras definir typeDefs
@@ -78,10 +61,7 @@ export default (persimon: Persimon) => {
                 },
                 {
                   name: attribute.foreignFieldName,
-                  type: toPrismaType(
-                    attribute.foreignModelPrimaryKey.type,
-                    persimon.scalars
-                  ),
+                  type: attribute.foreignModelPrimaryKey.scalar.prismaType,
                   decorators: [],
                 },
               ],
@@ -122,7 +102,7 @@ export default (persimon: Persimon) => {
               ...(memo[model.name] || []),
               {
                 name: attribute.name,
-                type: `${toPrismaType(attribute.type, persimon.scalars)}${
+                type: `${attribute.scalar.prismaType}${
                   attribute.isArray ? "[]" : ""
                 }${attribute.required || attribute.isArray ? "" : "?"}`,
                 decorators: compact([
@@ -175,6 +155,4 @@ export default (persimon: Persimon) => {
     resolve(".persimon", "schema.prisma"),
     prismaSchemaContent.join("\n")
   );
-
-  //
 };
