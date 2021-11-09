@@ -4,7 +4,6 @@ import {
   camelCase,
   has,
   reduce,
-  first,
   isEmpty,
   startsWith,
   merge,
@@ -28,6 +27,7 @@ import getNexusFilterInputType from "../lib/nexus/getNexusFilterInputType";
 import getFindManyTypeDefs from "../blueprints/findMany";
 import getFindOneTypeDefs from "../blueprints/findOne";
 import getCreateOneTypeDefs from "../blueprints/createOne";
+import getCountTypeDefs from "../blueprints/count";
 
 // models
 import {
@@ -57,6 +57,7 @@ export interface PersimonModelBlueprints {
   findMany?: string | boolean;
   findOne?: string | boolean;
   createOne?: string | boolean;
+  count?: string | boolean;
 }
 
 export class PersimonModel {
@@ -71,6 +72,7 @@ export class PersimonModel {
     findOne: true,
     findMany: true,
     createOne: true,
+    count: true,
   };
 
   nexusSortEnumTypeDef: NexusEnumTypeDef<string>;
@@ -83,6 +85,7 @@ export class PersimonModel {
     | NexusExtendTypeDef<"Mutation">
     | NexusInputObjectTypeDef<string>
   )[];
+  nexusCountTypeDefs: NexusExtendTypeDef<"Query">[];
 
   constructor(params: PersimonModelParams) {
     this.description = params.description || params.name;
@@ -117,7 +120,7 @@ export class PersimonModel {
       {}
     );
 
-    this.blueprints = params.blueprints;
+    this.blueprints = merge(this.blueprints, params.blueprints);
   }
 
   static getModels(persimon: Persimon) {
@@ -160,6 +163,7 @@ export class PersimonModel {
     this.nexusCreateOneTypeDefs = getCreateOneTypeDefs(this) || [];
     this.nexusFindOneTypeDefs = getFindOneTypeDefs(this) || [];
     this.nexusFindManyTypeDefs = getFindManyTypeDefs(this) || [];
+    this.nexusCountTypeDefs = getCountTypeDefs(this) || [];
   }
 
   getNexusTypeDefs() {
@@ -169,6 +173,7 @@ export class PersimonModel {
       ...this.nexusCreateOneTypeDefs,
       ...this.nexusFindOneTypeDefs,
       ...this.nexusFindManyTypeDefs,
+      ...this.nexusCountTypeDefs,
       ...map(this.attributes, (a) => a.getNexusTypeDefs()),
       this.nexusModelTypeDef,
     ]);
