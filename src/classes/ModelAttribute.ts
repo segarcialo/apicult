@@ -4,15 +4,15 @@ import { NexusEnumTypeDef } from "nexus/dist/core";
 import pascalCase from "../utils/pascalCase";
 
 import type { Persimon } from "./Persimon";
-import type { Model } from "./Model";
+import type { PersimonModel } from "./Model";
 import type { Scalar } from "./Scalar";
-export interface ModelAttributeOption {
+export interface PersimonModelAttributeOption {
   value: string;
   label?: string;
   description?: string;
 }
 
-export interface IModelAttribute {
+export interface PersimonModelAttributeParams {
   name?: string;
   type:
     | "string"
@@ -27,7 +27,7 @@ export interface IModelAttribute {
     | "model"
     | "password";
   model?: string;
-  _model?: Model;
+  _model?: PersimonModel;
   description?: string;
   allowNull?: boolean;
   defaultsTo?: any;
@@ -36,14 +36,14 @@ export interface IModelAttribute {
   unique?: boolean;
   autoIncrement?: boolean;
   autoCreatedAt?: boolean;
-  options?: ModelAttributeOption[];
+  options?: PersimonModelAttributeOption[];
 }
 
-export class ModelAttribute {
+export class PersimonModelAttribute {
   // meta info
   name: string;
   description: string;
-  model: Model;
+  model: PersimonModel;
   type: string;
 
   // specific options
@@ -55,12 +55,12 @@ export class ModelAttribute {
   isArray: boolean;
   autoIncrement?: boolean;
   autoCreatedAt: boolean;
-  options: ModelAttributeOption[];
+  options: PersimonModelAttributeOption[];
 
   // foreign relations
   foreignModelName: string;
-  foreignModel: Model;
-  foreignModelPrimaryKey: ModelAttribute;
+  foreignModel: PersimonModel;
+  foreignModelPrimaryKey: PersimonModelAttribute;
   foreignFieldName: string;
 
   // blueprints
@@ -74,7 +74,7 @@ export class ModelAttribute {
    * @name constructor
    * @param params {ImodelAttribute}
    */
-  constructor(params: IModelAttribute) {
+  constructor(params: PersimonModelAttributeParams) {
     this.name = camelCase(params.name);
     this.model = params._model;
 

@@ -2,7 +2,7 @@ import { inputObjectType } from "nexus";
 import { each, isEmpty, reduce, startsWith, merge } from "lodash";
 import pascalCase from "../utils/pascalCase";
 
-import type { Model } from "../classes/Model";
+import type { PersimonModel } from "../classes/Model";
 
 // Definitions set in ./staticTypes.ts
 const filterInputTypes: Record<string, string> = {
@@ -11,7 +11,7 @@ const filterInputTypes: Record<string, string> = {
   datetime: "DateTimeFilterInput",
 };
 
-export const getFilterInputType = (model: Model) =>
+export const getFilterInputType = (model: PersimonModel) =>
   inputObjectType({
     name: pascalCase(`${model.name}_filter_input`),
     description: `Possible filters for filtering ${model.name} results`,
@@ -60,7 +60,7 @@ export const getFilterInputType = (model: Model) =>
   });
 
 export const toPrismaWhere = (
-  model: Model,
+  model: PersimonModel,
   filters: any,
   insensitive: boolean = true
 ) => {

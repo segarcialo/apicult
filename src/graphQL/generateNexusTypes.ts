@@ -8,9 +8,9 @@ import getFindOneDef from "../blueprints/findOne";
 import getCreateOneDef from "../blueprints/createOne";
 
 // types
-import type { Model } from "../classes/Model";
+import type { PersimonModel } from "../classes/Model";
 
-export default (models: Model[]) =>
+export default (models: PersimonModel[]) =>
   // Iterates over every model
   chain(models)
     .map((model) => {

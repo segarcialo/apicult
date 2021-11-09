@@ -2,14 +2,14 @@ import { enumType } from "nexus";
 import { reduce, includes, map, last, initial, isEmpty } from "lodash";
 import pascalCase from "../utils/pascalCase";
 
-import type { Model } from "../classes/Model";
+import type { PersimonModel } from "../classes/Model";
 
 const directionMap: Record<string, string> = {
   asc: "ascending",
   desc: "descending",
 };
 
-export const getSortEnumType = (model: Model) => {
+export const getSortEnumType = (model: PersimonModel) => {
   const getEnumSortItem = (
     attribute: string,
     direction: string,
@@ -60,7 +60,7 @@ export const getSortEnumType = (model: Model) => {
   });
 };
 
-export const toPrismaOrderBy = (model: Model, sort: string[]) => {
+export const toPrismaOrderBy = (model: PersimonModel, sort: string[]) => {
   if (isEmpty(sort)) {
     return {
       [model.primaryKey]: "asc",

@@ -3,11 +3,11 @@ import { singular } from "pluralize";
 import { arg, mutationField, inputObjectType } from "nexus";
 import pascalCase from "../utils/pascalCase";
 
-import type { Model } from "../classes/Model";
+import type { PersimonModel } from "../classes/Model";
 
 import prismaErrorHandler from "../prisma/handlePrismaError";
 
-export default (model: Model) => {
+export default (model: PersimonModel) => {
   const createOne = Boolean(model.blueprints?.createOne);
 
   if (!createOne) {

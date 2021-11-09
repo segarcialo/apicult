@@ -2,9 +2,9 @@ import { isString, camelCase } from "lodash";
 import { singular } from "pluralize";
 import { arg, nonNull, queryField } from "nexus";
 
-import type { Model } from "../classes/Model";
+import type { PersimonModel } from "../classes/Model";
 
-export default (model: Model) => {
+export default (model: PersimonModel) => {
   const findOne = Boolean(model.blueprints?.findOne);
 
   if (!findOne) {

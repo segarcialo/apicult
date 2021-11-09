@@ -5,9 +5,9 @@ import { arg, queryField, list } from "nexus";
 import { getFilterInputType, toPrismaWhere } from "../graphQL/filterInputType";
 import { getSortEnumType, toPrismaOrderBy } from "../graphQL/sortEnumType";
 
-import type { Model } from "../classes/Model";
+import type { PersimonModel } from "../classes/Model";
 
-export default (model: Model) => {
+export default (model: PersimonModel) => {
   const findMany = Boolean(model.blueprints?.findMany);
 
   if (!findMany) {

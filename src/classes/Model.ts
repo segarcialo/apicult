@@ -7,37 +7,40 @@ import { basename } from "path";
 import getFilesOfType from "../utils/getFilesOfType";
 
 // models
-import { ModelAttribute, IModelAttribute } from "./ModelAttribute";
-export interface ModelParams {
+import {
+  PersimonModelAttribute,
+  PersimonModelAttributeParams,
+} from "./ModelAttribute";
+export interface PersimonModelParams {
   name?: string;
   singularName?: string;
   pluralName?: string;
   description?: string;
   primaryKey: string;
-  attributes: Record<string, IModelAttribute>;
-  blueprints?: ModelBlueprints;
+  attributes: Record<string, PersimonModelAttributeParams>;
+  blueprints?: PersimonModelBlueprints;
 }
 
-export interface ModelBlueprints {
+export interface PersimonModelBlueprints {
   findMany?: string | boolean;
   findOne?: string | boolean;
   createOne?: string | boolean;
 }
 
-export class Model {
+export class PersimonModel {
   name: string;
   pluralName: string;
   singularName: string;
   description: string;
   primaryKey: string;
-  attributes: Record<string, ModelAttribute>;
-  blueprints: ModelBlueprints = {
+  attributes: Record<string, PersimonModelAttribute>;
+  blueprints: PersimonModelBlueprints = {
     findOne: true,
     findMany: true,
     createOne: true,
   };
 
-  constructor(params: ModelParams) {
+  constructor(params: PersimonModelParams) {
     this.description = params.description || params.name;
     this.primaryKey = params.primaryKey;
 
@@ -59,7 +62,7 @@ export class Model {
     this.attributes = reduce(
       params.attributes,
       (memo, attribute, attributeName) => {
-        const modelAttribute = new ModelAttribute({
+        const modelAttribute = new PersimonModelAttribute({
           ...attribute,
           name: attributeName,
           _model: this,
@@ -77,8 +80,6 @@ export class Model {
   }
 
   setName(name: string) {
-    console.log(name);
-    console.log(singular(name));
     this.name = name;
     this.singularName = camelCase(this.singularName || singular(name));
     this.pluralName = camelCase(this.pluralName || plural(name));
@@ -92,7 +93,7 @@ export class Model {
         const filename = basename(path);
 
         try {
-          const model: Model = require(path).default;
+          const model: PersimonModel = require(path).default;
           model.setName(model.name || first(filename.split(".")));
           return model;
         } catch (e) {

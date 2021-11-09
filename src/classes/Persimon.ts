@@ -13,11 +13,11 @@ import generatePrismaSchema from "../prisma/generatePrismaSchema";
 import scalars from "../scalars";
 
 // types
-import { Model } from "./Model";
+import { PersimonModel } from "./Model";
 import type { Scalar } from "./Scalar";
 import type { Server } from "http";
 import { ApolloServer, ExpressContext } from "apollo-server-express";
-import { ModelAttribute } from "./ModelAttribute";
+import { PersimonModelAttribute } from "./ModelAttribute";
 
 // requires
 const { ApolloServerPluginDrainHttpServer } = require("apollo-server-core");
@@ -42,7 +42,7 @@ export class Persimon {
   src = getAbsolutePath(".persimon/dist");
 
   // models
-  models: Model[] = Model.getModels(this.src);
+  models: PersimonModel[] = PersimonModel.getModels(this.src);
   scalars: Record<string, Scalar> = scalars;
 
   // server
@@ -66,7 +66,7 @@ export class Persimon {
       this.port = params.port;
     }
 
-    ModelAttribute.defineAttributeRelations(this);
+    PersimonModelAttribute.defineAttributeRelations(this);
   }
 
   /**
