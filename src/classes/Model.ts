@@ -4,13 +4,8 @@ import {
   camelCase,
   has,
   reduce,
-  isEmpty,
-  startsWith,
   merge,
-  includes,
   map,
-  last,
-  initial,
   chain,
   each,
   compact,
@@ -22,6 +17,9 @@ import getFilesOfType from "../lib/utils/getFilesOfType";
 import getNexusModelType from "../lib/nexus/getNexusModelType";
 import getNexusSortEnumType from "../lib/nexus/getNexusSortEnumType";
 import getNexusFilterInputType from "../lib/nexus/getNexusFilterInputType";
+
+import parsePrismaWhere from "../lib/prisma/parsePrismaWhere";
+import parsePrismaOrderBy from "../lib/prisma/parsePrismaOrderBy";
 
 // blueprints
 import getFindManyTypeDefs from "../blueprints/findMany";
@@ -180,88 +178,10 @@ export class PersimonModel {
   }
 
   parsePrismaWhere(filters: any, insensitive: boolean = true) {
-    if (isEmpty(filters)) {
-      return undefined;
-    }
-
-    return reduce(
-      filters,
-      (memo, filter, attributeName) => {
-        const attribute = this.attributes[attributeName];
-
-        let fieldName = attribute.name;
-        let fieldType = attribute.type;
-        let prismaFilters = attribute.scalar.prismaFilters;
-
-        if (attribute.type === "model") {
-          fieldName = attribute.foreignFieldName;
-          fieldType = attribute.foreignModelPrimaryKey.type;
-          prismaFilters = attribute.foreignModelPrimaryKey.scalar.prismaFilters;
-        }
-
-        if (!prismaFilters) {
-          return memo;
-        }
-
-        return reduce(
-          filter,
-          (memoItem: any, value, criteria) => {
-            if (!prismaFilters[criteria]) {
-              return;
-            }
-
-            const serializedValue = attribute.scalar.nexusTypeDef
-              ? attribute.scalar.nexusTypeDef.value.serialize(value)
-              : value;
-
-            const prismaFilter = {
-              [fieldName]: {
-                ...(memoItem[fieldName] || {}),
-                ...(insensitive && fieldType === "string"
-                  ? { mode: "insensitive" }
-                  : {}),
-                [prismaFilters[criteria]]: serializedValue,
-              },
-            };
-
-            return startsWith(criteria, "not")
-              ? merge(memoItem, {
-                  NOT: prismaFilter,
-                })
-              : merge(memoItem, prismaFilter);
-          },
-          memo
-        );
-      },
-      {}
-    );
+    return parsePrismaWhere(this, filters, insensitive);
   }
 
   parsePrismaOrderBy(sort: string) {
-    if (isEmpty(sort)) {
-      return {
-        [this.primaryKey]: "asc",
-      };
-    }
-
-    return map(sort, (sortItem) => {
-      let sortKey = this.primaryKey;
-      let sortDir = "asc";
-
-      if (includes(["asc", "desc"], sortItem)) {
-        sortDir = sortItem;
-      } else if (sortItem) {
-        sortDir = last(sortItem.split("_"));
-        sortKey = initial(sortItem.split("_")).join("_");
-
-        const attribute = this.attributes[sortKey];
-
-        if (attribute.type === "model") {
-          sortKey = attribute.foreignFieldName;
-        }
-      }
-
-      return { [sortKey]: sortDir.toLowerCase() };
-    });
+    return parsePrismaOrderBy(this, sort);
   }
 }

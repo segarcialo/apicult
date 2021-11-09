@@ -1,11 +1,14 @@
 // dependencies
 import { camelCase, each, endsWith, isEmpty, map, find, compact } from "lodash";
-import { enumType } from "nexus";
-import pascalCase from "../lib/utils/pascalCase";
 
+// lib
+import getNexusOptionsEnumType from "../lib/nexus/getNexusOptionsEnumType";
+
+// types
 import type { NexusEnumTypeDef } from "nexus/dist/core";
 import type { PersimonModel } from "./Model";
 import type { PersimonScalar } from "./Scalar";
+
 export interface PersimonModelAttributeOption {
   value: string;
   label?: string;
@@ -126,18 +129,8 @@ export class PersimonModelAttribute {
           }));
 
     if (this.options) {
-      this.nexusEnumType = pascalCase(`${this.model.name}_${this.name}_enum`);
-      this.nexusEnumTypeDef = enumType({
-        name: this.nexusEnumType,
-        description:
-          this.description ||
-          `Possible values for ${this.model.name}.${this.name}`,
-        members: map(this.options, (option) => ({
-          name: option.value,
-          value: option.value,
-          description: option.description,
-        })),
-      });
+      this.nexusEnumTypeDef = getNexusOptionsEnumType(this);
+      this.nexusEnumType = this.nexusEnumTypeDef.name;
     }
   }
 
