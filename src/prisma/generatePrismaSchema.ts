@@ -6,9 +6,6 @@ import { map, flatten, compact, snakeCase, chain } from "lodash";
 // types
 import type { Persimon } from "../classes/Persimon";
 
-// utils
-import getEnumName from "../utils/getEnumName";
-
 import staticSchemaContent from "./prismaSchemaHeaders";
 
 interface PrismaAttributeConfig {
@@ -76,7 +73,7 @@ export default (persimon: Persimon) => {
                 ...(memo[model.name] || []),
                 {
                   name: attribute.name,
-                  type: `${getEnumName(model, attribute)}${
+                  type: `${attribute.getEnumName()}${
                     attribute.required ? "" : "?"
                   }`,
                   decorators: compact([
@@ -86,7 +83,7 @@ export default (persimon: Persimon) => {
                       : null,
                   ]),
                   enum: [
-                    `enum ${getEnumName(model, attribute)} {`,
+                    `enum ${attribute.getEnumName()} {`,
                     ...map(attribute.options, (option) => option.value),
                     `}`,
                   ].join("\n"),

@@ -1,6 +1,7 @@
 // dependencies
 import { camelCase, each, endsWith, isEmpty, map, find } from "lodash";
 import { NexusEnumTypeDef } from "nexus/dist/core";
+import pascalCase from "../utils/pascalCase";
 
 import type { Persimon } from "./Persimon";
 import type { Model } from "./Model";
@@ -26,6 +27,7 @@ export interface IModelAttribute {
     | "model"
     | "password";
   model?: string;
+  _model?: Model;
   description?: string;
   allowNull?: boolean;
   defaultsTo?: any;
@@ -38,11 +40,13 @@ export interface IModelAttribute {
 }
 
 export class ModelAttribute {
-  // basic info
+  // meta info
   name: string;
   description: string;
+  model: Model;
   type: string;
-  model: string;
+
+  // specific options
   allowNull: boolean;
   defaultsTo: any;
   deprecation: string;
@@ -54,6 +58,7 @@ export class ModelAttribute {
   options: ModelAttributeOption[];
 
   // foreign relations
+  foreignModelName: string;
   foreignModel: Model;
   foreignModelPrimaryKey: ModelAttribute;
   foreignFieldName: string;
@@ -71,6 +76,8 @@ export class ModelAttribute {
    */
   constructor(params: IModelAttribute) {
     this.name = camelCase(params.name);
+    this.model = params._model;
+
     this.description = params.description || this.name;
     this.deprecation = params.deprecated || null;
 
@@ -79,8 +86,8 @@ export class ModelAttribute {
 
     if (params.model) {
       // TODO chequear si existe ese modelo concretos
-      this.model = params.model;
       this.type = "model";
+      this.foreignModelName = params.model;
     } else {
       // TODO Chequear que el type es válido
       // TODO El type no puede ser PK y array a la vez
@@ -138,7 +145,7 @@ export class ModelAttribute {
         // Create relations between ModelAttributes to populate foreignModels
         const foreignModel = find(
           persimon.models,
-          (m) => m.name === attribute.model
+          (m) => m.name === attribute.foreignModelName
         );
 
         attribute.foreignModel = foreignModel;
@@ -151,5 +158,9 @@ export class ModelAttribute {
           persimon.scalars[attribute.foreignModelPrimaryKey.type];
       });
     });
+  }
+
+  getEnumName() {
+    return pascalCase(`${this.model.name}_${this.name}_enum`);
   }
 }

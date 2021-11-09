@@ -1,7 +1,6 @@
 // dependencies
 import { objectType, enumType } from "nexus";
 import { chain, each, map } from "lodash";
-import getEnumName from "../utils/getEnumName";
 
 // blueprints
 import getFindManyDef from "../blueprints/findMany";
@@ -20,7 +19,7 @@ export default (models: Model[]) =>
       let enumDefs = map(model.attributes, (attribute) =>
         attribute.options
           ? enumType({
-              name: getEnumName(model, attribute),
+              name: attribute.getEnumName(),
               description:
                 attribute.description ||
                 `Possible values for ${model.name}.${attribute.name}`,
@@ -60,7 +59,7 @@ export default (models: Model[]) =>
             if (attribute.type === "model") {
               tAttribute.field(attribute.name, {
                 ...attributeOptions,
-                type: attribute.model,
+                type: attribute.foreignModel.name,
                 resolve(parent, _, context) {
                   return context.db[
                     attribute.foreignModel.singularName
