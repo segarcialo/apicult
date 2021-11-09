@@ -4,20 +4,17 @@ import express from "express";
 import { createServer } from "http";
 import { PrismaClient } from "@prisma/client";
 import { makeSchema } from "nexus";
-import { map, compact } from "lodash";
+import { map, flatten } from "lodash";
 
 // getters
-import staticTypes from "../graphQL/staticTypes";
-import generateNexusTypes from "../graphQL/generateNexusTypes";
-import generatePrismaSchema from "../prisma/generatePrismaSchema";
+import generatePrismaSchema from "../lib/prisma/generatePrismaSchema";
 import scalars from "../scalars";
 
 // types
 import { PersimonModel } from "./Model";
-import type { Scalar } from "./Scalar";
+import type { PersimonScalar } from "./Scalar";
 import type { Server } from "http";
 import { ApolloServer, ExpressContext } from "apollo-server-express";
-import { PersimonModelAttribute } from "./ModelAttribute";
 
 // requires
 const { ApolloServerPluginDrainHttpServer } = require("apollo-server-core");
@@ -42,8 +39,8 @@ export class Persimon {
   src = getAbsolutePath(".persimon/dist");
 
   // models
-  models: PersimonModel[] = PersimonModel.getModels(this.src);
-  scalars: Record<string, Scalar> = scalars;
+  models: PersimonModel[];
+  scalars: PersimonScalar[] = scalars;
 
   // server
   httpServer: Server;
@@ -66,7 +63,7 @@ export class Persimon {
       this.port = params.port;
     }
 
-    PersimonModelAttribute.defineAttributeRelations(this);
+    this.models = PersimonModel.getModels(this);
   }
 
   /**
@@ -83,9 +80,8 @@ export class Persimon {
     this.graphQLServer = new ApolloServer({
       schema: makeSchema({
         types: [
-          ...compact(map(this.scalars, (s) => s.nexusTypeDef)),
-          ...generateNexusTypes(this.models),
-          ...staticTypes,
+          ...flatten(map(this.scalars, (s) => s.getNexusTypeDefs())),
+          ...flatten(map(this.models, (m) => m.getNexusTypeDefs())),
         ],
 
         outputs: {

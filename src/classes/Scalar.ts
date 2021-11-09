@@ -1,13 +1,15 @@
-import type { NexusScalarTypeDef } from "nexus/dist/definitions/scalarType";
+import { NexusScalarTypeDef, NexusInputObjectTypeDef } from "nexus/dist/core";
+import { compact } from "lodash";
 
-export interface IScalar {
+export interface PersimonScalarParams {
   persimonType: string;
   nexusType: String | NexusScalarTypeDef<string>;
+  nexusInputType?: NexusInputObjectTypeDef<string>;
   prismaType: string;
   prismaFilters?: Record<string, string>;
 }
 
-export class Scalar {
+export class PersimonScalar {
   persimonType: string;
 
   prismaType: string;
@@ -15,8 +17,10 @@ export class Scalar {
 
   nexusType: string;
   nexusTypeDef: NexusScalarTypeDef<string>;
+  nexusInputType: string;
+  nexusInputTypeDef: NexusInputObjectTypeDef<string>;
 
-  constructor(params: IScalar) {
+  constructor(params: PersimonScalarParams) {
     this.persimonType = params.persimonType;
     this.prismaType = params.prismaType;
 
@@ -27,8 +31,17 @@ export class Scalar {
       this.nexusType = this.nexusTypeDef.name;
     }
 
+    if (params.nexusInputType) {
+      this.nexusInputTypeDef = params.nexusInputType;
+      this.nexusInputType = this.nexusInputTypeDef.name;
+    }
+
     if (params.prismaFilters) {
       this.prismaFilters = params.prismaFilters || {};
     }
+  }
+
+  getNexusTypeDefs() {
+    return compact([this.nexusTypeDef, this.nexusInputTypeDef]);
   }
 }

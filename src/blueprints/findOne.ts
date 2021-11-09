@@ -17,7 +17,7 @@ export default (model: PersimonModel) => {
 
   const primaryKeyAttribute = model.attributes[model.primaryKey];
 
-  return queryField((t) => {
+  const queryType = queryField((t) => {
     t.nullable.field(queryName, {
       description: `Get a single ${model.name} record`,
       type: model.name,
@@ -36,4 +36,6 @@ export default (model: PersimonModel) => {
       },
     });
   });
+
+  return [queryType];
 };

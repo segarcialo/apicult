@@ -11,7 +11,6 @@
     "graphql": "^15.6.1",
     "klaw-sync": "^6.0.0",
     "lodash": "^4.17.21",
-    "moment": "^2.29.1",
     "nexus": "^1.1.0",
     "pluralize": "^8.0.0",
     "prisma": "^3.3.0",

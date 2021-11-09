@@ -1,8 +1,8 @@
-import { scalarType } from "nexus";
+import { scalarType, inputObjectType } from "nexus";
 import { Kind } from "graphql/language";
-import { Scalar } from "../classes/Scalar";
+import { PersimonScalar } from "../classes/Scalar";
 
-export default new Scalar({
+export default new PersimonScalar({
   persimonType: "datetime",
 
   nexusType: scalarType({
@@ -24,6 +24,49 @@ export default new Scalar({
       }
 
       return null;
+    },
+  }),
+
+  nexusInputType: inputObjectType({
+    name: "DateTimeFilterInput",
+    description: "Possible advanced filters for a DateTime value",
+    definition(t) {
+      t.nullable.field({
+        name: "equals",
+        type: "DateTime",
+        description: "Checks if a datetime equals a given datetime",
+      });
+
+      t.nullable.field({
+        name: "notEquals",
+        type: "DateTime",
+        description: "Checks if a datetime equals a given datetime",
+      });
+
+      t.nullable.field({
+        name: "before",
+        type: "DateTime",
+        description: "Checks if a datetime is before a given datetime",
+      });
+
+      t.nullable.field({
+        name: "after",
+        type: "DateTime",
+        description: "Checks if a datetime is after a given datetime",
+      });
+
+      t.nullable.field({
+        name: "beforeOrEqual",
+        type: "DateTime",
+        description:
+          "Checks if a datetime is before or equals a given datetime",
+      });
+
+      t.nullable.field({
+        name: "afterOrEqual",
+        type: "DateTime",
+        description: "Checks if a datetime is after or equals a given datetime",
+      });
     },
   }),
 

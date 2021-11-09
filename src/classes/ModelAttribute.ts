@@ -1,11 +1,11 @@
 // dependencies
-import { camelCase, each, endsWith, isEmpty, map, find } from "lodash";
-import { NexusEnumTypeDef } from "nexus/dist/core";
-import pascalCase from "../utils/pascalCase";
+import { camelCase, each, endsWith, isEmpty, map, find, compact } from "lodash";
+import { enumType } from "nexus";
+import pascalCase from "../lib/utils/pascalCase";
 
-import type { Persimon } from "./Persimon";
+import type { NexusEnumTypeDef } from "nexus/dist/core";
 import type { PersimonModel } from "./Model";
-import type { Scalar } from "./Scalar";
+import type { PersimonScalar } from "./Scalar";
 export interface PersimonModelAttributeOption {
   value: string;
   label?: string;
@@ -67,8 +67,9 @@ export class PersimonModelAttribute {
   asCreateOneArg: boolean;
 
   // definitions and meta
-  scalar: Scalar;
-  enumDef: NexusEnumTypeDef<string>;
+  scalar: PersimonScalar;
+  nexusEnumType: string;
+  nexusEnumTypeDef: NexusEnumTypeDef<string>;
 
   /**
    * @name constructor
@@ -116,7 +117,6 @@ export class PersimonModelAttribute {
     this.defaultsTo = params.defaultsTo;
 
     // TODO Comprobar si el defaultsTo está contenido en this.options
-
     this.options =
       this.type !== "string" || isEmpty(params.options)
         ? null
@@ -124,27 +124,45 @@ export class PersimonModelAttribute {
             value: option.value,
             description: option.description || option.value,
           }));
+
+    if (this.options) {
+      this.nexusEnumType = pascalCase(`${this.model.name}_${this.name}_enum`);
+      this.nexusEnumTypeDef = enumType({
+        name: this.nexusEnumType,
+        description:
+          this.description ||
+          `Possible values for ${this.model.name}.${this.name}`,
+        members: map(this.options, (option) => ({
+          name: option.value,
+          value: option.value,
+          description: option.description,
+        })),
+      });
+    }
   }
 
   /**
-   * @name defineAttributeRelations
+   * @name hydrate
    *
    * - Create relations between ModelAttributes to populate foreignModels
    * - Set `scalar` based on `persimon.scalars`
    */
-  static defineAttributeRelations(persimon: Persimon): void {
-    each(persimon.models, (Model) => {
-      each(Model.attributes, (attribute) => {
+  hydrate(models: PersimonModel[], scalars: PersimonScalar[]) {
+    map(models, (model) => {
+      each(model.attributes, (attribute) => {
         if (attribute.type !== "model") {
           // Set `scalar` based on `persimon.scalars`
-          attribute.scalar = persimon.scalars[attribute.type];
+          attribute.scalar = find(
+            scalars,
+            (s) => s.persimonType === attribute.type
+          );
 
           return;
         }
 
         // Create relations between ModelAttributes to populate foreignModels
         const foreignModel = find(
-          persimon.models,
+          models,
           (m) => m.name === attribute.foreignModelName
         );
 
@@ -154,13 +172,17 @@ export class PersimonModelAttribute {
         attribute.foreignFieldName = `${attribute.name}_${attribute.foreignModelPrimaryKey.name}`;
 
         // Set `scalar` based on `persimon.scalars`
-        attribute.scalar =
-          persimon.scalars[attribute.foreignModelPrimaryKey.type];
+        attribute.scalar = find(
+          scalars,
+          (s) => s.persimonType === attribute.foreignModelPrimaryKey.type
+        );
       });
+
+      return model;
     });
   }
 
-  getEnumName() {
-    return pascalCase(`${this.model.name}_${this.name}_enum`);
+  getNexusTypeDefs() {
+    return compact([this.nexusEnumTypeDef]);
   }
 }

@@ -19,3 +19,4 @@
 - [ ] Mock de servidor utilizando Faker
 - [ ] Atributos privados (contraseñas)
 - [ ] Blueprint para counts
+- [ ] Comprobar conectividad con base de datos antes de levantar servidor

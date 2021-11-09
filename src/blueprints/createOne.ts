@@ -1,11 +1,11 @@
-import { isString, camelCase, reduce, find, each } from "lodash";
+import { isString, camelCase, reduce, each } from "lodash";
 import { singular } from "pluralize";
 import { arg, mutationField, inputObjectType } from "nexus";
-import pascalCase from "../utils/pascalCase";
+import pascalCase from "../lib/utils/pascalCase";
 
 import type { PersimonModel } from "../classes/Model";
 
-import prismaErrorHandler from "../prisma/handlePrismaError";
+import prismaErrorHandler from "../lib/prisma/handlePrismaError";
 
 export default (model: PersimonModel) => {
   const createOne = Boolean(model.blueprints?.createOne);
@@ -34,7 +34,7 @@ export default (model: PersimonModel) => {
         if (attribute.type === "model") {
           type = attribute.foreignModelPrimaryKey.scalar.nexusType;
         } else if (attribute.options) {
-          type = attribute.getEnumName();
+          type = attribute.nexusEnumType;
         } else {
           type = attribute.scalar.nexusType;
         }
