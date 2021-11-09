@@ -9,7 +9,4 @@ export type { Persimon } from "./classes/Persimon";
 export type { PersimonOptions, PersimonContext } from "./classes/Persimon";
 
 // classes/Model
-export type {
-  IModel as PersimonModel,
-  IModelBlueprints as PersimonBlueprints,
-} from "./classes/Model";
+export { Model as PersimonModel } from "./classes/Model";

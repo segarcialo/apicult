@@ -17,7 +17,7 @@ export default async (args?: string[]) => {
 
     removeSync("./.persimon/dist");
 
-    execSync("tsc");
+    execSync("tsc", { stdio: "inherit" });
 
     const persimonOptions: PersimonOptions = {
       ...rc("persimon"),
@@ -28,7 +28,7 @@ export default async (args?: string[]) => {
 
     await persimon.generatePrismaSchema().catch();
 
-    execSync(getPrismaCommand("format"));
+    execSync(getPrismaCommand("format"), { stdio: "inherit" });
 
     copySync(
       "./node_modules/.prisma",
@@ -36,7 +36,7 @@ export default async (args?: string[]) => {
       { overwrite: true }
     );
 
-    execSync(getPrismaCommand("generate"));
+    execSync(getPrismaCommand("generate"), { stdio: "inherit" });
 
     await persimon.start().catch((e) => {
       console.error(e);

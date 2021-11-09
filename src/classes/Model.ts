@@ -8,17 +8,17 @@ import getFilesOfType from "../utils/getFilesOfType";
 
 // models
 import { ModelAttribute, IModelAttribute } from "./ModelAttribute";
-export interface IModel {
+export interface ModelParams {
   name?: string;
   singularName?: string;
   pluralName?: string;
   description?: string;
   primaryKey: string;
   attributes: Record<string, IModelAttribute>;
-  blueprints?: IModelBlueprints;
+  blueprints?: ModelBlueprints;
 }
 
-export interface IModelBlueprints {
+export interface ModelBlueprints {
   findMany?: string | boolean;
   findOne?: string | boolean;
   createOne?: string | boolean;
@@ -31,20 +31,23 @@ export class Model {
   description: string;
   primaryKey: string;
   attributes: Record<string, ModelAttribute>;
-  blueprints: IModelBlueprints = {
+  blueprints: ModelBlueprints = {
     findOne: true,
     findMany: true,
     createOne: true,
   };
 
-  constructor(params: IModel) {
-    this.name = params.name;
-    this.singularName = camelCase(params.singularName || singular(params.name));
-    this.pluralName = camelCase(params.pluralName || plural(params.name));
+  constructor(params: ModelParams) {
     this.description = params.description || params.name;
     this.primaryKey = params.primaryKey;
 
-    // checks
+    this.singularName = params.singularName;
+    this.pluralName = params.pluralName;
+
+    if (params.name) {
+      this.setName(params.name);
+    }
+
     if (this.singularName === this.pluralName) {
       // TODO Error: No puede tener el mismo nombre
     }
@@ -59,6 +62,7 @@ export class Model {
         const modelAttribute = new ModelAttribute({
           ...attribute,
           name: attributeName,
+          _model: this,
         });
 
         return {
@@ -72,6 +76,14 @@ export class Model {
     this.blueprints = params.blueprints;
   }
 
+  setName(name: string) {
+    console.log(name);
+    console.log(singular(name));
+    this.name = name;
+    this.singularName = camelCase(this.singularName || singular(name));
+    this.pluralName = camelCase(this.pluralName || plural(name));
+  }
+
   static getModels(dir: string) {
     const files = getFilesOfType([dir], "model");
 
@@ -80,12 +92,9 @@ export class Model {
         const filename = basename(path);
 
         try {
-          const content: IModel = require(path).default;
-
-          return new Model({
-            ...content,
-            name: content.name || first(filename.split(".")),
-          });
+          const model: Model = require(path).default;
+          model.setName(model.name || first(filename.split(".")));
+          return model;
         } catch (e) {
           // TODO Error
           console.error(`ERROR EN ${filename}`);

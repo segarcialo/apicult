@@ -7,8 +7,6 @@ import type { Model } from "../classes/Model";
 
 import prismaErrorHandler from "../prisma/handlePrismaError";
 
-import getEnumName from "../utils/getEnumName";
-
 export default (model: Model) => {
   const createOne = Boolean(model.blueprints?.createOne);
 
@@ -36,7 +34,7 @@ export default (model: Model) => {
         if (attribute.type === "model") {
           type = attribute.foreignModelPrimaryKey.scalar.nexusType;
         } else if (attribute.options) {
-          type = getEnumName(model, attribute);
+          type = attribute.getEnumName();
         } else {
           type = attribute.scalar.nexusType;
         }
