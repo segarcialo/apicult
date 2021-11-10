@@ -8,35 +8,51 @@ import { config as loadEnv } from "dotenv";
 import { Persimon } from "../../classes/Persimon";
 import type { PersimonOptions } from "../../classes/Persimon";
 
+interface StartArgs {
+  verbose: boolean;
+  mock: boolean;
+  fast: boolean;
+}
+
 const getPrismaCommand = (command: string) =>
   `node ./node_modules/persimon/node_modules/prisma/build ${command} --schema ./.persimon/schema.prisma`;
 
-export default async (args?: string[]) => {
+const executeCommand = (command: string, verbose: boolean) => {
+  execSync(command, verbose ? { stdio: "inherit" } : {});
+};
+
+export default async (params: StartArgs) => {
   try {
+    const { verbose, fast } = params;
+
     loadEnv();
 
-    removeSync("./.persimon/dist");
-
-    execSync("tsc", { stdio: "inherit" });
+    if (!fast) {
+      removeSync("./.persimon/dist");
+      executeCommand("tsc", verbose);
+    }
 
     const persimonOptions: PersimonOptions = {
       ...rc("persimon"),
       ...(process.env.PORT ? { port: parseInt(process.env.PORT, 10) } : {}),
+      mock: params.mock,
     };
 
     const persimon = new Persimon(persimonOptions);
 
-    await persimon.generatePrismaSchema().catch();
+    if (!fast) {
+      await persimon.generatePrismaSchema().catch(console.error);
 
-    execSync(getPrismaCommand("format"), { stdio: "inherit" });
+      executeCommand(getPrismaCommand("format"), verbose);
 
-    copySync(
-      "./node_modules/.prisma",
-      "./node_modules/persimon/node_modules/.prisma",
-      { overwrite: true }
-    );
+      copySync(
+        "./node_modules/.prisma",
+        "./node_modules/persimon/node_modules/.prisma",
+        { overwrite: true }
+      );
 
-    execSync(getPrismaCommand("generate"), { stdio: "inherit" });
+      executeCommand(getPrismaCommand("generate"), verbose);
+    }
 
     await persimon.start().catch((e) => {
       console.error(e);

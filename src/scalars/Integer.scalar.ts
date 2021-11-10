@@ -16,11 +16,11 @@ export default new PersimonScalar({
       t.nullable.int("notEquals", {
         description: "Checks if value does not equal a given number",
       });
-      t.nullable.int("biggerThan", {
-        description: "Checks if value is bigger than a given number",
+      t.nullable.int("greaterThan", {
+        description: "Checks if value is greater than a given number",
       });
-      t.nullable.int("biggerThanOrEqual", {
-        description: "Checks if value is bigger than or equal a given number",
+      t.nullable.int("greaterThanOrEqual", {
+        description: "Checks if value is greater than or equal a given number",
       });
       t.nullable.int("lowerThan", {
         description: "Checks if value is lower than a given number",
@@ -36,8 +36,8 @@ export default new PersimonScalar({
   prismaFilters: {
     equals: "equals",
     notEquals: "equals",
-    biggerThan: "bt",
-    biggerThanOrEqual: "bte",
+    greaterThan: "gt",
+    greaterThanOrEqual: "gte",
     lowerThan: "lt",
     lowerThanOrEqual: "lte",
   },

@@ -1,26 +1,35 @@
 #!/usr/bin/env ts-node-transpile-only
 
 // dependencies
-import rc from "rc";
+import minimist from "minimist";
 
 // actions
 import start from "./actions/start";
-
-export interface PersimonRCConfig {
-  src?: string;
-}
+import prisma from "./actions/prisma";
 
 // self-invoked function
 (async (): Promise<void> => {
-  const [action] = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const parsedArgs = minimist(args);
 
-  const safeAction = (action || "").trim().toLowerCase();
+  const safeAction = (args[0] || "").trim().toLowerCase();
+
+  const params = {
+    verbose: Boolean(parsedArgs.verbose),
+    args: args.slice(1),
+    mock: Boolean(parsedArgs?.mock),
+    fast: Boolean(parsedArgs?.fast),
+  };
 
   switch (safeAction) {
     case "start":
-      return start();
+      return start(params);
+
+    case "prisma":
+      return prisma(params);
 
     default:
+      // TODO Menú de HELP
       throw new Error(`Acción ${safeAction} no válida.`);
   }
   // fse.copySync(path.resolve(__dirname, 'boilerplate'), path.resolve());

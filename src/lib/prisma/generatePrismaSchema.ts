@@ -159,7 +159,7 @@ export default (persimon: Persimon) => {
   const prismaSchemaContent = flatten([prismaSchemaHeaders, ...typeDefs]);
 
   writeFileSync(
-    resolve(".persimon", "schema.prisma"),
+    resolve(".persimon/schema.prisma"),
     prismaSchemaContent.join("\n")
   );
 };

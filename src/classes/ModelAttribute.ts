@@ -22,6 +22,8 @@ export interface PersimonModelAttributeParams {
     | "string[]"
     | "integer"
     | "integer[]"
+    | "float"
+    | "float[]"
     | "boolean"
     | "boolean[]"
     | "datetime"

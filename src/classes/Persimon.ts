@@ -5,23 +5,25 @@ import { createServer } from "http";
 import { PrismaClient } from "@prisma/client";
 import { makeSchema } from "nexus";
 import { map, flatten } from "lodash";
+import { ApolloServer, ExpressContext } from "apollo-server-express";
 
-// getters
+// lib
+import { PersimonModel } from "./Model";
 import generatePrismaSchema from "../lib/prisma/generatePrismaSchema";
+import loadPrismaMockData from "../lib/prisma/loadPrismaMockData";
 import scalars from "../scalars";
 
 // types
-import { PersimonModel } from "./Model";
 import type { PersimonScalar } from "./Scalar";
 import type { Server } from "http";
-import { ApolloServer, ExpressContext } from "apollo-server-express";
 
 // requires
 const { ApolloServerPluginDrainHttpServer } = require("apollo-server-core");
 
 export interface PersimonOptions {
-  port?: number;
-  src?: string;
+  port: number;
+  src: string;
+  mock: boolean;
 }
 
 export interface PersimonContext {
@@ -34,6 +36,7 @@ const getAbsolutePath = (...relativePaths: string[]) =>
 export class Persimon {
   // config
   port = 2000;
+  mock: boolean = false;
 
   // paths
   src = getAbsolutePath(".persimon/dist");
@@ -46,6 +49,7 @@ export class Persimon {
   httpServer: Server;
   graphQLServer: ApolloServer<ExpressContext>;
   prismaClient: PrismaClient;
+  context: PersimonContext;
 
   /**
    * @name constructor
@@ -63,6 +67,7 @@ export class Persimon {
       this.port = params.port;
     }
 
+    this.mock = Boolean(params?.mock);
     this.models = PersimonModel.getModels(this);
   }
 
@@ -74,8 +79,12 @@ export class Persimon {
    */
   async start(): Promise<void> {
     const app = express();
+
     this.httpServer = createServer(app);
     this.prismaClient = new PrismaClient();
+    this.context = {
+      db: this.prismaClient,
+    };
 
     this.graphQLServer = new ApolloServer({
       schema: makeSchema({
@@ -85,12 +94,10 @@ export class Persimon {
         ],
 
         outputs: {
-          schema: getAbsolutePath(".persimon/schema.graphql"),
+          schema: getAbsolutePath(".persimon/graphql/schema.graphql"),
         },
       }),
-      context: {
-        db: this.prismaClient,
-      },
+      context: this.context,
       plugins: [
         ApolloServerPluginDrainHttpServer({ httpServer: this.httpServer }),
       ],
@@ -109,6 +116,10 @@ export class Persimon {
     console.log(
       `🍊 Server ready at http://localhost:${this.port}${this.graphQLServer.graphqlPath}`
     );
+
+    if (this.mock) {
+      await loadPrismaMockData(this);
+    }
   }
 
   /**
@@ -119,7 +130,7 @@ export class Persimon {
    * This function needs to be called prior to starting the server, since a Prisma Schema needs
    * to be generated to `prisma generate` the schema and typedefs into `@prisma/client`.
    */
-  async generatePrismaSchema(): Promise<void> {
+  async generatePrismaSchema() {
     generatePrismaSchema(this);
   }
 }

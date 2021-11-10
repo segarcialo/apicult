@@ -10,22 +10,22 @@ export default new PersimonScalar({
     name: "FloatFilterInput",
     description: "Possible advanced filters for a Float value",
     definition(t) {
-      t.nullable.int("equals", {
+      t.nullable.float("equals", {
         description: "Checks if value equals a given number",
       });
-      t.nullable.int("notEquals", {
+      t.nullable.float("notEquals", {
         description: "Checks if value does not equal a given number",
       });
-      t.nullable.int("biggerThan", {
-        description: "Checks if value is bigger than a given number",
+      t.nullable.float("greaterThan", {
+        description: "Checks if value is greater than a given number",
       });
-      t.nullable.int("biggerThanOrEqual", {
-        description: "Checks if value is bigger than or equal a given number",
+      t.nullable.float("greaterThanOrEqual", {
+        description: "Checks if value is greater than or equal a given number",
       });
-      t.nullable.int("lowerThan", {
+      t.nullable.float("lowerThan", {
         description: "Checks if value is lower than a given number",
       });
-      t.nullable.int("lowerThanOrEqual", {
+      t.nullable.float("lowerThanOrEqual", {
         description: "Checks if value is lower than or equal a given number",
       });
     },
@@ -36,8 +36,8 @@ export default new PersimonScalar({
   prismaFilters: {
     equals: "equals",
     notEquals: "equals",
-    biggerThan: "bt",
-    biggerThanOrEqual: "bte",
+    greaterThan: "gt",
+    greaterThanOrEqual: "gte",
     lowerThan: "lt",
     lowerThanOrEqual: "lte",
   },
