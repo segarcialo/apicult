@@ -10,6 +10,10 @@ export default (model: PersimonModel) =>
     description: `Possible filters for filtering ${model.name} results`,
     definition(t) {
       each(model.attributes, (attribute) => {
+        if (attribute.private) {
+          return;
+        }
+
         let filterAttributeInputType = attribute.scalar.nexusInputType;
 
         if (attribute.type === "model") {

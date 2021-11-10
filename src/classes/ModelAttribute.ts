@@ -3,6 +3,7 @@ import { camelCase, each, endsWith, isEmpty, map, find, compact } from "lodash";
 
 // lib
 import getNexusOptionsEnumType from "../lib/nexus/getNexusOptionsEnumType";
+import { hashPassword } from "../lib/crypto/hashPassword";
 
 // types
 import type { NexusEnumTypeDef } from "nexus/dist/core";
@@ -42,6 +43,7 @@ export interface PersimonModelAttributeParams {
   autoIncrement?: boolean;
   autoCreatedAt?: boolean;
   options?: PersimonModelAttributeOption[];
+  private?: boolean;
 }
 
 export class PersimonModelAttribute {
@@ -50,6 +52,7 @@ export class PersimonModelAttribute {
   description: string;
   model: PersimonModel;
   type: string;
+  private: boolean;
 
   // specific options
   allowNull: boolean;
@@ -102,6 +105,8 @@ export class PersimonModelAttribute {
       ).toLowerCase();
     }
 
+    this.private = Boolean(params.private) || this.type === "password";
+
     this.allowNull =
       !Boolean(params.required) &&
       Boolean(params.allowNull) &&
@@ -136,6 +141,14 @@ export class PersimonModelAttribute {
     }
   }
 
+  serialize(input: any) {
+    if (this.type === "password") {
+      return hashPassword(<string>input);
+    }
+
+    return input;
+  }
+
   /**
    * @name hydrate
    *
@@ -145,35 +158,30 @@ export class PersimonModelAttribute {
   hydrate(models: PersimonModel[], scalars: PersimonScalar[]) {
     map(models, (model) => {
       each(model.attributes, (attribute) => {
-        if (attribute.type !== "model") {
-          // Set `scalar` based on `persimon.scalars`
-          attribute.scalar = find(
-            scalars,
-            (s) => s.persimonType === attribute.type
-          );
+        let scalarName = attribute.type;
 
-          return;
+        if (attribute.type === "password") {
+          scalarName = "string";
         }
 
-        // Create relations between ModelAttributes to populate foreignModels
-        const foreignModel = find(
-          models,
-          (m) => m.name === attribute.foreignModelName
-        );
+        if (attribute.type === "model") {
+          // Create relations between ModelAttributes to populate foreignModels
+          const foreignModel = find(
+            models,
+            (m) => m.name === attribute.foreignModelName
+          );
 
-        attribute.foreignModel = foreignModel;
-        attribute.foreignModelPrimaryKey =
-          foreignModel.attributes[foreignModel.primaryKey];
-        attribute.foreignFieldName = `${attribute.name}_${attribute.foreignModelPrimaryKey.name}`;
+          attribute.foreignModel = foreignModel;
+          attribute.foreignModelPrimaryKey =
+            foreignModel.attributes[foreignModel.primaryKey];
+          attribute.foreignFieldName = `${attribute.name}_${attribute.foreignModelPrimaryKey.name}`;
+
+          scalarName = attribute.foreignModelPrimaryKey.type;
+        }
 
         // Set `scalar` based on `persimon.scalars`
-        attribute.scalar = find(
-          scalars,
-          (s) => s.persimonType === attribute.foreignModelPrimaryKey.type
-        );
+        attribute.scalar = find(scalars, (s) => s.persimonType === scalarName);
       });
-
-      return model;
     });
   }
 

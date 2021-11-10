@@ -74,13 +74,14 @@ export default (model: PersimonModel) => {
             if (attribute.type === "model") {
               return {
                 ...memo,
-                [attribute.foreignFieldName]: value,
+                [attribute.foreignFieldName]:
+                  attribute.foreignModelPrimaryKey.serialize(value),
               };
             }
 
             return {
               ...memo,
-              [key]: value,
+              [key]: attribute.serialize(value),
             };
           },
           {}

@@ -12,6 +12,10 @@ export default (model: PersimonModel) =>
     definition(t) {
       // Iterate over every attribute to call Nexus `t` function
       each(model.attributes, (attribute) => {
+        if (attribute.private) {
+          return;
+        }
+
         const attributeOptions = {
           description: attribute.description,
           deprecation: attribute.deprecation,

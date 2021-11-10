@@ -1,5 +1,5 @@
 import { enumType } from "nexus";
-import { reduce } from "lodash";
+import { compact, reduce } from "lodash";
 import pascalCase from "../utils/pascalCase";
 
 import type { PersimonModel } from "../../classes/Model";
@@ -15,6 +15,10 @@ export default (model: PersimonModel) => {
     attribute: PersimonModelAttribute,
     direction: string
   ) => {
+    if (attribute.private) {
+      return;
+    }
+
     const displayedAttribute =
       attribute.type === "model"
         ? `${model.name}.${attribute.name} (${attribute.foreignModelName}.${attribute.foreignModelPrimaryKey.name})`
@@ -44,11 +48,12 @@ export default (model: PersimonModel) => {
       },
       ...reduce(
         model.attributes,
-        (memo, attribute) => [
-          ...memo,
-          getEnumSortItem(attribute, "asc"),
-          getEnumSortItem(attribute, "desc"),
-        ],
+        (memo, attribute) =>
+          compact([
+            ...memo,
+            getEnumSortItem(attribute, "asc"),
+            getEnumSortItem(attribute, "desc"),
+          ]),
         []
       ),
     ],

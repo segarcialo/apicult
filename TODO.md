@@ -4,6 +4,7 @@
 - [x] enums
 - [x] Express middleware
 - [x] findMany filtros
+- [ ] filtros para JSON
 - [ ] blueprints customizados
 - [ ] updateOne
 - [ ] permisos
@@ -17,6 +18,7 @@
 - [ ] rest
 - [ ] cron
 - [ ] Mock de servidor utilizando Faker
+- [x] Mocks con Model.mock.ts
 - [ ] Atributos privados (contraseñas)
 - [x] Blueprint para counts
 - [ ] Comprobar conectividad con base de datos antes de levantar servidor
