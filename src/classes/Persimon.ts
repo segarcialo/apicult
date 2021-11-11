@@ -9,6 +9,7 @@ import { ApolloServer, ExpressContext } from "apollo-server-express";
 
 // lib
 import { PersimonModel } from "./Model";
+import { PersimonController } from "./Controller";
 import generatePrismaSchema from "../lib/prisma/generatePrismaSchema";
 import loadPrismaMockData from "../lib/prisma/loadPrismaMockData";
 import scalars from "../scalars";
@@ -43,6 +44,7 @@ export class Persimon {
 
   // models
   models: PersimonModel[];
+  controllers: PersimonController[];
   scalars: PersimonScalar[] = scalars;
 
   // server
@@ -69,6 +71,7 @@ export class Persimon {
 
     this.mock = Boolean(params?.mock);
     this.models = PersimonModel.getModels(this);
+    this.controllers = PersimonController.getControllers(this);
   }
 
   /**
@@ -91,6 +94,7 @@ export class Persimon {
         types: [
           ...flatten(map(this.scalars, (s) => s.getNexusTypeDefs())),
           ...flatten(map(this.models, (m) => m.getNexusTypeDefs())),
+          ...flatten(map(this.controllers, (c) => c.getNexusTypeDefs())),
         ],
 
         outputs: {

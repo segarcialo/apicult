@@ -10,8 +10,9 @@ import type { Prisma } from "@prisma/client";
 export type { Persimon } from "./classes/Persimon";
 export type { PersimonOptions, PersimonContext } from "./classes/Persimon";
 
-// classes/Model
+// classes
 export { PersimonModel } from "./classes/Model";
+export { PersimonController } from "./classes/Controller";
 
 export const JSON = (input: any) => {
   return input as Prisma.JsonObject;
