@@ -4,8 +4,8 @@
 - [x] enums
 - [x] Express middleware
 - [x] findMany filtros
+- [x] Controladores personalizados
 - [ ] filtros para JSON
-- [ ] blueprints customizados
 - [ ] updateOne
 - [ ] permisos
 - [ ] errores custom

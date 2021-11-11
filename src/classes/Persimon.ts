@@ -6,15 +6,18 @@ import { PrismaClient } from "@prisma/client";
 import { makeSchema } from "nexus";
 import { map, flatten } from "lodash";
 import { ApolloServer, ExpressContext } from "apollo-server-express";
+import jwt from "express-jwt";
 
 // lib
 import { PersimonModel } from "./Model";
 import { PersimonController } from "./Controller";
 import generatePrismaSchema from "../lib/prisma/generatePrismaSchema";
 import loadPrismaMockData from "../lib/prisma/loadPrismaMockData";
+import { verifyJWT } from "../lib/crypto/jwt";
 import scalars from "../scalars";
 
 // types
+import type { Express } from "express";
 import type { PersimonScalar } from "./Scalar";
 import type { Server } from "http";
 
@@ -25,10 +28,20 @@ export interface PersimonOptions {
   port: number;
   src: string;
   mock: boolean;
+  jwtSecret?: string;
+}
+
+export interface PersimonAuthenticatedUser {
+  payload: any;
+  iat: Number;
+  exp: Number;
 }
 
 export interface PersimonContext {
   db: PrismaClient;
+  req?: Express.Request;
+  res?: Express.Response;
+  user?: PersimonAuthenticatedUser;
 }
 
 const getAbsolutePath = (...relativePaths: string[]) =>
@@ -48,10 +61,15 @@ export class Persimon {
   scalars: PersimonScalar[] = scalars;
 
   // server
+  app: Express = express();
   httpServer: Server;
   graphQLServer: ApolloServer<ExpressContext>;
-  prismaClient: PrismaClient;
-  context: PersimonContext;
+  context: PersimonContext = {
+    db: new PrismaClient(),
+  };
+
+  // jwt
+  static jwtSecret = "persimon";
 
   /**
    * @name constructor
@@ -69,9 +87,27 @@ export class Persimon {
       this.port = params.port;
     }
 
+    if (params.jwtSecret) {
+      Persimon.jwtSecret = params.jwtSecret;
+    }
+
     this.mock = Boolean(params?.mock);
     this.models = PersimonModel.getModels(this);
     this.controllers = PersimonController.getControllers(this);
+
+    this.app.use(
+      jwt({
+        secret: Persimon.jwtSecret,
+        algorithms: ["HS256"],
+        credentialsRequired: false,
+      }),
+      (err: any, req: any, res: any, next: any) => {
+        if (err?.code === "invalid_token") {
+          return next();
+        }
+        return next(err);
+      }
+    );
   }
 
   /**
@@ -81,13 +117,7 @@ export class Persimon {
    * Starts both Express and Apollo Server
    */
   async start(): Promise<void> {
-    const app = express();
-
-    this.httpServer = createServer(app);
-    this.prismaClient = new PrismaClient();
-    this.context = {
-      db: this.prismaClient,
-    };
+    this.httpServer = createServer(this.app);
 
     this.graphQLServer = new ApolloServer({
       schema: makeSchema({
@@ -101,15 +131,31 @@ export class Persimon {
           schema: getAbsolutePath(".persimon/graphql/schema.graphql"),
         },
       }),
-      context: this.context,
+
+      context: ({ req, res }) => {
+        return {
+          ...this.context,
+          req,
+          res,
+          user: (req?.user as PersimonAuthenticatedUser)?.payload,
+        };
+      },
+
       plugins: [
         ApolloServerPluginDrainHttpServer({ httpServer: this.httpServer }),
       ],
+
+      // introspection: isDevelopment,
+      // playground: isDevelopment,
     });
 
     await this.graphQLServer.start();
 
-    this.graphQLServer.applyMiddleware({ app });
+    this.graphQLServer.applyMiddleware({
+      app: this.app,
+      // cors: corsConfiguration,
+      // path: "/path/to/graphql/api"
+    });
 
     const port = this.port;
 

@@ -3,7 +3,7 @@ import { camelCase, each, endsWith, isEmpty, map, find, compact } from "lodash";
 
 // lib
 import getNexusOptionsEnumType from "../lib/nexus/getNexusOptionsEnumType";
-import { hashPassword } from "../lib/crypto/hashPassword";
+import { hashPassword } from "../lib/crypto/password";
 
 // types
 import type { NexusEnumTypeDef } from "nexus/dist/core";
