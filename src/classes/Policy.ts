@@ -9,24 +9,31 @@ import type { PersimonErrorParams } from "./Error";
 
 class PersimonPolicyResponse {
   isAllowed: boolean;
+  error: PersimonError;
 
-  constructor(isAllowed: boolean) {
+  constructor(isAllowed: boolean | PersimonError) {
+    if (isAllowed instanceof PersimonError) {
+      this.isAllowed = false;
+      this.error = isAllowed;
+      return;
+    }
+
     this.isAllowed = isAllowed;
   }
 }
 
-export type PersimonPolicyCallback = (
-  error: any,
-  isAllowed: boolean
-) => PersimonPolicyResponse;
+export interface PersimonPolicyResolver {
+  allow(): PersimonPolicyResponse;
+  deny(error?: PersimonError): PersimonPolicyResponse;
+}
 
 export interface PersimonPolicyParams {
   name: string;
   description?: string;
   error: PersimonErrorParams;
-  fn(
+  resolve(
     context: PersimonContext,
-    callback: PersimonPolicyCallback
+    resolve: PersimonPolicyResolver
   ): Promise<PersimonPolicyResponse>;
 }
 
@@ -39,25 +46,32 @@ export class PersimonPolicy {
     this.name = params.name;
     this.description = params.description || params.name;
 
-    this.fn = async (context: PersimonContext) =>
-      params.fn(context, PersimonPolicy.callback).catch(async (e) => {
-        return PersimonPolicy.callback(e, false);
+    this.resolve = async (context: PersimonContext) => {
+      const resolver = {
+        allow: PersimonPolicy.allow,
+        deny: PersimonPolicy.deny,
+      };
+
+      return params.resolve(context, resolver).catch(async (e) => {
+        console.error(e);
+        return PersimonPolicy.deny();
       });
+    };
 
     this.error = new PersimonError(params.error);
   }
 
-  async fn(context: PersimonContext) {
+  async resolve(context: PersimonContext) {
     // Overridden
     return new PersimonPolicyResponse(false);
   }
 
-  static callback(error: any, isAllowed: boolean) {
-    if (error) {
-      console.error(error);
-    }
+  static allow() {
+    return new PersimonPolicyResponse(true);
+  }
 
-    return new PersimonPolicyResponse(!error && isAllowed);
+  static deny(error?: PersimonError) {
+    return new PersimonPolicyResponse(error || false);
   }
 
   static getPolicies(persimon: Persimon) {
@@ -90,10 +104,10 @@ export class PersimonPolicy {
 
     for (let i = 0; i < policies.length; i++) {
       const policy = policies[i];
-      const { isAllowed } = await policy.fn(context);
+      const { isAllowed, error } = await policy.resolve(context);
 
       if (!isAllowed) {
-        return policy.error;
+        return error || policy.error;
       }
     }
 

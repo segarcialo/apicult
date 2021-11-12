@@ -29,4 +29,4 @@ export type {
   PersimonContext,
 } from "./classes/Persimon";
 export type { PersimonControllerResolver } from "./classes/Controller";
-export type { PersimonPolicyCallback } from "./classes/Policy";
+export type { PersimonPolicyResolver } from "./classes/Policy";
