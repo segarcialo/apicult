@@ -141,7 +141,7 @@ export class PersimonModel {
       .compact()
       .map((model, i, models) => {
         each(model.attributes, (attribute) => {
-          attribute.hydrate(<PersimonModel[]>models, persimon.scalars);
+          attribute.hydrate(persimon, <PersimonModel[]>models);
         });
 
         return model;

@@ -6,13 +6,11 @@ import type { Prisma } from "@prisma/client";
  * import { whatever } from 'persimon'
  */
 
-// types
-export type { Persimon } from "./classes/Persimon";
-export type { PersimonOptions, PersimonContext } from "./classes/Persimon";
-
 // classes
 export { PersimonModel } from "./classes/Model";
 export { PersimonController } from "./classes/Controller";
+export { PersimonPolicy } from "./classes/Policy";
+// export { PersimonError } from "./classes/Error";
 
 // scalars
 export const JSON = (input: any) => {
@@ -21,4 +19,9 @@ export const JSON = (input: any) => {
 
 // utils
 export { hashPassword, comparePassword } from "./lib/crypto/password";
-export { signJWT, verifyJWT } from './lib/crypto/jwt';
+export { signJWT, verifyJWT } from "./lib/crypto/jwt";
+
+// types
+export type { Persimon } from "./classes/Persimon";
+export type { PersimonOptions, PersimonContext } from "./classes/Persimon";
+export type { PersimonPolicyCallback } from "./classes/Policy";

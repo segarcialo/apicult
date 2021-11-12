@@ -11,9 +11,9 @@ import jwt from "express-jwt";
 // lib
 import { PersimonModel } from "./Model";
 import { PersimonController } from "./Controller";
+import { PersimonPolicy } from "./Policy";
 import generatePrismaSchema from "../lib/prisma/generatePrismaSchema";
 import loadPrismaMockData from "../lib/prisma/loadPrismaMockData";
-import { verifyJWT } from "../lib/crypto/jwt";
 import scalars from "../scalars";
 
 // types
@@ -31,7 +31,7 @@ export interface PersimonOptions {
   jwtSecret?: string;
 }
 
-export interface PersimonAuthenticatedUser {
+interface PersimonAuthenticatedUser {
   payload: any;
   iat: Number;
   exp: Number;
@@ -41,7 +41,7 @@ export interface PersimonContext {
   db: PrismaClient;
   req?: Express.Request;
   res?: Express.Response;
-  user?: PersimonAuthenticatedUser;
+  user?: any;
 }
 
 const getAbsolutePath = (...relativePaths: string[]) =>
@@ -59,6 +59,7 @@ export class Persimon {
   models: PersimonModel[];
   controllers: PersimonController[];
   scalars: PersimonScalar[] = scalars;
+  policies: PersimonPolicy[];
 
   // server
   app: Express = express();
@@ -92,7 +93,9 @@ export class Persimon {
     }
 
     this.mock = Boolean(params?.mock);
+
     this.models = PersimonModel.getModels(this);
+    this.policies = PersimonPolicy.getPolicies(this);
     this.controllers = PersimonController.getControllers(this);
 
     this.app.use(
