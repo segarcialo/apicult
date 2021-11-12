@@ -9,15 +9,43 @@ import { PersimonPolicy } from "./Policy";
 import { PersimonError } from "./Error";
 
 import getFilesOfType from "../lib/utils/getFilesOfType";
+import pascalCase from "../lib/utils/pascalCase";
 import getNexusControllerOutputType from "../lib/nexus/getNexusControllerOutputType";
 import getNexusControllerType from "../lib/nexus/getNexusControllerType";
+import getNexusControllerResultType from "../lib/nexus/getNexusControllerResultType";
 
 import type {
-  NexusInputObjectTypeDef,
   NexusObjectTypeDef,
   NexusExtendTypeDef,
+  NexusUnionTypeDef,
 } from "nexus/dist/core";
 import type { Persimon, PersimonContext } from "./Persimon";
+import type { PersimonErrorParams } from "./Error";
+
+interface PersimonControllerResponseParams {
+  error?: PersimonErrorParams | PersimonError | string;
+  result?: any;
+}
+class PersimonControllerResponse {
+  error: PersimonError;
+  result: any;
+
+  constructor(params: PersimonControllerResponseParams) {
+    if (params.error) {
+      this.error =
+        params.error instanceof PersimonError
+          ? params.error
+          : new PersimonError(params.error);
+    } else {
+      this.result = params.result;
+    }
+  }
+}
+
+export type PersimonControllerCallback = (
+  error?: PersimonErrorParams,
+  result?: any
+) => PersimonControllerResponse;
 
 export interface PersimonControllerParams {
   name: string;
@@ -26,7 +54,11 @@ export interface PersimonControllerParams {
   policies: string[] | boolean;
   inputs: Record<string, PersimonControllerInputParams>;
   outputs: Record<string, PersimonControllerInputParams>;
-  fn(inputs: any, context: PersimonContext): Promise<any>;
+  fn(
+    inputs: any,
+    context: PersimonContext,
+    callback: PersimonControllerCallback
+  ): Promise<PersimonControllerResponse>;
 }
 
 export class PersimonController {
@@ -38,9 +70,12 @@ export class PersimonController {
   policyNames: string[] | boolean = [];
   policies: PersimonPolicy[] | boolean;
 
-  nexusInputTypeDef: NexusInputObjectTypeDef<string>;
+  nexusOutputType: string;
+  nexusResultType: string;
+
   nexusOutputTypeDef: NexusObjectTypeDef<string>;
-  nexusMutationTypeDef: NexusExtendTypeDef<"Query" | "Mutation">;
+  nexusResultTypeDef: NexusUnionTypeDef<string>;
+  nexusExtendTypeDef: NexusExtendTypeDef<"Query" | "Mutation">;
 
   constructor(params: PersimonControllerParams) {
     this.name = camelCase(params.name);
@@ -48,6 +83,9 @@ export class PersimonController {
 
     this.type = params.type;
     this.policyNames = params.policies;
+
+    this.nexusOutputType = pascalCase(`${this.name}_output`);
+    this.nexusResultType = pascalCase(`${this.name}_result`);
 
     this.inputs = reduce(
       params.inputs,
@@ -88,24 +126,32 @@ export class PersimonController {
 
       // If it's an error, we return it
       if (isAllowed instanceof PersimonError) {
-        return isAllowed;
+        return new PersimonControllerResponse({
+          error: isAllowed,
+        });
       }
 
       if (!isAllowed) {
-        return new PersimonError({
-          code: "UNAUTHORIZED",
-          message: "Action not allowed",
+        return new PersimonControllerResponse({
+          error: {
+            code: "UNAUTHORIZED",
+            message: "Action not allowed",
+          },
         });
       }
 
-      return params.fn(inputs, context).catch((e) => {
-        console.error(e);
+      return params
+        .fn(inputs, context, PersimonController.callback)
+        .catch((e) => {
+          console.error(e);
 
-        return new PersimonError({
-          code: "SERVER_ERROR",
-          message: "Server Error",
+          return new PersimonControllerResponse({
+            error: {
+              code: "SERVER_ERROR",
+              message: "Server Error",
+            },
+          });
         });
-      });
     };
   }
 
@@ -140,8 +186,19 @@ export class PersimonController {
     );
   }
 
-  async fn(inputs: any, context: PersimonContext): Promise<any> {
-    // NotImplemented. Needs to be overwritten
+  async fn(
+    inputs: any,
+    context: PersimonContext
+  ): Promise<PersimonControllerResponse> {
+    // Overridden
+    return new PersimonControllerResponse({});
+  }
+
+  static callback(error: PersimonErrorParams, result: any) {
+    return new PersimonControllerResponse({
+      error,
+      result,
+    });
   }
 
   hydrate(persimon: Persimon) {
@@ -149,7 +206,8 @@ export class PersimonController {
     // Importante primero el input, porque output necesita del input y output
     // this.nexusInputTypeDef = getNexusControllerInputType(this);
     this.nexusOutputTypeDef = getNexusControllerOutputType(this);
-    this.nexusMutationTypeDef = getNexusControllerType(this);
+    this.nexusExtendTypeDef = getNexusControllerType(this);
+    this.nexusResultTypeDef = getNexusControllerResultType(this);
 
     if (typeof this.policyNames === "boolean") {
       this.policies = this.policyNames;
@@ -176,6 +234,10 @@ export class PersimonController {
   }
 
   getNexusTypeDefs() {
-    return [this.nexusOutputTypeDef, this.nexusMutationTypeDef];
+    return [
+      this.nexusOutputTypeDef,
+      this.nexusResultTypeDef,
+      this.nexusExtendTypeDef,
+    ];
   }
 }
