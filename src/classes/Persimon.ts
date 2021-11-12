@@ -12,6 +12,7 @@ import jwt from "express-jwt";
 import { PersimonModel } from "./Model";
 import { PersimonController } from "./Controller";
 import { PersimonPolicy } from "./Policy";
+import { PersimonError } from "./Error";
 import generatePrismaSchema from "../lib/prisma/generatePrismaSchema";
 import loadPrismaMockData from "../lib/prisma/loadPrismaMockData";
 import scalars from "../scalars";
@@ -125,6 +126,7 @@ export class Persimon {
     this.graphQLServer = new ApolloServer({
       schema: makeSchema({
         types: [
+          ...PersimonError.getNexusTypeDefs(),
           ...flatten(map(this.scalars, (s) => s.getNexusTypeDefs())),
           ...flatten(map(this.models, (m) => m.getNexusTypeDefs())),
           ...flatten(map(this.controllers, (c) => c.getNexusTypeDefs())),

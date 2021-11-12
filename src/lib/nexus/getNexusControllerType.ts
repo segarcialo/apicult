@@ -1,16 +1,16 @@
 import { extendType, arg, nonNull } from "nexus";
-import { reduce } from "lodash";
+import { reduce, camelCase } from "lodash";
+import pascalCase from "../utils/pascalCase";
 
 import type { PersimonController } from "../../classes/Controller";
-import pascalCase from "../utils/pascalCase";
 
 export default (controller: PersimonController) =>
   extendType({
     type: pascalCase(controller.type),
     definition(t) {
-      t.field(controller.name, {
+      t.field(camelCase(controller.name), {
         description: controller.description,
-        type: controller.nexusOutputTypeDef,
+        type: controller.nexusResultType,
         args: reduce(
           controller.inputs,
           (memo, input) => {
@@ -26,7 +26,8 @@ export default (controller: PersimonController) =>
         ),
         async resolve(_, args, context) {
           try {
-            return controller.fn(args, context);
+            const response = await controller.resolve(args, context);
+            return response.error || response.data;
           } catch (e) {
             console.error(e);
           }

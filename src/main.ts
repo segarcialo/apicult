@@ -1,10 +1,11 @@
-import type { Prisma } from "@prisma/client";
-
 /**
  * Global exports for the `persimon` package
  *
  * import { whatever } from 'persimon'
  */
+
+// imports
+import type { Prisma } from "@prisma/client";
 
 // classes
 export { PersimonModel } from "./classes/Model";
@@ -22,6 +23,10 @@ export { hashPassword, comparePassword } from "./lib/crypto/password";
 export { signJWT, verifyJWT } from "./lib/crypto/jwt";
 
 // types
-export type { Persimon } from "./classes/Persimon";
-export type { PersimonOptions, PersimonContext } from "./classes/Persimon";
+export type {
+  Persimon,
+  PersimonOptions,
+  PersimonContext,
+} from "./classes/Persimon";
+export type { PersimonControllerResolver } from "./classes/Controller";
 export type { PersimonPolicyCallback } from "./classes/Policy";

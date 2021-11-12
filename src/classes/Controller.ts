@@ -1,4 +1,4 @@
-import { compact, map, reduce, each, camelCase, find, uniq } from "lodash";
+import { compact, map, reduce, each, camelCase, find } from "lodash";
 import { basename } from "path";
 
 import {
@@ -6,7 +6,7 @@ import {
   PersimonControllerInputParams,
 } from "./ControllerInput";
 import { PersimonPolicy } from "./Policy";
-import { PersimonError } from "./Error";
+import { PersimonError, PersimonErrorParams } from "./Error";
 
 import getFilesOfType from "../lib/utils/getFilesOfType";
 import pascalCase from "../lib/utils/pascalCase";
@@ -20,32 +20,36 @@ import type {
   NexusUnionTypeDef,
 } from "nexus/dist/core";
 import type { Persimon, PersimonContext } from "./Persimon";
-import type { PersimonErrorParams } from "./Error";
 
 interface PersimonControllerResponseParams {
-  error?: PersimonErrorParams | PersimonError | string;
-  result?: any;
+  error?: PersimonErrorParams;
+  data?: any;
 }
 class PersimonControllerResponse {
   error: PersimonError;
-  result: any;
+  data: any;
 
   constructor(params: PersimonControllerResponseParams) {
     if (params.error) {
-      this.error =
-        params.error instanceof PersimonError
-          ? params.error
-          : new PersimonError(params.error);
+      this.error = new PersimonError(params.error);
     } else {
-      this.result = params.result;
+      this.data = params.data;
     }
   }
 }
 
-export type PersimonControllerCallback = (
-  error?: PersimonErrorParams,
-  result?: any
+export type PersimonControllerSuccessCallback = (
+  data?: any
 ) => PersimonControllerResponse;
+
+export type PersimonControllerErrorCallback = (
+  error?: PersimonErrorParams
+) => PersimonControllerResponse;
+
+export interface PersimonControllerResolver {
+  error(error?: PersimonErrorParams): PersimonControllerResponse;
+  success(data?: any): PersimonControllerResponse;
+}
 
 export interface PersimonControllerParams {
   name: string;
@@ -54,10 +58,10 @@ export interface PersimonControllerParams {
   policies: string[] | boolean;
   inputs: Record<string, PersimonControllerInputParams>;
   outputs: Record<string, PersimonControllerInputParams>;
-  fn(
+  resolve(
     inputs: any,
     context: PersimonContext,
-    callback: PersimonControllerCallback
+    callback: PersimonControllerResolver
   ): Promise<PersimonControllerResponse>;
 }
 
@@ -121,7 +125,7 @@ export class PersimonController {
       {}
     );
 
-    this.fn = async (inputs: any, context: PersimonContext) => {
+    this.resolve = async (inputs: any, context: PersimonContext) => {
       const isAllowed = await PersimonPolicy.isAllowed(context, this.policies);
 
       // If it's an error, we return it
@@ -140,18 +144,21 @@ export class PersimonController {
         });
       }
 
-      return params
-        .fn(inputs, context, PersimonController.callback)
-        .catch((e) => {
-          console.error(e);
+      const callback = {
+        success: PersimonController.successCallback,
+        error: PersimonController.errorCallback,
+      };
 
-          return new PersimonControllerResponse({
-            error: {
-              code: "SERVER_ERROR",
-              message: "Server Error",
-            },
-          });
+      return params.resolve(inputs, context, callback).catch((e) => {
+        console.error(e);
+
+        return new PersimonControllerResponse({
+          error: {
+            code: "SERVER_ERROR",
+            message: "Server Error",
+          },
         });
+      });
     };
   }
 
@@ -186,7 +193,7 @@ export class PersimonController {
     );
   }
 
-  async fn(
+  async resolve(
     inputs: any,
     context: PersimonContext
   ): Promise<PersimonControllerResponse> {
@@ -194,11 +201,12 @@ export class PersimonController {
     return new PersimonControllerResponse({});
   }
 
-  static callback(error: PersimonErrorParams, result: any) {
-    return new PersimonControllerResponse({
-      error,
-      result,
-    });
+  static errorCallback(error: PersimonErrorParams) {
+    return new PersimonControllerResponse({ error });
+  }
+
+  static successCallback(data: any) {
+    return new PersimonControllerResponse({ data });
   }
 
   hydrate(persimon: Persimon) {
