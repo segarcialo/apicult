@@ -1,4 +1,4 @@
-import { compact, map, reduce, each, camelCase, find } from "lodash";
+import { compact, map, mapValues, reduce, each, camelCase, find } from "lodash";
 import { basename } from "path";
 
 import {
@@ -59,7 +59,7 @@ export interface PersimonControllerParams {
   inputs: Record<string, PersimonControllerInputParams>;
   outputs: Record<string, PersimonControllerInputParams>;
   resolve(
-    inputs: any,
+    inputs: Record<string, any>,
     context: PersimonContext,
     callback: PersimonControllerResolver
   ): Promise<PersimonControllerResponse>;
@@ -124,6 +124,9 @@ export class PersimonController {
       },
       {}
     );
+
+    // const demoInput = this.getDemoInput();
+    // type InputType = typeof demoInput;
 
     this.resolve = async (inputs: any, context: PersimonContext) => {
       const isAllowed = await PersimonPolicy.isAllowed(context, this.policies);
@@ -194,7 +197,7 @@ export class PersimonController {
   }
 
   async resolve(
-    inputs: any,
+    inputs: Record<string, any>,
     context: PersimonContext
   ): Promise<PersimonControllerResponse> {
     // Overridden
@@ -239,6 +242,9 @@ export class PersimonController {
       },
       []
     );
+
+    const demoInput = this.getDemoInput();
+    type InputType = typeof demoInput;
   }
 
   getNexusTypeDefs() {
@@ -247,5 +253,11 @@ export class PersimonController {
       this.nexusResultTypeDef,
       this.nexusExtendTypeDef,
     ];
+  }
+
+  getDemoInput() {
+    return mapValues(this.inputs, (input) => {
+      return input.scalar.example;
+    });
   }
 }

@@ -21,4 +21,6 @@ export default new PersimonScalar({
   prismaFilters: {
     equals: "equals",
   },
+
+  example: true,
 });

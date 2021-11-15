@@ -80,4 +80,6 @@ export default new PersimonScalar({
     beforeOrEqual: "gte",
     afterOrEqual: "bte",
   },
+
+  example: new Date(),
 });
