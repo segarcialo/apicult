@@ -2,5 +2,5 @@
 .persimon/schema.prisma
 dist
 node_modules
-yarn.error
+yarn-error.log
 .env

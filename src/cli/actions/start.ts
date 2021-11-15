@@ -15,7 +15,8 @@ interface StartArgs {
 }
 
 const getPrismaCommand = (command: string) =>
-  `node ./node_modules/persimon/node_modules/prisma/build ${command} --schema ./.persimon/schema.prisma`;
+  `node ./node_modules/prisma/build ${command} --schema ./.persimon/schema.prisma`;
+// `node ./node_modules/persimon/node_modules/prisma/build ${command} --schema ./.persimon/schema.prisma`;
 
 const executeCommand = (command: string, verbose: boolean) => {
   execSync(command, verbose ? { stdio: "inherit" } : {});

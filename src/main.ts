@@ -5,7 +5,7 @@
  */
 
 // imports
-import type { Prisma } from "@prisma/client";
+// import type { Prisma } from "@prisma/client";
 
 // classes
 export { PersimonModel } from "./classes/Model";
@@ -14,9 +14,9 @@ export { PersimonPolicy } from "./classes/Policy";
 // export { PersimonError } from "./classes/Error";
 
 // scalars
-export const JSON = (input: any) => {
-  return input as Prisma.JsonObject;
-};
+// export const JSON = (input: any) => {
+//   return input as Prisma.JsonObject;
+// };
 
 // utils
 export { hashPassword, comparePassword } from "./lib/crypto/password";

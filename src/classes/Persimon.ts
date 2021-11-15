@@ -101,9 +101,7 @@ export class Persimon {
   graphQLServer: ApolloServer<ExpressContext>;
 
   // Initial context passed to resolvers
-  context: PersimonContext = {
-    db: new PrismaClient(),
-  };
+  context: PersimonContext;
 
   // Global JWT secret
   static jwtSecret = "persimon";
@@ -156,6 +154,10 @@ export class Persimon {
    */
   async start(): Promise<void> {
     this.httpServer = createServer(this.app);
+
+    this.context = {
+      db: new PrismaClient(),
+    };
 
     this.graphQLServer = new ApolloServer({
       schema: makeSchema({
