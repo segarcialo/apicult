@@ -94,11 +94,11 @@ export class PersimonModel {
     this.pluralName = camelCase(this.pluralName || plural(this.name));
 
     if (this.singularName === this.pluralName) {
-      // TODO Error: No puede tener el mismo nombre
+      // TODO Throw error
     }
 
     if (!has(this.attributes, this.primaryKey)) {
-      // TODO Error: No existe la PK en los atributos
+      // TODO Throw error
     }
 
     this.attributes = reduce(

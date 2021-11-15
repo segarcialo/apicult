@@ -1,3 +1,5 @@
 # Persimon
 
-Framework para aplicaciones backend con GraphQL + Prisma
+GraphQL + Prisma framework.
+
+## Work in Progress

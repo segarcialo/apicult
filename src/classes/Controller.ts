@@ -213,9 +213,6 @@ export class PersimonController {
   }
 
   hydrate(persimon: Persimon) {
-    // Generar clases de Nexus
-    // Importante primero el input, porque output necesita del input y output
-    // this.nexusInputTypeDef = getNexusControllerInputType(this);
     this.nexusOutputTypeDef = getNexusControllerOutputType(this);
     this.nexusExtendTypeDef = getNexusControllerType(this);
     this.nexusResultTypeDef = getNexusControllerResultType(this);
@@ -234,7 +231,7 @@ export class PersimonController {
         );
 
         if (!foundPolicy) {
-          // TODO Avisar de que la policy no existe
+          // TODO Warn if a policy does not exist
           return memo;
         }
 
@@ -242,9 +239,6 @@ export class PersimonController {
       },
       []
     );
-
-    const demoInput = this.getDemoInput();
-    type InputType = typeof demoInput;
   }
 
   getNexusTypeDefs() {

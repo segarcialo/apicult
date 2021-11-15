@@ -3,22 +3,24 @@
 - [x] scalars
 - [x] enums
 - [x] Express middleware
-- [x] findMany filtros
-- [x] Controladores personalizados
-- [ ] filtros para JSON
-- [ ] updateOne
-- [ ] permisos
-- [ ] errores custom
-- [x] atributos array
-- [ ] atributos json
-- [ ] atributos N-to-M
+- [x] findMany filters
+- [x] Custom controllers
+- [ ] JSON where filters
+- [ ] `updateOne` blueprint
+- [ ] `deleteOne` blueprint
+- [x] `count` blueprint
+- [x] permissions
+- [x] custom errors
+- [x] array model attributes
+- [x] json model attributes
+- [x] password model attributes
+- [ ] N-to-M relations
 - [ ] default values
-- [ ] auth
+- [x] JWT auth
 - [ ] routes
-- [ ] rest
+- [ ] REST endpoints
+- [ ] file uploads
 - [ ] cron
-- [ ] Mock de servidor utilizando Faker
-- [x] Mocks con Model.mock.ts
-- [ ] Atributos privados (contraseñas)
-- [x] Blueprint para counts
-- [ ] Comprobar conectividad con base de datos antes de levantar servidor
+- [ ] mock data using `faker`
+- [x] mocks with model.mock.ts
+- [ ] check server connectivity before starting server

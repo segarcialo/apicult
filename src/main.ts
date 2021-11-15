@@ -25,7 +25,7 @@ export { signJWT, verifyJWT } from "./lib/crypto/jwt";
 // types
 export type {
   Persimon,
-  PersimonOptions,
+  PersimonParams,
   PersimonContext,
 } from "./classes/Persimon";
 export type { PersimonControllerResolver } from "./classes/Controller";

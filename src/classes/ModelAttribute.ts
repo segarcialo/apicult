@@ -1,15 +1,5 @@
 // dependencies
-import {
-  camelCase,
-  each,
-  endsWith,
-  isEmpty,
-  map,
-  find,
-  compact,
-  includes,
-  filter,
-} from "lodash";
+import { camelCase, each, endsWith, isEmpty, map, find, compact } from "lodash";
 
 // lib
 import getNexusOptionsEnumType from "../lib/nexus/getNexusOptionsEnumType";
@@ -106,16 +96,16 @@ export class PersimonModelAttribute {
     this.description = params.description || this.name;
     this.deprecation = params.deprecated || null;
 
-    // TODO comprobar si el type es válido
     this.isArray = endsWith(params.type, "[]");
 
+    if (this.isArray && this.name === this.model.primaryKey) {
+      // TODO Throw error. Primary key cannot be an array!
+    }
+
     if (params.model) {
-      // TODO chequear si existe ese modelo concretos
       this.type = "model";
       this.foreignModelName = params.model;
     } else {
-      // TODO Chequear que el type es válido
-      // TODO El type no puede ser PK y array a la vez
       this.type = (
         this.isArray ? params.type.slice(0, -2) : params.type
       ).toLowerCase();
@@ -142,7 +132,7 @@ export class PersimonModelAttribute {
 
     this.defaultsTo = params.defaultsTo;
 
-    // TODO Comprobar si el defaultsTo está contenido en this.options
+    // TODO Check if `defaultsTo` is in `this.options`
     this.options =
       this.type !== "string" || isEmpty(params.options)
         ? null

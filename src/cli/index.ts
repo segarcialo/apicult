@@ -32,7 +32,4 @@ import prisma from "./actions/prisma";
       // TODO Menú de HELP
       throw new Error(`Acción ${safeAction} no válida.`);
   }
-  // fse.copySync(path.resolve(__dirname, 'boilerplate'), path.resolve());
-
-  // await require(resolve(__dirname, "../dist/start.js")).default();
 })();

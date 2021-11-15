@@ -6,7 +6,7 @@ import { config as loadEnv } from "dotenv";
 
 // classes
 import { Persimon } from "../../classes/Persimon";
-import type { PersimonOptions } from "../../classes/Persimon";
+import type { PersimonParams } from "../../classes/Persimon";
 
 interface StartArgs {
   verbose: boolean;
@@ -32,13 +32,13 @@ export default async (params: StartArgs) => {
       executeCommand("tsc", verbose);
     }
 
-    const persimonOptions: PersimonOptions = {
+    const persimonParams: PersimonParams = {
       ...rc("persimon"),
       ...(process.env.PORT ? { port: parseInt(process.env.PORT, 10) } : {}),
       mock: params.mock,
     };
 
-    const persimon = new Persimon(persimonOptions);
+    const persimon = new Persimon(persimonParams);
 
     if (!fast) {
       await persimon.generatePrismaSchema().catch(console.error);

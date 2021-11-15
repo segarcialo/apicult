@@ -26,7 +26,7 @@ generator client {
 `;
 
 export default (persimon: Persimon) => {
-  // Se guardan los atributos de relaciones inversas de colecciones para usarlos tras definir typeDefs
+  // Attributes for inverse relations of collections after defining typedefs
   const inverseRelationDefs: Record<string, PrismaAttributeConfig[]> = {};
 
   // Se recorren los modelos
@@ -38,11 +38,6 @@ export default (persimon: Persimon) => {
           attribute
         ): Record<string, PrismaAttributeConfig[]> => {
           if (attribute.type === "model") {
-            // Las relaciones son N-to-M
-            // const relationName = snakeCase(
-            //   `${foreignModel.pluralName}_as_${model.name}_${attribute.name}`
-            // );
-
             inverseRelationDefs[attribute.foreignModel.name] = [
               ...(inverseRelationDefs[attribute.foreignModel.name] || []),
               {
@@ -52,7 +47,6 @@ export default (persimon: Persimon) => {
               },
             ];
 
-            // Si es un 1-to-N
             return {
               ...memo,
               [model.name]: [
@@ -75,7 +69,7 @@ export default (persimon: Persimon) => {
             };
           }
 
-          // Si contiene un enum
+          // If it has an enum
           if (attribute.options) {
             return {
               ...memo,
@@ -102,7 +96,7 @@ export default (persimon: Persimon) => {
             };
           }
 
-          // Si es un scalar normal
+          // If it's a normal scalar
           return {
             ...memo,
             [model.name]: [

@@ -22,22 +22,38 @@ import type { Express } from "express";
 import type { PersimonScalar } from "./Scalar";
 import type { Server } from "http";
 
-// requires
 const { ApolloServerPluginDrainHttpServer } = require("apollo-server-core");
 
-export interface PersimonOptions {
+/**
+ * Configuration options for the Persimon App constructor
+ *
+ * @export
+ * @interface PersimonParams
+ */
+export interface PersimonParams {
   port: number;
   src: string;
   mock: boolean;
   jwtSecret?: string;
 }
 
+/**
+ * Interface for the JWT user session object
+ *
+ * @interface PersimonAuthenticatedUser
+ */
 interface PersimonAuthenticatedUser {
   payload: any;
   iat: Number;
   exp: Number;
 }
 
+/**
+ * Context passed to every GraphQL and Persimon resolver
+ *
+ * @export
+ * @interface PersimonContext
+ */
 export interface PersimonContext {
   db: PrismaClient;
   req?: Express.Request;
@@ -45,32 +61,51 @@ export interface PersimonContext {
   user?: any;
 }
 
+/**
+ * Returns the absolute path for the client directory project
+ * Do not confuse with path for _Persimon_ module
+ * The later should be accessed resolving from `__dirname`
+ *
+ * @param {...string[]} relativePaths
+ */
 const getAbsolutePath = (...relativePaths: string[]) =>
   resolve(...relativePaths);
 
+/**
+ * Class for the global Persimon App
+ * Starts an Express server on `port` with an Apollo Server
+ * Also generates a Prisma schema
+ *
+ * @export
+ * @class Persimon
+ */
 export class Persimon {
-  // config
+  // Express Port
   port = 2000;
+
+  // Checks if mock files might be executed
   mock: boolean = false;
 
-  // paths
+  // Absolute path to Persimon dist files
   src = getAbsolutePath(".persimon/dist");
 
-  // models
+  // Loaded classes from Persimon and client
   models: PersimonModel[];
   controllers: PersimonController[];
   scalars: PersimonScalar[] = scalars;
   policies: PersimonPolicy[];
 
-  // server
+  // Server classes
   app: Express = express();
   httpServer: Server;
   graphQLServer: ApolloServer<ExpressContext>;
+
+  // Initial context passed to resolvers
   context: PersimonContext = {
     db: new PrismaClient(),
   };
 
-  // jwt
+  // Global JWT secret
   static jwtSecret = "persimon";
 
   /**
@@ -78,9 +113,7 @@ export class Persimon {
    *
    * Initializes a new Persimon instance
    */
-  constructor(params?: PersimonOptions) {
-    // TODO: Comprobar si todos los path existen
-
+  constructor(params?: PersimonParams) {
     if (params?.src) {
       this.src = getAbsolutePath(params.src);
     }
@@ -115,10 +148,11 @@ export class Persimon {
   }
 
   /**
-   * @async
-   * @name start
-   *
    * Starts both Express and Apollo Server
+   *
+   * @return {*}  {Promise<void>}
+   * @memberof Persimon
+   * @async
    */
   async start(): Promise<void> {
     this.httpServer = createServer(this.app);
@@ -133,7 +167,7 @@ export class Persimon {
         ],
 
         outputs: {
-          schema: getAbsolutePath(".persimon/graphql/schema.graphql"),
+          schema: getAbsolutePath(".persimon/schema.graphql"),
         },
       }),
 
@@ -178,12 +212,12 @@ export class Persimon {
   }
 
   /**
-   * @async
-   * @name generatePrismaSchema
-   *
    * Generates the Prisma Schema into `.persimon/schema.prisma`
    * This function needs to be called prior to starting the server, since a Prisma Schema needs
    * to be generated to `prisma generate` the schema and typedefs into `@prisma/client`.
+   *
+   * @memberof Persimon
+   * @async
    */
   async generatePrismaSchema() {
     generatePrismaSchema(this);
