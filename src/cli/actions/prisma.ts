@@ -1,30 +1,17 @@
 // dependencies
-import { execSync } from "child_process";
 import { removeSync, copySync } from "fs-extra";
-import rc from "rc";
-import { config as loadEnv } from "dotenv";
 
 // classes
 import { Persimon } from "../../classes/Persimon";
+import type { PersimonParameters } from "../../classes/Persimon";
 
-interface StartArgs {
-  verbose: boolean;
-  args: string[];
-  fast: boolean;
-}
+// utils
+import executeCommand from "../../lib/utils/executeCommand";
+import executePrismaCommand from "../../lib/utils/executePrismaCommand";
 
-const getPrismaCommand = (command: string) =>
-  `node ./node_modules/persimon/node_modules/prisma/build ${command} --schema ./.persimon/schema.prisma`;
-
-const executeCommand = (command: string, verbose: boolean) => {
-  execSync(command, verbose ? { stdio: "inherit" } : {});
-};
-
-export default async (params?: StartArgs) => {
+export default async (params: PersimonParameters) => {
   try {
     const { verbose, args, fast } = params;
-
-    loadEnv();
 
     if (!fast) {
       removeSync("./.persimon/dist");
@@ -32,14 +19,12 @@ export default async (params?: StartArgs) => {
       executeCommand("tsc", verbose);
     }
 
-    const persimon = new Persimon({
-      ...rc("persimon"),
-    });
+    const persimon = new Persimon(params);
 
     if (!fast) {
       await persimon.generatePrismaSchema().catch(console.error);
 
-      executeCommand(getPrismaCommand("format"), verbose);
+      executePrismaCommand("format", verbose);
 
       copySync(
         "./node_modules/.prisma",
@@ -48,7 +33,7 @@ export default async (params?: StartArgs) => {
       );
     }
 
-    executeCommand(getPrismaCommand(args.join(" ")), true);
+    executePrismaCommand(args.join(" "), true);
   } catch (e) {
     console.error(e);
   }
