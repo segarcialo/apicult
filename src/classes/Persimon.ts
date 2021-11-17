@@ -6,20 +6,20 @@ import { PrismaClient } from "@prisma/client";
 import { makeSchema } from "nexus";
 import { map, flatten } from "lodash";
 import { ApolloServer, ExpressContext } from "apollo-server-express";
-import jwt from "express-jwt";
 
 // lib
 import { PersimonModel } from "./Model";
+import { PersimonModelBlueprint } from "./ModelBlueprint";
 import { PersimonController } from "./Controller";
+import { PersimonScalar } from "./Scalar";
 import { PersimonPolicy } from "./Policy";
 import { PersimonError } from "./Error";
+import { decode } from "../lib/crypto/jwt";
 import generatePrismaSchema from "../lib/prisma/generatePrismaSchema";
 import loadPrismaMockData from "../lib/prisma/loadPrismaMockData";
-import scalars from "../scalars";
 
 // types
 import type { Express } from "express";
-import type { PersimonScalar } from "./Scalar";
 import type { Server } from "http";
 
 const { ApolloServerPluginDrainHttpServer } = require("apollo-server-core");
@@ -28,11 +28,13 @@ const { ApolloServerPluginDrainHttpServer } = require("apollo-server-core");
  * Configuration options for the Persimon App constructor
  *
  * @export
- * @interface PersimonParams
+ * @interface PersimonParameters
  */
-export interface PersimonParams {
+export interface PersimonParameters {
+  verbose?: boolean;
+  fast?: boolean;
+  args?: string[];
   port: number;
-  src: string;
   mock: boolean;
   jwtSecret?: string;
 }
@@ -62,6 +64,17 @@ export interface PersimonContext {
 }
 
 /**
+ * Interface for Express.Request.user
+ */
+declare global {
+  namespace Express {
+    interface Request {
+      user?: any;
+    }
+  }
+}
+
+/**
  * Returns the absolute path for the client directory project
  * Do not confuse with path for _Persimon_ module
  * The later should be accessed resolving from `__dirname`
@@ -88,12 +101,14 @@ export class Persimon {
 
   // Absolute path to Persimon dist files
   src = getAbsolutePath(".persimon/dist");
+  lib = getAbsolutePath(__dirname, "../");
 
   // Loaded classes from Persimon and client
   models: PersimonModel[];
   controllers: PersimonController[];
-  scalars: PersimonScalar[] = scalars;
+  scalars: PersimonScalar[];
   policies: PersimonPolicy[];
+  blueprintResolvers: any[];
 
   // Server classes
   app: Express = express();
@@ -111,11 +126,7 @@ export class Persimon {
    *
    * Initializes a new Persimon instance
    */
-  constructor(params?: PersimonParams) {
-    if (params?.src) {
-      this.src = getAbsolutePath(params.src);
-    }
-
+  constructor(params?: PersimonParameters) {
     if (params?.port) {
       this.port = params.port;
     }
@@ -126,23 +137,25 @@ export class Persimon {
 
     this.mock = Boolean(params?.mock);
 
-    this.models = PersimonModel.getModels(this);
+    // Order here is important:
+    // 1. Scalars are loaded, as they don't need models or controllers
+    // 2. Policies are loaded, as they don't need models or controllers
+    // 3. Models need policies to be populated so ModelBlueprints can be initialized
+    // 4. Controllers need models and policies too
+    this.scalars = PersimonScalar.getScalars(this);
     this.policies = PersimonPolicy.getPolicies(this);
+    this.models = PersimonModel.getModels(this);
     this.controllers = PersimonController.getControllers(this);
 
-    this.app.use(
-      jwt({
-        secret: Persimon.jwtSecret,
-        algorithms: ["HS256"],
-        credentialsRequired: false,
-      }),
-      (err: any, req: any, res: any, next: any) => {
-        if (err?.code === "invalid_token") {
-          return next();
-        }
-        return next(err);
-      }
-    );
+    // JWT decoding middleware
+    this.app.use((req: any, res, next) => {
+      const authorizationHeader = req.headers.authorization;
+      const [, jwt] = (authorizationHeader || "").split(" ");
+
+      req.user = decode(jwt);
+
+      return next();
+    });
   }
 
   /**
@@ -162,7 +175,8 @@ export class Persimon {
     this.graphQLServer = new ApolloServer({
       schema: makeSchema({
         types: [
-          ...PersimonError.getNexusTypeDefs(),
+          ...PersimonError.getStaticNexusTypeDefs(),
+          ...PersimonModelBlueprint.getStaticNexusTypeDefs(),
           ...flatten(map(this.scalars, (s) => s.getNexusTypeDefs())),
           ...flatten(map(this.models, (m) => m.getNexusTypeDefs())),
           ...flatten(map(this.controllers, (c) => c.getNexusTypeDefs())),

@@ -59,14 +59,3 @@ export default (model: PersimonModel) =>
       });
     },
   });
-
-//   // Define every configured blueprint
-//   // If a particular blueprint is disabled, it returns null
-//   const findManyDefs = getFindManyDef(model);
-//   const findOneDefs = getFindOneDef(model);
-//   const createOneDefs = getCreateOneDef(model);
-
-//   // Return an array of all definition types
-//   // If any type is undefined, it's remove from the array with `compact` afterwards
-//   return compact([typeDef, findManyDefs, findOneDefs, createOneDefs]);
-// };

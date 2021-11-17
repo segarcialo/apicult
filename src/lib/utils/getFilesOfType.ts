@@ -1,5 +1,6 @@
 import klawSync from "klaw-sync";
-import { endsWith, chain } from "lodash";
+import { endsWith, chain, map, flatten, first } from "lodash";
+import { basename } from "path";
 
 export default function getFilesOfType(dirs: string[], type: string) {
   return chain(dirs)
@@ -13,6 +14,43 @@ export default function getFilesOfType(dirs: string[], type: string) {
       })
     )
     .flatten()
-    .map((file) => file.path)
+    .map((file) => {
+      try {
+        return require(file.path).default;
+      } catch (e) {
+        console.error(`Error trying to load ${file.path}`);
+        console.error(e);
+        return;
+      }
+    })
+    .compact()
     .value();
+}
+
+export function getBlueprintResolver(dirs: string[], name: string) {
+  const files = flatten(
+    map(dirs, (dir) =>
+      klawSync(dir, {
+        traverseAll: true,
+        nodir: true,
+        filter: ({ path }) => {
+          return basename(path) === `${name}.blueprint.js`;
+        },
+      })
+    )
+  );
+
+  const file = first(files);
+
+  if (!file) {
+    return null;
+  }
+
+  try {
+    return require(file.path).default;
+  } catch (e) {
+    console.error(`Error trying to load ${file.path}`);
+    console.error(e);
+    return;
+  }
 }

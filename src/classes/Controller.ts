@@ -1,5 +1,4 @@
-import { compact, map, mapValues, reduce, each, camelCase, find } from "lodash";
-import { basename } from "path";
+import { reduce, each, camelCase, snakeCase, mapValues, first } from "lodash";
 
 import {
   PersimonControllerInput,
@@ -10,58 +9,47 @@ import { PersimonError, PersimonErrorParams } from "./Error";
 
 import getFilesOfType from "../lib/utils/getFilesOfType";
 import pascalCase from "../lib/utils/pascalCase";
-import getNexusControllerOutputType from "../lib/nexus/getNexusControllerOutputType";
-import getNexusControllerType from "../lib/nexus/getNexusControllerType";
-import getNexusControllerResultType from "../lib/nexus/getNexusControllerResultType";
+import getNexusControllerTypes from "../lib/nexus/getNexusControllerTypes";
 
-import type {
-  NexusObjectTypeDef,
-  NexusExtendTypeDef,
-  NexusUnionTypeDef,
-} from "nexus/dist/core";
 import type { Persimon, PersimonContext } from "./Persimon";
 
 interface PersimonControllerResponseParams {
   error?: PersimonErrorParams;
-  data?: any;
+  success?: any;
 }
 class PersimonControllerResponse {
   error: PersimonError;
-  data: any;
+  success: any;
 
   constructor(params: PersimonControllerResponseParams) {
     if (params.error) {
       this.error = new PersimonError(params.error);
     } else {
-      this.data = params.data;
+      this.success = params.success;
     }
   }
 }
 
-export type PersimonControllerSuccessCallback = (
-  data?: any
-) => PersimonControllerResponse;
+export type PersimonControllerInputs = Record<string, any>;
 
-export type PersimonControllerErrorCallback = (
-  error?: PersimonErrorParams
-) => PersimonControllerResponse;
-
-export interface PersimonControllerResolver {
-  error(error?: PersimonErrorParams): PersimonControllerResponse;
-  success(data?: any): PersimonControllerResponse;
-}
+export type PersimonControllerOutputs = Record<string, any>;
 
 export interface PersimonControllerParams {
   name: string;
   description?: string;
   type: "query" | "mutation";
   policies: string[] | boolean;
-  inputs: Record<string, PersimonControllerInputParams>;
-  outputs: Record<string, PersimonControllerInputParams>;
+  input: Record<string, PersimonControllerInputParams>;
+  output: {
+    success:
+      | Record<string, PersimonControllerInputParams>
+      | Record<string, PersimonControllerInputParams>[];
+    error?: Record<string, string>;
+  };
   resolve(
-    inputs: Record<string, any>,
-    context: PersimonContext,
-    callback: PersimonControllerResolver
+    input: PersimonControllerInputs,
+    output: PersimonControllerOutputs,
+    context: PersimonContext
   ): Promise<PersimonControllerResponse>;
 }
 
@@ -69,17 +57,17 @@ export class PersimonController {
   name: string;
   description: string;
   type: "query" | "mutation";
+  isArray: boolean;
+
   inputs: Record<string, PersimonControllerInput>;
-  outputs: Record<string, PersimonControllerInput>;
+  output: Record<string, PersimonControllerInput>;
+  errors: Record<string, PersimonError> = {};
+
   policyNames: string[] | boolean = [];
-  policies: PersimonPolicy[] | boolean;
+  policies: PersimonPolicy[];
 
   nexusOutputType: string;
-  nexusResultType: string;
-
-  nexusOutputTypeDef: NexusObjectTypeDef<string>;
-  nexusResultTypeDef: NexusUnionTypeDef<string>;
-  nexusExtendTypeDef: NexusExtendTypeDef<"Query" | "Mutation">;
+  nexusSuccessType: string;
 
   constructor(params: PersimonControllerParams) {
     this.name = camelCase(params.name);
@@ -89,10 +77,15 @@ export class PersimonController {
     this.policyNames = params.policies;
 
     this.nexusOutputType = pascalCase(`${this.name}_output`);
-    this.nexusResultType = pascalCase(`${this.name}_result`);
+    this.nexusSuccessType = pascalCase(`${this.name}_success`);
+
+    this.isArray = Array.isArray(params.output.success);
+    const iterableOutputs = Array.isArray(params.output.success)
+      ? first(params.output.success)
+      : params.output.success;
 
     this.inputs = reduce(
-      params.inputs,
+      params.input,
       (memo, input, inputName) => {
         const controllerInput = new PersimonControllerInput({
           ...input,
@@ -108,8 +101,8 @@ export class PersimonController {
       {}
     );
 
-    this.outputs = reduce(
-      params.outputs,
+    this.output = reduce(
+      iterableOutputs,
       (memo, output, outputName) => {
         const controllerOutput = new PersimonControllerInput({
           ...output,
@@ -125,34 +118,39 @@ export class PersimonController {
       {}
     );
 
-    // const demoInput = this.getDemoInput();
-    // type InputType = typeof demoInput;
+    if (params.output.error) {
+      this.errors = reduce(
+        params.output.error,
+        (memo, value, key) => ({
+          ...memo,
+          [camelCase(key)]: new PersimonError({
+            code: snakeCase(key).toUpperCase(),
+            message: value.trim(),
+          }),
+        }),
+        {}
+      );
+    }
 
-    this.resolve = async (inputs: any, context: PersimonContext) => {
-      const isAllowed = await PersimonPolicy.isAllowed(context, this.policies);
+    this.resolve = async (input: any, context: PersimonContext) => {
+      const notAllowed = await PersimonPolicy.validate(context, this.policies);
 
       // If it's an error, we return it
-      if (isAllowed instanceof PersimonError) {
+      if (notAllowed) {
         return new PersimonControllerResponse({
-          error: isAllowed,
+          error: notAllowed,
         });
       }
 
-      if (!isAllowed) {
-        return new PersimonControllerResponse({
-          error: {
-            code: "UNAUTHORIZED",
-            message: "Action not allowed",
-          },
-        });
-      }
-
-      const callback = {
+      const output = {
         success: PersimonController.successCallback,
-        error: PersimonController.errorCallback,
+        error: mapValues(
+          this.errors,
+          (error) => () => PersimonController.errorCallback(error)
+        ),
       };
 
-      return params.resolve(inputs, context, callback).catch((e) => {
+      return params.resolve(input, output, context).catch((e) => {
         console.error(e);
 
         return new PersimonControllerResponse({
@@ -166,38 +164,27 @@ export class PersimonController {
   }
 
   static getControllers(persimon: Persimon) {
-    const files = getFilesOfType([persimon.src], "controller");
-
-    return compact(
-      map(files, (path) => {
-        const filename = basename(path);
-
-        try {
-          const controller: PersimonController = require(path).default;
-
-          each(controller.inputs, (input) => {
-            input.hydrate(persimon.scalars);
-          });
-
-          each(controller.outputs, (output) => {
-            output.hydrate(persimon.scalars);
-          });
-
-          controller.hydrate(persimon);
-
-          return controller;
-        } catch (e) {
-          // TODO Error
-          console.error(`ERROR EN ${filename}`);
-          console.error(e);
-          return;
-        }
-      })
+    const controllers = <PersimonController[]>(
+      getFilesOfType([persimon.src], "controller")
     );
+
+    each(controllers, (controller) => {
+      each(controller.inputs, (input) => {
+        input.hydrate(persimon.scalars);
+      });
+
+      each(controller.output, (output) => {
+        output.hydrate(persimon.scalars);
+      });
+
+      controller.hydrate(persimon);
+    });
+
+    return controllers;
   }
 
   async resolve(
-    inputs: Record<string, any>,
+    inputs: PersimonControllerInputs,
     context: PersimonContext
   ): Promise<PersimonControllerResponse> {
     // Overridden
@@ -208,50 +195,15 @@ export class PersimonController {
     return new PersimonControllerResponse({ error });
   }
 
-  static successCallback(data: any) {
-    return new PersimonControllerResponse({ data });
+  static successCallback(success: any) {
+    return new PersimonControllerResponse({ success });
   }
 
   hydrate(persimon: Persimon) {
-    this.nexusOutputTypeDef = getNexusControllerOutputType(this);
-    this.nexusExtendTypeDef = getNexusControllerType(this);
-    this.nexusResultTypeDef = getNexusControllerResultType(this);
-
-    if (typeof this.policyNames === "boolean") {
-      this.policies = this.policyNames;
-      return;
-    }
-
-    this.policies = reduce(
-      this.policyNames,
-      (memo, policyName) => {
-        const foundPolicy = find(
-          persimon.policies,
-          (p) => p.name === policyName
-        );
-
-        if (!foundPolicy) {
-          // TODO Warn if a policy does not exist
-          return memo;
-        }
-
-        return [...memo, foundPolicy];
-      },
-      []
-    );
+    this.policies = PersimonPolicy.hydratePolicies(persimon, this.policyNames);
   }
 
   getNexusTypeDefs() {
-    return [
-      this.nexusOutputTypeDef,
-      this.nexusResultTypeDef,
-      this.nexusExtendTypeDef,
-    ];
-  }
-
-  getDemoInput() {
-    return mapValues(this.inputs, (input) => {
-      return input.scalar.example;
-    });
+    return getNexusControllerTypes(this);
   }
 }

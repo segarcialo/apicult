@@ -1,11 +1,15 @@
 import { sign, verify } from "jsonwebtoken";
 import { Persimon } from "../../classes/Persimon";
 
-export function signJWT(input: any, expiresIn: string = "30s") {
+export function encode(input: any, expiresIn: string = "15m") {
   return sign({ payload: input }, Persimon.jwtSecret, { expiresIn });
 }
 
-export function verifyJWT(jwt: string) {
+export function decode(jwt: string) {
+  if (!jwt) {
+    return null;
+  }
+
   try {
     return verify(jwt, Persimon.jwtSecret);
   } catch (e) {

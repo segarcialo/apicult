@@ -1,5 +1,12 @@
-import { NexusScalarTypeDef, NexusInputObjectTypeDef } from "nexus/dist/core";
 import { compact } from "lodash";
+
+import getFilesOfType from "../lib/utils/getFilesOfType";
+
+import type {
+  NexusScalarTypeDef,
+  NexusInputObjectTypeDef,
+} from "nexus/dist/core";
+import type { Persimon } from "./Persimon";
 
 export interface PersimonScalarParams {
   persimonType: string;
@@ -44,6 +51,10 @@ export class PersimonScalar {
     }
 
     this.example = params.example;
+  }
+
+  static getScalars(persimon: Persimon) {
+    return <PersimonScalar[]>getFilesOfType([persimon.lib], "scalar");
   }
 
   getNexusTypeDefs() {

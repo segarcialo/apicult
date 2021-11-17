@@ -1,16 +1,6 @@
 // dependencies
 import { singular, plural } from "pluralize";
-import {
-  camelCase,
-  has,
-  reduce,
-  merge,
-  map,
-  chain,
-  each,
-  compact,
-} from "lodash";
-import { basename } from "path";
+import { camelCase, has, reduce, map, each, compact, mapValues } from "lodash";
 
 // lib
 import getFilesOfType from "../lib/utils/getFilesOfType";
@@ -21,25 +11,24 @@ import getNexusFilterInputType from "../lib/nexus/getNexusFilterInputType";
 import parsePrismaWhere from "../lib/prisma/parsePrismaWhere";
 import parsePrismaOrderBy from "../lib/prisma/parsePrismaOrderBy";
 
-// blueprints
-import getFindManyTypeDefs from "../blueprints/findMany";
-import getFindOneTypeDefs from "../blueprints/findOne";
-import getCreateOneTypeDefs from "../blueprints/createOne";
-import getCountTypeDefs from "../blueprints/count";
-
 // models
 import {
   PersimonModelAttribute,
   PersimonModelAttributeParams,
 } from "./ModelAttribute";
+import { PersimonModelBlueprint } from "./ModelBlueprint";
 
 import type {
   NexusEnumTypeDef,
   NexusInputObjectTypeDef,
   NexusObjectTypeDef,
-  NexusExtendTypeDef,
 } from "nexus/dist/core";
-import type { Persimon } from "../classes/Persimon";
+
+import type { Persimon } from "./Persimon";
+import type {
+  PersimonModelBlueprintParams,
+  PersimonModelBlueprintType,
+} from "./ModelBlueprint";
 
 export interface PersimonModelParams {
   name: string;
@@ -48,14 +37,7 @@ export interface PersimonModelParams {
   description?: string;
   primaryKey: string;
   attributes: Record<string, PersimonModelAttributeParams>;
-  blueprints?: PersimonModelBlueprints;
-}
-
-export interface PersimonModelBlueprints {
-  findMany?: string | boolean;
-  findOne?: string | boolean;
-  createOne?: string | boolean;
-  count?: string | boolean;
+  blueprints?: Record<PersimonModelBlueprintType, PersimonModelBlueprintParams>;
 }
 
 export class PersimonModel {
@@ -66,24 +48,11 @@ export class PersimonModel {
   primaryKey: string;
   attributes: Record<string, PersimonModelAttribute>;
 
-  blueprints: PersimonModelBlueprints = {
-    findOne: true,
-    findMany: true,
-    createOne: true,
-    count: true,
-  };
+  blueprints: Record<string, PersimonModelBlueprint>;
 
   nexusSortEnumTypeDef: NexusEnumTypeDef<string>;
   nexusFilterInputTypeDef: NexusInputObjectTypeDef<string>;
   nexusModelTypeDef: NexusObjectTypeDef<string>;
-
-  nexusFindManyTypeDefs: NexusExtendTypeDef<"Query">[];
-  nexusFindOneTypeDefs: NexusExtendTypeDef<"Query">[];
-  nexusCreateOneTypeDefs: (
-    | NexusExtendTypeDef<"Mutation">
-    | NexusInputObjectTypeDef<string>
-  )[];
-  nexusCountTypeDefs: NexusExtendTypeDef<"Query">[];
 
   constructor(params: PersimonModelParams) {
     this.description = params.description || params.name;
@@ -118,61 +87,54 @@ export class PersimonModel {
       {}
     );
 
-    this.blueprints = merge(this.blueprints, params.blueprints);
+    this.blueprints = mapValues(
+      params.blueprints,
+      (blueprint, blueprintType: PersimonModelBlueprintType) => {
+        const isBoolean = typeof blueprint === "boolean";
+
+        return new PersimonModelBlueprint({
+          name: blueprint.name,
+          type: blueprintType,
+          model: this,
+          enabled: isBoolean ? blueprint : blueprint.enabled,
+          policies: isBoolean ? [] : blueprint.policies,
+        });
+      }
+    );
   }
 
   static getModels(persimon: Persimon) {
-    const files = getFilesOfType([persimon.src], "model");
+    const models = <PersimonModel[]>getFilesOfType([persimon.src], "model");
 
-    return chain(files)
-      .map((path) => {
-        const filename = basename(path);
+    each(models, (model) => {
+      each(model.attributes, (attribute) => {
+        attribute.hydrate(persimon, <PersimonModel[]>models);
+      });
+    });
 
-        try {
-          const model: PersimonModel = require(path).default;
-          return model;
-        } catch (e) {
-          // TODO Error
-          console.error(`ERROR EN ${filename}`);
-          console.error(e);
-          return;
-        }
-      })
-      .compact()
-      .map((model, i, models) => {
-        each(model.attributes, (attribute) => {
-          attribute.hydrate(persimon, <PersimonModel[]>models);
-        });
+    each(models, (model) => {
+      model.hydrate(persimon);
+    });
 
-        return model;
-      })
-      .map((model) => {
-        model.hydrate();
-        return model;
-      })
-      .value();
+    return models;
   }
 
-  hydrate() {
+  hydrate(persimon: Persimon) {
     this.nexusModelTypeDef = getNexusModelType(this);
     this.nexusSortEnumTypeDef = getNexusSortEnumType(this);
     this.nexusFilterInputTypeDef = getNexusFilterInputType(this);
 
-    this.nexusCreateOneTypeDefs = getCreateOneTypeDefs(this) || [];
-    this.nexusFindOneTypeDefs = getFindOneTypeDefs(this) || [];
-    this.nexusFindManyTypeDefs = getFindManyTypeDefs(this) || [];
-    this.nexusCountTypeDefs = getCountTypeDefs(this) || [];
+    each(this.blueprints, (blueprint) => {
+      blueprint.hydrate(persimon);
+    });
   }
 
   getNexusTypeDefs() {
     return compact([
       this.nexusSortEnumTypeDef,
       this.nexusFilterInputTypeDef,
-      ...this.nexusCreateOneTypeDefs,
-      ...this.nexusFindOneTypeDefs,
-      ...this.nexusFindManyTypeDefs,
-      ...this.nexusCountTypeDefs,
       ...map(this.attributes, (a) => a.getNexusTypeDefs()),
+      ...map(this.blueprints, (b) => b.getNexusTypeDefs()),
       this.nexusModelTypeDef,
     ]);
   }

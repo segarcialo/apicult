@@ -43,7 +43,17 @@ export class PersimonError {
     this.message = params.message;
   }
 
-  static getNexusTypeDefs() {
+  static getStaticNexusTypeDefs() {
     return [PersimonError.nexusTypeDef];
   }
 }
+
+export const serverError = new PersimonError({
+  code: "SERVER_ERROR",
+  message: "An error ocurred on the server",
+});
+
+export const unauthorizedError = new PersimonError({
+  code: "UNAUTHORIZED",
+  message: "You are not authorized to perform this action",
+});

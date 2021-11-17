@@ -20,13 +20,16 @@ export { PersimonPolicy } from "./classes/Policy";
 
 // utils
 export { hashPassword, comparePassword } from "./lib/crypto/password";
-export { signJWT, verifyJWT } from "./lib/crypto/jwt";
+export { encode, decode } from "./lib/crypto/jwt";
 
 // types
 export type {
   Persimon,
-  PersimonParams,
+  PersimonParameters as PersimonParams,
   PersimonContext,
 } from "./classes/Persimon";
-export type { PersimonControllerResolver } from "./classes/Controller";
+export type {
+  PersimonControllerInputs,
+  PersimonControllerOutputs,
+} from "./classes/Controller";
 export type { PersimonPolicyResolver } from "./classes/Policy";
