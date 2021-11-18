@@ -3,6 +3,7 @@ import { singular, plural } from "pluralize";
 import { camelCase, has, reduce, map, each, compact, mapValues } from "lodash";
 
 // lib
+import pascalCase from "../lib/utils/pascalCase";
 import getFilesOfType from "../lib/utils/getFilesOfType";
 import getNexusModelType from "../lib/nexus/getNexusModelType";
 import getNexusSortEnumType from "../lib/nexus/getNexusSortEnumType";
@@ -30,16 +31,66 @@ import type {
   PersimonModelBlueprintType,
 } from "./ModelBlueprint";
 
+/**
+ * Parameters for PersimonModel constructor
+ */
 export interface PersimonModelParams {
+  /**
+   * Name of the model. It will be PascalCased.
+   *
+   * It will be the name given to associated GraphQL API class
+   * and to Prisma database table
+   */
   name: string;
+
+  /**
+   * Custom singular name for the model.
+   *
+   * This will be used by `createOne` and `findOne` blueprints and
+   * to name the entity in `context.db`.
+   *
+   * If none is provided, a singular version for the `name` value will be used.
+   */
   singularName?: string;
+
+  /**
+   * Custom plural name for the model.
+   *
+   * This will be used by `findMany` blueprint.
+   *
+   * If none is provided, a plural version for the `name` value will be used.
+   */
   pluralName?: string;
+
+  /**
+   * Custom description for the model
+   */
   description?: string;
+
+  /**
+   * Name of the attribute defined in `attributes` that acts as primary key
+   */
   primaryKey: string;
+
+  /**
+   * List of model attributes.
+   *
+   * Each one refers to a column in the database and a value returnable by the API
+   */
   attributes: Record<string, PersimonModelAttributeParams>;
-  blueprints?: Record<PersimonModelBlueprintType, PersimonModelBlueprintParams>;
+
+  /**
+   * Configuration for the automated Persimon blueprints
+   */
+  blueprints?: Record<
+    PersimonModelBlueprintType,
+    PersimonModelBlueprintParams | boolean
+  >;
 }
 
+/**
+ * Database and API model
+ */
 export class PersimonModel {
   name: string;
   pluralName: string;
@@ -55,12 +106,14 @@ export class PersimonModel {
   nexusModelTypeDef: NexusObjectTypeDef<string>;
 
   constructor(params: PersimonModelParams) {
-    this.description = params.description || params.name;
-    this.primaryKey = params.primaryKey;
+    this.description = (params.description || params.name).trim();
+    this.primaryKey = camelCase(params.primaryKey).trim();
 
-    this.name = params.name;
-    this.singularName = camelCase(this.singularName || singular(this.name));
-    this.pluralName = camelCase(this.pluralName || plural(this.name));
+    this.name = pascalCase(params.name.trim());
+    this.singularName = camelCase(
+      this.singularName || singular(this.name)
+    ).trim();
+    this.pluralName = camelCase(this.pluralName || plural(this.name)).trim();
 
     if (this.singularName === this.pluralName) {
       // TODO Throw error
@@ -93,7 +146,7 @@ export class PersimonModel {
         const isBoolean = typeof blueprint === "boolean";
 
         return new PersimonModelBlueprint({
-          name: blueprint.name,
+          ...(!isBoolean ? { name: blueprint?.name } : {}),
           type: blueprintType,
           model: this,
           enabled: isBoolean ? blueprint : blueprint.enabled,

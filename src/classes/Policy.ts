@@ -6,6 +6,23 @@ import { PersimonError, unauthorizedError } from "./Error";
 import type { Persimon, PersimonContext } from "./Persimon";
 import type { PersimonErrorParams } from "./Error";
 
+/**
+ * Response returned by `PersimonPOlicy.resolver`.
+ *
+ * It exists to enforce the user
+ * to return a callback `resolver.allow()` or `resolver.deny()` in the policy
+ * resolver instead of returning a boolean
+ *
+ * If an `error` parameter is provided, `success` parameter is ignored.
+ *
+ * * If an `{ error }` is provided, the policy is denied and the associated controller
+ * that is using this policy will return it
+ * * If `{ isAllowed: true }` is provided, the policy is allowed
+ * * If `{ isAllowed: false }` is provided but no error is defined, the policy is also denied
+ * and a default `UNAUTHORIZED` error is returned
+ *
+ * @class PersimonControllerResponse
+ */
 class PersimonPolicyResponse {
   isAllowed: boolean;
   error: PersimonError;
@@ -21,15 +38,55 @@ class PersimonPolicyResponse {
   }
 }
 
+/**
+ * Functions the resolver object has.
+ *
+ * * `.allow()` allows the policy.
+ * * `.deny(error?)` denies the policy.
+ */
 export interface PersimonPolicyResolver {
+  /**
+   * Allows the policy
+   */
   allow(): PersimonPolicyResponse;
+
+  /**
+   * Denies the policy
+   *
+   * @param {PersimonError} [error] Error to return to the controller. If none is provided, a default `UNAUTHORIZED` error is returned
+   */
   deny(error?: PersimonError): PersimonPolicyResponse;
 }
 
+/**
+ * Parameters for PersimonPolicy constructor
+ */
 export interface PersimonPolicyParams {
+  /**
+   * Name of the policy.
+   *
+   * This name will be referred to by PersimonControllers and PersimonModels.
+   */
   name: string;
+
+  /**
+   * Optional description for the policy.
+   */
   description?: string;
+
+  /**
+   * Custom error to return when the policy is denied.
+   *
+   * If none is provided, a default `UNAUTHORIZED` error is returned.
+   */
   error?: PersimonErrorParams;
+
+  /**
+   * Function to execute whenever the policy needs to be checked.
+   *
+   * @param context PersimonContext
+   * @param resolve Object with `.allow()` and `.deny(error?)` methods that needs to be returned to fullfil the resolver.
+   */
   resolve(
     context: PersimonContext,
     resolve: PersimonPolicyResolver

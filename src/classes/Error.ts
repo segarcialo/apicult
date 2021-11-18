@@ -1,8 +1,24 @@
-import { snakeCase } from "lodash";
 import { objectType } from "nexus";
 
+/**
+ * Parameters for PersimonObject constructor. Errors are in the form:
+ *
+ * ```json
+ * {
+ *    "code": "MY_ERROR_CODE",
+ *    "message": "My custom error message"
+ * }
+ * ```
+ */
 export interface PersimonErrorParamObject {
+  /**
+   * Error code. It's recommended to use UPPERCASE_SNAKE_CASE.
+   */
   code: string;
+
+  /**
+   * Error message that will be displayed to client
+   */
   message: string;
 }
 
@@ -39,7 +55,7 @@ export class PersimonError {
       return;
     }
 
-    this.code = snakeCase(params.code || "").toUpperCase();
+    this.code = params.code.trim();
     this.message = params.message;
   }
 

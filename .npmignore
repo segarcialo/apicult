@@ -1,6 +1,0 @@
-src
-node_modules
-tsconfig.json
-.env
-.persimon
-yarn-error.log

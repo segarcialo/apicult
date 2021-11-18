@@ -7,7 +7,6 @@
 // imports
 // import type { Prisma } from "@prisma/client";
 
-// classes
 export { PersimonModel } from "./classes/Model";
 export { PersimonController } from "./classes/Controller";
 export { PersimonPolicy } from "./classes/Policy";
@@ -29,7 +28,7 @@ export type {
   PersimonContext,
 } from "./classes/Persimon";
 export type {
-  PersimonControllerInputs,
-  PersimonControllerOutputs,
+  PersimonControllerInput,
+  PersimonControllerOutput,
 } from "./classes/Controller";
 export type { PersimonPolicyResolver } from "./classes/Policy";

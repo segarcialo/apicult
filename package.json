@@ -1,6 +1,6 @@
 {
   "name": "persimon",
-  "version": "0.0.29",
+  "version": "0.0.32",
   "author": {
     "name": "Baitic Soluciones",
     "url": "https://baitic.com"
@@ -36,6 +36,7 @@
     "@types/pluralize": "^0.0.29",
     "@types/rc": "^1.2.0",
     "prettier": "^2.4.1",
+    "rimraf": "^3.0.2",
     "typescript": "^4.4.4"
   },
   "prisma": {
@@ -51,7 +52,7 @@
     "predev": "ts-node src/prisma.ts && prisma format && prisma generate",
     "dev": "ts-node src/start.ts",
     "dev:start": "ts-node src/start.ts",
-    "build": "tsc --project tsconfig.json",
+    "build": "rimraf dist && tsc --project tsconfig.json",
     "prestart": "node dist/prisma.js && prisma format && prisma generate",
     "start": "node dist/start.js",
     "prisma:init": "prisma init",

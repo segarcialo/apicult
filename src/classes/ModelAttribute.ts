@@ -10,16 +10,44 @@ import type { NexusEnumTypeDef } from "nexus/dist/core";
 import type { Persimon } from "./Persimon";
 import type { PersimonModel } from "./Model";
 import type { PersimonScalar } from "./Scalar";
-import type { PersimonPolicy } from "./Policy";
 
+/**
+ * Possible values a string PersimonAttribute with restricted values can have
+ */
 export interface PersimonModelAttributeOption {
+  /**
+   * Actual value of the field
+   */
   value: string;
-  label?: string;
+  /**
+   * Description for the value
+   */
   description?: string;
 }
 
+/**
+ * Parameters for PersimonAttribute constructor
+ */
 export interface PersimonModelAttributeParams {
+  /**
+   * Name of the attribute
+   */
   name?: string;
+
+  /**
+   * Value type. Options are:
+   *
+   * * `string`
+   * * `integer`
+   * * `float`
+   * * `boolean`
+   * * `datetime`: `Date` instance serialized into [ISOString format](https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Date/toISOString)
+   * * `json`: plain JSON object serialized into string
+   * * `model`: Foreign key for another defined PersimonModel. A `model` string key with the foreign model name must be declared
+   * * `password`: String value for password. This attribute will not be returned by the API and will be stored as an encrypted string in database
+   *
+   * `string[]`, `integer[]`, `float[]`, `boolean[]` and `datetime[]` array versions are also accepted.
+   */
   type:
     | "string"
     | "string[]"
@@ -34,19 +62,75 @@ export interface PersimonModelAttributeParams {
     | "json"
     | "model"
     | "password";
+
+  /**
+   * Name of the PersimonModel the key of type `model` refers to.
+   *
+   * Only works if `type` is set to `model`.
+   */
   model?: string;
+
+  /**
+   * Associated PersimonModel instance
+   */
   _model?: PersimonModel;
+
+  /**
+   * Description for the attribute
+   */
   description?: string;
+
+  /**
+   * If set to `true`, the field is not required in the API
+   */
   allowNull?: boolean;
+
+  /**
+   * Default value for the attribute when none is defined
+   */
   defaultsTo?: any;
+
+  /**
+   * If a string message is provided, attribute will be displayed as `@deprecated` in the GraphQL API
+   * with the given message for deprecation reason
+   */
   deprecated?: string;
+
+  /**
+   * If set to `true`, the attribute is required in mutations
+   */
   required?: boolean;
+
+  /**
+   * If set to `true`, the attribute value cannot be repeated across all model records
+   */
   unique?: boolean;
+
+  /**
+   * If set to `true`, Persimon will give an auto increment value (+1) from the previous record when it's created.
+   *
+   * Only works if `type` is set to `integer`.
+   */
   autoIncrement?: boolean;
+
+  /**
+   * If set to `true`, Persimon will give the attribute the current timestamp value when it's created.
+   *
+   * Only works if `type` is set to `datetime`.
+   */
   autoCreatedAt?: boolean;
+
+  /**
+   * Possible value options the attribute can have.
+   *
+   * Only works if `type` is set to `string`.
+   */
   options?: PersimonModelAttributeOption[];
+
+  /**
+   * If set to `true`, the attribute will not be returned in the GraphQL API by the blueprints.
+   */
   private?: boolean;
-  policies?: string[];
 }
 
 export class PersimonModelAttribute {
@@ -57,7 +141,6 @@ export class PersimonModelAttribute {
   type: string;
   private: boolean;
   policyNames: string[];
-  policies: PersimonPolicy[];
 
   // specific options
   allowNull: boolean;
@@ -91,7 +174,6 @@ export class PersimonModelAttribute {
   constructor(params: PersimonModelAttributeParams) {
     this.name = camelCase(params.name);
     this.model = params._model;
-    this.policyNames = params.policies || [];
 
     this.description = params.description || this.name;
     this.deprecation = params.deprecated || null;
@@ -126,7 +208,8 @@ export class PersimonModelAttribute {
 
     this.required =
       params.required ||
-      (!this.allowNull && !this.autoCreatedAt && !this.autoIncrement);
+      (!this.allowNull && !this.autoCreatedAt && !this.autoIncrement) ||
+      this.model.primaryKey === this.name;
 
     this.asCreateOneArg = !this.autoIncrement && !this.autoCreatedAt;
 
@@ -189,14 +272,6 @@ export class PersimonModelAttribute {
         attribute.scalar = find(
           persimon.scalars,
           (s) => s.persimonType === scalarName
-        );
-
-        // Set `policies` based on `persimon.policies`
-        // Order is important!
-        attribute.policies = compact(
-          map(this.policyNames, (policyName) =>
-            find(persimon.policies, (p) => p.name === policyName)
-          )
         );
       });
     });

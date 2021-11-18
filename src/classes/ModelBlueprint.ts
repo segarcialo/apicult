@@ -11,18 +11,45 @@ import type { NexusExtendTypeDef } from "nexus/dist/core";
 import { getBlueprintResolver } from "../lib/utils/getFilesOfType";
 import pascalCase from "../lib/utils/pascalCase";
 
+/**
+ * Available Persimon blueprints
+ *
+ * * `count` returns a simple record count that match given filters
+ * * `createOne` creates a new model record
+ * * `findMany` returns a subset of model records that match given filters
+ * * `findOne` returns a single model record given a primary key value
+ */
 export type PersimonModelBlueprintType =
   | "count"
   | "createOne"
   | "findMany"
   | "findOne";
 
+/**
+ * Options for blueprints
+ */
 export interface PersimonModelBlueprintParams {
+  /**
+   * Custom name for the query/mutation
+   *
+   * If none is provided, Persimon will generate an explanatory name based on the PersimonModel name
+   */
   name?: string;
+
+  /**
+   * If set to `false`, the blueprint will be disabled
+   */
   enabled: boolean;
+
+  /**
+   * PersimonPolicy names the blueprint has to fulfill in order to allow the user to get the result
+   */
   policies: boolean | string[];
 }
 
+/**
+ * Options for the PersimonModelBlueprint constructor
+ */
 interface PersimonModelBlueprintConstructorParams
   extends PersimonModelBlueprintParams {
   type: PersimonModelBlueprintType;
