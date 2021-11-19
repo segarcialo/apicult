@@ -11,7 +11,8 @@
     "declaration": true,
     "listFiles": true,
     "pretty": true,
-    "outDir": "./dist"
+    "outDir": "./dist",
+    "newLine": "lf"
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist"]
