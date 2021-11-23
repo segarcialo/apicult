@@ -1,16 +1,21 @@
 import { inputObjectType } from "nexus";
 import { each } from "lodash";
+
 import pascalCase from "../utils/pascalCase";
 
 import type { PersimonModel } from "../../classes/Model";
 
-export default (model: PersimonModel) =>
+export default (model: PersimonModel, ignoredAttribute?: string) =>
   inputObjectType({
-    name: model.nexusFilterInputTypeName,
-    description: `Possible filters for filtering ${model.name} results`,
+    name: ignoredAttribute
+      ? pascalCase(`${model.name}_without_${ignoredAttribute}_filter_input`)
+      : model.nexusFilterInputTypeName,
+    description: ignoredAttribute
+      ? `Possible filters for ${model.name} without ${model.name}.${ignoredAttribute}`
+      : `Possible filters for ${model.name}`,
     definition(t) {
       each(model.attributes, (attribute) => {
-        if (attribute.private) {
+        if (attribute.private || attribute.name === ignoredAttribute) {
           return;
         }
 

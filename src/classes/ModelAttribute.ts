@@ -45,14 +45,16 @@ export interface PersimonModelAttributeParams {
   name?: string;
 
   /**
-   * Name of the column field in the database.
+   * Name of the field in the database.
    * Defaults to attribute name in snake_case.
    */
   columnName?: string;
 
   /**
-   * Name of the relation column field in the database for `model` type attributes.
+   * Name of the relation column in the database for `model` type attributes.
    * Defaults to attribute name in snake_case + primary key of the foreign model.
+   *
+   * Ignored if `type` is not set to `model`.
    *
    * Example:
    *
@@ -72,11 +74,28 @@ export interface PersimonModelAttributeParams {
    *
    * The default related column name for `Ticket` will be `author_username` and Prisma schema will look like this:
    * ```prisma
-   *   assignee          User             @relation(fields: [assignee_username], references: [username])
+   *   assignee          User             @relation(fields: [assigneeUsername], references: [username])
    *   assignee_username String
    * ```
    */
-  relationColumnName?: string;
+  relationAttributeName?: string;
+
+  /**
+   * Name of the attribute for the associated foreign model reverse relation.
+   * Defaults to a pluralized camelCased version of the model.
+   *
+   * Ignored if `type` is not set to `model`.
+   *
+   */
+  reverseAttributeName?: string;
+
+  /**
+   * If set to `true`, the associated model attribute reverse relation will be private and hence not exposed to the API.
+   * Defaults to `false`.
+   *
+   * Ignored if `type` is not set to `model`.
+   */
+  privateReverseAttribute?: boolean;
 
   /**
    * Value type. Options are:
@@ -90,7 +109,7 @@ export interface PersimonModelAttributeParams {
    * * `model`: Foreign key for another defined PersimonModel. A `model` string key with the foreign model name must be declared
    * * `password`: String value for password. This attribute will not be returned by the API and will be stored as an encrypted string in database
    *
-   * `string[]`, `integer[]`, `float[]`, `boolean[]` and `datetime[]` array versions are also accepted.
+   * `string[]`, `integer[]`, `float[]`, `boolean[]`, `datetime[]` array versions are also accepted.
    */
   type:
     | "string"
@@ -105,13 +124,12 @@ export interface PersimonModelAttributeParams {
     | "datetime[]"
     | "json"
     | "model"
-    | "model[]"
     | "password";
 
   /**
    * Name of the PersimonModel the key of type `model` refers to.
    *
-   * Only works if `type` is set to `model`.
+   * Ignored if `type` is not set to `model`.
    */
   model?: string;
 
@@ -154,21 +172,21 @@ export interface PersimonModelAttributeParams {
   /**
    * If set to `true`, Persimon will give an auto increment value (+1) from the previous record when it's created.
    *
-   * Only works if `type` is set to `integer`.
+   * Ignored if `type` is not set to `integer`.
    */
   autoIncrement?: boolean;
 
   /**
    * If set to `true`, Persimon will give the attribute the current timestamp value when it's created.
    *
-   * Only works if `type` is set to `datetime`.
+   * Ignored if `type` is not set to `datetime`.
    */
   autoCreatedAt?: boolean;
 
   /**
    * Possible value options the attribute can have.
    *
-   * Only works if `type` is set to `string`.
+   * Ignored if `type` is not set to `string`.
    */
   options?: PersimonModelAttributeOption[];
 
@@ -202,9 +220,12 @@ export class PersimonModelAttribute {
 
   // foreign relations
   foreignModelName: string;
-  foreignColumnName: string;
+  foreignAttributeName: string;
   foreignModel: PersimonModel;
   foreignModelPrimaryKey: PersimonModelAttribute;
+
+  foreignReverseAttributeName: string;
+  privateReverseAttribute: boolean;
 
   // blueprints
   asCreateOneArg: boolean;
@@ -233,6 +254,10 @@ export class PersimonModelAttribute {
     if (params.model) {
       this.type = "model";
       this.foreignModelName = pascalCase(params.model);
+      this.foreignReverseAttributeName =
+        params.reverseAttributeName || camelCase(this.model.pluralName);
+      this.privateReverseAttribute =
+        Boolean(params.privateReverseAttribute) || false;
     } else {
       this.type = (
         this.isArray ? params.type.slice(0, -2) : params.type
@@ -290,48 +315,45 @@ export class PersimonModelAttribute {
    * - Set `scalar` based on `persimon.scalars`
    */
   hydrate(persimon: Persimon, models: PersimonModel[]) {
-    map(models, (model) => {
-      each(model.attributes, (attribute) => {
-        let scalarName = attribute.type;
+    let scalarName = this.type;
 
-        if (attribute.type === "password") {
-          scalarName = "string";
-        }
+    if (this.type === "password") {
+      scalarName = "string";
+    }
 
-        if (attribute.type === "model") {
-          // Create relations between ModelAttributes to populate foreign models
-          const foreignModel = find(
-            models,
-            (m) => m.name === attribute.foreignModelName
-          );
+    if (this.type === "model") {
+      // Create relations between ModelAttributes to populate foreign models
+      const foreignModel = find(
+        models,
+        (m) => m.name === this.foreignModelName
+      );
 
-          if (
-            !foreignModel ||
-            !foreignModel.attributes[foreignModel.primaryKey]
-          ) {
-            // If foreignModel or it's primary key are invalid,
-            // an error is captured on associated model hydration
-            // No need for more actions here
-            return;
-          }
+      if (!foreignModel || !foreignModel.attributes[foreignModel.primaryKey]) {
+        // If foreignModel or it's primary key are invalid,
+        // an error is captured on associated model hydration
+        // No need for more actions here
+        return;
+      }
 
-          attribute.foreignModel = foreignModel;
-          attribute.foreignModelPrimaryKey =
-            foreignModel.attributes[foreignModel.primaryKey];
-          attribute.foreignColumnName =
-            attribute.params.relationColumnName ||
-            `${attribute.name}_${attribute.foreignModelPrimaryKey.name}`;
+      this.foreignModel = foreignModel;
+      this.foreignModelPrimaryKey =
+        foreignModel.attributes[foreignModel.primaryKey];
+      this.foreignAttributeName =
+        this.params.relationAttributeName ||
+        snakeCase(`${this.name}_${this.foreignModelPrimaryKey.name}`);
 
-          scalarName = attribute.foreignModelPrimaryKey.type;
-        }
+      // If reverse attribute needs to be exposed in the API,
+      // add it to `foreignReverseAttributes` of the foreign model
 
-        // Set `scalar` based on `persimon.scalars`
-        attribute.scalar = find(
-          persimon.scalars,
-          (s) => s.persimonType === scalarName
-        );
-      });
-    });
+      if (!this.privateReverseAttribute) {
+        foreignModel.foreignReverseAttributes.push(this);
+      }
+
+      scalarName = this.foreignModelPrimaryKey.type;
+    }
+
+    // Set `scalar` based on `persimon.scalars`
+    this.scalar = find(persimon.scalars, (s) => s.persimonType === scalarName);
   }
 
   getNexusTypeDefs() {

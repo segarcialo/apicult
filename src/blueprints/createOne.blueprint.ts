@@ -71,7 +71,7 @@ export default (blueprint: PersimonModelBlueprint) => {
             if (attribute.type === "model") {
               return {
                 ...memo,
-                [attribute.foreignColumnName]:
+                [attribute.foreignAttributeName]:
                   attribute.foreignModelPrimaryKey.serialize(value),
               };
             }

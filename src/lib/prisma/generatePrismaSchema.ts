@@ -27,7 +27,7 @@ generator client {
 
 export default (persimon: Persimon) => {
   // Attributes for inverse relations of collections after defining typedefs
-  const inverseRelationDefs: Record<string, PrismaAttributeConfig[]> = {};
+  const reverseAttributeDefs: Record<string, PrismaAttributeConfig[]> = {};
 
   // Se recorren los modelos
   const typeDefs = map(persimon.models, (model) =>
@@ -38,10 +38,10 @@ export default (persimon: Persimon) => {
           attribute
         ): Record<string, PrismaAttributeConfig[]> => {
           if (attribute.type === "model") {
-            inverseRelationDefs[attribute.foreignModel.name] = [
-              ...(inverseRelationDefs[attribute.foreignModel.name] || []),
+            reverseAttributeDefs[attribute.foreignModel.name] = [
+              ...(reverseAttributeDefs[attribute.foreignModel.name] || []),
               {
-                name: model.pluralName,
+                name: attribute.foreignReverseAttributeName,
                 type: `${model.name}[]`,
                 decorators: [],
               },
@@ -57,11 +57,11 @@ export default (persimon: Persimon) => {
                     attribute.required ? "" : "?"
                   }`,
                   decorators: [
-                    `@relation(fields: [${attribute.foreignColumnName}], references: [${attribute.foreignModelPrimaryKey.name}])`,
+                    `@relation(fields: [${attribute.foreignAttributeName}], references: [${attribute.foreignModelPrimaryKey.name}])`,
                   ],
                 },
                 {
-                  name: attribute.foreignColumnName,
+                  name: attribute.foreignAttributeName,
                   type: attribute.foreignModelPrimaryKey.scalar.prismaType,
                   decorators: [],
                 },
@@ -136,7 +136,7 @@ export default (persimon: Persimon) => {
                 " "
               );
             }),
-            ...map(inverseRelationDefs[modelName] || [], (item) => {
+            ...map(reverseAttributeDefs[modelName] || [], (item) => {
               return [item.name, item.type, item.decorators.join(" ")].join(
                 " "
               );

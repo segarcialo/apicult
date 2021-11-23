@@ -10,12 +10,16 @@ const directionMap: Record<string, string> = {
   desc: "descending",
 };
 
-export default (model: PersimonModel) => {
+export default (model: PersimonModel, ignoredAttribute?: string) => {
   const getEnumSortItem = (
     attribute: PersimonModelAttribute,
     direction: string
   ) => {
-    if (attribute.private) {
+    if (
+      attribute.private ||
+      attribute.name === ignoredAttribute ||
+      !attribute.scalar.sortable
+    ) {
       return;
     }
 
@@ -33,8 +37,12 @@ export default (model: PersimonModel) => {
   };
 
   return enumType({
-    name: model.nexusSortEnumTypeName,
-    description: `Possible values for sorting ${model.name} results`,
+    name: ignoredAttribute
+      ? pascalCase(`${model.name}_without_${ignoredAttribute}_sort_enum`)
+      : model.nexusSortEnumTypeName,
+    description: ignoredAttribute
+      ? `Possible values for sorting ${model.name} results without ${ignoredAttribute}`
+      : `Possible values for sorting ${model.name} results`,
     members: [
       {
         name: "asc",

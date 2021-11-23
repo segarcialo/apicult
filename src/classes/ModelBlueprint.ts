@@ -80,10 +80,10 @@ export class PersimonModelBlueprint {
     this.name = camelCase(
       params.name ||
         {
-          count: camelCase(`count_${plural(this.model.name)}`),
-          createOne: camelCase(`create_${singular(this.model.name)}`),
-          findMany: camelCase(`find_many_${plural(this.model.name)}`),
-          findOne: camelCase(`find_one_${singular(this.model.name)}`),
+          count: camelCase(`count_${this.model.pluralName}`),
+          createOne: camelCase(`create_${this.model.singularName}`),
+          findMany: camelCase(`find_many_${this.model.pluralName}`),
+          findOne: camelCase(`find_one_${this.model.singularName}`),
         }[this.type]
     );
 

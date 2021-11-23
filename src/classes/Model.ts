@@ -14,7 +14,7 @@ import {
 // lib
 import pascalCase from "../lib/utils/pascalCase";
 import getFilesOfType from "../lib/utils/getFilesOfType";
-import getNexusModelType from "../lib/nexus/getNexusModelType";
+import getNexusModelTypes from "../lib/nexus/getNexusModelTypes";
 import getNexusSortEnumType from "../lib/nexus/getNexusSortEnumType";
 import getNexusFilterInputType from "../lib/nexus/getNexusFilterInputType";
 
@@ -124,7 +124,13 @@ export class PersimonModel {
   nexusFilterInputTypeName: string;
   nexusFilterInputTypeDef: NexusInputObjectTypeDef<string>;
   nexusModelTypeName: string;
-  nexusModelTypeDef: NexusObjectTypeDef<string>;
+  nexusModelTypeDefs: (
+    | NexusObjectTypeDef<string>
+    | NexusInputObjectTypeDef<string>
+    | NexusEnumTypeDef<string>
+  )[];
+
+  foreignReverseAttributes: PersimonModelAttribute[] = [];
 
   constructor(params: PersimonModelParams) {
     this.description = (params.description || params.name).trim();
@@ -203,7 +209,7 @@ export class PersimonModel {
     this.nexusSortEnumTypeName = pascalCase(`${this.name}_sort_enum`);
     this.nexusFilterInputTypeName = pascalCase(`${this.name}_filter_input`);
 
-    this.nexusModelTypeDef = getNexusModelType(this);
+    this.nexusModelTypeDefs = getNexusModelTypes(this);
     this.nexusSortEnumTypeDef = getNexusSortEnumType(this);
     this.nexusFilterInputTypeDef = getNexusFilterInputType(this);
 
@@ -218,7 +224,7 @@ export class PersimonModel {
       this.nexusFilterInputTypeDef,
       ...map(this.attributes, (a) => a.getNexusTypeDefs()),
       ...map(this.blueprints, (b) => b.getNexusTypeDefs()),
-      this.nexusModelTypeDef,
+      ...this.nexusModelTypeDefs,
     ]);
   }
 

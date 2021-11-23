@@ -17,7 +17,7 @@ export default (model: PersimonModel, filters: any, insensitive: boolean) => {
       let prismaFilters = attribute.scalar.prismaFilters;
 
       if (attribute.type === "model") {
-        fieldName = attribute.foreignColumnName;
+        fieldName = attribute.foreignAttributeName;
         fieldType = attribute.foreignModelPrimaryKey.type;
         prismaFilters = attribute.foreignModelPrimaryKey.scalar.prismaFilters;
       }
