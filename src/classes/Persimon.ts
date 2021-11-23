@@ -4,8 +4,9 @@ import express from "express";
 import { createServer } from "http";
 import { PrismaClient } from "@prisma/client";
 import { makeSchema } from "nexus";
-import { map, flatten, each, isEmpty } from "lodash";
+import { map, flatten } from "lodash";
 import { ApolloServer, ExpressContext } from "apollo-server-express";
+import depthLimit from "graphql-depth-limit";
 
 // lib
 import { PersimonModel } from "./Model";
@@ -21,6 +22,7 @@ import loadPrismaMockData from "../lib/prisma/loadPrismaMockData";
 // types
 import type { Express } from "express";
 import type { Server } from "http";
+import type { GraphQLError } from "graphql";
 
 const { ApolloServerPluginDrainHttpServer } = require("apollo-server-core");
 
@@ -93,10 +95,9 @@ const getAbsolutePath = (...relativePaths: string[]) =>
  * @class Persimon
  */
 export class Persimon {
-  // Express Port
   port = 2000;
-
   hasErrors = false;
+  depthLimit = 3;
 
   // Checks if mock files might be executed
   mock = false;
@@ -195,6 +196,12 @@ export class Persimon {
         },
       }),
 
+      formatError: (error) =>
+        new PersimonError({
+          code: error.extensions.code,
+          message: error.message,
+        }),
+
       context: ({ req, res }) => {
         return {
           ...this.context,
@@ -208,7 +215,10 @@ export class Persimon {
         ApolloServerPluginDrainHttpServer({ httpServer: this.httpServer }),
       ],
 
+      validationRules: [depthLimit(this.depthLimit)],
+
       // introspection: isDevelopment,
+
       // playground: isDevelopment,
     });
 
