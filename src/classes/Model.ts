@@ -8,6 +8,7 @@ import {
   compact,
   mapValues,
   isEmpty,
+  snakeCase,
 } from "lodash";
 
 // lib
@@ -46,12 +47,17 @@ import type {
  */
 export interface PersimonModelParams {
   /**
-   * Name of the model. It will be PascalCased.
+   * Name for the model. It will be PascalCased.
    *
    * It will be the name given to associated GraphQL API class
    * and to Prisma database table
    */
   name: string;
+
+  /**
+   * Name for the database table of the model. Defaults to model name in snake_case.
+   */
+  tableName?: string;
 
   /**
    * Custom singular name for the model.
@@ -103,6 +109,7 @@ export interface PersimonModelParams {
  */
 export class PersimonModel {
   name: string;
+  tableName: string;
   pluralName: string;
   singularName: string;
   description: string;
@@ -124,6 +131,7 @@ export class PersimonModel {
     this.primaryKey = camelCase(params.primaryKey).trim();
 
     this.name = pascalCase(params.name.trim());
+    this.tableName = params.tableName || snakeCase(this.name);
     this.singularName = camelCase(
       this.singularName || singular(this.name)
     ).trim();

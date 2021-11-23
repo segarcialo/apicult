@@ -21,7 +21,7 @@ export default (model: PersimonModel, sort: string) => {
       const attribute = model.attributes[sortKey];
 
       if (attribute.type === "model") {
-        sortKey = attribute.foreignFieldName;
+        sortKey = attribute.foreignColumnName;
       }
     }
 

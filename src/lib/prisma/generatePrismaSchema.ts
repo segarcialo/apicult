@@ -1,7 +1,7 @@
 // dependencies
 import { writeFileSync } from "fs";
 import { resolve } from "path";
-import { map, flatten, compact, snakeCase, chain } from "lodash";
+import { map, flatten, compact, chain, find } from "lodash";
 
 // types
 import type { Persimon } from "../../classes/Persimon";
@@ -57,11 +57,11 @@ export default (persimon: Persimon) => {
                     attribute.required ? "" : "?"
                   }`,
                   decorators: [
-                    `@relation(fields: [${attribute.foreignFieldName}], references: [${attribute.foreignModelPrimaryKey.name}])`,
+                    `@relation(fields: [${attribute.foreignColumnName}], references: [${attribute.foreignModelPrimaryKey.name}])`,
                   ],
                 },
                 {
-                  name: attribute.foreignFieldName,
+                  name: attribute.foreignColumnName,
                   type: attribute.foreignModelPrimaryKey.scalar.prismaType,
                   decorators: [],
                 },
@@ -81,7 +81,7 @@ export default (persimon: Persimon) => {
                     attribute.required ? "" : "?"
                   }`,
                   decorators: compact([
-                    `@map("${snakeCase(attribute.name)}")`,
+                    `@map("${attribute.columnName}")`,
                     attribute.defaultsTo
                       ? `@default(${attribute.defaultsTo})`
                       : null,
@@ -107,7 +107,7 @@ export default (persimon: Persimon) => {
                   attribute.isArray ? "[]" : ""
                 }${attribute.required || attribute.isArray ? "" : "?"}`,
                 decorators: compact([
-                  `@map("${snakeCase(attribute.name)}")`,
+                  `@map("${attribute.columnName}")`,
                   model.primaryKey === attribute.name ? "@id" : null,
                   attribute.unique ? "@unique" : null,
                   attribute.autoIncrement ? "@default(autoincrement())" : null,
@@ -127,6 +127,8 @@ export default (persimon: Persimon) => {
         ): string => {
           const enumDefs = compact(map(attributeDefs, (def) => def.enum));
 
+          const model = find(persimon.models, (m) => m.name === modelName);
+
           const modelDef = compact([
             `model ${modelName} {`,
             ...map(attributeDefs, (item) => {
@@ -139,7 +141,7 @@ export default (persimon: Persimon) => {
                 " "
               );
             }),
-            `@@map("${snakeCase(modelName)}")`,
+            `@@map("${model.tableName}")`,
             "}",
           ]).join("\n");
 

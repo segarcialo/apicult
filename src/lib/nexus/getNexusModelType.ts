@@ -42,7 +42,7 @@ export default (model: PersimonModel) =>
                 {
                   where: {
                     [attribute.foreignModelPrimaryKey.name]:
-                      parent[attribute.foreignFieldName],
+                      parent[attribute.foreignColumnName],
                   },
                 }
               );

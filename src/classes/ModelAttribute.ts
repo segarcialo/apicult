@@ -1,5 +1,14 @@
 // dependencies
-import { camelCase, each, endsWith, isEmpty, map, find, compact } from "lodash";
+import {
+  camelCase,
+  snakeCase,
+  each,
+  endsWith,
+  isEmpty,
+  map,
+  find,
+  compact,
+} from "lodash";
 
 // lib
 import getNexusOptionsEnumType from "../lib/nexus/getNexusOptionsEnumType";
@@ -34,6 +43,40 @@ export interface PersimonModelAttributeParams {
    * Name of the attribute
    */
   name?: string;
+
+  /**
+   * Name of the column field in the database.
+   * Defaults to attribute name in snake_case.
+   */
+  columnName?: string;
+
+  /**
+   * Name of the relation column field in the database for `model` type attributes.
+   * Defaults to attribute name in snake_case + primary key of the foreign model.
+   *
+   * Example:
+   *
+   * Model `Ticket` has an attribute `author` pointing to `User`:
+   * ```json
+   * // `Ticket.attributes.author`:
+   * {
+   *  "author": {
+   *    "type": "model",
+   *    "model": "User"
+   * }
+   * // `User.primaryKey
+   * {
+   *   "primaryKey": "username",
+   * }
+   * ```
+   *
+   * The default related column name for `Ticket` will be `author_username` and Prisma schema will look like this:
+   * ```prisma
+   *   assignee          User             @relation(fields: [assignee_username], references: [username])
+   *   assignee_username String
+   * ```
+   */
+  relationColumnName?: string;
 
   /**
    * Value type. Options are:
@@ -138,6 +181,7 @@ export interface PersimonModelAttributeParams {
 export class PersimonModelAttribute {
   // meta info
   name: string;
+  columnName: string;
   description: string;
   model: PersimonModel;
   type: string;
@@ -158,9 +202,9 @@ export class PersimonModelAttribute {
 
   // foreign relations
   foreignModelName: string;
+  foreignColumnName: string;
   foreignModel: PersimonModel;
   foreignModelPrimaryKey: PersimonModelAttribute;
-  foreignFieldName: string;
 
   // blueprints
   asCreateOneArg: boolean;
@@ -177,6 +221,7 @@ export class PersimonModelAttribute {
   constructor(params: PersimonModelAttributeParams) {
     this.params = params;
     this.name = camelCase(params.name);
+    this.columnName = params.columnName || snakeCase(params.name);
     this.model = params._model;
 
     this.description = params.description || this.name;
@@ -269,14 +314,13 @@ export class PersimonModelAttribute {
             // No need for more actions here
             return;
           }
-          // TODO Check if model exists
-          // TODO If it's a collection, check also if "via" exists
-          // TODO
 
           attribute.foreignModel = foreignModel;
           attribute.foreignModelPrimaryKey =
             foreignModel.attributes[foreignModel.primaryKey];
-          attribute.foreignFieldName = `${attribute.name}_${attribute.foreignModelPrimaryKey.name}`;
+          attribute.foreignColumnName =
+            attribute.params.relationColumnName ||
+            `${attribute.name}_${attribute.foreignModelPrimaryKey.name}`;
 
           scalarName = attribute.foreignModelPrimaryKey.type;
         }
