@@ -14,7 +14,7 @@ export interface PersimonScalarParams {
   nexusInputType?: NexusInputObjectTypeDef<string>;
   prismaType: string;
   prismaFilters?: Record<string, string>;
-  example: any;
+  sortable: boolean;
 }
 
 export class PersimonScalar {
@@ -28,7 +28,7 @@ export class PersimonScalar {
   nexusInputType: string;
   nexusInputTypeDef: NexusInputObjectTypeDef<string>;
 
-  example: any;
+  sortable: boolean;
 
   constructor(params: PersimonScalarParams) {
     this.persimonType = params.persimonType;
@@ -50,7 +50,7 @@ export class PersimonScalar {
       this.prismaFilters = params.prismaFilters || {};
     }
 
-    this.example = params.example;
+    this.sortable = Boolean(params.sortable);
   }
 
   static getScalars(persimon: Persimon) {

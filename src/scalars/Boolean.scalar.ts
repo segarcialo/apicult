@@ -22,5 +22,5 @@ export default new PersimonScalar({
     equals: "equals",
   },
 
-  example: true,
+  sortable: true,
 });

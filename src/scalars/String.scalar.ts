@@ -58,5 +58,5 @@ export default new PersimonScalar({
     notEndsWith: "endsWith",
   },
 
-  example: "This is a string",
+  sortable: true
 });

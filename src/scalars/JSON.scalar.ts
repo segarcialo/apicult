@@ -32,5 +32,5 @@ export default new PersimonScalar({
 
   prismaType: "Json",
 
-  example: { key: "value" },
+  sortable: false,
 });

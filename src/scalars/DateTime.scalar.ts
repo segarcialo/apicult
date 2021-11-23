@@ -81,5 +81,5 @@ export default new PersimonScalar({
     afterOrEqual: "bte",
   },
 
-  example: new Date(),
+  sortable: true,
 });

@@ -42,5 +42,5 @@ export default new PersimonScalar({
     lowerThanOrEqual: "lte",
   },
 
-  example: 12.34,
+  sortable: true,
 });
