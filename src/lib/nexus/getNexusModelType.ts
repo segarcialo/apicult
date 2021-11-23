@@ -1,5 +1,5 @@
 // dependencies
-import { objectType } from "nexus";
+import { objectType, arg, list } from "nexus";
 import { each } from "lodash";
 
 // types
@@ -7,7 +7,7 @@ import type { PersimonModel } from "../../classes/Model";
 
 export default (model: PersimonModel) =>
   objectType({
-    name: model.name,
+    name: model.nexusModelTypeName,
     description: model.description || model.name,
     definition(t) {
       // Iterate over every attribute to call Nexus `t` function

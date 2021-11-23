@@ -1,6 +1,14 @@
 // dependencies
 import { singular, plural } from "pluralize";
-import { camelCase, has, reduce, map, each, compact, mapValues } from "lodash";
+import {
+  camelCase,
+  reduce,
+  map,
+  each,
+  compact,
+  mapValues,
+  isEmpty,
+} from "lodash";
 
 // lib
 import pascalCase from "../lib/utils/pascalCase";
@@ -11,6 +19,8 @@ import getNexusFilterInputType from "../lib/nexus/getNexusFilterInputType";
 
 import parsePrismaWhere from "../lib/prisma/parsePrismaWhere";
 import parsePrismaOrderBy from "../lib/prisma/parsePrismaOrderBy";
+
+import { getModelErrors } from "../lib/utils/getModelErrors";
 
 // models
 import {
@@ -98,11 +108,15 @@ export class PersimonModel {
   description: string;
   primaryKey: string;
   attributes: Record<string, PersimonModelAttribute>;
+  errors: string[] = [];
 
   blueprints: Record<string, PersimonModelBlueprint>;
 
+  nexusSortEnumTypeName: string;
   nexusSortEnumTypeDef: NexusEnumTypeDef<string>;
+  nexusFilterInputTypeName: string;
   nexusFilterInputTypeDef: NexusInputObjectTypeDef<string>;
+  nexusModelTypeName: string;
   nexusModelTypeDef: NexusObjectTypeDef<string>;
 
   constructor(params: PersimonModelParams) {
@@ -114,14 +128,6 @@ export class PersimonModel {
       this.singularName || singular(this.name)
     ).trim();
     this.pluralName = camelCase(this.pluralName || plural(this.name)).trim();
-
-    if (this.singularName === this.pluralName) {
-      // TODO Throw error
-    }
-
-    if (!has(this.attributes, this.primaryKey)) {
-      // TODO Throw error
-    }
 
     this.attributes = reduce(
       params.attributes,
@@ -159,12 +165,24 @@ export class PersimonModel {
   static getModels(persimon: Persimon) {
     const models = <PersimonModel[]>getFilesOfType([persimon.src], "model");
 
+    // First, all model attributes need hydration to check foreign relationships
     each(models, (model) => {
       each(model.attributes, (attribute) => {
         attribute.hydrate(persimon, <PersimonModel[]>models);
       });
     });
 
+    // Once every model attribute is hydrated, check for errors in every model
+    each(models, (model) => {
+      model.errors = getModelErrors(model, models);
+    });
+
+    // If an error is encountered in a model, models are returned as is
+    if (PersimonModel.getErrors(models, true)) {
+      return models;
+    }
+
+    // If no errors are found, models are hydrated before returned
     each(models, (model) => {
       model.hydrate(persimon);
     });
@@ -173,6 +191,10 @@ export class PersimonModel {
   }
 
   hydrate(persimon: Persimon) {
+    this.nexusModelTypeName = this.name;
+    this.nexusSortEnumTypeName = pascalCase(`${this.name}_sort_enum`);
+    this.nexusFilterInputTypeName = pascalCase(`${this.name}_filter_input`);
+
     this.nexusModelTypeDef = getNexusModelType(this);
     this.nexusSortEnumTypeDef = getNexusSortEnumType(this);
     this.nexusFilterInputTypeDef = getNexusFilterInputType(this);
@@ -198,5 +220,35 @@ export class PersimonModel {
 
   parsePrismaOrderBy(sort: string) {
     return parsePrismaOrderBy(this, sort);
+  }
+
+  static getErrors(models: PersimonModel[], silent: boolean) {
+    let hasErrors = false;
+
+    // Model errors
+    each(models, (model) => {
+      if (!isEmpty(model.errors)) {
+        if (silent) {
+          hasErrors = true;
+          return;
+        }
+
+        if (!hasErrors) {
+          console.log();
+          console.log(
+            "⚠ Oops! It looks like some PersimonModels might have inconsistencies."
+          );
+        }
+
+        hasErrors = true;
+
+        console.log();
+        console.log(`Errors in model \`${model.name}\`:`);
+        console.log(map(model.errors, (error) => `\t* ${error}`).join("\n"));
+        console.log();
+      }
+    });
+
+    return hasErrors;
   }
 }

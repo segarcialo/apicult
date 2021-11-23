@@ -6,7 +6,7 @@ import type { PersimonModel } from "../../classes/Model";
 
 export default (model: PersimonModel) =>
   inputObjectType({
-    name: pascalCase(`${model.name}_filter_input`),
+    name: model.nexusFilterInputTypeName,
     description: `Possible filters for filtering ${model.name} results`,
     definition(t) {
       each(model.attributes, (attribute) => {

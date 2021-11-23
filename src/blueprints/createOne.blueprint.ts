@@ -25,7 +25,7 @@ export default (blueprint: PersimonModelBlueprint) => {
         if (attribute.type === "model") {
           type = attribute.foreignModelPrimaryKey.scalar.nexusType;
         } else if (attribute.options) {
-          type = attribute.nexusEnumType;
+          type = attribute.nexusEnumTypeName;
         } else {
           type = attribute.scalar.nexusType;
         }

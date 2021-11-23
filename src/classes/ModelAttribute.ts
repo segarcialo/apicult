@@ -4,6 +4,7 @@ import { camelCase, each, endsWith, isEmpty, map, find, compact } from "lodash";
 // lib
 import getNexusOptionsEnumType from "../lib/nexus/getNexusOptionsEnumType";
 import { hashPassword } from "../lib/crypto/password";
+import pascalCase from "../lib/utils/pascalCase";
 
 // types
 import type { NexusEnumTypeDef } from "nexus/dist/core";
@@ -61,6 +62,7 @@ export interface PersimonModelAttributeParams {
     | "datetime[]"
     | "json"
     | "model"
+    | "model[]"
     | "password";
 
   /**
@@ -140,7 +142,8 @@ export class PersimonModelAttribute {
   model: PersimonModel;
   type: string;
   private: boolean;
-  policyNames: string[];
+  params: PersimonModelAttributeParams;
+  isPrimaryKey: boolean;
 
   // specific options
   allowNull: boolean;
@@ -164,7 +167,7 @@ export class PersimonModelAttribute {
 
   // definitions and meta
   scalar: PersimonScalar;
-  nexusEnumType: string;
+  nexusEnumTypeName: string;
   nexusEnumTypeDef: NexusEnumTypeDef<string>;
 
   /**
@@ -172,6 +175,7 @@ export class PersimonModelAttribute {
    * @param params {ImodelAttribute}
    */
   constructor(params: PersimonModelAttributeParams) {
+    this.params = params;
     this.name = camelCase(params.name);
     this.model = params._model;
 
@@ -179,14 +183,11 @@ export class PersimonModelAttribute {
     this.deprecation = params.deprecated || null;
 
     this.isArray = endsWith(params.type, "[]");
-
-    if (this.isArray && this.name === this.model.primaryKey) {
-      // TODO Throw error. Primary key cannot be an array!
-    }
+    this.isPrimaryKey = this.name === this.model.primaryKey;
 
     if (params.model) {
       this.type = "model";
-      this.foreignModelName = params.model;
+      this.foreignModelName = pascalCase(params.model);
     } else {
       this.type = (
         this.isArray ? params.type.slice(0, -2) : params.type
@@ -208,6 +209,7 @@ export class PersimonModelAttribute {
 
     this.required =
       params.required ||
+      this.isPrimaryKey ||
       (!this.allowNull && !this.autoCreatedAt && !this.autoIncrement) ||
       this.model.primaryKey === this.name;
 
@@ -226,7 +228,7 @@ export class PersimonModelAttribute {
 
     if (this.options) {
       this.nexusEnumTypeDef = getNexusOptionsEnumType(this);
-      this.nexusEnumType = this.nexusEnumTypeDef.name;
+      this.nexusEnumTypeName = this.nexusEnumTypeDef.name;
     }
   }
 
@@ -239,9 +241,7 @@ export class PersimonModelAttribute {
   }
 
   /**
-   * @name hydrate
-   *
-   * - Create relations between ModelAttributes to populate foreignModels
+   * - Create relations between ModelAttributes to populate foreign models
    * - Set `scalar` based on `persimon.scalars`
    */
   hydrate(persimon: Persimon, models: PersimonModel[]) {
@@ -254,11 +254,24 @@ export class PersimonModelAttribute {
         }
 
         if (attribute.type === "model") {
-          // Create relations between ModelAttributes to populate foreignModels
+          // Create relations between ModelAttributes to populate foreign models
           const foreignModel = find(
             models,
             (m) => m.name === attribute.foreignModelName
           );
+
+          if (
+            !foreignModel ||
+            !foreignModel.attributes[foreignModel.primaryKey]
+          ) {
+            // If foreignModel or it's primary key are invalid,
+            // an error is captured on associated model hydration
+            // No need for more actions here
+            return;
+          }
+          // TODO Check if model exists
+          // TODO If it's a collection, check also if "via" exists
+          // TODO
 
           attribute.foreignModel = foreignModel;
           attribute.foreignModelPrimaryKey =

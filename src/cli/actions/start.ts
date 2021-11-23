@@ -20,6 +20,10 @@ export default async (params: PersimonParameters) => {
 
     const persimon = new Persimon(params);
 
+    if (persimon.hasErrors) {
+      return process.exit(1);
+    }
+
     if (!fast) {
       await persimon.generatePrismaSchema().catch(console.error);
 

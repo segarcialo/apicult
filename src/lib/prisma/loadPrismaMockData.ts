@@ -59,7 +59,7 @@ const iterateMockFunctions = async (persimon: Persimon, files: string[]) => {
 };
 
 export default async (persimon: Persimon) => {
-  const files = getFilesOfType([persimon.src], "mock");
+  const files: string[] = getFilesOfType([persimon.src], "mock", false);
 
   let iteration = 0;
 

@@ -44,7 +44,7 @@ export interface PersimonModelBlueprintParams {
   /**
    * PersimonPolicy names the blueprint has to fulfill in order to allow the user to get the result
    */
-  policies: boolean | string[];
+  policies?: boolean | string[];
 }
 
 /**
@@ -77,14 +77,15 @@ export class PersimonModelBlueprint {
     this.enabled = params.enabled;
     this.policyNames = params.policies;
 
-    this.name =
+    this.name = camelCase(
       params.name ||
-      {
-        count: camelCase(`count_${plural(this.model.name)}`),
-        createOne: camelCase(`create_${singular(this.model.name)}`),
-        findMany: camelCase(plural(this.model.name)),
-        findOne: camelCase(singular(this.model.name)),
-      }[this.type];
+        {
+          count: camelCase(`count_${plural(this.model.name)}`),
+          createOne: camelCase(`create_${singular(this.model.name)}`),
+          findMany: camelCase(`find_many_${plural(this.model.name)}`),
+          findOne: camelCase(`find_one_${singular(this.model.name)}`),
+        }[this.type]
+    );
 
     this.inputTypeName = pascalCase(`${this.name}_input`);
     this.outputTypeName = pascalCase(`${this.name}_output`);

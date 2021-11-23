@@ -33,7 +33,7 @@ export default (model: PersimonModel) => {
   };
 
   return enumType({
-    name: pascalCase(`${model.name}_sort_enum`),
+    name: model.nexusSortEnumTypeName,
     description: `Possible values for sorting ${model.name} results`,
     members: [
       {

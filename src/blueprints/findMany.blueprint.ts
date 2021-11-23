@@ -23,11 +23,11 @@ export default (blueprint: PersimonModelBlueprint) => {
           description: "Max # of results to fetch",
         }),
         sort: arg({
-          type: list(model.nexusSortEnumTypeDef),
+          type: list(model.nexusSortEnumTypeName),
           description: `Result sorting criteria. Defaults to "${model.primaryKey}_asc"`,
         }),
         filters: arg({
-          type: model.nexusFilterInputTypeDef,
+          type: model.nexusFilterInputTypeName,
           description: `Result filtering criteria`,
         }),
       },

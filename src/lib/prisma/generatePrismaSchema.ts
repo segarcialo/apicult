@@ -77,7 +77,7 @@ export default (persimon: Persimon) => {
                 ...(memo[model.name] || []),
                 {
                   name: attribute.name,
-                  type: `${attribute.nexusEnumType}${
+                  type: `${attribute.nexusEnumTypeName}${
                     attribute.required ? "" : "?"
                   }`,
                   decorators: compact([
@@ -87,7 +87,7 @@ export default (persimon: Persimon) => {
                       : null,
                   ]),
                   enum: [
-                    `enum ${attribute.nexusEnumType} {`,
+                    `enum ${attribute.nexusEnumTypeName} {`,
                     ...map(attribute.options, (option) => option.value),
                     `}`,
                   ].join("\n"),

@@ -4,7 +4,7 @@ import express from "express";
 import { createServer } from "http";
 import { PrismaClient } from "@prisma/client";
 import { makeSchema } from "nexus";
-import { map, flatten } from "lodash";
+import { map, flatten, each, isEmpty } from "lodash";
 import { ApolloServer, ExpressContext } from "apollo-server-express";
 
 // lib
@@ -96,8 +96,10 @@ export class Persimon {
   // Express Port
   port = 2000;
 
+  hasErrors = false;
+
   // Checks if mock files might be executed
-  mock: boolean = false;
+  mock = false;
 
   // Absolute path to Persimon dist files
   src = getAbsolutePath(".persimon/dist");
@@ -146,6 +148,12 @@ export class Persimon {
     this.policies = PersimonPolicy.getPolicies(this);
     this.models = PersimonModel.getModels(this);
     this.controllers = PersimonController.getControllers(this);
+
+    // Checks for errors in any definition
+    // If there is at least one error, Persimon is stopped
+    if (this.getErrors()) {
+      return;
+    }
 
     // JWT decoding middleware
     this.app.use((req: any, res, next) => {
@@ -237,5 +245,13 @@ export class Persimon {
    */
   async generatePrismaSchema() {
     generatePrismaSchema(this);
+  }
+
+  getErrors(silent = false) {
+    const modelErrors = PersimonModel.getErrors(this.models, silent);
+
+    this.hasErrors = modelErrors;
+
+    return this.hasErrors;
   }
 }
