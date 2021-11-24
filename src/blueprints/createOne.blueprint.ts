@@ -1,13 +1,13 @@
 import { reduce, each } from "lodash";
 import { arg, mutationField, inputObjectType, objectType } from "nexus";
 
-import { PersimonError, serverError } from "../classes/Error";
+import { PersimonError } from "../classes/Error";
 import { PersimonPolicy } from "../classes/Policy";
 
 import type { PersimonModelBlueprint } from "../classes/ModelBlueprint";
 
 export default (blueprint: PersimonModelBlueprint) => {
-  const { name, model, policies, inputTypeName, outputTypeName } = blueprint;
+  const { name, model, policies, inputTypeName } = blueprint;
 
   const successTypeName = model.name;
 
@@ -45,7 +45,7 @@ export default (blueprint: PersimonModelBlueprint) => {
   const mutationTypeDef = mutationField((t) => {
     t.nonNull.field(name, {
       description: `Create a single ${model.name} record`,
-      type: outputTypeName,
+      type: model.name,
       args: {
         data: arg({
           type: inputTypeName,
@@ -53,10 +53,10 @@ export default (blueprint: PersimonModelBlueprint) => {
         }),
       },
       async resolve(_, args, context) {
-        let error = await PersimonPolicy.validate(context, policies);
+        const policyError = await PersimonPolicy.validate(context, policies);
 
-        if (error) {
-          return { error };
+        if (policyError) {
+          throw policyError;
         }
 
         const data = reduce(
@@ -84,34 +84,14 @@ export default (blueprint: PersimonModelBlueprint) => {
           {}
         );
 
-        const createdRecord = await context.db[model.singularName]
+        return context.db[model.singularName]
           .create({ data })
           .catch((e: any) => {
-            console.error(e);
-            error = serverError;
+            throw e;
           });
-
-        return error ? { error } : { success: createdRecord };
       },
     });
   });
 
-  const outputTypeDef = objectType({
-    name: outputTypeName,
-    description: `Result for creating a new ${model.name} record`,
-    definition(t) {
-      t.nullable.field({
-        name: "success",
-        description: `Successful result for creating a new ${model.name} record. The new record is returned.`,
-        type: successTypeName,
-      });
-      t.nullable.field({
-        name: "error",
-        description: `Error result for creating a new ${model.name} record`,
-        type: PersimonError.nexusType,
-      });
-    },
-  });
-
-  return [inputTypeDef, outputTypeDef, mutationTypeDef];
+  return [inputTypeDef, mutationTypeDef];
 };

@@ -3,6 +3,7 @@ import { reduce, find } from "lodash";
 
 import { PersimonError, unauthorizedError } from "./Error";
 
+import type { GraphQLError } from "graphql";
 import type { Persimon, PersimonContext } from "./Persimon";
 import type { PersimonErrorParams } from "./Error";
 
@@ -142,13 +143,13 @@ export class PersimonPolicy {
   static async validate(
     context: PersimonContext,
     policies: PersimonPolicy[]
-  ): Promise<PersimonError> {
+  ): Promise<GraphQLError> {
     for (let i = 0; i < policies.length; i++) {
       const policy = policies[i];
       const { isAllowed, error } = await policy.resolve(context);
 
       if (!isAllowed) {
-        return error || policy.error;
+        return (error || policy.error).toGraphQLError();
       }
     }
   }

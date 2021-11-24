@@ -22,7 +22,6 @@ import loadPrismaMockData from "../lib/prisma/loadPrismaMockData";
 // types
 import type { Express } from "express";
 import type { Server } from "http";
-import type { GraphQLError } from "graphql";
 
 const { ApolloServerPluginDrainHttpServer } = require("apollo-server-core");
 
@@ -196,11 +195,7 @@ export class Persimon {
         },
       }),
 
-      formatError: (error) =>
-        new PersimonError({
-          code: error.extensions.code,
-          message: error.message,
-        }),
+      formatError: (error) => new PersimonError(error),
 
       context: ({ req, res }) => {
         return {

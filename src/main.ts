@@ -32,3 +32,4 @@ export type {
   PersimonControllerOutput,
 } from "./classes/Controller";
 export type { PersimonPolicyResolver } from "./classes/Policy";
+export { unauthorizedError, serverError } from "./classes/Error";

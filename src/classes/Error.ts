@@ -1,3 +1,4 @@
+import { GraphQLError } from "graphql";
 import { objectType } from "nexus";
 
 /**
@@ -25,11 +26,13 @@ export interface PersimonErrorParamObject {
 export type PersimonErrorParams =
   | PersimonError
   | PersimonErrorParamObject
+  | GraphQLError
   | string;
 
 export class PersimonError {
   code: string;
   message: string;
+  path: (string | number)[];
 
   static nexusType = "Error";
 
@@ -55,12 +58,40 @@ export class PersimonError {
       return;
     }
 
+    if (params instanceof GraphQLError) {
+      try {
+        const { code, message } = JSON.parse(
+          params.extensions.exception.message
+        );
+
+        this.code = code;
+        this.message = message;
+        this.path = params.path as (string | number)[];
+      } catch (e: any) {
+        if (params.extensions.code === "INTERNAL_SERVER_ERROR") {
+          // TODO Only show this in production
+          this.code = serverError.code;
+          this.message = serverError.message;
+        } else {
+          this.code = params.extensions.code;
+          this.message = params.message;
+        }
+        this.path = params.path as (string | number)[];
+      }
+
+      return;
+    }
+
     this.code = params.code.trim();
     this.message = params.message;
   }
 
   static getStaticNexusTypeDefs() {
     return [PersimonError.nexusTypeDef];
+  }
+
+  toGraphQLError() {
+    return new GraphQLError(JSON.stringify(this));
   }
 }
 

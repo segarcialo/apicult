@@ -1,11 +1,9 @@
-import { objectType, unionType } from "nexus";
 import { isFunction, camelCase } from "lodash";
-import { plural, singular } from "pluralize";
+import { objectType } from "nexus";
 
 import { Persimon } from "./Persimon";
 import { PersimonModel } from "./Model";
 import { PersimonPolicy } from "./Policy";
-import { PersimonError } from "./Error";
 
 import type { NexusExtendTypeDef } from "nexus/dist/core";
 import { getBlueprintResolver } from "../lib/utils/getFilesOfType";
@@ -65,11 +63,9 @@ export class PersimonModelBlueprint {
   policies: PersimonPolicy[] = [];
 
   name: string;
-  outputTypeName: string;
   inputTypeName: string;
 
-  static countOutputTypeName = "CountOutput";
-  static countSuccessTypeName = "CountSuccess";
+  static countOutputTypeName = "Count";
 
   constructor(params: PersimonModelBlueprintConstructorParams) {
     this.type = params.type;
@@ -80,15 +76,17 @@ export class PersimonModelBlueprint {
     this.name = camelCase(
       params.name ||
         {
-          count: camelCase(`count_${this.model.pluralName}`),
           createOne: camelCase(`create_${this.model.singularName}`),
-          findMany: camelCase(`find_many_${this.model.pluralName}`),
-          findOne: camelCase(`find_one_${this.model.singularName}`),
+          count: camelCase(`count_${this.model.pluralName}`),
+          findMany: this.model.pluralName,
+          findOne: this.model.singularName,
+          // count: camelCase(`count_${this.model.pluralName}`),
+          // findMany: camelCase(`find_many_${this.model.pluralName}`),
+          // findOne: camelCase(`find_one_${this.model.singularName}`),
         }[this.type]
     );
 
     this.inputTypeName = pascalCase(`${this.name}_input`);
-    this.outputTypeName = pascalCase(`${this.name}_output`);
   }
 
   hydrate(persimon: Persimon) {
@@ -120,33 +118,19 @@ export class PersimonModelBlueprint {
   }
 
   static getStaticNexusTypeDefs() {
-    const countSuccessTypeDef = objectType({
-      name: PersimonModelBlueprint.countSuccessTypeName,
-      description: "Successful result for counting records",
-      definition(t) {
-        t.nonNull.int("total", {
-          description: "Number of existing results",
-        });
-      },
-    });
-
     const countOutputTypeDef = objectType({
       name: PersimonModelBlueprint.countOutputTypeName,
       description: "Result for counting records",
       definition(t) {
-        t.nullable.field({
-          name: "success",
-          description: "Successful result for counting records",
-          type: PersimonModelBlueprint.countSuccessTypeName,
+        t.nonNull.int("total", {
+          description: "Total # of records (filtered and non filtered)",
         });
-        t.nullable.field({
-          name: "error",
-          description: "Error result for counting records",
-          type: PersimonError.nexusType,
+        t.nonNull.int("filtered", {
+          description: "Filtered # of records (filtered and non filtered)",
         });
       },
     });
 
-    return [countSuccessTypeDef, countOutputTypeDef];
+    return [countOutputTypeDef];
   }
 }

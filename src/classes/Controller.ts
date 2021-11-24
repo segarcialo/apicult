@@ -5,7 +5,7 @@ import {
   PersimonControllerAttributeParams,
 } from "./ControllerAttribute";
 import { PersimonPolicy } from "./Policy";
-import { PersimonError, PersimonErrorParams } from "./Error";
+import { PersimonError, PersimonErrorParams, serverError } from "./Error";
 
 import getFilesOfType from "../lib/utils/getFilesOfType";
 import pascalCase from "../lib/utils/pascalCase";
@@ -265,20 +265,24 @@ export class PersimonController {
     }
 
     this.resolve = async (input: any, context: PersimonContext) => {
-      const notAllowed = await PersimonPolicy.validate(context, this.policies);
+      const policyError = await PersimonPolicy.validate(context, this.policies);
 
       // If it's an error, we return it
-      if (notAllowed) {
-        return new PersimonControllerResponse({
-          error: notAllowed,
-        });
+      if (policyError) {
+        throw policyError;
+        // return new PersimonControllerResponse({
+        //   error: notAllowed,
+        // });
       }
 
       const output = {
         success: PersimonController.successCallback,
         error: mapValues(
           this.errors,
-          (error) => () => PersimonController.errorCallback(error)
+          // (error) => () =>
+          (error) => {
+            throw error;
+          }
         ),
       };
 
@@ -286,10 +290,7 @@ export class PersimonController {
         console.error(e);
 
         return new PersimonControllerResponse({
-          error: {
-            code: "SERVER_ERROR",
-            message: "Server Error",
-          },
+          error: serverError,
         });
       });
     };
