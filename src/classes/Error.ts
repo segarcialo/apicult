@@ -1,5 +1,6 @@
 import { GraphQLError } from "graphql";
 import { objectType } from "nexus";
+import { snakeCase, first } from "lodash";
 
 /**
  * Parameters for PersimonObject constructor. Errors are in the form:
@@ -33,6 +34,7 @@ export class PersimonError {
   code: string;
   message: string;
   path: (string | number)[];
+  operation: string;
 
   static nexusType = "Error";
 
@@ -52,8 +54,8 @@ export class PersimonError {
 
   constructor(params: PersimonErrorParams) {
     if (typeof params === "string") {
-      this.code = params;
-      this.message = params;
+      this.code = snakeCase(params).toUpperCase();
+      this.message = params.trim();
 
       return;
     }
@@ -64,9 +66,8 @@ export class PersimonError {
           params.extensions.exception.message
         );
 
-        this.code = code;
-        this.message = message;
-        this.path = params.path as (string | number)[];
+        this.code = snakeCase(code).toUpperCase();
+        this.message = (message || "Error").trim();
       } catch (e: any) {
         if (params.extensions.code === "INTERNAL_SERVER_ERROR") {
           // TODO Only show this in production
@@ -74,15 +75,17 @@ export class PersimonError {
           this.message = serverError.message;
         } else {
           this.code = params.extensions.code;
-          this.message = params.message;
+          this.message = (params.message || "Error").trim();
         }
-        this.path = params.path as (string | number)[];
       }
+
+      this.path = params.path as (string | number)[];
+      this.operation = first(this.path).toString();
 
       return;
     }
 
-    this.code = params.code.trim();
+    this.code = params.code;
     this.message = params.message;
   }
 

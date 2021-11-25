@@ -77,12 +77,9 @@ export class PersimonModelBlueprint {
       params.name ||
         {
           createOne: camelCase(`create_${this.model.singularName}`),
-          count: camelCase(`count_${this.model.pluralName}`),
+          count: camelCase(`${this.model.singularName}_count`),
           findMany: this.model.pluralName,
           findOne: this.model.singularName,
-          // count: camelCase(`count_${this.model.pluralName}`),
-          // findMany: camelCase(`find_many_${this.model.pluralName}`),
-          // findOne: camelCase(`find_one_${this.model.singularName}`),
         }[this.type]
     );
 

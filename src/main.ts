@@ -8,7 +8,7 @@
 // import type { Prisma } from "@prisma/client";
 
 export { PersimonModel } from "./classes/Model";
-export { PersimonController } from "./classes/Controller";
+export { PersimonQuery, PersimonMutation } from "./classes/Controller";
 export { PersimonPolicy } from "./classes/Policy";
 // export { PersimonError } from "./classes/Error";
 
@@ -28,8 +28,7 @@ export type {
   PersimonContext,
 } from "./classes/Persimon";
 export type {
-  PersimonControllerInput,
-  PersimonControllerOutput,
+  PersimonControllerArgs,
+  PersimonControllerErrors,
 } from "./classes/Controller";
-export type { PersimonPolicyResolver } from "./classes/Policy";
-export { unauthorizedError, serverError } from "./classes/Error";
+export { unauthorizedError, serverError, PersimonError } from "./classes/Error";

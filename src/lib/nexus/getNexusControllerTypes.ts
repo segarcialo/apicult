@@ -2,7 +2,6 @@ import { objectType, extendType, nonNull, arg, nullable } from "nexus";
 import { each, reduce } from "lodash";
 
 import pascalCase from "../utils/pascalCase";
-import { PersimonError } from "../../classes/Error";
 import type { PersimonController } from "../../classes/Controller";
 
 export default (controller: PersimonController) => {
@@ -11,9 +10,9 @@ export default (controller: PersimonController) => {
     definition(t) {
       t.field(controller.name, {
         description: controller.description,
-        type: controller.nexusOutputType,
+        type: controller.nexusOutputTypeName,
         args: reduce(
-          controller.inputs,
+          controller.args,
           (memo, input) => {
             const argParams = { type: input.scalar.nexusType };
             return {
@@ -27,36 +26,15 @@ export default (controller: PersimonController) => {
         ),
         async resolve(_, args, context) {
           // Policies are already taken into account inside controller.resolve(args, context)
-          return controller.resolve(args, context).catch((error) => {
-            console.error(error);
-            return { error };
-          });
+          return controller.resolve(args, context);
         },
       });
     },
   });
 
   const outputTypeDef = objectType({
-    name: controller.nexusOutputType,
-    description: `Results for ${controller.name} controller`,
-    definition(t) {
-      const tSuccess = controller.isArray ? t.list : t;
-      tSuccess.field({
-        name: "success",
-        description: `Successful result for ${controller.name} controller`,
-        type: controller.nexusSuccessType,
-      });
-      t.nullable.field({
-        name: "error",
-        description: `Error result for ${controller.name} controller`,
-        type: PersimonError.nexusType,
-      });
-    },
-  });
-
-  const successTypeDef = objectType({
-    name: controller.nexusSuccessType,
-    description: `Successful result ${controller.name} controller`,
+    name: controller.nexusOutputTypeName,
+    description: `Output of ${controller.name} controller`,
     definition(t) {
       each(controller.output, (output) => {
         const tInput = output.required ? t.nonNull : t.nullable;
@@ -70,5 +48,5 @@ export default (controller: PersimonController) => {
     },
   });
 
-  return [controllerType, outputTypeDef, successTypeDef];
+  return [controllerType, outputTypeDef];
 };

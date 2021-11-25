@@ -13,7 +13,6 @@ export function decode(jwt: string) {
   try {
     return verify(jwt, Persimon.jwtSecret);
   } catch (e) {
-    console.error(e);
     return null;
   }
 }

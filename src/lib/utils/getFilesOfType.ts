@@ -1,20 +1,21 @@
 import klawSync from "klaw-sync";
-import { endsWith, chain, map, flatten, first } from "lodash";
+import { endsWith, chain, map, flatten, first, some } from "lodash";
 import { basename } from "path";
 
 export default function getFilesOfType(
-  dirs: string[],
-  type: string,
+  dir: string | string[],
+  type: string | string[],
   requireFiles: boolean = true
 ) {
+  const dirs = flatten([dir]);
+  const types = flatten([type]);
+
   return chain(dirs)
     .map((dir) =>
       klawSync(dir, {
         traverseAll: true,
         nodir: true,
-        filter: ({ path }) => {
-          return endsWith(path, `.${type}.js`);
-        },
+        filter: ({ path }) => some(types, (t) => endsWith(path, `.${t}.js`)),
       })
     )
     .flatten()
