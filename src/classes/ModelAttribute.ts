@@ -2,13 +2,13 @@
 import {
   camelCase,
   snakeCase,
-  each,
   endsWith,
   isEmpty,
   map,
   find,
   compact,
 } from "lodash";
+import { and, allow, deny } from "graphql-shield";
 
 // lib
 import getNexusOptionsEnumType from "../lib/nexus/getNexusOptionsEnumType";
@@ -20,6 +20,11 @@ import type { NexusEnumTypeDef } from "nexus/dist/core";
 import type { Persimon } from "./Persimon";
 import type { PersimonModel } from "./Model";
 import type { PersimonScalar } from "./Scalar";
+import {
+  PersimonPolicy,
+  PersimonPolicyNamesList,
+  PersimonPolicyList,
+} from "./Policy";
 
 /**
  * Possible values a string PersimonAttribute with restricted values can have
@@ -194,6 +199,13 @@ export interface PersimonModelAttributeParams {
    * If set to `true`, the attribute will not be returned in the GraphQL API by the blueprints.
    */
   private?: boolean;
+
+  /**
+   * If set to `true`, attribute will be accessible via API
+   * If set to `false`, it will not (same behavior as `private: true`)
+   * If set to an array of policies, they will be applied before returning the value
+   */
+  policies?: PersimonPolicyNamesList;
 }
 
 export class PersimonModelAttribute {
@@ -206,6 +218,7 @@ export class PersimonModelAttribute {
   private: boolean;
   params: PersimonModelAttributeParams;
   isPrimaryKey: boolean;
+  policies: PersimonPolicyList;
 
   // specific options
   allowNull: boolean;
@@ -264,7 +277,10 @@ export class PersimonModelAttribute {
       ).toLowerCase();
     }
 
-    this.private = Boolean(params.private) || this.type === "password";
+    this.private =
+      Boolean(params.private) ||
+      this.type === "password" ||
+      (typeof params.policies === "boolean" && !params.policies);
 
     this.allowNull =
       !Boolean(params.required) &&
@@ -354,9 +370,35 @@ export class PersimonModelAttribute {
 
     // Set `scalar` based on `persimon.scalars`
     this.scalar = find(persimon.scalars, (s) => s.persimonType === scalarName);
+
+    this.policies = this.private
+      ? false
+      : PersimonPolicy.hydratePolicies(persimon, this.params.policies || true);
   }
 
   getNexusTypeDefs() {
     return compact([this.nexusEnumTypeDef]);
+  }
+
+  getShieldRules() {
+    if (this.private) {
+      return {};
+    }
+
+    if (typeof this.policies === "boolean") {
+      return {
+        [this.model.name]: {
+          [this.name]: this.policies ? allow : deny,
+        },
+      };
+    }
+
+    const guardPolicies = map(this.policies, (p) => p.rule);
+
+    return {
+      [this.model.name]: {
+        [this.name]: and(...guardPolicies),
+      },
+    };
   }
 }

@@ -1,9 +1,14 @@
-import { isFunction, camelCase } from "lodash";
+import { isFunction, camelCase, map } from "lodash";
 import { objectType } from "nexus";
+import { and, allow, deny } from "graphql-shield";
 
 import { Persimon } from "./Persimon";
 import { PersimonModel } from "./Model";
-import { PersimonPolicy } from "./Policy";
+import {
+  PersimonPolicy,
+  PersimonPolicyList,
+  PersimonPolicyNamesList,
+} from "./Policy";
 
 import type { NexusExtendTypeDef } from "nexus/dist/core";
 import { getBlueprintResolver } from "../lib/utils/getFilesOfType";
@@ -26,75 +31,63 @@ export type PersimonModelBlueprintType =
 /**
  * Options for blueprints
  */
-export interface PersimonModelBlueprintParams {
-  /**
-   * Custom name for the query/mutation
-   *
-   * If none is provided, Persimon will generate an explanatory name based on the PersimonModel name
-   */
-  name?: string;
 
-  /**
-   * If set to `false`, the blueprint will be disabled
-   */
-  enabled: boolean;
-
-  /**
-   * PersimonPolicy names the blueprint has to fulfill in order to allow the user to get the result
-   */
-  policies?: boolean | string[];
-}
+type PersimonModelBlueprintOperation = "Query" | "Mutation";
 
 /**
  * Options for the PersimonModelBlueprint constructor
  */
-interface PersimonModelBlueprintConstructorParams
-  extends PersimonModelBlueprintParams {
+interface PersimonModelBlueprintConstructorParams {
   type: PersimonModelBlueprintType;
   model: PersimonModel;
+  policies: PersimonPolicyNamesList;
 }
 
 export class PersimonModelBlueprint {
-  enabled: boolean;
+  params: PersimonModelBlueprintConstructorParams;
+  name: string;
   type: PersimonModelBlueprintType;
   model: PersimonModel;
-
-  policyNames: boolean | string[];
-  policies: PersimonPolicy[] = [];
-
-  name: string;
+  policies: PersimonPolicyList;
   inputTypeName: string;
+  operation: PersimonModelBlueprintOperation;
 
   static countOutputTypeName = "Count";
 
   constructor(params: PersimonModelBlueprintConstructorParams) {
     this.type = params.type;
     this.model = params.model;
-    this.enabled = params.enabled;
-    this.policyNames = params.policies;
+    this.params = params;
 
-    this.name = camelCase(
-      params.name ||
-        {
-          createOne: camelCase(`create_${this.model.singularName}`),
-          count: camelCase(`${this.model.singularName}_count`),
-          findMany: this.model.pluralName,
-          findOne: this.model.singularName,
-        }[this.type]
-    );
+    this.name = {
+      createOne: camelCase(`create_${this.model.singularName}`),
+      count: camelCase(`${this.model.singularName}_count`),
+      findMany: this.model.pluralName,
+      findOne: this.model.singularName,
+    }[this.type];
+
+    this.operation = {
+      createOne: "Mutation",
+      count: "Query",
+      findMany: "Query",
+      findOne: "Query",
+    }[this.type] as PersimonModelBlueprintOperation;
 
     this.inputTypeName = pascalCase(`${this.name}_input`);
   }
 
   hydrate(persimon: Persimon) {
-    this.policies = PersimonPolicy.hydratePolicies(persimon, this.policyNames);
+    this.policies = PersimonPolicy.hydratePolicies(
+      persimon,
+      this.params.policies
+    );
 
     const nexusTypesFn = getBlueprintResolver(
       [persimon.lib],
       this.type.toString()
     );
 
-    if (isFunction(nexusTypesFn) && this.enabled) {
+    if (isFunction(nexusTypesFn)) {
       this.getNexusTypeDefs = (): NexusExtendTypeDef<string> => {
         try {
           return nexusTypesFn(this);
@@ -129,5 +122,23 @@ export class PersimonModelBlueprint {
     });
 
     return [countOutputTypeDef];
+  }
+
+  getShieldRules() {
+    if (typeof this.policies === "boolean") {
+      return {
+        [this.operation]: {
+          [this.name]: this.policies ? allow : deny,
+        },
+      };
+    }
+
+    const guardPolicies = map(this.policies, (p) => p.rule);
+
+    return {
+      [this.operation]: {
+        [this.name]: and(...guardPolicies),
+      },
+    };
   }
 }

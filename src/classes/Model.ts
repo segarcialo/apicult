@@ -6,10 +6,11 @@ import {
   map,
   each,
   compact,
-  mapValues,
   isEmpty,
   snakeCase,
+  merge,
 } from "lodash";
+import { allow } from "graphql-shield";
 
 // lib
 import pascalCase from "../lib/utils/pascalCase";
@@ -29,6 +30,7 @@ import {
   PersimonModelAttributeParams,
 } from "./ModelAttribute";
 import { PersimonModelBlueprint } from "./ModelBlueprint";
+import { PersimonPolicyNamesList } from "./Policy";
 
 import type {
   NexusEnumTypeDef,
@@ -37,10 +39,7 @@ import type {
 } from "nexus/dist/core";
 
 import type { Persimon } from "./Persimon";
-import type {
-  PersimonModelBlueprintParams,
-  PersimonModelBlueprintType,
-} from "./ModelBlueprint";
+import type { PersimonModelBlueprintType } from "./ModelBlueprint";
 
 /**
  * Parameters for PersimonModel constructor
@@ -98,10 +97,7 @@ export interface PersimonModelParams {
   /**
    * Configuration for the automated Persimon blueprints
    */
-  blueprints?: Record<
-    PersimonModelBlueprintType,
-    PersimonModelBlueprintParams | boolean
-  >;
+  policies?: Record<PersimonModelBlueprintType, PersimonPolicyNamesList>;
 }
 
 /**
@@ -116,9 +112,7 @@ export class PersimonModel {
   primaryKey: string;
   attributes: Record<string, PersimonModelAttribute>;
   errors: string[] = [];
-
-  blueprints: Record<string, PersimonModelBlueprint>;
-
+  blueprints: PersimonModelBlueprint[];
   nexusSortEnumTypeName: string;
   nexusSortEnumTypeDef: NexusEnumTypeDef<string>;
   nexusFilterInputTypeName: string;
@@ -160,19 +154,18 @@ export class PersimonModel {
       {}
     );
 
-    this.blueprints = mapValues(
-      params.blueprints,
-      (blueprint, blueprintType: PersimonModelBlueprintType) => {
-        const isBoolean = typeof blueprint === "boolean";
-
-        return new PersimonModelBlueprint({
-          ...(!isBoolean ? { name: blueprint?.name } : {}),
-          type: blueprintType,
-          model: this,
-          enabled: isBoolean ? blueprint : blueprint.enabled,
-          policies: isBoolean ? [] : blueprint.policies,
-        });
-      }
+    this.blueprints = compact(
+      map(
+        params.policies,
+        (blueprintPolicies, blueprintType: PersimonModelBlueprintType) =>
+          blueprintPolicies
+            ? new PersimonModelBlueprint({
+                model: this,
+                type: blueprintType,
+                policies: blueprintPolicies,
+              })
+            : null
+      )
     );
   }
 
@@ -264,5 +257,21 @@ export class PersimonModel {
     });
 
     return hasErrors;
+  }
+
+  getShieldRules() {
+    const modelRules = reduce(
+      this.attributes,
+      (memo, attribute) => merge(memo, attribute.getShieldRules()),
+      {}
+    );
+
+    const blueprintRules = reduce(
+      this.blueprints,
+      (memo, blueprint) => merge(memo, blueprint.getShieldRules()),
+      {}
+    );
+
+    return merge(modelRules, blueprintRules);
   }
 }

@@ -1,10 +1,15 @@
-import { reduce, each, camelCase, first } from "lodash";
+import { reduce, each, camelCase, first, map, merge } from "lodash";
+import { and, allow, deny } from "graphql-shield";
 
 import {
   PersimonControllerAttribute,
   PersimonControllerAttributeParams,
 } from "./ControllerAttribute";
-import { PersimonPolicy } from "./Policy";
+import {
+  PersimonPolicy,
+  PersimonPolicyNamesList,
+  PersimonPolicyList,
+} from "./Policy";
 import { PersimonError, PersimonErrorParams } from "./Error";
 
 import getFilesOfType from "../lib/utils/getFilesOfType";
@@ -52,7 +57,7 @@ export interface PersimonControllerParams {
    *
    * * If string[], all relative policies must be allowed to access this controller. It checks every policy in the specified array order.
    */
-  policies: string[] | boolean;
+  policies: PersimonPolicyNamesList;
 
   /**
    * Accepted parameters the controlled can be called with.
@@ -120,6 +125,8 @@ export interface PersimonControllerParams {
   ): Promise<any>;
 }
 
+type PersimonControllerOperation = "Query" | "Mutation";
+
 /**
  * Custom controller callable from the GraphQL API
  *
@@ -127,9 +134,10 @@ export interface PersimonControllerParams {
  * @class PersimonController
  */
 export class PersimonController {
+  params: PersimonControllerParams;
   name: string;
   description: string;
-  type: "query" | "mutation";
+  operation: PersimonControllerOperation;
   isArray: boolean;
 
   args: Record<string, PersimonControllerAttribute>;
@@ -137,17 +145,19 @@ export class PersimonController {
   outputName: string;
   errors: Record<string, PersimonError> = {};
 
-  policyNames: string[] | boolean = [];
-  policies: PersimonPolicy[];
+  policies: PersimonPolicyList;
 
   nexusOutputTypeName: string;
 
-  constructor(type: "query" | "mutation", params: PersimonControllerParams) {
+  constructor(
+    operation: PersimonControllerOperation,
+    params: PersimonControllerParams
+  ) {
+    this.params = params;
     this.name = camelCase(params.name);
     this.description = params.description || params.name;
 
-    this.type = type;
-    this.policyNames = params.policies;
+    this.operation = operation;
 
     this.nexusOutputTypeName = pascalCase(
       params.outputName || `${this.name}_output`
@@ -207,19 +217,13 @@ export class PersimonController {
       args: PersimonControllerArgs,
       context: PersimonContext
     ) => {
-      const policyError = await PersimonPolicy.validate(context, this.policies);
-
-      if (policyError) {
-        throw policyError;
-      }
-
       const response = await params.resolve(args, context, this.errors);
 
       if (response instanceof PersimonError) {
         throw response;
       }
 
-      return params.resolve(args, context, this.errors);
+      return response;
     };
   }
 
@@ -230,11 +234,11 @@ export class PersimonController {
 
     each(controllers, (controller) => {
       each(controller.args, (input) => {
-        input.hydrate(persimon.scalars);
+        input.hydrate(persimon);
       });
 
       each(controller.output, (output) => {
-        output.hydrate(persimon.scalars);
+        output.hydrate(persimon);
       });
 
       controller.hydrate(persimon);
@@ -252,22 +256,51 @@ export class PersimonController {
   }
 
   hydrate(persimon: Persimon) {
-    this.policies = PersimonPolicy.hydratePolicies(persimon, this.policyNames);
+    this.policies = PersimonPolicy.hydratePolicies(
+      persimon,
+      this.params.policies
+    );
   }
 
   getNexusTypeDefs() {
     return getNexusControllerTypes(this);
   }
+
+  getShieldRules() {
+    const outputRules = reduce(
+      this.output,
+      (memo, output) => merge(memo, output.getShieldRules()),
+      {}
+    );
+
+    if (typeof this.policies === "boolean") {
+      return {
+        ...outputRules,
+        [this.operation]: {
+          [this.name]: this.policies ? allow : deny,
+        },
+      };
+    }
+
+    const guardPolicies = map(this.policies, (p) => p.rule);
+
+    return {
+      [this.operation]: {
+        ...outputRules,
+        [this.name]: and(...guardPolicies),
+      },
+    };
+  }
 }
 
 export class PersimonQuery extends PersimonController {
   constructor(params: PersimonControllerParams) {
-    super("query", params);
+    super("Query", params);
   }
 }
 
 export class PersimonMutation extends PersimonController {
   constructor(params: PersimonControllerParams) {
-    super("mutation", params);
+    super("Mutation", params);
   }
 }

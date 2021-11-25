@@ -1,15 +1,9 @@
 import { reduce, each } from "lodash";
-import { arg, mutationField, inputObjectType, objectType } from "nexus";
-
-import { PersimonError } from "../classes/Error";
-import { PersimonPolicy } from "../classes/Policy";
-
+import { arg, extendType, inputObjectType } from "nexus";
 import type { PersimonModelBlueprint } from "../classes/ModelBlueprint";
 
 export default (blueprint: PersimonModelBlueprint) => {
-  const { name, model, policies, inputTypeName } = blueprint;
-
-  const successTypeName = model.name;
+  const { model, inputTypeName } = blueprint;
 
   const inputTypeDef = inputObjectType({
     name: inputTypeName,
@@ -42,55 +36,52 @@ export default (blueprint: PersimonModelBlueprint) => {
     },
   });
 
-  const mutationTypeDef = mutationField((t) => {
-    t.nonNull.field(name, {
-      description: `Create a single ${model.name} record`,
-      type: model.name,
-      args: {
-        data: arg({
-          type: inputTypeName,
-          description: `New ${model.name} record to create`,
-        }),
-      },
-      async resolve(_, args, context) {
-        const policyError = await PersimonPolicy.validate(context, policies);
+  const mutationTypeDef = extendType({
+    type: blueprint.operation,
+    definition(t) {
+      t.nonNull.field(blueprint.name, {
+        description: `Create a single ${model.name} record`,
+        type: model.name,
+        args: {
+          data: arg({
+            type: inputTypeName,
+            description: `New ${model.name} record to create`,
+          }),
+        },
+        async resolve(_, args, context) {
+          const data = reduce(
+            args?.data,
+            (memo, value, key) => {
+              const attribute = model.attributes[key];
 
-        if (policyError) {
-          throw policyError;
-        }
+              if (!attribute) {
+                return memo;
+              }
 
-        const data = reduce(
-          args?.data,
-          (memo, value, key) => {
-            const attribute = model.attributes[key];
+              if (attribute.type === "model") {
+                return {
+                  ...memo,
+                  [attribute.foreignAttributeName]:
+                    attribute.foreignModelPrimaryKey.serialize(value),
+                };
+              }
 
-            if (!attribute) {
-              return memo;
-            }
-
-            if (attribute.type === "model") {
               return {
                 ...memo,
-                [attribute.foreignAttributeName]:
-                  attribute.foreignModelPrimaryKey.serialize(value),
+                [key]: attribute.serialize(value),
               };
-            }
+            },
+            {}
+          );
 
-            return {
-              ...memo,
-              [key]: attribute.serialize(value),
-            };
-          },
-          {}
-        );
-
-        return context.db[model.singularName]
-          .create({ data })
-          .catch((e: any) => {
-            throw e;
-          });
-      },
-    });
+          return context.db[model.singularName]
+            .create({ data })
+            .catch((e: any) => {
+              throw e;
+            });
+        },
+      });
+    },
   });
 
   return [inputTypeDef, mutationTypeDef];

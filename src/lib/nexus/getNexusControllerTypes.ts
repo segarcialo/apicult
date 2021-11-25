@@ -1,12 +1,11 @@
 import { objectType, extendType, nonNull, arg, nullable } from "nexus";
 import { each, reduce } from "lodash";
 
-import pascalCase from "../utils/pascalCase";
 import type { PersimonController } from "../../classes/Controller";
 
 export default (controller: PersimonController) => {
   const controllerType = extendType({
-    type: pascalCase(controller.type),
+    type: controller.operation,
     definition(t) {
       t.field(controller.name, {
         description: controller.description,

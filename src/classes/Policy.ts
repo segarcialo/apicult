@@ -1,11 +1,18 @@
 import getFilesOfType from "../lib/utils/getFilesOfType";
 import { reduce, find } from "lodash";
+import { rule } from "graphql-shield";
+import type { IRule as GraphQLShieldRule } from "graphql-shield";
 
 import { PersimonError, unauthorizedError } from "./Error";
 
-import type { GraphQLError } from "graphql";
 import type { Persimon, PersimonContext } from "./Persimon";
 import type { PersimonErrorParams } from "./Error";
+
+export type PersimonPolicyList = PersimonPolicy[] | boolean;
+
+export type PersimonPolicyNamesList = string[] | boolean;
+
+export type PersimonPolicyCache = "no_cache" | "strict" | "contextual";
 
 /**
  * Parameters for PersimonPolicy constructor
@@ -31,6 +38,19 @@ export interface PersimonPolicyParams {
   error?: PersimonErrorParams;
 
   /**
+   * https://graphql-shield.vercel.app/docs/rules#cache
+   *
+   * GraphQL Shield uses a caching mechanism to evaluate rules more efficiently.
+   * Since rules are evaluated on *per-field basis, this is a crucial component
+   * that makes graphql-shield fast. You can choose from three different caching options:
+   *
+   * * `no_cache` - prevents rules from being cached.
+   * * `contextual` - use when rule only relies on context parameter (useful for authentication).
+   * * `strict` - use when rule relies on parent or args parameter as well (field specific modifications).
+   */
+  cache?: PersimonPolicyCache;
+
+  /**
    * Function to execute whenever the policy needs to be checked.
    * It must return `true` to allow, `false` to deny with a default Unauthorized error
    * or throw an error to return a custom error
@@ -43,59 +63,38 @@ export interface PersimonPolicyParams {
 export class PersimonPolicy {
   name: string;
   description: string;
-
+  cache: PersimonPolicyCache;
   error: PersimonError;
+  rule: GraphQLShieldRule;
 
   constructor(params: PersimonPolicyParams) {
     this.name = params.name;
     this.description = params.description || params.name;
 
-    this.resolve = async (context: PersimonContext) => params.resolve(context);
-
     this.error = params.error
       ? new PersimonError(params.error)
       : unauthorizedError;
-  }
 
-  async resolve(context: PersimonContext) {
-    // Overridden
-    return false;
+    this.cache = params.cache || "no_cache";
+
+    this.rule = rule({ cache: this.cache })((parent, args, context, info) =>
+      params.resolve(context)
+    );
   }
 
   static getPolicies(persimon: Persimon) {
     return <PersimonPolicy[]>getFilesOfType([persimon.src], "policy");
   }
 
-  static async validate(
-    context: PersimonContext,
-    policies: (PersimonPolicy | boolean)[]
-  ): Promise<GraphQLError> {
-    for (let i = 0; i < policies.length; i++) {
-      const policy = policies[i];
-
-      if (typeof policy === "boolean") {
-        if (!policy) {
-          return unauthorizedError.toGraphQLError();
-        }
-        continue;
-      }
-
-      try {
-        const isAllowed = await policy.resolve(context);
-
-        if (!isAllowed) {
-          return (policy.error || unauthorizedError).toGraphQLError();
-        }
-      } catch (e) {
-        throw new PersimonError(e).toGraphQLError();
-      }
-    }
-  }
-
-  static hydratePolicies(persimon: Persimon, policyNames: string[] | boolean) {
+  static hydratePolicies(
+    persimon: Persimon,
+    policyNames: PersimonPolicyNamesList
+  ) {
     if (typeof policyNames === "boolean") {
-      return [policyNames];
+      return policyNames;
     }
+
+    // TODO Create GraphQLShield object
 
     return reduce(
       policyNames,
@@ -113,6 +112,6 @@ export class PersimonPolicy {
         return [...memo, foundPolicy];
       },
       []
-    );
+    ) as PersimonPolicy[];
   }
 }

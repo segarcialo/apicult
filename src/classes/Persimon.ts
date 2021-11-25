@@ -4,9 +4,11 @@ import express from "express";
 import { createServer } from "http";
 import { PrismaClient } from "@prisma/client";
 import { makeSchema, nullabilityGuardPlugin } from "nexus";
-import { map, flatten, reduce } from "lodash";
+import { map, flatten, reduce, merge } from "lodash";
 import { ApolloServer, ExpressContext } from "apollo-server-express";
 import depthLimit from "graphql-depth-limit";
+import { applyMiddleware } from "graphql-middleware";
+import { shield, deny } from "graphql-shield";
 
 // lib
 import { PersimonModel } from "./Model";
@@ -14,7 +16,7 @@ import { PersimonModelBlueprint } from "./ModelBlueprint";
 import { PersimonController } from "./Controller";
 import { PersimonScalar } from "./Scalar";
 import { PersimonPolicy } from "./Policy";
-import { PersimonError } from "./Error";
+import { PersimonError, unauthorizedError } from "./Error";
 import { decode } from "../lib/crypto/jwt";
 import generatePrismaSchema from "../lib/prisma/generatePrismaSchema";
 import loadPrismaMockData from "../lib/prisma/loadPrismaMockData";
@@ -180,20 +182,31 @@ export class Persimon {
       db: new PrismaClient(),
     };
 
-    this.graphQLServer = new ApolloServer({
-      schema: makeSchema({
-        types: [
-          ...PersimonError.getStaticNexusTypeDefs(),
-          ...PersimonModelBlueprint.getStaticNexusTypeDefs(),
-          ...flatten(map(this.scalars, (s) => s.getNexusTypeDefs())),
-          ...flatten(map(this.models, (m) => m.getNexusTypeDefs())),
-          ...flatten(map(this.controllers, (c) => c.getNexusTypeDefs())),
-        ],
+    const schema = makeSchema({
+      types: [
+        ...PersimonError.getStaticNexusTypeDefs(),
+        ...PersimonModelBlueprint.getStaticNexusTypeDefs(),
+        ...flatten(map(this.scalars, (s) => s.getNexusTypeDefs())),
+        ...flatten(map(this.models, (m) => m.getNexusTypeDefs())),
+        ...flatten(map(this.controllers, (c) => c.getNexusTypeDefs())),
+      ],
 
-        outputs: {
-          schema: getAbsolutePath(".persimon/schema.graphql"),
-        },
-      }),
+      outputs: {
+        schema: getAbsolutePath(".persimon/schema.graphql"),
+      },
+    });
+
+    this.graphQLServer = new ApolloServer({
+      schema: applyMiddleware(
+        schema,
+        shield(this.getShieldRules(), {
+          fallbackRule: deny,
+          fallbackError: unauthorizedError.toGraphQLError(),
+          debug: true,
+        })
+      ),
+
+      // schema,
 
       formatError: (error) => new PersimonError(error),
 
@@ -269,5 +282,14 @@ export class Persimon {
     this.hasErrors = modelErrors;
 
     return this.hasErrors;
+  }
+
+  getShieldRules() {
+    const rules = [
+      ...map(this.controllers, (c) => c.getShieldRules()),
+      ...map(this.models, (m) => m.getShieldRules()),
+    ];
+
+    return reduce(rules, (memo, rule) => merge(memo, rule), {});
   }
 }

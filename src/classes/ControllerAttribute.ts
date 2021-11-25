@@ -1,6 +1,14 @@
-import { find } from "lodash";
+import { find, map } from "lodash";
+import { and, allow, deny } from "graphql-shield";
+
+import type { Persimon } from "./Persimon";
 import type { PersimonController } from "./Controller";
 import type { PersimonScalar } from "./Scalar";
+import {
+  PersimonPolicy,
+  PersimonPolicyNamesList,
+  PersimonPolicyList,
+} from "./Policy";
 
 /**
  * Input or output for a single PersimonController
@@ -37,6 +45,15 @@ export interface PersimonControllerAttributeParams {
    * PersimonController instance attribute belongs to
    */
   _controller?: PersimonController;
+
+  /**
+   * If set to `true`, attribute will be accessible via API
+   * If set to `false`, it will not (same behavior as `private: true`)
+   * If set to an array of policies, they will be applied before returning the value
+   *
+   * Defaults to `true`.
+   */
+  policies?: PersimonPolicyNamesList;
 }
 
 /**
@@ -46,22 +63,47 @@ export interface PersimonControllerAttributeParams {
  * @class PersimonControllerAttribute
  */
 export class PersimonControllerAttribute {
+  params: PersimonControllerAttributeParams;
   name: string;
   description: string;
   required: boolean;
   type: string;
   scalar: PersimonScalar;
-  _controller: PersimonController;
+  controller: PersimonController;
+  policies: PersimonPolicyList;
 
   constructor(params: PersimonControllerAttributeParams) {
+    this.params = params;
     this.name = params.name;
     this.description = params.description || params.name;
     this.required = Boolean(params.required);
     this.type = params.type;
-    this._controller = params._controller;
+    this.controller = params._controller;
   }
 
-  hydrate(scalars: PersimonScalar[]) {
-    this.scalar = find(scalars, (s) => s.persimonType === this.type);
+  hydrate(persimon: Persimon) {
+    this.scalar = find(persimon.scalars, (s) => s.persimonType === this.type);
+    this.policies = PersimonPolicy.hydratePolicies(
+      persimon,
+      this.params.policies || true
+    );
+  }
+
+  getShieldRules() {
+    if (typeof this.policies === "boolean") {
+      return {
+        [this.controller.nexusOutputTypeName]: {
+          [this.name]: this.policies ? allow : deny,
+        },
+      };
+    }
+
+    const guardPolicies = map(this.policies, (p) => p.rule);
+
+    return {
+      [this.controller.nexusOutputTypeName]: {
+        [this.name]: and(...guardPolicies),
+      },
+    };
   }
 }
