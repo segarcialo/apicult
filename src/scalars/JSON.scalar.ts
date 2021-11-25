@@ -33,4 +33,6 @@ export default new PersimonScalar({
   prismaType: "Json",
 
   sortable: false,
+
+  fallback: {},
 });

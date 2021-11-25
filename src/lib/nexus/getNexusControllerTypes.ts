@@ -14,7 +14,7 @@ export default (controller: PersimonController) => {
         args: reduce(
           controller.args,
           (memo, input) => {
-            const argParams = { type: input.scalar.nexusType };
+            const argParams = { type: input.scalar.nexusTypeName };
             return {
               ...memo,
               [input.name]: input.required
@@ -42,7 +42,7 @@ export default (controller: PersimonController) => {
         tInput.field({
           name: output.name,
           description: output.description || output.name,
-          type: output.scalar.nexusType,
+          type: output.scalar.nexusTypeName,
         });
       });
     },

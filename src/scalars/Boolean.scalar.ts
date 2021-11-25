@@ -23,4 +23,6 @@ export default new PersimonScalar({
   },
 
   sortable: true,
+
+  fallback: false,
 });

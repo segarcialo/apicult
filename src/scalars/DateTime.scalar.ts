@@ -11,7 +11,7 @@ export default new PersimonScalar({
     description: "Date custom scalar type",
 
     parseValue(value) {
-      return new Date(value);
+      return new Date(value || null);
     },
 
     serialize(value) {
@@ -82,4 +82,6 @@ export default new PersimonScalar({
   },
 
   sortable: true,
+
+  fallback: "",
 });

@@ -16,7 +16,7 @@ export default (blueprint: PersimonModelBlueprint) => {
       type: model.name,
       args: {
         [primaryKeyAttribute.name]: arg({
-          type: nonNull(primaryKeyAttribute.scalar.nexusType),
+          type: nonNull(primaryKeyAttribute.scalar.nexusTypeName),
           description: `${model.name} identifier (${primaryKeyAttribute.name})`,
         }),
       },

@@ -23,11 +23,11 @@ export default (blueprint: PersimonModelBlueprint) => {
         let type;
 
         if (attribute.type === "model") {
-          type = attribute.foreignModelPrimaryKey.scalar.nexusType;
+          type = attribute.foreignModelPrimaryKey.scalar.nexusTypeName;
         } else if (attribute.options) {
           type = attribute.nexusEnumTypeName;
         } else {
-          type = attribute.scalar.nexusType;
+          type = attribute.scalar.nexusTypeName;
         }
         const tAttribute =
           attribute.required || (attribute.options && !attribute.defaultsTo)

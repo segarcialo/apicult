@@ -3,8 +3,8 @@ import { resolve } from "path";
 import express from "express";
 import { createServer } from "http";
 import { PrismaClient } from "@prisma/client";
-import { makeSchema } from "nexus";
-import { map, flatten } from "lodash";
+import { makeSchema, nullabilityGuardPlugin } from "nexus";
+import { map, flatten, reduce } from "lodash";
 import { ApolloServer, ExpressContext } from "apollo-server-express";
 import depthLimit from "graphql-depth-limit";
 
@@ -208,6 +208,17 @@ export class Persimon {
 
       plugins: [
         ApolloServerPluginDrainHttpServer({ httpServer: this.httpServer }),
+
+        nullabilityGuardPlugin({
+          fallbackValues: reduce(
+            this.scalars,
+            (memo, scalar) => ({
+              ...memo,
+              [scalar.nexusTypeName]: () => scalar.fallback,
+            }),
+            {}
+          ),
+        }),
       ],
 
       validationRules: [depthLimit(this.depthLimit)],
