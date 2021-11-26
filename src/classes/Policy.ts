@@ -1,7 +1,7 @@
 import getFilesOfType from "../lib/utils/getFilesOfType";
-import { reduce, find } from "lodash";
+import { reduce, find, compact, map } from "lodash";
 import { rule } from "graphql-shield";
-import type { IRule as GraphQLShieldRule } from "graphql-shield";
+import { IRule as GraphQLShieldRule, allow, deny, and } from "graphql-shield";
 
 import { PersimonError, unauthorizedError } from "./Error";
 
@@ -89,7 +89,7 @@ export class PersimonPolicy {
   static hydratePolicies(
     persimon: Persimon,
     policyNames: PersimonPolicyNamesList
-  ) {
+  ): PersimonPolicyList {
     if (typeof policyNames === "boolean") {
       return policyNames;
     }
@@ -113,5 +113,28 @@ export class PersimonPolicy {
       },
       []
     ) as PersimonPolicy[];
+  }
+
+  static mergePolicies(
+    policies1: PersimonPolicyList,
+    policies2: PersimonPolicyList
+  ) {
+    if (typeof policies1 === "boolean") {
+      return policies1 ? policies2 : false;
+    }
+
+    if (typeof policies2 === "boolean") {
+      return policies2 ? policies1 : false;
+    }
+
+    return compact([...policies1, ...policies2]);
+  }
+
+  static toPolicyRules(policies: PersimonPolicyList = false) {
+    if (typeof policies === "boolean") {
+      return policies ? allow : deny;
+    }
+
+    return and(...map(policies, (p) => p.rule));
   }
 }

@@ -7,8 +7,9 @@ import {
   map,
   find,
   compact,
+  flatten,
 } from "lodash";
-import { and, allow, deny } from "graphql-shield";
+import { and, allow, deny, IRule } from "graphql-shield";
 
 // lib
 import getNexusOptionsEnumType from "../lib/nexus/getNexusOptionsEnumType";
@@ -371,9 +372,29 @@ export class PersimonModelAttribute {
     // Set `scalar` based on `persimon.scalars`
     this.scalar = find(persimon.scalars, (s) => s.persimonType === scalarName);
 
-    this.policies = this.private
-      ? false
-      : PersimonPolicy.hydratePolicies(persimon, this.params.policies || true);
+    // Set policies for the attribute
+    // * If it's private, attribute is not accessible
+    // * Otherwise, policies defined on the attribute are taken
+    // * If no policy was defined, fall back to model read policies
+    // * If it's a type = `model`, fall back to foreign model's read policies + model read policies
+
+    if (this.private) {
+      this.policies = false;
+    } else {
+      // const foreignModelReadPolicies = this.foreignModel.crud.read;
+      const attributePolicies = PersimonPolicy.hydratePolicies(
+        persimon,
+        this.params.policies || true
+      );
+
+      const foreignModelPolicies =
+        this.type === "model" ? this.foreignModel.crud.read.policies : [];
+
+      this.policies = PersimonPolicy.mergePolicies(
+        attributePolicies,
+        foreignModelPolicies
+      );
+    }
   }
 
   getNexusTypeDefs() {
@@ -385,20 +406,25 @@ export class PersimonModelAttribute {
       return {};
     }
 
-    if (typeof this.policies === "boolean") {
-      return {
-        [this.model.name]: {
-          [this.name]: this.policies ? allow : deny,
-        },
-      };
-    }
-
-    const guardPolicies = map(this.policies, (p) => p.rule);
+    // If type === 'model', also inverse foreign model attributes have to be shielded
 
     return {
       [this.model.name]: {
-        [this.name]: and(...guardPolicies),
+        [this.name]: and(
+          PersimonPolicy.toPolicyRules(this.policies || true),
+          PersimonPolicy.toPolicyRules(this.model.crud.read.policies)
+        ),
       },
+      ...(this.type === "model"
+        ? {
+            [this.foreignModel.name]: {
+              [this.foreignReverseAttributeName]: and(
+                PersimonPolicy.toPolicyRules(this.policies || true),
+                PersimonPolicy.toPolicyRules(this.model.crud.read.policies)
+              ),
+            },
+          }
+        : {}),
     };
   }
 }

@@ -9,8 +9,8 @@ import {
   isEmpty,
   snakeCase,
   merge,
+  mapValues,
 } from "lodash";
-import { allow } from "graphql-shield";
 
 // lib
 import pascalCase from "../lib/utils/pascalCase";
@@ -29,8 +29,8 @@ import {
   PersimonModelAttribute,
   PersimonModelAttributeParams,
 } from "./ModelAttribute";
-import { PersimonModelBlueprint } from "./ModelBlueprint";
 import { PersimonPolicyNamesList } from "./Policy";
+import { PersimonModelCrudAction, PersimonModelCrud } from "./ModelCrud";
 
 import type {
   NexusEnumTypeDef,
@@ -39,7 +39,6 @@ import type {
 } from "nexus/dist/core";
 
 import type { Persimon } from "./Persimon";
-import type { PersimonModelBlueprintType } from "./ModelBlueprint";
 
 /**
  * Parameters for PersimonModel constructor
@@ -95,9 +94,9 @@ export interface PersimonModelParams {
   attributes: Record<string, PersimonModelAttributeParams>;
 
   /**
-   * Configuration for the automated Persimon blueprints
+   * Configuration for the automated Persimon CRUD blueprints
    */
-  policies?: Record<PersimonModelBlueprintType, PersimonPolicyNamesList>;
+  crud?: Record<PersimonModelCrudAction, PersimonPolicyNamesList>;
 }
 
 /**
@@ -112,7 +111,7 @@ export class PersimonModel {
   primaryKey: string;
   attributes: Record<string, PersimonModelAttribute>;
   errors: string[] = [];
-  blueprints: PersimonModelBlueprint[];
+  crud: Record<PersimonModelCrudAction, PersimonModelCrud>;
   nexusSortEnumTypeName: string;
   nexusSortEnumTypeDef: NexusEnumTypeDef<string>;
   nexusFilterInputTypeName: string;
@@ -154,28 +153,24 @@ export class PersimonModel {
       {}
     );
 
-    this.blueprints = compact(
-      map(
-        params.policies,
-        (blueprintPolicies, blueprintType: PersimonModelBlueprintType) =>
-          blueprintPolicies
-            ? new PersimonModelBlueprint({
-                model: this,
-                type: blueprintType,
-                policies: blueprintPolicies,
-              })
-            : null
-      )
+    this.crud = mapValues(
+      params.crud,
+      (policies, type: PersimonModelCrudAction) =>
+        new PersimonModelCrud({
+          model: this,
+          type,
+          policies,
+        })
     );
   }
 
   static getModels(persimon: Persimon) {
-    const models = <PersimonModel[]>getFilesOfType([persimon.src], "model");
+    const models = getFilesOfType([persimon.src], "model") as PersimonModel[];
 
     // First, all model attributes need hydration to check foreign relationships
     each(models, (model) => {
       each(model.attributes, (attribute) => {
-        attribute.hydrate(persimon, <PersimonModel[]>models);
+        attribute.hydrate(persimon, models as PersimonModel[]);
       });
     });
 
@@ -206,8 +201,8 @@ export class PersimonModel {
     this.nexusSortEnumTypeDef = getNexusSortEnumType(this);
     this.nexusFilterInputTypeDef = getNexusFilterInputType(this);
 
-    each(this.blueprints, (blueprint) => {
-      blueprint.hydrate(persimon);
+    each(this.crud, (crud) => {
+      crud.hydrate(persimon);
     });
   }
 
@@ -216,7 +211,7 @@ export class PersimonModel {
       this.nexusSortEnumTypeDef,
       this.nexusFilterInputTypeDef,
       ...map(this.attributes, (a) => a.getNexusTypeDefs()),
-      ...map(this.blueprints, (b) => b.getNexusTypeDefs()),
+      ...map(this.crud, (b) => b.getNexusTypeDefs()),
       ...this.nexusModelTypeDefs,
     ]);
   }
@@ -266,12 +261,12 @@ export class PersimonModel {
       {}
     );
 
-    const blueprintRules = reduce(
-      this.blueprints,
-      (memo, blueprint) => merge(memo, blueprint.getShieldRules()),
+    const crudRules = reduce(
+      this.crud,
+      (memo, crud) => merge(memo, crud.getShieldRules()),
       {}
     );
 
-    return merge(modelRules, blueprintRules);
+    return merge(modelRules, crudRules);
   }
 }

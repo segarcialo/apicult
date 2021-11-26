@@ -1,6 +1,5 @@
-import { isFunction, camelCase, map } from "lodash";
+import { isFunction, camelCase } from "lodash";
 import { objectType } from "nexus";
-import { and, allow, deny } from "graphql-shield";
 
 import { Persimon } from "./Persimon";
 import { PersimonModel } from "./Model";
@@ -22,12 +21,14 @@ import pascalCase from "../lib/utils/pascalCase";
  * * `findMany` returns a subset of model records that match given filters
  * * `findOne` returns a single model record given a primary key value
  */
-export type PersimonModelBlueprintType =
-  | "count"
-  | "createOne"
-  | "findMany"
-  | "findOne";
 
+export type PersimonModelBlueprintCreateType = "createOne";
+
+export type PersimonModelBlueprintReadType = "findOne" | "findMany" | "count";
+
+export type PersimonModelBlueprintType =
+  | PersimonModelBlueprintCreateType
+  | PersimonModelBlueprintReadType;
 /**
  * Options for blueprints
  */
@@ -40,7 +41,7 @@ type PersimonModelBlueprintOperation = "Query" | "Mutation";
 interface PersimonModelBlueprintConstructorParams {
   type: PersimonModelBlueprintType;
   model: PersimonModel;
-  policies: PersimonPolicyNamesList;
+  policies: PersimonPolicyList;
 }
 
 export class PersimonModelBlueprint {
@@ -55,9 +56,10 @@ export class PersimonModelBlueprint {
   static countOutputTypeName = "Count";
 
   constructor(params: PersimonModelBlueprintConstructorParams) {
+    this.params = params;
     this.type = params.type;
     this.model = params.model;
-    this.params = params;
+    this.policies = params.policies;
 
     this.name = {
       createOne: camelCase(`create_${this.model.singularName}`),
@@ -77,11 +79,6 @@ export class PersimonModelBlueprint {
   }
 
   hydrate(persimon: Persimon) {
-    this.policies = PersimonPolicy.hydratePolicies(
-      persimon,
-      this.params.policies
-    );
-
     const nexusTypesFn = getBlueprintResolver(
       [persimon.lib],
       this.type.toString()
@@ -125,19 +122,9 @@ export class PersimonModelBlueprint {
   }
 
   getShieldRules() {
-    if (typeof this.policies === "boolean") {
-      return {
-        [this.operation]: {
-          [this.name]: this.policies ? allow : deny,
-        },
-      };
-    }
-
-    const guardPolicies = map(this.policies, (p) => p.rule);
-
     return {
       [this.operation]: {
-        [this.name]: and(...guardPolicies),
+        [this.name]: PersimonPolicy.toPolicyRules(this.policies),
       },
     };
   }
