@@ -2,9 +2,9 @@
 
 // dependencies
 import minimist from "minimist";
-import rc from "rc";
 import { config as loadEnv } from "dotenv";
 import { snakeCase } from "lodash";
+import { resolve } from "path";
 
 // actions
 import start from "./actions/start";
@@ -19,12 +19,19 @@ import type { PersimonParameters } from "../classes/Persimon";
 
   const args = process.argv.slice(2);
   const parsedArgs = minimist(args);
-  const rcConfig = rc("persimon");
+
+  let config: any;
+  try {
+    config = require(resolve("persimon.config.json"));
+  } catch {
+    config = {};
+  }
 
   const getConfig = (key: string): any =>
     parsedArgs[key] ||
-    process.env[`PERSIMON_${snakeCase(key).toUpperCase()}`] ||
-    rcConfig[key];
+    process.env[snakeCase(key).toUpperCase()] ||
+    config[key] ||
+    null;
 
   const parameters: PersimonParameters = {
     args: args.slice(1),
@@ -33,6 +40,8 @@ import type { PersimonParameters } from "../classes/Persimon";
     fast: Boolean(getConfig("fast")),
     port: parseInt(getConfig("port"), 10),
     jwtSecret: getConfig("jwtSecret"),
+    sslCert: getConfig("sslCert"),
+    sslKey: getConfig("sslKey"),
   };
 
   const safeAction = (args[0] || "").trim().toLowerCase();

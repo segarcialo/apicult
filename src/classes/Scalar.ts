@@ -16,6 +16,7 @@ export interface PersimonScalarParams {
   prismaFilters?: Record<string, string>;
   sortable: boolean;
   fallback: any;
+  prismaDefaultDecorator?(value: any): string;
 }
 
 export class PersimonScalar {
@@ -55,6 +56,10 @@ export class PersimonScalar {
 
     this.sortable = Boolean(params.sortable);
     this.fallback = params.fallback;
+
+    if (params.prismaDefaultDecorator) {
+      this.getPrismaDefaultDecorator = params.prismaDefaultDecorator;
+    }
   }
 
   static getScalars(persimon: Persimon) {
@@ -63,5 +68,10 @@ export class PersimonScalar {
 
   getNexusTypeDefs() {
     return compact([this.nexusTypeDef, this.nexusInputTypeDef]);
+  }
+
+  getPrismaDefaultDecorator(value: any) {
+    // May be overridden
+    return `@default(${value})`;
   }
 }

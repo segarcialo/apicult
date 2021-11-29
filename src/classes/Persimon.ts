@@ -1,7 +1,8 @@
 // dependencies
 import { resolve } from "path";
 import express from "express";
-import { createServer } from "http";
+import { createServer as createHTTPServer } from "http";
+import { createServer as createHTTPSServer } from "https";
 import { PrismaClient } from "@prisma/client";
 import { makeSchema, nullabilityGuardPlugin } from "nexus";
 import { map, flatten, reduce, merge } from "lodash";
@@ -9,6 +10,7 @@ import { ApolloServer, ExpressContext } from "apollo-server-express";
 import depthLimit from "graphql-depth-limit";
 import { applyMiddleware } from "graphql-middleware";
 import { shield, deny } from "graphql-shield";
+import { readFileSync } from "fs";
 
 // lib
 import { PersimonModel } from "./Model";
@@ -40,6 +42,8 @@ export interface PersimonParameters {
   port: number;
   mock: boolean;
   jwtSecret?: string;
+  sslKey?: string;
+  sslCert?: string;
 }
 
 /**
@@ -119,6 +123,11 @@ export class Persimon {
   httpServer: Server;
   graphQLServer: ApolloServer<ExpressContext>;
 
+  // Certs
+  https: boolean = false;
+  sslCert: string;
+  sslKey: string;
+
   // Initial context passed to resolvers
   context: PersimonContext;
 
@@ -137,6 +146,12 @@ export class Persimon {
 
     if (params.jwtSecret) {
       Persimon.jwtSecret = params.jwtSecret;
+    }
+
+    if (params.sslCert && params.sslKey) {
+      this.https = true;
+      this.sslCert = readFileSync(getAbsolutePath(params.sslCert)).toString();
+      this.sslKey = readFileSync(getAbsolutePath(params.sslKey)).toString();
     }
 
     this.mock = Boolean(params?.mock);
@@ -176,7 +191,15 @@ export class Persimon {
    * @async
    */
   async start(): Promise<void> {
-    this.httpServer = createServer(this.app);
+    this.httpServer = this.https
+      ? createHTTPSServer(
+          {
+            key: this.sslKey,
+            cert: this.sslCert,
+          },
+          this.app
+        )
+      : createHTTPServer(this.app);
 
     this.context = {
       db: new PrismaClient(),
@@ -256,7 +279,9 @@ export class Persimon {
     );
 
     console.log(
-      `🍊 Server ready at http://localhost:${this.port}${this.graphQLServer.graphqlPath}`
+      `🍊 Server ready at ${this.https ? "https" : "http"}://localhost:${
+        this.port
+      }${this.graphQLServer.graphqlPath}`
     );
 
     if (this.mock) {

@@ -1,16 +1,16 @@
 // dependencies
 import { writeFileSync } from "fs";
 import { resolve } from "path";
-import { map, flatten, compact, chain, find } from "lodash";
+import { map, flattenDeep, compact, groupBy, find, reduce } from "lodash";
 
 // types
 import type { Persimon } from "../../classes/Persimon";
 
 interface PrismaAttributeConfig {
+  model: string;
   name: string;
   type: string;
   decorators: string[];
-  enum?: string;
 }
 
 const prismaSchemaHeaders = `
@@ -26,133 +26,136 @@ generator client {
 `;
 
 export default (persimon: Persimon) => {
-  // Attributes for inverse relations of collections after defining typedefs
-  const reverseAttributeDefs: Record<string, PrismaAttributeConfig[]> = {};
+  const enumDefs: string[] = [];
 
-  // Se recorren los modelos
-  const typeDefs = map(persimon.models, (model) =>
-    chain(model.attributes)
-      .reduce(
-        (
-          memo: Record<string, PrismaAttributeConfig[]>,
-          attribute
-        ): Record<string, PrismaAttributeConfig[]> => {
-          if (attribute.type === "model") {
-            reverseAttributeDefs[attribute.foreignModel.name] = [
-              ...(reverseAttributeDefs[attribute.foreignModel.name] || []),
-              {
-                name: attribute.foreignReverseAttributeName,
-                type: `${model.name}[]`,
-                decorators: [],
-              },
-            ];
-
-            return {
-              ...memo,
-              [model.name]: [
-                ...(memo[model.name] || []),
-                {
-                  name: attribute.name,
-                  type: `${attribute.foreignModel.name}${
-                    attribute.required ? "" : "?"
-                  }`,
-                  decorators: [
-                    `@relation(fields: [${attribute.foreignAttributeName}], references: [${attribute.foreignModelPrimaryKey.name}])`,
-                  ],
-                },
-                {
-                  name: attribute.foreignAttributeName,
-                  type: attribute.foreignModelPrimaryKey.scalar.prismaType,
-                  decorators: [],
-                },
+  const attributeConfig: PrismaAttributeConfig[] = flattenDeep(
+    map(persimon.models, (model) =>
+      map(model.attributes, (attribute): PrismaAttributeConfig[] => {
+        if (attribute.type === "model") {
+          return [
+            {
+              name: attribute.name,
+              model: attribute.model.name,
+              type: `${attribute.foreignModel.name}${
+                attribute.required ? "" : "?"
+              }`,
+              decorators: [
+                `@relation(fields: [${attribute.foreignAttributeName}], references: [${attribute.foreignModelPrimaryKey.name}])`,
               ],
-            };
-          }
+            },
+            {
+              name: attribute.foreignAttributeName,
+              model: attribute.model.name,
+              type: attribute.foreignModelPrimaryKey.scalar.prismaType,
+              decorators: [],
+            },
+            {
+              name: attribute.foreignReverseAttributeName,
+              model: attribute.foreignModel.name,
+              type: `${model.name}[]`,
+              decorators: [],
+            },
+          ];
+        }
 
-          // If it has an enum
-          if (attribute.options) {
-            return {
-              ...memo,
-              [model.name]: [
-                ...(memo[model.name] || []),
-                {
-                  name: attribute.name,
-                  type: `${attribute.nexusEnumTypeName}${
-                    attribute.required ? "" : "?"
-                  }`,
-                  decorators: compact([
-                    `@map("${attribute.columnName}")`,
-                    attribute.defaultsTo
-                      ? `@default(${attribute.defaultsTo})`
-                      : null,
-                  ]),
-                  enum: [
-                    `enum ${attribute.nexusEnumTypeName} {`,
-                    ...map(attribute.options, (option) => option.value),
-                    `}`,
-                  ].join("\n"),
-                },
-              ],
-            };
-          }
+        // If it has an enum
+        if (attribute.options) {
+          const enumDef = [
+            `enum ${attribute.nexusEnumTypeName} {`,
+            ...map(attribute.options, (option) => option.value),
+            `}`,
+          ].join("\n");
 
-          // If it's a normal scalar
-          return {
-            ...memo,
-            [model.name]: [
-              ...(memo[model.name] || []),
-              {
-                name: attribute.name,
-                type: `${attribute.scalar.prismaType}${
-                  attribute.isArray ? "[]" : ""
-                }${attribute.required || attribute.isArray ? "" : "?"}`,
-                decorators: compact([
-                  `@map("${attribute.columnName}")`,
-                  model.primaryKey === attribute.name ? "@id" : null,
-                  attribute.unique ? "@unique" : null,
-                  attribute.autoIncrement ? "@default(autoincrement())" : null,
-                  attribute.autoCreatedAt ? "@default(now())" : null,
-                ]),
-              },
-            ],
-          };
-        },
-        {}
-      )
-      .reduce(
-        (
-          memo: string,
-          attributeDefs: PrismaAttributeConfig[],
-          modelName: string
-        ): string => {
-          const enumDefs = compact(map(attributeDefs, (def) => def.enum));
+          enumDefs.push(enumDef);
 
-          const model = find(persimon.models, (m) => m.name === modelName);
+          return [
+            {
+              name: attribute.name,
+              model: attribute.model.name,
+              type: `${attribute.nexusEnumTypeName}${
+                attribute.required ? "" : "?"
+              }`,
+              decorators: compact([
+                `@map("${attribute.columnName}")`,
+                attribute.getPrismaDefaultDecorator(),
+              ]),
+            },
+          ];
+        }
 
-          const modelDef = compact([
-            `model ${modelName} {`,
-            ...map(attributeDefs, (item) => {
-              return [item.name, item.type, item.decorators.join(" ")].join(
-                " "
-              );
-            }),
-            ...map(reverseAttributeDefs[modelName] || [], (item) => {
-              return [item.name, item.type, item.decorators.join(" ")].join(
-                " "
-              );
-            }),
-            `@@map("${model.tableName}")`,
-            "}",
-          ]).join("\n");
-
-          return [memo, ...enumDefs, modelDef].join("\n");
-        },
-        ""
-      )
-      .value()
+        // If it's a normal scalar
+        return [
+          {
+            name: attribute.name,
+            model: attribute.model.name,
+            type: `${attribute.scalar.prismaType}${
+              attribute.isArray ? "[]" : ""
+            }${attribute.required || attribute.isArray ? "" : "?"}`,
+            decorators: compact([
+              `@map("${attribute.columnName}")`,
+              model.primaryKey === attribute.name ? "@id" : null,
+              attribute.unique ? "@unique" : null,
+              attribute.autoIncrement ? "@default(autoincrement())" : null,
+              attribute.autoCreatedAt ? "@default(now())" : null,
+              attribute.getPrismaDefaultDecorator(),
+            ]),
+          },
+        ];
+      })
+    )
   );
 
-  const prismaSchemaContent = flatten([prismaSchemaHeaders, ...typeDefs]);
+  // typeDefs = map(persimon.models, (model) =>
+  //   reduce(
+  //     model.attributes,
+  //     (
+  //       memo: string,
+  //       attributeDefs: PrismaAttributeConfig[],
+  //       modelName: string
+  //     ): string => {
+  //       const enumDefs = compact(map(attributeDefs, (def) => def.enum));
+
+  //       const model = find(persimon.models, (m) => m.name === modelName);
+
+  //       const modelDef = compact([
+  //         `model ${modelName} {`,
+  //         ...map(attributeDefs, (item) => {
+  //           return [item.name, item.type, item.decorators.join(" ")].join(" ");
+  //         }),
+  //         ...map(reverseAttributeDefs[modelName] || [], (item) => {
+  //           return [item.name, item.type, item.decorators.join(" ")].join(" ");
+  //         }),
+  //         `@@map("${model.tableName}")`,
+  //         "}",
+  //       ]).join("\n");
+
+  //       return [memo, ...enumDefs, modelDef].join("\n");
+  //     },
+  //     ""
+  //   )
+  // );
+
+  const typeDefs = map(
+    groupBy(attributeConfig, "model"),
+    (items, modelName) => {
+      const model = find(persimon.models, (m) => m.name === modelName);
+
+      return [
+        `model ${modelName} {`,
+        ...map(items, (item) => {
+          return [item.name, item.type, item.decorators.join(" ")].join(" ");
+        }),
+        `@@map("${model.tableName}")`,
+        "}",
+      ].join("\n");
+    }
+  );
+
+  const prismaSchemaContent = flattenDeep([
+    prismaSchemaHeaders,
+    ...enumDefs,
+    ...typeDefs,
+  ]);
 
   writeFileSync(
     resolve(".persimon/schema.prisma"),

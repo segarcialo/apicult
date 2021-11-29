@@ -7,9 +7,8 @@ import {
   map,
   find,
   compact,
-  flatten,
 } from "lodash";
-import { and, allow, deny, IRule } from "graphql-shield";
+import { and } from "graphql-shield";
 
 // lib
 import getNexusOptionsEnumType from "../lib/nexus/getNexusOptionsEnumType";
@@ -267,7 +266,7 @@ export class PersimonModelAttribute {
 
     if (params.model) {
       this.type = "model";
-      this.foreignModelName = pascalCase(params.model);
+      this.foreignModelName = pascalCase(params.model.trim());
       this.foreignReverseAttributeName =
         params.reverseAttributeName || camelCase(this.model.pluralName);
       this.privateReverseAttribute =
@@ -283,11 +282,6 @@ export class PersimonModelAttribute {
       this.type === "password" ||
       (typeof params.policies === "boolean" && !params.policies);
 
-    this.allowNull =
-      !Boolean(params.required) &&
-      Boolean(params.allowNull) &&
-      !params.defaultsTo;
-
     this.unique = this.unique || false;
 
     this.autoIncrement = params.autoIncrement && this.type === "integer";
@@ -297,14 +291,18 @@ export class PersimonModelAttribute {
     this.required =
       params.required ||
       this.isPrimaryKey ||
-      (!this.allowNull && !this.autoCreatedAt && !this.autoIncrement) ||
-      this.model.primaryKey === this.name;
+      (!params.allowNull &&
+        !this.autoCreatedAt &&
+        !this.autoIncrement &&
+        params.defaultsTo === undefined);
+
+    this.allowNull =
+      !params.required && params.allowNull && params.defaultsTo === undefined;
 
     this.asCreateOneArg = !this.autoIncrement && !this.autoCreatedAt;
 
     this.defaultsTo = params.defaultsTo;
 
-    // TODO Check if `defaultsTo` is in `this.options`
     this.options =
       this.type !== "string" || isEmpty(params.options)
         ? null
@@ -426,5 +424,19 @@ export class PersimonModelAttribute {
           }
         : {}),
     };
+  }
+
+  getPrismaDefaultDecorator() {
+    if (this.defaultsTo === undefined) {
+      return null;
+    }
+
+    if (this.options) {
+      // If options is set, default value is returned as a string without quotes
+      // as it is an enum value, hence no quotes are expected from prisma
+      return `@default(${this.defaultsTo})`;
+    }
+
+    return this.scalar.getPrismaDefaultDecorator(this.defaultsTo);
   }
 }

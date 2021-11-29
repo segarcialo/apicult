@@ -61,4 +61,8 @@ export default new PersimonScalar({
   sortable: true,
 
   fallback: "",
+
+  prismaDefaultDecorator: (value: string) => {
+    return `@default("${value}")`;
+  },
 });
