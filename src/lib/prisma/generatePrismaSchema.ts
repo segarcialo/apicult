@@ -1,7 +1,7 @@
 // dependencies
 import { writeFileSync } from "fs";
 import { resolve } from "path";
-import { map, flattenDeep, compact, groupBy, find } from "lodash";
+import { map, flattenDeep, compact, groupBy, find, sortBy } from "lodash";
 
 // types
 import type { Persimon } from "../../classes/Persimon";
@@ -12,6 +12,7 @@ interface PrismaAttributeConfig {
   description: string;
   type: string;
   decorators: string[];
+  reverse?: boolean;
 }
 
 const prismaSchemaHeaders = `
@@ -58,6 +59,7 @@ export default (persimon: Persimon) => {
               model: attribute.foreignModel.name,
               type: `${model.name}[]`,
               decorators: [],
+              reverse: true,
             },
           ];
         }
@@ -117,10 +119,18 @@ export default (persimon: Persimon) => {
     (items, modelName) => {
       const model = find(persimon.models, (m) => m.name === modelName);
 
+      const sortedItems = items.sort((prev, curr) => {
+        if (prev.reverse === curr.reverse) {
+          return 0;
+        }
+
+        return prev.reverse ? 1 : -1;
+      });
+
       return [
         `// ${model.description}`,
         `model ${modelName} {`,
-        ...map(items, (item) => {
+        ...map(sortedItems, (item) => {
           return [
             `// ${item.description}`,
             [item.name, item.type, item.decorators.join(" ")].join(" "),
