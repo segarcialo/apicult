@@ -22,7 +22,7 @@ import pascalCase from "../lib/utils/pascalCase";
  * * `findOne` returns a single model record given a primary key value
  */
 
-export type PersimonModelBlueprintCreateType = "createOne";
+export type PersimonModelBlueprintCreateType = "createOne" | "createMany";
 
 export type PersimonModelBlueprintReadType = "findOne" | "findMany" | "count";
 
@@ -63,6 +63,7 @@ export class PersimonModelBlueprint {
 
     this.name = {
       createOne: camelCase(`create_${this.model.singularName}`),
+      createMany: camelCase(`create_${this.model.pluralName}`),
       count: camelCase(`${this.model.singularName}_count`),
       findMany: this.model.pluralName,
       findOne: this.model.singularName,
@@ -70,12 +71,19 @@ export class PersimonModelBlueprint {
 
     this.operation = {
       createOne: "Mutation",
+      createMany: "Mutation",
       count: "Query",
       findMany: "Query",
       findOne: "Query",
     }[this.type] as PersimonModelBlueprintOperation;
 
-    this.inputTypeName = pascalCase(`${this.name}_input`);
+    this.inputTypeName = {
+      createOne: pascalCase(`create_${this.model.singularName}_input`),
+      createMany: pascalCase(`create_${this.model.singularName}_input`),
+      count: null,
+      findMany: null,
+      findOne: null,
+    }[this.type];
   }
 
   hydrate(persimon: Persimon) {

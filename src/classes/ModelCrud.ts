@@ -17,6 +17,7 @@ const blueprintMap: Record<
   PersimonModelCrudAction,
   PersimonModelBlueprintType[]
 > = {
+  // create: ["createOne", "createMany"],
   create: ["createOne"],
   read: ["findOne", "findMany", "count"],
 };

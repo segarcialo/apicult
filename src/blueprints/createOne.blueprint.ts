@@ -1,5 +1,5 @@
-import { reduce, each } from "lodash";
-import { arg, extendType, inputObjectType } from "nexus";
+import { each } from "lodash";
+import { arg, extendType, inputObjectType, nonNull } from "nexus";
 import type { PersimonModelBlueprint } from "../classes/ModelBlueprint";
 
 export default (blueprint: PersimonModelBlueprint) => {
@@ -44,35 +44,12 @@ export default (blueprint: PersimonModelBlueprint) => {
         type: model.name,
         args: {
           data: arg({
-            type: inputTypeName,
+            type: nonNull(inputTypeName),
             description: `New ${model.name} record to create`,
           }),
         },
         async resolve(_, args, context) {
-          const data = reduce(
-            args?.data,
-            (memo, value, key) => {
-              const attribute = model.attributes[key];
-
-              if (!attribute) {
-                return memo;
-              }
-
-              if (attribute.type === "model") {
-                return {
-                  ...memo,
-                  [attribute.foreignAttributeName]:
-                    attribute.foreignModelPrimaryKey.serialize(value),
-                };
-              }
-
-              return {
-                ...memo,
-                [key]: attribute.serialize(value),
-              };
-            },
-            {}
-          );
+          const data = model.parsePrismaModel(args?.data);
 
           return context.db[model.singularName]
             .create({ data })
