@@ -36,7 +36,7 @@ import type { PersimonParameters } from "../classes/Persimon";
   const parameters: PersimonParameters = {
     args: args.slice(1),
     verbose: Boolean(getConfig("verbose")),
-    mock: Boolean(getConfig("mock")),
+    seed: Boolean(getConfig("seed")),
     fast: Boolean(getConfig("fast")),
     port: parseInt(getConfig("port"), 10),
     jwtSecret: getConfig("jwtSecret"),

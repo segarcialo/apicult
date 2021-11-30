@@ -1,6 +1,6 @@
 // dependencies
 import { singular, plural } from "pluralize";
-import {
+import _, {
   camelCase,
   reduce,
   map,
@@ -10,6 +10,7 @@ import {
   snakeCase,
   merge,
   mapValues,
+  defaults,
 } from "lodash";
 
 // lib
@@ -39,6 +40,7 @@ import type {
 } from "nexus/dist/core";
 
 import type { Persimon } from "./Persimon";
+import seedPrismaData from "../lib/prisma/seedPrismaData";
 
 /**
  * Parameters for PersimonModel constructor
@@ -97,6 +99,26 @@ export interface PersimonModelParams {
    * Configuration for the automated Persimon CRUD blueprints
    */
   crud?: Record<PersimonModelCrudAction, PersimonPolicyNamesList>;
+
+  /**
+   * Seed data for the model.
+   * Model data will be dropped and reset to this seed data when app is started as `--seed`.
+   */
+  seeds?: any;
+
+  seedOptions?: PersimonModelSeedOptions;
+}
+
+export interface PersimonModelSeed {
+  model: string;
+  options: PersimonModelSeedOptions;
+  after: string[];
+  data: any[];
+}
+
+export interface PersimonModelSeedOptions {
+  drop?: boolean;
+  skipDuplicates?: boolean;
 }
 
 /**
@@ -122,6 +144,8 @@ export class PersimonModel {
     | NexusInputObjectTypeDef<string>
     | NexusEnumTypeDef<string>
   )[];
+  seeds: any;
+  seedOptions: PersimonModelSeedOptions;
 
   foreignReverseAttributes: PersimonModelAttribute[] = [];
 
@@ -162,6 +186,13 @@ export class PersimonModel {
           policies,
         })
     );
+
+    this.seeds = params.seeds;
+
+    this.seedOptions = defaults(params.seedOptions, {
+      drop: false,
+      skipDuplicates: true,
+    });
   }
 
   static getModels(persimon: Persimon) {
@@ -224,6 +255,33 @@ export class PersimonModel {
     return parsePrismaOrderBy(this, sort);
   }
 
+  parsePrismaModel(data: any = {}) {
+    return reduce(
+      data,
+      (memo, value, key) => {
+        const attribute = this.attributes[key];
+
+        if (!attribute) {
+          return memo;
+        }
+
+        if (attribute.type === "model") {
+          return {
+            ...memo,
+            [attribute.foreignAttributeName]:
+              attribute.foreignModelPrimaryKey.serialize(value),
+          };
+        }
+
+        return {
+          ...memo,
+          [key]: attribute.serialize(value),
+        };
+      },
+      {}
+    );
+  }
+
   static getErrors(models: PersimonModel[], silent: boolean) {
     let hasErrors = false;
 
@@ -268,5 +326,9 @@ export class PersimonModel {
     );
 
     return merge(modelRules, crudRules);
+  }
+
+  static async seedData(persimon: Persimon) {
+    return seedPrismaData(persimon);
   }
 }

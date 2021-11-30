@@ -21,7 +21,6 @@ import { PersimonPolicy } from "./Policy";
 import { PersimonError, unauthorizedError } from "./Error";
 import { decode } from "../lib/crypto/jwt";
 import generatePrismaSchema from "../lib/prisma/generatePrismaSchema";
-import loadPrismaMockData from "../lib/prisma/loadPrismaMockData";
 
 // types
 import type { Express } from "express";
@@ -40,10 +39,11 @@ export interface PersimonParameters {
   fast?: boolean;
   args?: string[];
   port: number;
-  mock: boolean;
+  seed: boolean;
   jwtSecret?: string;
   sslKey?: string;
   sslCert?: string;
+  depthLimit?: number;
 }
 
 /**
@@ -102,10 +102,10 @@ const getAbsolutePath = (...relativePaths: string[]) =>
 export class Persimon {
   port = 2000;
   hasErrors = false;
-  depthLimit = 3;
+  depthLimit = 10;
 
-  // Checks if mock files might be executed
-  mock = false;
+  // Checks if seed files might be executed
+  seed = false;
 
   // Absolute path to Persimon dist files
   src = getAbsolutePath(".persimon/dist");
@@ -154,7 +154,11 @@ export class Persimon {
       this.sslKey = readFileSync(getAbsolutePath(params.sslKey)).toString();
     }
 
-    this.mock = Boolean(params?.mock);
+    if (params.depthLimit) {
+      this.depthLimit = params.depthLimit;
+    }
+
+    this.seed = Boolean(params?.seed);
 
     // Order here is important:
     // 1. Scalars are loaded, as they don't need models or controllers
@@ -231,7 +235,13 @@ export class Persimon {
 
       // schema,
 
-      formatError: (error) => new PersimonError(error),
+      formatError: (error) => {
+        if (process.env.NODE_ENV !== "production") {
+          console.error(error);
+        }
+
+        return new PersimonError(error);
+      },
 
       context: ({ req, res }) => {
         return {
@@ -284,8 +294,9 @@ export class Persimon {
       }${this.graphQLServer.graphqlPath}`
     );
 
-    if (this.mock) {
-      await loadPrismaMockData(this);
+    if (this.seed) {
+      // await loadPrismaSeedData(this);
+      await PersimonModel.seedData(this);
     }
   }
 
