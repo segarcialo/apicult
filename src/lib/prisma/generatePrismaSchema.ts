@@ -1,7 +1,7 @@
 // dependencies
 import { writeFileSync } from "fs";
 import { resolve } from "path";
-import { map, flattenDeep, compact, groupBy, find, reduce } from "lodash";
+import { map, flattenDeep, compact, groupBy, find } from "lodash";
 
 // types
 import type { Persimon } from "../../classes/Persimon";
@@ -9,6 +9,7 @@ import type { Persimon } from "../../classes/Persimon";
 interface PrismaAttributeConfig {
   model: string;
   name: string;
+  description: string;
   type: string;
   decorators: string[];
 }
@@ -35,7 +36,8 @@ export default (persimon: Persimon) => {
           return [
             {
               name: attribute.name,
-              model: attribute.model.name,
+              description: attribute.description,
+              model: model.name,
               type: `${attribute.foreignModel.name}${
                 attribute.required ? "" : "?"
               }`,
@@ -45,12 +47,14 @@ export default (persimon: Persimon) => {
             },
             {
               name: attribute.foreignAttributeName,
-              model: attribute.model.name,
+              description: `${attribute.foreignModelName}.${attribute.foreignModelPrimaryKey.name} related to ${model.name}.${attribute.name}`,
+              model: model.name,
               type: attribute.foreignModelPrimaryKey.scalar.prismaType,
               decorators: [],
             },
             {
               name: attribute.foreignReverseAttributeName,
+              description: `Related ${model.name}.${attribute.name} records`,
               model: attribute.foreignModel.name,
               type: `${model.name}[]`,
               decorators: [],
@@ -61,6 +65,7 @@ export default (persimon: Persimon) => {
         // If it has an enum
         if (attribute.options) {
           const enumDef = [
+            `// Possible values for ${model.name}.${attribute.name}`,
             `enum ${attribute.nexusEnumTypeName} {`,
             ...map(attribute.options, (option) => option.value),
             `}`,
@@ -71,7 +76,8 @@ export default (persimon: Persimon) => {
           return [
             {
               name: attribute.name,
-              model: attribute.model.name,
+              description: attribute.description,
+              model: model.name,
               type: `${attribute.nexusEnumTypeName}${
                 attribute.required ? "" : "?"
               }`,
@@ -87,7 +93,8 @@ export default (persimon: Persimon) => {
         return [
           {
             name: attribute.name,
-            model: attribute.model.name,
+            description: attribute.description,
+            model: model.name,
             type: `${attribute.scalar.prismaType}${
               attribute.isArray ? "[]" : ""
             }${attribute.required || attribute.isArray ? "" : "?"}`,
@@ -105,45 +112,19 @@ export default (persimon: Persimon) => {
     )
   );
 
-  // typeDefs = map(persimon.models, (model) =>
-  //   reduce(
-  //     model.attributes,
-  //     (
-  //       memo: string,
-  //       attributeDefs: PrismaAttributeConfig[],
-  //       modelName: string
-  //     ): string => {
-  //       const enumDefs = compact(map(attributeDefs, (def) => def.enum));
-
-  //       const model = find(persimon.models, (m) => m.name === modelName);
-
-  //       const modelDef = compact([
-  //         `model ${modelName} {`,
-  //         ...map(attributeDefs, (item) => {
-  //           return [item.name, item.type, item.decorators.join(" ")].join(" ");
-  //         }),
-  //         ...map(reverseAttributeDefs[modelName] || [], (item) => {
-  //           return [item.name, item.type, item.decorators.join(" ")].join(" ");
-  //         }),
-  //         `@@map("${model.tableName}")`,
-  //         "}",
-  //       ]).join("\n");
-
-  //       return [memo, ...enumDefs, modelDef].join("\n");
-  //     },
-  //     ""
-  //   )
-  // );
-
   const typeDefs = map(
     groupBy(attributeConfig, "model"),
     (items, modelName) => {
       const model = find(persimon.models, (m) => m.name === modelName);
 
       return [
+        `// ${model.description}`,
         `model ${modelName} {`,
         ...map(items, (item) => {
-          return [item.name, item.type, item.decorators.join(" ")].join(" ");
+          return [
+            `// ${item.description}`,
+            [item.name, item.type, item.decorators.join(" ")].join(" "),
+          ].join("\n");
         }),
         `@@map("${model.tableName}")`,
         "}",
