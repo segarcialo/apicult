@@ -107,3 +107,13 @@ export const unauthorizedError = new PersimonError({
   code: "UNAUTHORIZED",
   message: "You are not authorized to perform this action",
 });
+
+export const badRequestError = new PersimonError({
+  code: "BAD_REQUEST",
+  message: "Bad Request",
+});
+
+export const mimeTypeNotAllowed = new PersimonError({
+  code: "BAD_REQUEST_MIMETYPE_NOT_ALLOWED",
+  message: "Bad Request: MIME Type not allowed",
+});

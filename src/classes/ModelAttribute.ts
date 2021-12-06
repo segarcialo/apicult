@@ -129,7 +129,8 @@ export interface PersimonModelAttributeParams {
     | "datetime[]"
     | "json"
     | "model"
-    | "password";
+    | "password"
+    | "file";
 
   /**
    * Name of the PersimonModel the key of type `model` refers to.
@@ -206,6 +207,29 @@ export interface PersimonModelAttributeParams {
    * If set to an array of policies, they will be applied before returning the value
    */
   policies?: PersimonPolicyNamesList;
+
+  /**
+   * If set to `true`, the uploaded file will be saved into the filesystem
+   *
+   * Enable with caution, as it can be a security risk.
+   *
+   * Ignored if `type` is not set to `file`.
+   */
+  saveOnUpload?: boolean;
+
+  /**
+   * List of MIME types allowed for uploads.
+   *
+   * Ignored if `type` is not set to `file`.
+   */
+  allowedMimeTypes?: string[];
+
+  /**
+   * List of MIME types ignored for uploads.
+   *
+   * Ignored if `type` is not set to `file` or if `allowedMimeTypes` is set.
+   */
+  ignoredMimeTypes?: string[];
 }
 
 export class PersimonModelAttribute {
@@ -248,6 +272,11 @@ export class PersimonModelAttribute {
   nexusEnumTypeName: string;
   nexusEnumTypeDef: NexusEnumTypeDef<string>;
 
+  // uploads
+  saveOnUpload: boolean;
+  allowedMimeTypes: string[];
+  ignoredMimeTypes: string[];
+
   /**
    * @name constructor
    * @param params {ImodelAttribute}
@@ -277,12 +306,21 @@ export class PersimonModelAttribute {
       ).toLowerCase();
     }
 
+    if (this.type === "file") {
+      this.foreignReverseAttributeName =
+        params.reverseAttributeName || camelCase(this.model.pluralName);
+      this.privateReverseAttribute = true;
+      this.ignoredMimeTypes = params.ignoredMimeTypes;
+      this.allowedMimeTypes = params.allowedMimeTypes;
+      this.saveOnUpload = Boolean(params.saveOnUpload);
+    }
+
     this.private =
       Boolean(params.private) ||
       this.type === "password" ||
       (typeof params.policies === "boolean" && !params.policies);
 
-    this.unique = this.unique || false;
+    this.unique = Boolean(this.unique);
 
     this.autoIncrement = params.autoIncrement && this.type === "integer";
 
@@ -370,6 +408,16 @@ export class PersimonModelAttribute {
     // Set `scalar` based on `persimon.scalars`
     this.scalar = find(persimon.scalars, (s) => s.persimonType === scalarName);
 
+    if (this.type === "file") {
+      this.foreignModel = this.scalar.model;
+      this.foreignModelPrimaryKey =
+        this.foreignModel.attributes[this.foreignModel.primaryKey];
+      this.foreignAttributeName = snakeCase(
+        `${this.name}_${this.foreignModelPrimaryKey.name}`
+      );
+      this.foreignModelName = this.foreignModel.name;
+    }
+
     // Set policies for the attribute
     // * If it's private, attribute is not accessible
     // * Otherwise, policies defined on the attribute are taken
@@ -404,8 +452,6 @@ export class PersimonModelAttribute {
       return {};
     }
 
-    // If type === 'model', also inverse foreign model attributes have to be shielded
-
     return {
       [this.model.name]: {
         [this.name]: and(
@@ -413,6 +459,7 @@ export class PersimonModelAttribute {
           PersimonPolicy.toPolicyRules(this.model.crud.read.policies)
         ),
       },
+      // If type === 'model', also inverse foreign model attributes have to be shielded
       ...(this.type === "model"
         ? {
             [this.foreignModel.name]: {

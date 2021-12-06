@@ -30,10 +30,14 @@ generator client {
 export default (persimon: Persimon) => {
   const enumDefs: string[] = [];
 
+  const scalarPrismaSchema = compact(
+    map(persimon.scalars, (s) => s.prismaSchema)
+  );
+
   const attributeConfig: PrismaAttributeConfig[] = flattenDeep(
     map(persimon.models, (model) =>
       map(model.attributes, (attribute): PrismaAttributeConfig[] => {
-        if (attribute.type === "model") {
+        if (attribute.type === "model" || attribute.type === "file") {
           return [
             {
               name: attribute.name,
@@ -50,7 +54,9 @@ export default (persimon: Persimon) => {
               name: attribute.foreignAttributeName,
               description: `${attribute.foreignModelName}.${attribute.foreignModelPrimaryKey.name} related to ${model.name}.${attribute.name}`,
               model: model.name,
-              type: attribute.foreignModelPrimaryKey.scalar.prismaType,
+              type: `${attribute.foreignModelPrimaryKey.scalar.prismaType}${
+                attribute.required ? "" : "?"
+              }`,
               decorators: [],
             },
             {
@@ -67,7 +73,7 @@ export default (persimon: Persimon) => {
         // If it has an enum
         if (attribute.options) {
           const enumDef = [
-            `// Possible values for ${model.name}.${attribute.name}`,
+            // `// Possible values for ${model.name}.${attribute.name}`,
             `enum ${attribute.nexusEnumTypeName} {`,
             ...map(attribute.options, (option) => option.value),
             `}`,
@@ -128,11 +134,11 @@ export default (persimon: Persimon) => {
       });
 
       return [
-        `// ${model.description}`,
+        // `// ${model.description}`,
         `model ${modelName} {`,
         ...map(sortedItems, (item) => {
           return [
-            `// ${item.description}`,
+            // `// ${item.description}`,
             [item.name, item.type, item.decorators.join(" ")].join(" "),
           ].join("\n");
         }),
@@ -144,6 +150,7 @@ export default (persimon: Persimon) => {
 
   const prismaSchemaContent = flattenDeep([
     prismaSchemaHeaders,
+    ...scalarPrismaSchema,
     ...enumDefs,
     ...typeDefs,
   ]);

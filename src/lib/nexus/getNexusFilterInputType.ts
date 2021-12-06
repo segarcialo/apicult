@@ -1,5 +1,5 @@
 import { inputObjectType } from "nexus";
-import { each } from "lodash";
+import { each, isEmpty } from "lodash";
 
 import pascalCase from "../utils/pascalCase";
 
@@ -19,28 +19,25 @@ export default (model: PersimonModel, ignoredAttribute?: string) =>
           return;
         }
 
-        let filterAttributeInputType = attribute.scalar.nexusInputType;
-
         if (attribute.type === "model") {
-          filterAttributeInputType =
-            attribute.foreignModelPrimaryKey.scalar.nexusInputType;
+          const foreignScalar = attribute.foreignModelPrimaryKey.scalar;
 
-          if (filterAttributeInputType) {
+          if (!isEmpty(foreignScalar.prismaFilters)) {
             t.nullable.field({
               name: attribute.name,
               description: `Filters records where ${attribute.foreignModel.name}.${attribute.foreignModelPrimaryKey.name} meets certain parameters`,
-              type: filterAttributeInputType,
+              type: foreignScalar.nexusInputTypeName,
             });
           }
 
           return;
         }
 
-        if (filterAttributeInputType) {
+        if (!isEmpty(attribute.scalar.prismaFilters)) {
           t.nullable.field({
             name: attribute.name,
             description: `Filters records where ${model.name}.${attribute.name} meets certain parameters`,
-            type: filterAttributeInputType,
+            type: attribute.scalar.nexusInputTypeName,
           });
         }
       });

@@ -1,4 +1,5 @@
 import { each, map, flatten, merge, reduce } from "lodash";
+import { allow } from "graphql-shield";
 import type { Persimon } from "./Persimon";
 import { PersimonModel } from "./Model";
 import {
@@ -72,7 +73,9 @@ export class PersimonModelCrud {
     return reduce(
       this.blueprints,
       (memo, b) => merge(memo, b.getShieldRules()),
-      {}
+      {
+        [PersimonModelBlueprint.countOutputTypeName]: allow,
+      }
     );
   }
 }

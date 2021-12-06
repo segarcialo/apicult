@@ -39,7 +39,14 @@ export interface PersimonControllerAttributeParams {
    * * `datetime`: `Date` instance serialized into [ISOString format](https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Date/toISOString)
    * * `json`: plain JSON object serialized into string
    */
-  type: "string" | "integer" | "float" | "boolean" | "datetime" | "json";
+  type:
+    | "string"
+    | "integer"
+    | "float"
+    | "boolean"
+    | "datetime"
+    | "json"
+    | "file";
 
   /**
    * PersimonController instance attribute belongs to
@@ -54,6 +61,29 @@ export interface PersimonControllerAttributeParams {
    * Defaults to `true`.
    */
   policies?: PersimonPolicyNamesList;
+
+  /**
+   * If set to `true`, the uploaded file will be saved into the filesystem
+   *
+   * Enable with caution, as it can be a security risk.
+   *
+   * Ignored if `type` is not set to `file`.
+   */
+  saveOnUpload?: boolean;
+
+  /**
+   * List of MIME types allowed for uploads.
+   *
+   * Ignored if `type` is not set to `file`.
+   */
+  allowedMimeTypes?: string[];
+
+  /**
+   * List of MIME types ignored for uploads.
+   *
+   * Ignored if `type` is not set to `file` or if `allowedMimeTypes` is set.
+   */
+  ignoredMimeTypes?: string[];
 }
 
 /**
@@ -72,6 +102,11 @@ export class PersimonControllerAttribute {
   controller: PersimonController;
   policies: PersimonPolicyList;
 
+  // uploads
+  saveOnUpload: boolean;
+  allowedMimeTypes: string[];
+  ignoredMimeTypes: string[];
+
   constructor(params: PersimonControllerAttributeParams) {
     this.params = params;
     this.name = params.name;
@@ -79,6 +114,12 @@ export class PersimonControllerAttribute {
     this.required = Boolean(params.required);
     this.type = params.type;
     this.controller = params._controller;
+
+    if (this.type === "file") {
+      this.ignoredMimeTypes = params.ignoredMimeTypes;
+      this.allowedMimeTypes = params.allowedMimeTypes;
+      this.saveOnUpload = Boolean(params.saveOnUpload);
+    }
   }
 
   hydrate(persimon: Persimon) {

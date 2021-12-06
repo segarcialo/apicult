@@ -1,5 +1,6 @@
 import { objectType, extendType, nonNull, arg, nullable } from "nexus";
 import { each, reduce } from "lodash";
+import { sanitizeArgs } from "./sanitizeNexusArgs";
 
 import type { PersimonController } from "../../classes/Controller";
 
@@ -12,11 +13,11 @@ export default (controller: PersimonController) => {
         type: controller.nexusOutputTypeName,
         args: reduce(
           controller.args,
-          (memo, input) => {
-            const argParams = { type: input.scalar.nexusTypeName };
+          (memo, controllerArg) => {
+            const argParams = { type: controllerArg.scalar.nexusInputTypeName };
             return {
               ...memo,
-              [input.name]: input.required
+              [controllerArg.name]: controllerArg.required
                 ? nonNull(arg(argParams))
                 : nullable(arg(argParams)),
             };
@@ -25,7 +26,11 @@ export default (controller: PersimonController) => {
         ),
         async resolve(_, args, context) {
           // Policies are already taken into account inside controller.resolve(args, context)
-          return controller.resolve(args, context);
+
+          // Args have to be sanitized to process file uploads
+          const sanitizedArgs = await sanitizeArgs(controller, args);
+
+          return controller.resolve(sanitizedArgs, context);
         },
       });
     },
@@ -36,12 +41,12 @@ export default (controller: PersimonController) => {
     description: `Output of ${controller.name} controller`,
     definition(t) {
       each(controller.output, (output) => {
-        const tInput = output.required ? t.nonNull : t.nullable;
+        const tOutput = output.required ? t.nonNull : t.nullable;
 
-        tInput.field({
+        tOutput.field({
           name: output.name,
           description: output.description || output.name,
-          type: output.scalar.nexusTypeName,
+          type: output.scalar.nexusOutputTypeName,
         });
       });
     },

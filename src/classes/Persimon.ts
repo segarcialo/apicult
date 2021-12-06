@@ -9,8 +9,9 @@ import { map, flatten, reduce, merge } from "lodash";
 import { ApolloServer, ExpressContext } from "apollo-server-express";
 import depthLimit from "graphql-depth-limit";
 import { applyMiddleware } from "graphql-middleware";
-import { shield, deny } from "graphql-shield";
+import { shield, allow, deny } from "graphql-shield";
 import { readFileSync } from "fs";
+import { graphqlUploadExpress } from "graphql-upload";
 
 // lib
 import { PersimonModel } from "./Model";
@@ -19,6 +20,7 @@ import { PersimonController } from "./Controller";
 import { PersimonScalar } from "./Scalar";
 import { PersimonPolicy } from "./Policy";
 import { PersimonError, unauthorizedError } from "./Error";
+import { PersimonUpload } from "./Upload";
 import { decode } from "../lib/crypto/jwt";
 import generatePrismaSchema from "../lib/prisma/generatePrismaSchema";
 
@@ -185,6 +187,10 @@ export class Persimon {
 
       return next();
     });
+
+    // File Upload middleware
+    // TODO Config for maxFileSize and maxFiles
+    this.app.use(graphqlUploadExpress());
   }
 
   /**
@@ -324,6 +330,7 @@ export class Persimon {
     const rules = [
       ...map(this.controllers, (c) => c.getShieldRules()),
       ...map(this.models, (m) => m.getShieldRules()),
+      ...map(this.scalars, (s) => s.getShieldRules()),
     ];
 
     return reduce(rules, (memo, rule) => merge(memo, rule), {});

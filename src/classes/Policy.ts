@@ -94,8 +94,6 @@ export class PersimonPolicy {
       return policyNames;
     }
 
-    // TODO Create GraphQLShield object
-
     return reduce(
       policyNames,
       (memo, policyName) => {

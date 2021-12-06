@@ -196,7 +196,12 @@ export class PersimonModel {
   }
 
   static getModels(persimon: Persimon) {
-    const models = getFilesOfType([persimon.src], "model") as PersimonModel[];
+    const models = [
+      // Client models
+      ...(getFilesOfType([persimon.src], "model") as PersimonModel[]),
+      // Scalar models (i.e. __File)
+      ...compact(map(persimon.scalars, (s) => s.model)),
+    ];
 
     // First, all model attributes need hydration to check foreign relationships
     each(models, (model) => {

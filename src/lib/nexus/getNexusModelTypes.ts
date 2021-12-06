@@ -67,7 +67,7 @@ export default (model: PersimonModel) => {
 
         tAttribute.field(attribute.name, {
           ...attributeOptions,
-          type: attribute.scalar.nexusTypeName,
+          type: attribute.scalar.nexusOutputTypeName,
         });
       });
 

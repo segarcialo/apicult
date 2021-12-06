@@ -1,18 +1,22 @@
-import { compact } from "lodash";
+import { compact, merge, reduce } from "lodash";
 
 import getFilesOfType from "../lib/utils/getFilesOfType";
 
-import type {
-  NexusScalarTypeDef,
-  NexusInputObjectTypeDef,
-} from "nexus/dist/core";
+import { NexusScalarTypeDef, NexusInputObjectTypeDef } from "nexus/dist/core";
+import { NexusObjectTypeDef } from "nexus/dist/core";
+import { allow } from "graphql-shield";
+
 import type { Persimon } from "./Persimon";
+import type { GraphQLScalarType } from "graphql";
+import { PersimonModel } from "./Model";
 
 export interface PersimonScalarParams {
   persimonType: string;
-  nexusType: String | NexusScalarTypeDef<string>;
+  nexusType: String | NexusScalarTypeDef<string> | GraphQLScalarType;
   nexusInputType?: NexusInputObjectTypeDef<string>;
+  nexusOutputType?: String | NexusObjectTypeDef<string> | PersimonModel;
   prismaType: string;
+  prismaSchema?: string;
   prismaFilters?: Record<string, string>;
   sortable: boolean;
   fallback: any;
@@ -21,14 +25,22 @@ export interface PersimonScalarParams {
 
 export class PersimonScalar {
   persimonType: string;
+  model: PersimonModel;
 
   prismaType: string;
+  prismaSchema: string;
   prismaFilters: Record<string, string>;
 
   nexusTypeName: string;
   nexusTypeDef: NexusScalarTypeDef<string>;
-  nexusInputType: string;
-  nexusInputTypeDef: NexusInputObjectTypeDef<string>;
+
+  nexusInputTypeName: string;
+  nexusInputTypeDef:
+    | NexusInputObjectTypeDef<string>
+    | NexusScalarTypeDef<string>;
+
+  nexusOutputTypeName: string;
+  nexusOutputTypeDef: NexusObjectTypeDef<string> | NexusScalarTypeDef<string>;
 
   sortable: boolean;
 
@@ -37,6 +49,7 @@ export class PersimonScalar {
   constructor(params: PersimonScalarParams) {
     this.persimonType = params.persimonType;
     this.prismaType = params.prismaType;
+    this.prismaSchema = params.prismaSchema;
 
     if (typeof params.nexusType === "string") {
       this.nexusTypeName = params.nexusType;
@@ -45,9 +58,19 @@ export class PersimonScalar {
       this.nexusTypeName = this.nexusTypeDef.name;
     }
 
-    if (params.nexusInputType) {
-      this.nexusInputTypeDef = params.nexusInputType;
-      this.nexusInputType = this.nexusInputTypeDef.name;
+    this.nexusInputTypeDef = params.nexusInputType || this.nexusTypeDef;
+    this.nexusInputTypeName = this.nexusInputTypeDef.name;
+
+    if (typeof params.nexusOutputType === "string") {
+      this.nexusOutputTypeName = params.nexusOutputType;
+    } else if (params.nexusOutputType instanceof NexusObjectTypeDef) {
+      this.nexusOutputTypeDef = params.nexusOutputType;
+      this.nexusOutputTypeName = this.nexusOutputTypeDef.name;
+    } else if (params.nexusOutputType instanceof PersimonModel) {
+      this.model = params.nexusOutputType;
+      this.nexusOutputTypeName = this.model.name;
+    } else {
+      this.nexusOutputTypeName = this.nexusTypeName;
     }
 
     if (params.prismaFilters) {
@@ -67,11 +90,29 @@ export class PersimonScalar {
   }
 
   getNexusTypeDefs() {
-    return compact([this.nexusTypeDef, this.nexusInputTypeDef]);
+    return compact([
+      this.nexusTypeDef,
+      this.nexusInputTypeDef,
+      this.nexusOutputTypeDef,
+    ]);
   }
 
   getPrismaDefaultDecorator(value: any) {
     // May be overridden
     return `@default(${value})`;
+  }
+
+  getShieldRules() {
+    if (!this.model) {
+      return {};
+    }
+
+    return {
+      [this.model.name]: reduce(
+        this.model.attributes,
+        (memo2, attribute) => merge(memo2, { [attribute.name]: allow }),
+        {}
+      ),
+    };
   }
 }
