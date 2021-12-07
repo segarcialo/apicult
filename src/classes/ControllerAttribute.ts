@@ -46,7 +46,8 @@ export interface PersimonControllerAttributeParams {
     | "boolean"
     | "datetime"
     | "json"
-    | "file";
+    | "file"
+    | "bigint";
 
   /**
    * PersimonController instance attribute belongs to

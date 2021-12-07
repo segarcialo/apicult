@@ -33,17 +33,13 @@ export default (model: PersimonModel, filters: any, insensitive: boolean) => {
             return;
           }
 
-          const serializedValue = attribute.scalar.nexusTypeDef
-            ? attribute.scalar.nexusTypeDef.value.serialize(value)
-            : value;
-
           const prismaFilter = {
             [fieldName]: {
               ...(memoItem[fieldName] || {}),
-              ...(insensitive && fieldType === "string"
+              ...(insensitive && fieldType === "string" && !attribute.options
                 ? { mode: "insensitive" }
                 : {}),
-              [prismaFilters[criteria]]: serializedValue,
+              [prismaFilters[criteria]]: value,
             },
           };
 

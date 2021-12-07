@@ -30,6 +30,11 @@ import type { Server } from "http";
 
 const { ApolloServerPluginDrainHttpServer } = require("apollo-server-core");
 
+// Required `json-bigint-patch` in order to suport bigint serialization
+// https://github.com/ardatan/json-bigint-patch
+// https://www.graphql-scalars.dev/docs/scalars/big-int
+require("json-bigint-patch");
+
 /**
  * Configuration options for the Persimon App constructor
  *
@@ -112,6 +117,7 @@ export class Persimon {
   // Absolute path to Persimon dist files
   src = getAbsolutePath(".persimon/dist");
   lib = getAbsolutePath(__dirname, "../");
+  uploads = getAbsolutePath("uploads");
 
   // Loaded classes from Persimon and client
   models: PersimonModel[];
@@ -159,6 +165,8 @@ export class Persimon {
     if (params.depthLimit) {
       this.depthLimit = params.depthLimit;
     }
+
+    PersimonUpload.setUploadsFolder(this.uploads);
 
     this.seed = Boolean(params?.seed);
 
@@ -214,6 +222,8 @@ export class Persimon {
     this.context = {
       db: new PrismaClient(),
     };
+
+    PersimonUpload.setContext(this.context);
 
     const schema = makeSchema({
       types: [

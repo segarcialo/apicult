@@ -117,10 +117,14 @@ export class PersimonModelBlueprint {
       name: PersimonModelBlueprint.countOutputTypeName,
       description: "Result for counting records",
       definition(t) {
-        t.nonNull.int("total", {
+        t.nonNull.field({
+          name: "total",
+          type: "BigInt",
           description: "Total # of records (filtered and non filtered)",
         });
-        t.nonNull.int("filtered", {
+        t.nonNull.field({
+          name: "filtered",
+          type: "BigInt",
           description: "Filtered # of records (filtered and non filtered)",
         });
       },

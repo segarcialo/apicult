@@ -136,8 +136,8 @@ export interface PersimonModelAttributeParams {
     | "password"
     | "file"
     | "uuid"
-    | "cuid";
-
+    | "cuid"
+    | "bigint";
   /**
    * Name of the PersimonModel the key of type `model` refers to.
    *
@@ -252,7 +252,6 @@ export class PersimonModelAttribute {
 
   // specific options
   cuid: boolean;
-  uuid: boolean;
   allowNull: boolean;
   defaultsTo: any;
   deprecation: string;
@@ -304,9 +303,6 @@ export class PersimonModelAttribute {
     if (params.type === "cuid") {
       this.cuid = true;
       this.type = "string";
-    } else if (params.type === "uuid") {
-      this.uuid = true;
-      this.type = "string";
     } else if (params.model) {
       this.type = "model";
       this.foreignModelName = pascalCase(params.model.trim());
@@ -347,7 +343,7 @@ export class PersimonModelAttribute {
         !this.autoCreatedAt &&
         !this.autoIncrement &&
         !this.cuid &&
-        !this.uuid &&
+        this.type !== "uuid" &&
         params.defaultsTo === undefined);
 
     this.allowNull =
