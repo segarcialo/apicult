@@ -3,6 +3,7 @@ import { find, keys } from "lodash";
 import { PersimonModel } from "../../classes/Model";
 import { PersimonController } from "../../classes/Controller";
 import { PersimonUpload } from "../../classes/Upload";
+import { Persimon } from "../../classes/Persimon";
 
 export async function sanitizeArgs(
   model: PersimonModel | PersimonController,

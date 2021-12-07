@@ -19,11 +19,11 @@ export default new PersimonScalar({
     },
 
     parseLiteral(ast) {
-      if (ast.kind === Kind.STRING) {
-        return new Date(ast.value);
+      if (ast.kind !== Kind.STRING) {
+        return null;
       }
 
-      return null;
+      return new Date(ast.value);
     },
   }),
 

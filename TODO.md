@@ -15,11 +15,11 @@
 - [x] json model attributes
 - [x] password model attributes
 - [ ] N-to-M relations
-- [ ] default values
+- [x] default values
 - [x] JWT auth
 - [ ] routes
 - [ ] REST endpoints
-- [ ] file uploads
+- [x] file uploads
 - [ ] cron
 - [ ] mock data using `faker`
 - [x] mocks with model.mock.ts

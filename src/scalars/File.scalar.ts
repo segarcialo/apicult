@@ -1,5 +1,4 @@
 import { GraphQLUpload } from "graphql-upload";
-import { objectType } from "nexus";
 import { PersimonScalar } from "../classes/Scalar";
 import { PersimonModel } from "../classes/Model";
 
@@ -17,8 +16,7 @@ export default new PersimonScalar({
     },
     attributes: {
       id: {
-        type: "integer",
-        autoIncrement: true,
+        type: "cuid",
       },
       filename: {
         type: "string",
@@ -29,9 +27,13 @@ export default new PersimonScalar({
       encoding: {
         type: "string",
       },
-      token: {
-        type: "string",
-        unique: true,
+      saved: {
+        type: "boolean",
+        defaultsTo: false,
+      },
+      size: {
+        type: "bigint",
+        defaultsTo: 0,
       },
       date: {
         type: "datetime",
