@@ -115,6 +115,10 @@ export interface PersimonModelAttributeParams {
    * * `password`: String value for password. This attribute will not be returned by the API and will be stored as an encrypted string in database
    *
    * `string[]`, `integer[]`, `float[]`, `boolean[]`, `datetime[]` array versions are also accepted.
+   *
+   * Prisma documentation on UUID and CUID:
+   * https://www.prisma.io/docs/reference/api-reference/prisma-schema-reference#uuid
+   * https://www.prisma.io/docs/reference/api-reference/prisma-schema-reference#cuid
    */
   type:
     | "string"
@@ -130,7 +134,9 @@ export interface PersimonModelAttributeParams {
     | "json"
     | "model"
     | "password"
-    | "file";
+    | "file"
+    | "uuid"
+    | "cuid";
 
   /**
    * Name of the PersimonModel the key of type `model` refers to.
@@ -245,13 +251,15 @@ export class PersimonModelAttribute {
   policies: PersimonPolicyList;
 
   // specific options
+  cuid: boolean;
+  uuid: boolean;
   allowNull: boolean;
   defaultsTo: any;
   deprecation: string;
   required: boolean;
   unique: boolean;
   isArray: boolean;
-  autoIncrement?: boolean;
+  autoIncrement: boolean;
   autoCreatedAt: boolean;
   options: PersimonModelAttributeOption[];
 
@@ -293,7 +301,13 @@ export class PersimonModelAttribute {
     this.isArray = endsWith(params.type, "[]");
     this.isPrimaryKey = this.name === this.model.primaryKey;
 
-    if (params.model) {
+    if (params.type === "cuid") {
+      this.cuid = true;
+      this.type = "string";
+    } else if (params.type === "uuid") {
+      this.uuid = true;
+      this.type = "string";
+    } else if (params.model) {
       this.type = "model";
       this.foreignModelName = pascalCase(params.model.trim());
       this.foreignReverseAttributeName =
@@ -332,6 +346,8 @@ export class PersimonModelAttribute {
       (!params.allowNull &&
         !this.autoCreatedAt &&
         !this.autoIncrement &&
+        !this.cuid &&
+        !this.uuid &&
         params.defaultsTo === undefined);
 
     this.allowNull =
