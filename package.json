@@ -1,6 +1,6 @@
 {
   "name": "persimon",
-  "version": "0.2.9",
+  "version": "0.3.0",
   "author": {
     "name": "Baitic Soluciones",
     "url": "https://baitic.com"
@@ -57,16 +57,8 @@
   "main": "dist/main.js",
   "types": "dist/main.d.ts",
   "scripts": {
-    "predev": "ts-node src/prisma.ts && prisma format && prisma generate",
-    "dev": "ts-node src/start.ts",
-    "dev:start": "ts-node src/start.ts",
-    "build": "rimraf dist && tsc --project tsconfig.json",
-    "prestart": "node dist/prisma.js && prisma format && prisma generate",
-    "start": "node dist/start.js",
-    "prisma:init": "prisma init",
-    "prisma:migrate": "prisma migrate dev",
-    "prisma:pull": "prisma db pull",
-    "prisma:studio": "prisma studio"
+    "build": "rimraf dist && tsc --build",
+    "npm:publish": "yarn upgrade && rimraf dist && tsc --build && npm publish"
   },
   "keywords": [
     "persimon",
