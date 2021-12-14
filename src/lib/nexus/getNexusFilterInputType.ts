@@ -22,22 +22,28 @@ export default (model: PersimonModel, ignoredAttribute?: string) =>
         if (attribute.type === "model") {
           const foreignScalar = attribute.foreignModelPrimaryKey.scalar;
 
-          if (!isEmpty(foreignScalar.prismaFilters)) {
+          if (
+            !isEmpty(foreignScalar.prismaFilters) &&
+            foreignScalar.nexusFilterTypeName
+          ) {
             t.nullable.field({
               name: attribute.name,
               description: `Filters records where ${attribute.foreignModel.name}.${attribute.foreignModelPrimaryKey.name} meets certain parameters`,
-              type: foreignScalar.nexusInputTypeName,
+              type: foreignScalar.nexusFilterTypeName,
             });
           }
 
           return;
         }
 
-        if (!isEmpty(attribute.scalar.prismaFilters)) {
+        if (
+          !isEmpty(attribute.scalar.prismaFilters) &&
+          attribute.scalar.nexusFilterTypeName
+        ) {
           t.nullable.field({
             name: attribute.name,
             description: `Filters records where ${model.name}.${attribute.name} meets certain parameters`,
-            type: attribute.scalar.nexusInputTypeName,
+            type: attribute.scalar.nexusFilterTypeName,
           });
         }
       });

@@ -6,7 +6,7 @@ export default new PersimonScalar({
 
   nexusType: "String",
 
-  nexusInputType: inputObjectType({
+  nexusFilterType: inputObjectType({
     name: "StringFilterInput",
     description: "Possible advanced filters for a String value",
     definition(t) {

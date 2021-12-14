@@ -1,24 +1,24 @@
 import { isArray, includes } from "lodash";
 import { PersimonError } from "./Error";
-import { PersimonContext } from "./Persimon";
+import type { Persimon } from "./Persimon";
 import { resolve } from "path";
 import { existsSync, mkdirSync, createWriteStream, statSync } from "fs-extra";
 import { finished } from "stream/promises";
 
-export interface PersimonUploadParams {
+export interface PersimonFileParams {
   filename: string;
   mimetype: string;
   encoding: string;
   createReadStream(): ReadableStream;
 }
 
-export interface PersimonUploadConfig {
+export interface PersimonFileConfig {
   save: boolean;
   allowedMimeTypes?: string[];
   ignoredMimeTypes?: string[];
 }
 
-export class PersimonUpload {
+export class PersimonFile {
   id: string;
   filename: string;
   mimetype: string;
@@ -27,10 +27,9 @@ export class PersimonUpload {
   size = 0;
   saved = false;
 
-  static uploadsFolder: string;
-  static context: PersimonContext;
+  static persimon: Persimon;
 
-  constructor(params: PersimonUploadParams) {
+  constructor(params: PersimonFileParams) {
     this.filename = params.filename;
     this.mimetype = params.mimetype;
     this.encoding = params.encoding;
@@ -38,12 +37,8 @@ export class PersimonUpload {
     this.createReadStream = params.createReadStream;
   }
 
-  static setContext(context: PersimonContext) {
-    this.context = context;
-  }
-
-  static setUploadsFolder(path: string) {
-    this.uploadsFolder = path;
+  static setPersimon(persimon: Persimon) {
+    this.persimon = persimon;
   }
 
   createReadStream(): ReadableStream {
@@ -52,10 +47,10 @@ export class PersimonUpload {
   }
 
   static async process(
-    file: Promise<PersimonUploadParams>,
-    config?: PersimonUploadConfig
+    file: Promise<PersimonFileParams>,
+    config?: PersimonFileConfig
   ) {
-    const upload = new PersimonUpload(await file);
+    const upload = new PersimonFile(await file);
 
     if (
       (isArray(config.allowedMimeTypes) &&
@@ -82,7 +77,7 @@ export class PersimonUpload {
     }
 
     try {
-      const createdRow = await PersimonUpload.context.db.file.create({
+      const createdRow = await PersimonFile.persimon.context.db.file.create({
         data: {
           filename: this.filename,
           mimetype: this.mimetype,
@@ -96,7 +91,7 @@ export class PersimonUpload {
       await this.writeFile();
       this.getFileSize();
 
-      const updatedRow = await PersimonUpload.context.db.file.update({
+      const updatedRow = await PersimonFile.persimon.context.db.file.update({
         where: {
           id: this.id,
         },
@@ -116,21 +111,10 @@ export class PersimonUpload {
 
   private async writeFile() {
     try {
-      // File path is generated with its corresponding subfolders
-      // Hashed Directory Structured is used to optimize file readings
-      // See https://medium.com/eonian-technologies/file-name-hashing-creating-a-hashed-directory-structure-eabb03aa4091
-      const folder = resolve(
-        PersimonUpload.uploadsFolder,
-        this.id.slice(0, 2),
-        this.id.slice(2, 4),
-        this.id
+      this.path = resolve(
+        PersimonFile.getFileFolder(this.id, true),
+        this.filename
       );
-
-      if (!existsSync(folder)) {
-        mkdirSync(folder, { recursive: true });
-      }
-
-      this.path = resolve(folder, this.filename);
 
       const stream: any = this.createReadStream();
       const output = createWriteStream(this.path);
@@ -140,6 +124,24 @@ export class PersimonUpload {
     } catch (e) {
       console.error(e);
     }
+  }
+
+  static getFileFolder(id: string, create?: boolean) {
+    // File path is generated with its corresponding subfolders
+    // Hashed Directory Structured is used to optimize file readings
+    // See https://medium.com/eonian-technologies/file-name-hashing-creating-a-hashed-directory-structure-eabb03aa4091
+    const folder = resolve(
+      PersimonFile.persimon.uploads,
+      id.slice(0, 2),
+      id.slice(2, 4),
+      id
+    );
+
+    if (!existsSync(folder) && create) {
+      mkdirSync(folder, { recursive: true });
+    }
+
+    return resolve(folder);
   }
 
   private getFileSize() {
@@ -169,5 +171,27 @@ export class PersimonUpload {
 
       stream.on("error", (error: any) => reject(error));
     });
+  }
+
+  static async getFilePath(id: string) {
+    if (!id) {
+      return null;
+    }
+
+    const file = await PersimonFile.persimon.context.db.file.findUnique({
+      where: { id },
+    });
+
+    if (!file) {
+      return null;
+    }
+
+    const filePath = resolve(PersimonFile.getFileFolder(id), file.filename);
+
+    if (!existsSync(filePath)) {
+      return null;
+    }
+
+    return filePath;
   }
 }

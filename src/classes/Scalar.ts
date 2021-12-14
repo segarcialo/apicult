@@ -14,6 +14,7 @@ export interface PersimonScalarParams {
   persimonType: string;
   nexusType: String | NexusScalarTypeDef<string> | GraphQLScalarType;
   nexusInputType?: NexusInputObjectTypeDef<string>;
+  nexusFilterType?: NexusInputObjectTypeDef<string>;
   nexusOutputType?: String | NexusObjectTypeDef<string> | PersimonModel;
   prismaType: string;
   prismaSchema?: string;
@@ -39,6 +40,9 @@ export class PersimonScalar {
     | NexusInputObjectTypeDef<string>
     | NexusScalarTypeDef<string>;
 
+  nexusFilterTypeName: string;
+  nexusFilterTypeDef: NexusInputObjectTypeDef<string>;
+
   nexusOutputTypeName: string;
   nexusOutputTypeDef: NexusObjectTypeDef<string> | NexusScalarTypeDef<string>;
 
@@ -59,7 +63,8 @@ export class PersimonScalar {
     }
 
     this.nexusInputTypeDef = params.nexusInputType || this.nexusTypeDef;
-    this.nexusInputTypeName = this.nexusInputTypeDef.name;
+    this.nexusInputTypeName =
+      this.nexusInputTypeDef?.name || this.nexusTypeName;
 
     if (typeof params.nexusOutputType === "string") {
       this.nexusOutputTypeName = params.nexusOutputType;
@@ -71,6 +76,11 @@ export class PersimonScalar {
       this.nexusOutputTypeName = this.model.name;
     } else {
       this.nexusOutputTypeName = this.nexusTypeName;
+    }
+
+    if (params.nexusFilterType) {
+      this.nexusFilterTypeDef = params.nexusFilterType;
+      this.nexusFilterTypeName = params.nexusFilterType.name;
     }
 
     if (params.prismaFilters) {
@@ -94,6 +104,7 @@ export class PersimonScalar {
       this.nexusTypeDef,
       this.nexusInputTypeDef,
       this.nexusOutputTypeDef,
+      this.nexusFilterTypeDef,
     ]);
   }
 

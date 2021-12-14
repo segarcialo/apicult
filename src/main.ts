@@ -32,3 +32,10 @@ export type {
   PersimonControllerErrors,
 } from "./classes/Controller";
 export { unauthorizedError, serverError, PersimonError } from "./classes/Error";
+
+export { PersimonRESTController } from "./classes/RESTController";
+export type { PersimonRESTControllerParams } from "./classes/RESTController";
+
+import { PersimonFile } from "./classes/File";
+const { getFilePath } = PersimonFile;
+export { getFilePath };

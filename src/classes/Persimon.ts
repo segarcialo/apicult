@@ -5,11 +5,11 @@ import { createServer as createHTTPServer } from "http";
 import { createServer as createHTTPSServer } from "https";
 import { PrismaClient } from "@prisma/client";
 import { makeSchema, nullabilityGuardPlugin } from "nexus";
-import { map, flatten, reduce, merge } from "lodash";
+import { map, flatten, reduce, merge, each } from "lodash";
 import { ApolloServer, ExpressContext } from "apollo-server-express";
 import depthLimit from "graphql-depth-limit";
 import { applyMiddleware } from "graphql-middleware";
-import { shield, allow, deny } from "graphql-shield";
+import { shield, deny } from "graphql-shield";
 import { readFileSync } from "fs";
 import { graphqlUploadExpress } from "graphql-upload";
 
@@ -20,7 +20,8 @@ import { PersimonController } from "./Controller";
 import { PersimonScalar } from "./Scalar";
 import { PersimonPolicy } from "./Policy";
 import { PersimonError, unauthorizedError } from "./Error";
-import { PersimonUpload } from "./Upload";
+import { PersimonFile } from "./File";
+import { PersimonRESTController } from "./RESTController";
 import { decode } from "../lib/crypto/jwt";
 import generatePrismaSchema from "../lib/prisma/generatePrismaSchema";
 
@@ -58,7 +59,7 @@ export interface PersimonParameters {
  *
  * @interface PersimonAuthenticatedUser
  */
-interface PersimonAuthenticatedUser {
+export interface PersimonAuthenticatedUser {
   payload: any;
   iat: Number;
   exp: Number;
@@ -72,8 +73,8 @@ interface PersimonAuthenticatedUser {
  */
 export interface PersimonContext {
   db: PrismaClient;
-  req?: Express.Request;
-  res?: Express.Response;
+  req?: any;
+  res?: any;
   user?: any;
 }
 
@@ -118,12 +119,14 @@ export class Persimon {
   src = getAbsolutePath(".persimon/dist");
   lib = getAbsolutePath(__dirname, "../");
   uploads = getAbsolutePath("uploads");
+  downloadSlug = "file";
 
   // Loaded classes from Persimon and client
   models: PersimonModel[];
   controllers: PersimonController[];
   scalars: PersimonScalar[];
   policies: PersimonPolicy[];
+  restControllers: PersimonRESTController[];
   blueprintResolvers: any[];
 
   // Server classes
@@ -166,7 +169,7 @@ export class Persimon {
       this.depthLimit = params.depthLimit;
     }
 
-    PersimonUpload.setUploadsFolder(this.uploads);
+    PersimonFile.setPersimon(this);
 
     this.seed = Boolean(params?.seed);
 
@@ -179,6 +182,7 @@ export class Persimon {
     this.policies = PersimonPolicy.getPolicies(this);
     this.models = PersimonModel.getModels(this);
     this.controllers = PersimonController.getControllers(this);
+    this.restControllers = PersimonRESTController.getRESTControllers(this);
 
     // Checks for errors in any definition
     // If there is at least one error, Persimon is stopped
@@ -186,19 +190,7 @@ export class Persimon {
       return;
     }
 
-    // JWT decoding middleware
-    this.app.use((req: any, res, next) => {
-      const authorizationHeader = req.headers.authorization;
-      const [, jwt] = (authorizationHeader || "").split(" ");
-
-      req.user = decode(jwt);
-
-      return next();
-    });
-
-    // File Upload middleware
-    // TODO Config for maxFileSize and maxFiles
-    this.app.use(graphqlUploadExpress());
+    this.registerExpressMiddleware();
   }
 
   /**
@@ -222,8 +214,6 @@ export class Persimon {
     this.context = {
       db: new PrismaClient(),
     };
-
-    PersimonUpload.setContext(this.context);
 
     const schema = makeSchema({
       types: [
@@ -344,5 +334,26 @@ export class Persimon {
     ];
 
     return reduce(rules, (memo, rule) => merge(memo, rule), {});
+  }
+
+  registerExpressMiddleware() {
+    // JWT decoding middleware
+    this.app.use((req: any, res, next) => {
+      const authorizationHeader = req.headers.authorization;
+      const [, jwt] = (authorizationHeader || "").split(" ");
+
+      req.user = decode(jwt);
+
+      return next();
+    });
+
+    // File Upload middleware via GraphQL
+    // TODO Config for maxFileSize and maxFiles
+    this.app.use(graphqlUploadExpress());
+
+    // REST Controllers
+    each(this.restControllers, (controller) => {
+      controller.registerMiddleware(this);
+    });
   }
 }

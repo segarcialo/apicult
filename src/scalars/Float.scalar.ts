@@ -6,7 +6,7 @@ export default new PersimonScalar({
 
   nexusType: "Float",
 
-  nexusInputType: inputObjectType({
+  nexusFilterType: inputObjectType({
     name: "FloatFilterInput",
     description: "Possible advanced filters for a Float value",
     definition(t) {

@@ -273,21 +273,18 @@ export class PersimonController {
       {}
     );
 
+    let controllerRules;
+
     if (typeof this.policies === "boolean") {
-      return {
-        ...outputRules,
-        [this.operation]: {
-          [this.name]: this.policies ? allow : deny,
-        },
-      };
+      controllerRules = this.policies ? allow : deny;
+    } else {
+      controllerRules = and(...map(this.policies, (p) => p.rule));
     }
 
-    const guardPolicies = map(this.policies, (p) => p.rule);
-
     return {
+      ...outputRules,
       [this.operation]: {
-        ...outputRules,
-        [this.name]: and(...guardPolicies),
+        [this.name]: controllerRules,
       },
     };
   }

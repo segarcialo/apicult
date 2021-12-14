@@ -2,7 +2,7 @@ import { find, keys } from "lodash";
 
 import { PersimonModel } from "../../classes/Model";
 import { PersimonController } from "../../classes/Controller";
-import { PersimonUpload } from "../../classes/Upload";
+import { PersimonFile } from "../../classes/File";
 import { Persimon } from "../../classes/Persimon";
 
 export async function sanitizeArgs(
@@ -25,7 +25,7 @@ export async function sanitizeArgs(
       continue;
     }
 
-    sanitizedArgs[argName] = await PersimonUpload.process(argValue, {
+    sanitizedArgs[argName] = await PersimonFile.process(argValue, {
       allowedMimeTypes: argDef.allowedMimeTypes,
       ignoredMimeTypes: argDef.ignoredMimeTypes,
       save: argDef.saveOnUpload,

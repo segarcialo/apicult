@@ -8,7 +8,7 @@ export default new PersimonScalar({
   // https://github.com/Urigo/graphql-scalars/blob/master/src/scalars/UUID.ts
   nexusType: UUIDResolver,
 
-  nexusInputType: inputObjectType({
+  nexusFilterType: inputObjectType({
     name: "UUIDFilterInput",
     description: "Possible advanced filters for a String value",
     definition(t) {

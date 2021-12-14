@@ -27,7 +27,7 @@ export default new PersimonScalar({
     },
   }),
 
-  nexusInputType: inputObjectType({
+  nexusFilterType: inputObjectType({
     name: "DateTimeFilterInput",
     description: "Possible advanced filters for a DateTime value",
     definition(t) {

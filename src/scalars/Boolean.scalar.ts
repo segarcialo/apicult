@@ -6,7 +6,7 @@ export default new PersimonScalar({
 
   nexusType: "Boolean",
 
-  nexusInputType: inputObjectType({
+  nexusFilterType: inputObjectType({
     name: "BooleanFilterInput",
     description: "Possible advanced filters for a Boolean value",
     definition(t) {

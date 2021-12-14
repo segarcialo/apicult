@@ -76,10 +76,16 @@ export class PersimonPolicy {
       : unauthorizedError;
 
     this.cache = params.cache || "no_cache";
+    this.resolve = params.resolve;
 
     this.rule = rule({ cache: this.cache })((parent, args, context, info) =>
-      params.resolve(context)
+      this.resolve(context)
     );
+  }
+
+  async resolve(context: PersimonContext): Promise<boolean> {
+    // Overridden
+    return false;
   }
 
   static getPolicies(persimon: Persimon) {
@@ -134,5 +140,26 @@ export class PersimonPolicy {
     }
 
     return and(...map(policies, (p) => p.rule));
+  }
+
+  static async isAllowed(
+    policies: PersimonPolicyList = false,
+    context: PersimonContext
+  ): Promise<boolean> {
+    if (typeof policies === "boolean") {
+      return policies;
+    }
+
+    for (let i = 0; i < policies.length; i++) {
+      const isAllowed = await policies[i].resolve(context).catch((e) => {
+        return false;
+      });
+
+      if (!isAllowed) {
+        return false;
+      }
+    }
+
+    return true;
   }
 }

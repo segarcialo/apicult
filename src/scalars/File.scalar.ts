@@ -44,14 +44,6 @@ export default new PersimonScalar({
 
   prismaType: "File",
 
-  // prismaSchema: `
-  //   model File {
-  //     id Int @id @default(autoincrement())
-  //     mimetype String
-  //     encoding String
-  //   }
-  // `,
-
   sortable: false,
 
   fallback: "",

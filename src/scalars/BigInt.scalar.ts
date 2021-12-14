@@ -8,7 +8,7 @@ export default new PersimonScalar({
   // https://github.com/Urigo/graphql-scalars/blob/master/src/scalars/BigInt.ts
   nexusType: BigIntResolver,
 
-  nexusInputType: inputObjectType({
+  nexusFilterType: inputObjectType({
     name: "BigIntFilterInput",
     description: "Possible advanced filters for a BigInt value",
     definition(t) {
