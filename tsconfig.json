@@ -3,7 +3,7 @@
     "module": "commonjs",
     "noImplicitAny": true,
     "preserveConstEnums": true,
-    "sourceMap": true,
+    "sourceMap": false,
     "esModuleInterop": true,
     "target": "es2017",
     "types": ["node"],

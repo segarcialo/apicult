@@ -11,6 +11,8 @@ import _, {
   merge,
   mapValues,
   defaults,
+  isBoolean,
+  isArray,
 } from "lodash";
 
 // lib
@@ -98,7 +100,9 @@ export interface PersimonModelParams {
   /**
    * Configuration for the automated Persimon CRUD blueprints
    */
-  crud?: Record<PersimonModelCrudAction, PersimonPolicyNamesList>;
+  crud?:
+    | Record<PersimonModelCrudAction, PersimonPolicyNamesList>
+    | PersimonPolicyNamesList;
 
   /**
    * Seed data for the model.
@@ -177,8 +181,21 @@ export class PersimonModel {
       {}
     );
 
+    let sanitizedCrudParam: Record<
+      PersimonModelCrudAction,
+      PersimonPolicyNamesList
+    > =
+      isArray(params.crud) || isBoolean(params.crud)
+        ? {
+            create: params.crud as any,
+            read: params.crud as any,
+            update: params.crud as any,
+            delete: params.crud as any,
+          }
+        : (params.crud as any);
+
     this.crud = mapValues(
-      params.crud,
+      sanitizedCrudParam,
       (policies, type: PersimonModelCrudAction) =>
         new PersimonModelCrud({
           model: this,

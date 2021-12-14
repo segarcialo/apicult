@@ -1,0 +1,71 @@
+import { each } from "lodash";
+import { arg, extendType, inputObjectType, nonNull } from "nexus";
+import type { PersimonModelBlueprint } from "../classes/ModelBlueprint";
+
+export default (blueprint: PersimonModelBlueprint) => {
+  const { model, inputTypeName } = blueprint;
+
+  const inputTypeDef = inputObjectType({
+    name: inputTypeName,
+    description: `${model.name} record to update`,
+    definition(t) {
+      each(model.attributes, (attribute) => {
+        if (!attribute.asCreateOneArg || attribute.name === model.primaryKey) {
+          return;
+        }
+
+        let type;
+
+        if (attribute.type === "model") {
+          type = attribute.foreignModelPrimaryKey.scalar.nexusInputTypeName;
+        } else if (attribute.options) {
+          type = attribute.nexusEnumTypeName;
+        } else {
+          type = attribute.scalar.nexusInputTypeName;
+        }
+
+        t.nullable.field(attribute.name, {
+          type,
+          description: attribute.description,
+        });
+      });
+    },
+  });
+
+  const primaryKeyAttribute = model.attributes[model.primaryKey];
+
+  const mutationTypeDef = extendType({
+    type: blueprint.operation,
+    definition(t) {
+      t.nonNull.field(blueprint.name, {
+        description: `Update a single ${model.name} record`,
+        type: model.name,
+        args: {
+          [primaryKeyAttribute.name]: arg({
+            type: nonNull(primaryKeyAttribute.scalar.nexusInputTypeName),
+          }),
+          data: arg({
+            type: nonNull(inputTypeName),
+            description: `${model.name} record to update`,
+          }),
+        },
+        async resolve(_, args, context) {
+          const data = model.parsePrismaModel(args?.data);
+
+          return context.db[model.singularName]
+            .update({
+              where: {
+                [primaryKeyAttribute.name]: args[primaryKeyAttribute.name],
+              },
+              data,
+            })
+            .catch((e: any) => {
+              throw e;
+            });
+        },
+      });
+    },
+  });
+
+  return [inputTypeDef, mutationTypeDef];
+};

@@ -21,13 +21,20 @@ export default (blueprint: PersimonModelBlueprint) => {
         async resolve(_, args, context) {
           const data = map(args.data, (item) => model.parsePrismaModel(item));
 
-          context.db[model.singularName]
-            .createMany({ data })
-            .catch((e: any) => {
-              throw e;
-            });
-          
-          
+          let createdRecords = [];
+
+          // Use `create` because `createMany` does not return created rows
+          for (let i = 0; i < data.length; i++) {
+            const record = await context.db[model.singularName]
+              .create({ data: data[i] })
+              .catch((e: any) => {
+                throw e;
+              });
+
+            createdRecords.push(record);
+          }
+
+          return createdRecords;
         },
       });
     },

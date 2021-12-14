@@ -3,11 +3,7 @@ import { objectType } from "nexus";
 
 import { Persimon } from "./Persimon";
 import { PersimonModel } from "./Model";
-import {
-  PersimonPolicy,
-  PersimonPolicyList,
-  PersimonPolicyNamesList,
-} from "./Policy";
+import { PersimonPolicy, PersimonPolicyList } from "./Policy";
 
 import type { NexusExtendTypeDef } from "nexus/dist/core";
 import { getBlueprintResolver } from "../lib/utils/getFilesOfType";
@@ -18,6 +14,7 @@ import pascalCase from "../lib/utils/pascalCase";
  *
  * * `count` returns a simple record count that match given filters
  * * `createOne` creates a new model record
+ * * `createOne` creates a multiple model records
  * * `findMany` returns a subset of model records that match given filters
  * * `findOne` returns a single model record given a primary key value
  */
@@ -26,9 +23,15 @@ export type PersimonModelBlueprintCreateType = "createOne" | "createMany";
 
 export type PersimonModelBlueprintReadType = "findOne" | "findMany" | "count";
 
+export type PersimonModelBlueprintUpdateType = "updateOne";
+
+export type PersimonModelBlueprintDeleteType = "deleteOne";
+
 export type PersimonModelBlueprintType =
   | PersimonModelBlueprintCreateType
-  | PersimonModelBlueprintReadType;
+  | PersimonModelBlueprintReadType
+  | PersimonModelBlueprintUpdateType
+  | PersimonModelBlueprintDeleteType;
 /**
  * Options for blueprints
  */
@@ -67,6 +70,8 @@ export class PersimonModelBlueprint {
       count: camelCase(`${this.model.singularName}_count`),
       findMany: this.model.pluralName,
       findOne: this.model.singularName,
+      updateOne: camelCase(`update_${this.model.singularName}`),
+      deleteOne: camelCase(`delete_${this.model.singularName}`),
     }[this.type];
 
     this.operation = {
@@ -75,6 +80,8 @@ export class PersimonModelBlueprint {
       count: "Query",
       findMany: "Query",
       findOne: "Query",
+      updateOne: "Mutation",
+      deleteOne: "Mutation",
     }[this.type] as PersimonModelBlueprintOperation;
 
     this.inputTypeName = {
@@ -83,6 +90,8 @@ export class PersimonModelBlueprint {
       count: null,
       findMany: null,
       findOne: null,
+      updateOne: pascalCase(`update_${this.model.singularName}_input`),
+      deleteOne: pascalCase(`delete_${this.model.singularName}_input`),
     }[this.type];
   }
 

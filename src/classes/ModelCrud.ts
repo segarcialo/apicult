@@ -12,15 +12,16 @@ import {
   PersimonPolicyNamesList,
 } from "./Policy";
 
-export type PersimonModelCrudAction = "create" | "read";
+export type PersimonModelCrudAction = "create" | "read" | "update" | "delete";
 
 const blueprintMap: Record<
   PersimonModelCrudAction,
   PersimonModelBlueprintType[]
 > = {
-  // create: ["createOne", "createMany"],
-  create: ["createOne"],
+  create: ["createOne", "createMany"],
   read: ["findOne", "findMany", "count"],
+  update: ["updateOne"],
+  delete: ["deleteOne"],
 };
 
 export interface PersimonModelCrudParams {

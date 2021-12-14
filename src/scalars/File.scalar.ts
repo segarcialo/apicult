@@ -13,6 +13,8 @@ export default new PersimonScalar({
     crud: {
       create: false,
       read: false,
+      update: false,
+      delete: false,
     },
     attributes: {
       id: {
