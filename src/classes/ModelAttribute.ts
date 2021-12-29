@@ -137,7 +137,8 @@ export interface PersimonModelAttributeParams {
     | "file"
     | "uuid"
     | "cuid"
-    | "bigint";
+    | "bigint"
+    | "jwt";
   /**
    * Name of the PersimonModel the key of type `model` refers to.
    *

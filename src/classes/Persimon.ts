@@ -12,6 +12,7 @@ import { applyMiddleware } from "graphql-middleware";
 import { shield, deny } from "graphql-shield";
 import { readFileSync } from "fs";
 import { graphqlUploadExpress } from "graphql-upload";
+import { urlencoded, json, raw } from "body-parser";
 
 // lib
 import { PersimonModel } from "./Model";
@@ -22,7 +23,7 @@ import { PersimonPolicy } from "./Policy";
 import { PersimonError, unauthorizedError } from "./Error";
 import { PersimonFile } from "./File";
 import { PersimonRESTController } from "./RESTController";
-import { decode } from "../lib/crypto/jwt";
+import { decodeJWT } from "../lib/crypto/jwt";
 import generatePrismaSchema from "../lib/prisma/generatePrismaSchema";
 
 // types
@@ -246,7 +247,7 @@ export class Persimon {
           console.error(error);
         }
 
-        return new PersimonError(error);
+        return new PersimonError(error).toGraphQLError();
       },
 
       context: ({ req, res }) => {
@@ -342,7 +343,8 @@ export class Persimon {
       const authorizationHeader = req.headers.authorization;
       const [, jwt] = (authorizationHeader || "").split(" ");
 
-      req.user = decode(jwt);
+      const decodedJwt: any = decodeJWT(jwt);
+      req.user = decodedJwt?.payload || decodedJwt;
 
       return next();
     });
@@ -350,6 +352,11 @@ export class Persimon {
     // File Upload middleware via GraphQL
     // TODO Config for maxFileSize and maxFiles
     this.app.use(graphqlUploadExpress());
+
+    // Body parsers
+    this.app.use(urlencoded({ extended: true }));
+    this.app.use(json());
+    this.app.use(raw());
 
     // REST Controllers
     each(this.restControllers, (controller) => {

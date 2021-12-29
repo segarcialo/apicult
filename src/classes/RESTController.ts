@@ -77,10 +77,12 @@ export class PersimonRESTController {
         return;
       }
 
-      return this.resolve(
-        req.params as PersimonRESTControllerArgs,
-        context
-      ).catch((e) => {
+      const args: PersimonRESTControllerArgs = {
+        ...(req.body || {}),
+        ...(req.params || {}),
+      };
+
+      return this.resolve(args, context).catch((e) => {
         console.error(e);
         res.status(500);
         res.send("Server Error");

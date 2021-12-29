@@ -19,7 +19,8 @@ export { PersimonPolicy } from "./classes/Policy";
 
 // utils
 export { hashPassword, comparePassword } from "./lib/crypto/password";
-export { encode, decode } from "./lib/crypto/jwt";
+export { encodeJWT, decodeJWT } from "./lib/crypto/jwt";
+export type { EncodeJwtOptions, DecodeJwtOptions } from "./lib/crypto/jwt";
 
 // types
 export type {
@@ -38,4 +39,4 @@ export type { PersimonRESTControllerParams } from "./classes/RESTController";
 
 import { PersimonFile } from "./classes/File";
 const { getFilePath } = PersimonFile;
-export { getFilePath };
+export { getFilePath, PersimonFile };
