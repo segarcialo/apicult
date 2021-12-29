@@ -1,4 +1,4 @@
-import { inputObjectType, scalarType } from "nexus";
+import { inputObjectType } from "nexus";
 import { BigIntResolver } from "graphql-scalars";
 import { PersimonScalar } from "../classes/Scalar";
 
