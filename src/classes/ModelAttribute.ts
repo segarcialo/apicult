@@ -472,8 +472,8 @@ export class PersimonModelAttribute {
           PersimonPolicy.toPolicyRules(this.model.crud.read.policies)
         ),
       },
-      // If type === 'model', also inverse foreign model attributes have to be shielded
-      ...(this.type === "model"
+      // If type === 'model', also public reverse foreign attributes have to be shielded
+      ...(this.type === "model" && !this.privateReverseAttribute
         ? {
             [this.foreignModel.name]: {
               [this.foreignReverseAttributeName]: and(
