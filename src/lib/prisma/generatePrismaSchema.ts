@@ -1,7 +1,7 @@
 // dependencies
 import { writeFileSync } from "fs";
 import { resolve } from "path";
-import { map, flattenDeep, compact, groupBy, find, sortBy } from "lodash";
+import { map, flattenDeep, compact, groupBy, find, snakeCase } from "lodash";
 
 // types
 import type { Persimon } from "../../classes/Persimon";
@@ -38,6 +38,9 @@ export default (persimon: Persimon) => {
     map(persimon.models, (model) =>
       map(model.attributes, (attribute): PrismaAttributeConfig[] => {
         if (attribute.type === "model" || attribute.type === "file") {
+          const relationName = snakeCase(
+            `${model.tableName}_${attribute.columnName}`
+          );
           return [
             {
               name: attribute.name,
@@ -47,7 +50,7 @@ export default (persimon: Persimon) => {
                 attribute.required ? "" : "?"
               }`,
               decorators: [
-                `@relation(fields: [${attribute.foreignAttributeName}], references: [${attribute.foreignModelPrimaryKey.name}])`,
+                `@relation(name: "${relationName}", fields: [${attribute.foreignAttributeName}], references: [${attribute.foreignModelPrimaryKey.name}])`,
               ],
             },
             {
@@ -64,7 +67,7 @@ export default (persimon: Persimon) => {
               description: `Related ${model.name}.${attribute.name} records`,
               model: attribute.foreignModel.name,
               type: `${model.name}[]`,
-              decorators: [],
+              decorators: [`@relation("${relationName}")`],
               reverse: true,
             },
           ];
