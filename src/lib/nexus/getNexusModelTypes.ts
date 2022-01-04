@@ -51,11 +51,16 @@ export default (model: PersimonModel) => {
             ...attributeOptions,
             type: attribute.foreignModel.name,
             resolve(parent, _, context) {
+              const id = parent[attribute.foreignAttributeName];
+
+              if (!id) {
+                return null;
+              }
+
               return context.db[attribute.foreignModel.singularName].findUnique(
                 {
                   where: {
-                    [attribute.foreignModelPrimaryKey.name]:
-                      parent[attribute.foreignAttributeName],
+                    [attribute.foreignModelPrimaryKey.name]: id,
                   },
                 }
               );
