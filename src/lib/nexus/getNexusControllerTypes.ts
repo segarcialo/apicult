@@ -25,10 +25,10 @@ export default (controller: PersimonController) => {
           {}
         ),
         async resolve(_, args, context) {
-          // Policies are already taken into account inside controller.resolve(args, context)
+          // Policies are already taken into account inside shieldRules
 
-          // Args have to be sanitized to process file uploads
-          const sanitizedArgs = await sanitizeArgs(controller, args);
+          // Args have to be sanitized to process file uploads and model types
+          const sanitizedArgs = await sanitizeArgs(controller, args, context);
 
           return controller.resolve(sanitizedArgs, context);
         },
@@ -46,7 +46,9 @@ export default (controller: PersimonController) => {
         tOutput.field({
           name: output.name,
           description: output.description || output.name,
-          type: output.scalar.nexusOutputTypeName,
+          type: output.model
+            ? output.model.nexusModelTypeName
+            : output.scalar.nexusOutputTypeName,
         });
       });
     },

@@ -4,11 +4,13 @@ import { and, allow, deny } from "graphql-shield";
 import type { Persimon } from "./Persimon";
 import type { PersimonController } from "./Controller";
 import type { PersimonScalar } from "./Scalar";
+import type { PersimonModel } from "./Model";
 import {
   PersimonPolicy,
   PersimonPolicyNamesList,
   PersimonPolicyList,
 } from "./Policy";
+import pascalCase from "../lib/utils/pascalCase";
 
 /**
  * Input or output for a single PersimonController
@@ -48,7 +50,8 @@ export interface PersimonControllerAttributeParams {
     | "json"
     | "file"
     | "bigint"
-    | "jwt";
+    | "jwt"
+    | "model";
 
   /**
    * PersimonController instance attribute belongs to
@@ -86,6 +89,13 @@ export interface PersimonControllerAttributeParams {
    * Ignored if `type` is not set to `file` or if `allowedMimeTypes` is set.
    */
   ignoredMimeTypes?: string[];
+
+  /**
+   * Name of the associated PersimonModel
+   *
+   * Ignored if `type` is not set to `model`
+   */
+  model?: string;
 }
 
 /**
@@ -103,6 +113,7 @@ export class PersimonControllerAttribute {
   scalar: PersimonScalar;
   controller: PersimonController;
   policies: PersimonPolicyList;
+  model: PersimonModel;
 
   // uploads
   saveOnUpload: boolean;
@@ -130,6 +141,15 @@ export class PersimonControllerAttribute {
       persimon,
       this.params.policies || true
     );
+    if (this.type === "model") {
+      this.model = find(
+        persimon.models,
+        (model) => model.name === pascalCase(this.params?.model)
+      );
+      this.scalar = this.model
+        ? this.model.attributes[this.model.primaryKey].scalar
+        : this.scalar;
+    }
   }
 
   getShieldRules() {
