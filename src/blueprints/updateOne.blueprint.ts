@@ -50,18 +50,26 @@ export default (blueprint: PersimonModelBlueprint) => {
           }),
         },
         async resolve(_, args, context) {
+          const pk = args[primaryKeyAttribute.name];
           const data = model.parsePrismaModel(args?.data);
 
-          return context.db[model.singularName]
-            .update({
-              where: {
-                [primaryKeyAttribute.name]: args[primaryKeyAttribute.name],
-              },
-              data,
-            })
-            .catch((e: any) => {
-              throw e;
-            });
+          const beforeUpdateRecord =
+            (await model.beforeUpdate(pk, data, context)) ?? data;
+
+          const updatedRecord = context.db[model.singularName].update({
+            where: {
+              [primaryKeyAttribute.name]: pk,
+            },
+            data: beforeUpdateRecord,
+          });
+
+          const afterUpdatedRecord = await model.afterUpdate(
+            pk,
+            updatedRecord,
+            context
+          );
+
+          return afterUpdatedRecord ?? updatedRecord;
         },
       });
     },

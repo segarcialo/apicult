@@ -4,6 +4,7 @@ import type { PersimonModelBlueprint } from "../classes/ModelBlueprint";
 
 export default (blueprint: PersimonModelBlueprint) => {
   const { model, inputTypeName } = blueprint;
+  const primaryKeyAttribute = model.attributes[model.primaryKey];
 
   const inputTypeDef = inputObjectType({
     name: inputTypeName,
@@ -51,11 +52,20 @@ export default (blueprint: PersimonModelBlueprint) => {
         async resolve(_, args, context) {
           const data = model.parsePrismaModel(args?.data);
 
-          return context.db[model.singularName]
-            .create({ data })
-            .catch((e: any) => {
-              throw e;
-            });
+          const beforeCreatedRecord =
+            (await model.beforeCreate(data, context)) ?? data;
+
+          const createdRecord = context.db[model.singularName].create({
+            data: beforeCreatedRecord,
+          });
+
+          const afterCreatedRecord = await model.afterCreate(
+            createdRecord[primaryKeyAttribute.name],
+            createdRecord,
+            context
+          );
+
+          return afterCreatedRecord ?? createdRecord;
         },
       });
     },

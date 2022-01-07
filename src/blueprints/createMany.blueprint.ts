@@ -4,6 +4,7 @@ import type { PersimonModelBlueprint } from "../classes/ModelBlueprint";
 
 export default (blueprint: PersimonModelBlueprint) => {
   const { model, inputTypeName } = blueprint;
+  const primaryKeyAttribute = model.attributes[model.primaryKey];
 
   const mutationTypeDef = extendType({
     type: blueprint.operation,
@@ -25,13 +26,20 @@ export default (blueprint: PersimonModelBlueprint) => {
 
           // Use `create` because `createMany` does not return created rows
           for (let i = 0; i < data.length; i++) {
-            const record = await context.db[model.singularName]
-              .create({ data: data[i] })
-              .catch((e: any) => {
-                throw e;
-              });
+            const beforeCreatedRecord =
+              (await model.beforeCreate(data[i], context)) ?? data[i];
 
-            createdRecords.push(record);
+            const createdRecord = await context.db[model.singularName].create({
+              data: beforeCreatedRecord,
+            });
+
+            const afterCreatedRecord = await model.afterCreate(
+              createdRecord[primaryKeyAttribute.name],
+              createdRecord,
+              context
+            );
+
+            createdRecords.push(afterCreatedRecord ?? createdRecord);
           }
 
           return createdRecords;

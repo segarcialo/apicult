@@ -3,7 +3,6 @@ import type { PersimonModelBlueprint } from "../classes/ModelBlueprint";
 
 export default (blueprint: PersimonModelBlueprint) => {
   const { model } = blueprint;
-
   const primaryKeyAttribute = model.attributes[model.primaryKey];
 
   const mutationTypeDef = extendType({
@@ -18,15 +17,23 @@ export default (blueprint: PersimonModelBlueprint) => {
           }),
         },
         async resolve(_, args, context) {
-          return context.db[model.singularName]
-            .delete({
-              where: {
-                [primaryKeyAttribute.name]: args[primaryKeyAttribute.name],
-              },
-            })
-            .catch((e: any) => {
-              throw e;
-            });
+          const pk = args[primaryKeyAttribute.name];
+
+          await model.beforeDelete(pk, context);
+
+          const deletedRecord = await context.db[model.singularName].delete({
+            where: {
+              [primaryKeyAttribute.name]: pk,
+            },
+          });
+
+          const afterDeletedRecord = await model.afterDelete(
+            deletedRecord[primaryKeyAttribute.name],
+            deletedRecord,
+            context
+          );
+
+          return afterDeletedRecord ?? deletedRecord;
         },
       });
     },
