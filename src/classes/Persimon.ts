@@ -53,6 +53,7 @@ export interface PersimonParameters {
   sslKey?: string;
   sslCert?: string;
   depthLimit?: number;
+  runCommand?: string;
 }
 
 /**

@@ -42,6 +42,7 @@ import type { PersimonParameters } from "../classes/Persimon";
     jwtSecret: getConfig("jwtSecret"),
     sslCert: getConfig("sslCert"),
     sslKey: getConfig("sslKey"),
+    runCommand: getConfig("runCommand") || "tsc",
   };
 
   const safeAction = (args[0] || "").trim().toLowerCase();

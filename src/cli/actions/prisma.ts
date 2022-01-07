@@ -16,7 +16,7 @@ export default async (params: PersimonParameters) => {
     if (!fast) {
       removeSync("./.persimon/dist");
 
-      executeCommand("tsc", verbose);
+      executeCommand(params.runCommand, verbose);
     }
 
     const persimon = new Persimon(params);
