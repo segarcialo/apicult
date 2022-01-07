@@ -7,7 +7,7 @@ export default (blueprint: PersimonModelBlueprint) => {
   const queryDef = extendType({
     type: blueprint.operation,
     definition(t) {
-      t.nonNull.list.field(blueprint.name, {
+      t.nonNull.list.nullable.field(blueprint.name, {
         type: model.name,
         description: `Fetch many ${model.name} records`,
         args: {

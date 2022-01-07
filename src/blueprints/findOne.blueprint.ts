@@ -9,7 +9,7 @@ export default (blueprint: PersimonModelBlueprint) => {
   const queryTypeDef = extendType({
     type: blueprint.operation,
     definition(t) {
-      t.nonNull.field(blueprint.name, {
+      t.nullable.field(blueprint.name, {
         description: `Fetch a single ${model.name} record`,
         type: model.name,
         args: {
