@@ -122,7 +122,7 @@ export interface PersimonModelParams {
   beforeCreate?(
     model: Record<string, any>,
     context: PersimonContext
-  ): Promise<void>;
+  ): Promise<any>;
 
   /**
    * Resolver function executed after a model is created by a blueprint.
@@ -135,7 +135,7 @@ export interface PersimonModelParams {
     id: any,
     model: Record<string, any>,
     context: PersimonContext
-  ): Promise<void>;
+  ): Promise<any>;
 
   /**
    * Resolver function executed before a model is updated by a blueprint.
@@ -148,7 +148,7 @@ export interface PersimonModelParams {
     id: any,
     model: Record<string, any>,
     context: PersimonContext
-  ): Promise<void>;
+  ): Promise<any>;
 
   /**
    * Resolver function executed after a model is updated by a blueprint.
@@ -161,7 +161,7 @@ export interface PersimonModelParams {
     id: any,
     model: Record<string, any>,
     context: PersimonContext
-  ): Promise<void>;
+  ): Promise<any>;
 
   /**
    * Resolver function executed before a model is deleted by a blueprint.
@@ -170,7 +170,7 @@ export interface PersimonModelParams {
    * @param {PersimonControllerAttributes} model Object to pass to Prisma `delete` function
    * @param {PersimonContext} context Context in which the controller is being called
    */
-  beforeDelete?(id: any, context: PersimonContext): Promise<void>;
+  beforeDelete?(id: any, context: PersimonContext): Promise<any>;
 
   /**
    * Resolver function executed after a model is deleted by a blueprint.
@@ -183,11 +183,11 @@ export interface PersimonModelParams {
     id: any,
     model: Record<string, any>,
     context: PersimonContext
-  ): Promise<void>;
+  ): Promise<any>;
 }
 
 export interface PersimonModelSeed {
-  model: string;
+  model: PersimonModel;
   options: PersimonModelSeedOptions;
   after: string[];
   data: any[];

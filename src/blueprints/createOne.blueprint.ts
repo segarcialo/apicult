@@ -55,7 +55,7 @@ export default (blueprint: PersimonModelBlueprint) => {
           const beforeCreatedRecord =
             (await model.beforeCreate(data, context)) ?? data;
 
-          const createdRecord = context.db[model.singularName].create({
+          const createdRecord = await context.db[model.singularName].create({
             data: beforeCreatedRecord,
           });
 

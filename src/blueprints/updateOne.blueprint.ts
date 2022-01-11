@@ -56,7 +56,7 @@ export default (blueprint: PersimonModelBlueprint) => {
           const beforeUpdateRecord =
             (await model.beforeUpdate(pk, data, context)) ?? data;
 
-          const updatedRecord = context.db[model.singularName].update({
+          const updatedRecord = await context.db[model.singularName].update({
             where: {
               [primaryKeyAttribute.name]: pk,
             },
@@ -64,7 +64,7 @@ export default (blueprint: PersimonModelBlueprint) => {
           });
 
           const afterUpdatedRecord = await model.afterUpdate(
-            pk,
+            updatedRecord[primaryKeyAttribute.name],
             updatedRecord,
             context
           );
