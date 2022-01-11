@@ -1,5 +1,5 @@
 import { each } from "lodash";
-import { arg, extendType, inputObjectType, nonNull } from "nexus";
+import { arg, extendType, inputObjectType, nonNull, list } from "nexus";
 import type { PersimonModelBlueprint } from "../classes/ModelBlueprint";
 
 export default (blueprint: PersimonModelBlueprint) => {
@@ -30,7 +30,7 @@ export default (blueprint: PersimonModelBlueprint) => {
             : t.nullable;
 
         tAttribute.field(attribute.name, {
-          type,
+          type: attribute.isArray ? list(type) : type,
           description: attribute.description,
         });
       });
