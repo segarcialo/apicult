@@ -26,14 +26,14 @@ export default async function seedPrismaData(persimon: Persimon) {
       }
 
       const seed: PersimonModelSeed = {
-        model: model.singularName,
+        model: model,
         data: sanitizedData,
         options: model.seedOptions,
         after: reduce(
           model.attributes,
           (memo2, attribute) => {
             if (attribute.type === "model") {
-              memo2.push(attribute.foreignModel.singularName);
+              memo2.push(attribute.foreignModel.name);
             }
             return memo2;
           },
@@ -47,7 +47,7 @@ export default async function seedPrismaData(persimon: Persimon) {
     },
     []
   ).sort((prev, curr) => {
-    return includes(prev.after, curr.model) ? 1 : -1;
+    return includes(prev.after, curr.model.name) ? 1 : -1;
   });
   const db = persimon.context.db as any;
 
@@ -55,12 +55,21 @@ export default async function seedPrismaData(persimon: Persimon) {
     const seed = seeds[i];
 
     if (seed.options.drop) {
-      await db[seed.model].deleteMany();
+      await db[seed.model.singularName].deleteMany();
     }
 
-    await db[seed.model].createMany({
+    await db[seed.model.singularName].createMany({
       data: seed.data,
       skipDuplicates: seed.options.skipDuplicates,
     });
+
+    const primaryKey = seed.model.attributes[seed.model.primaryKey];
+
+    if (primaryKey.autoIncrement) {
+      // Reset table PostgreSQL sequence ID so there are no overlaps
+      await db.$queryRawUnsafe(
+        `SELECT pg_catalog.setval(pg_get_serial_sequence('${seed.model.tableName}', '${primaryKey.columnName}'), coalesce(MAX("${primaryKey.columnName}"), 0) + 1, false) FROM "${seed.model.tableName}"`
+      );
+    }
   }
 }
