@@ -1,4 +1,4 @@
-import { objectType, extendType, nonNull, arg, nullable } from "nexus";
+import { objectType, extendType, nonNull, arg, nullable, list } from "nexus";
 import { each, reduce } from "lodash";
 import { sanitizeArgs } from "./sanitizeNexusArgs";
 
@@ -14,12 +14,20 @@ export default (controller: PersimonController) => {
         args: reduce(
           controller.args,
           (memo, controllerArg) => {
-            const argParams = { type: controllerArg.scalar.nexusInputTypeName };
+            const commonArgParams = {
+              type: controllerArg.scalar.nexusInputTypeName,
+              description: controllerArg.description,
+            };
+
+            const argObj = controllerArg.isArray
+              ? list(arg(commonArgParams))
+              : arg(commonArgParams);
+
             return {
               ...memo,
               [controllerArg.name]: controllerArg.required
-                ? nonNull(arg(argParams))
-                : nullable(arg(argParams)),
+                ? nonNull(argObj)
+                : nullable(argObj),
             };
           },
           {}
@@ -41,7 +49,8 @@ export default (controller: PersimonController) => {
     description: `Output of ${controller.name} controller`,
     definition(t) {
       each(controller.output, (output) => {
-        const tOutput = output.required ? t.nonNull : t.nullable;
+        const tOutputRequired = output.required ? t.nonNull : t.nullable;
+        const tOutput = output.isArray ? tOutputRequired.list : tOutputRequired;
 
         tOutput.field({
           name: output.name,

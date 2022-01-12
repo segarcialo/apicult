@@ -1,4 +1,4 @@
-import { find, map } from "lodash";
+import { find, map, endsWith } from "lodash";
 import { and, allow, deny } from "graphql-shield";
 
 import type { Persimon } from "./Persimon";
@@ -43,8 +43,11 @@ export interface PersimonControllerAttributeParams {
    */
   type:
     | "string"
+    | "string[]"
     | "integer"
+    | "integer[]"
     | "float"
+    | "float[]"
     | "boolean"
     | "datetime"
     | "json"
@@ -114,6 +117,7 @@ export class PersimonControllerAttribute {
   controller: PersimonController;
   policies: PersimonPolicyList;
   model: PersimonModel;
+  isArray: boolean;
 
   // uploads
   saveOnUpload: boolean;
@@ -122,11 +126,16 @@ export class PersimonControllerAttribute {
 
   constructor(params: PersimonControllerAttributeParams) {
     this.params = params;
+    this.controller = params._controller;
+
     this.name = params.name;
     this.description = params.description || params.name;
     this.required = !Boolean(params.allowNull);
-    this.type = params.type;
-    this.controller = params._controller;
+
+    this.isArray = endsWith(params.type, "[]");
+    this.type = (
+      this.isArray ? params.type.slice(0, -2) : params.type
+    ).toLowerCase();
 
     if (this.type === "file") {
       this.ignoredMimeTypes = params.ignoredMimeTypes;
