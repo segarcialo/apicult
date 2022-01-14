@@ -10,7 +10,7 @@ export default (blueprint: PersimonModelBlueprint) => {
     description: `${model.name} record to update`,
     definition(t) {
       each(model.attributes, (attribute) => {
-        if (!attribute.asCreateOneArg || attribute.name === model.primaryKey) {
+        if (attribute.noUpdateInput || attribute.name === model.primaryKey) {
           return;
         }
 

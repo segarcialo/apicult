@@ -108,7 +108,11 @@ export default (persimon: Persimon) => {
             model: model.name,
             type: `${attribute.scalar.prismaType}${
               attribute.isArray ? "[]" : ""
-            }${attribute.required || attribute.isArray ? "" : "?"}`,
+            }${
+              attribute.isPrimaryKey || attribute.required || attribute.isArray
+                ? ""
+                : "?"
+            }`,
             decorators: compact([
               `@map("${attribute.columnName}")`,
               model.primaryKey === attribute.name ? "@id" : null,

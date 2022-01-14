@@ -237,6 +237,16 @@ export interface PersimonModelAttributeParams {
    * Ignored if `type` is not set to `file` or if `allowedMimeTypes` is set.
    */
   ignoredMimeTypes?: string[];
+
+  /**
+   * If set to true, attribute will not be listed as an input of the creation blueprint
+   */
+  noCreateInput?: boolean;
+
+  /**
+   * If set to true, attribute will not be listed as an input of the update blueprint
+   */
+  noUpdateInput?: boolean;
 }
 
 export class PersimonModelAttribute {
@@ -272,9 +282,6 @@ export class PersimonModelAttribute {
   foreignReverseAttributeName: string;
   privateReverseAttribute: boolean;
 
-  // blueprints
-  asCreateOneArg: boolean;
-
   // definitions and meta
   scalar: PersimonScalar;
   nexusEnumTypeName: string;
@@ -284,6 +291,10 @@ export class PersimonModelAttribute {
   saveOnUpload: boolean;
   allowedMimeTypes: string[];
   ignoredMimeTypes: string[];
+
+  // blueprints
+  noCreateInput: boolean;
+  noUpdateInput: boolean;
 
   /**
    * @name constructor
@@ -337,9 +348,10 @@ export class PersimonModelAttribute {
 
     this.autoCreatedAt = this.type === "datetime" && params.autoCreatedAt;
 
+    this.defaultsTo = params.defaultsTo;
     this.required =
       params.required ||
-      this.isPrimaryKey ||
+      (this.isPrimaryKey && !this.autoIncrement) ||
       (!params.allowNull &&
         !this.autoCreatedAt &&
         !this.autoIncrement &&
@@ -348,11 +360,11 @@ export class PersimonModelAttribute {
         params.defaultsTo === undefined);
 
     this.allowNull =
-      !params.required && params.allowNull && params.defaultsTo === undefined;
-
-    this.asCreateOneArg = !this.autoIncrement && !this.autoCreatedAt;
-
-    this.defaultsTo = params.defaultsTo;
+      !this.required ||
+      this.autoIncrement ||
+      params.allowNull ||
+      this.defaultsTo === undefined ||
+      this.autoCreatedAt;
 
     this.options =
       this.type !== "string" || isEmpty(params.options)
@@ -366,6 +378,9 @@ export class PersimonModelAttribute {
       this.nexusEnumTypeDef = getNexusOptionsEnumType(this);
       this.nexusEnumTypeName = this.nexusEnumTypeDef.name;
     }
+
+    this.noCreateInput = Boolean(params?.noCreateInput);
+    this.noUpdateInput = Boolean(params?.noUpdateInput);
   }
 
   serialize(input: any) {

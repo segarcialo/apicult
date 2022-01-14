@@ -11,7 +11,7 @@ export default (blueprint: PersimonModelBlueprint) => {
     description: `New ${model.name} record to create`,
     definition(t) {
       each(model.attributes, (attribute) => {
-        if (!attribute.asCreateOneArg) {
+        if (attribute.noCreateInput) {
           return;
         }
 
