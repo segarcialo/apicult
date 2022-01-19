@@ -13,7 +13,7 @@ export default (blueprint: PersimonModelBlueprint) => {
         description: `Count ${model.name} records`,
         args: {
           filters: arg({
-            type: model.nexusFilterInputTypeDef,
+            type: model.nexusFilterInputTypeName,
             description: `Result filtering criteria`,
           }),
         },

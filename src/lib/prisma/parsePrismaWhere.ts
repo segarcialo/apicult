@@ -2,9 +2,13 @@ import { isEmpty, reduce, merge, startsWith } from "lodash";
 
 import type { PersimonModel } from "../../classes/Model";
 
-export default (model: PersimonModel, filters: any, insensitive: boolean) => {
+export default (
+  model: PersimonModel,
+  filters: any = {},
+  insensitive: boolean
+) => {
   if (isEmpty(filters)) {
-    return undefined;
+    return {};
   }
 
   return reduce(

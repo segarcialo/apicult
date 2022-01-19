@@ -1,5 +1,5 @@
-import { isFunction, camelCase } from "lodash";
-import { objectType } from "nexus";
+import { isFunction, camelCase, reduce } from "lodash";
+import { objectType, enumType } from "nexus";
 
 import { Persimon } from "./Persimon";
 import { PersimonModel } from "./Model";
@@ -21,7 +21,11 @@ import pascalCase from "../lib/utils/pascalCase";
 
 export type PersimonModelBlueprintCreateType = "createOne" | "createMany";
 
-export type PersimonModelBlueprintReadType = "findOne" | "findMany" | "count";
+export type PersimonModelBlueprintReadType =
+  | "findOne"
+  | "findMany"
+  | "count"
+  | "distinct";
 
 export type PersimonModelBlueprintUpdateType = "updateOne";
 
@@ -57,6 +61,7 @@ export class PersimonModelBlueprint {
   operation: PersimonModelBlueprintOperation;
 
   static countOutputTypeName = "Count";
+  static sortDirectionEnumTypeName = "SortDirectionEnum";
 
   constructor(params: PersimonModelBlueprintConstructorParams) {
     this.params = params;
@@ -68,6 +73,8 @@ export class PersimonModelBlueprint {
       createOne: camelCase(`create_${this.model.singularName}`),
       createMany: camelCase(`create_${this.model.pluralName}`),
       count: camelCase(`${this.model.singularName}_count`),
+      // Distinct name is used as base, as it generates one query per attribute
+      distinct: "distinct",
       findMany: this.model.pluralName,
       findOne: this.model.singularName,
       updateOne: camelCase(`update_${this.model.singularName}`),
@@ -78,6 +85,7 @@ export class PersimonModelBlueprint {
       createOne: "Mutation",
       createMany: "Mutation",
       count: "Query",
+      distinct: "Query",
       findMany: "Query",
       findOne: "Query",
       updateOne: "Mutation",
@@ -88,6 +96,7 @@ export class PersimonModelBlueprint {
       createOne: pascalCase(`create_${this.model.singularName}_input`),
       createMany: pascalCase(`create_${this.model.singularName}_input`),
       count: null,
+      distinct: null,
       findMany: null,
       findOne: null,
       updateOne: pascalCase(`update_${this.model.singularName}_input`),
@@ -139,10 +148,50 @@ export class PersimonModelBlueprint {
       },
     });
 
-    return [countOutputTypeDef];
+    const sortEnumDef = enumType({
+      name: PersimonModelBlueprint.sortDirectionEnumTypeName,
+      description: "Direction to sort results",
+      members: [
+        {
+          name: "asc",
+          description: "Ascending order",
+        },
+        {
+          name: "desc",
+          description: "Descending order",
+        },
+      ],
+    });
+
+    return [countOutputTypeDef, sortEnumDef];
   }
 
   getShieldRules() {
+    if (this.type === "distinct") {
+      return {
+        [this.operation]: reduce(
+          this.model.attributes,
+          (memo, attribute) => {
+            if (attribute.noDistinct) {
+              return memo;
+            }
+
+            const queryName = camelCase(
+              `${attribute.model.name}_distinct_${attribute.name}`
+            );
+
+            return {
+              ...memo,
+              [queryName]: PersimonPolicy.toPolicyRules(
+                PersimonPolicy.mergePolicies(this.policies, attribute.policies)
+              ),
+            };
+          },
+          {}
+        ),
+      };
+    }
+
     return {
       [this.operation]: {
         [this.name]: PersimonPolicy.toPolicyRules(this.policies),

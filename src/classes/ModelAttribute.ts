@@ -295,6 +295,7 @@ export class PersimonModelAttribute {
   // blueprints
   noCreateInput: boolean;
   noUpdateInput: boolean;
+  noDistinct: boolean;
 
   /**
    * @name constructor
@@ -381,6 +382,11 @@ export class PersimonModelAttribute {
 
     this.noCreateInput = Boolean(params?.noCreateInput);
     this.noUpdateInput = Boolean(params?.noUpdateInput);
+    this.noDistinct =
+      this.private ||
+      this.type === "model" ||
+      this.type === "file" ||
+      this.autoIncrement;
   }
 
   serialize(input: any) {
