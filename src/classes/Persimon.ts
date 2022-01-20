@@ -54,6 +54,8 @@ export interface PersimonParameters {
   sslCert?: string;
   depthLimit?: number;
   runCommand?: string;
+  typescript?: boolean;
+  tsConfig?: string;
 }
 
 /**
@@ -217,24 +219,13 @@ export class Persimon {
       db: new PrismaClient(),
     };
 
-    const schema = makeSchema({
-      types: [
-        ...PersimonError.getStaticNexusTypeDefs(),
-        ...PersimonModelBlueprint.getStaticNexusTypeDefs(),
-        ...flatten(map(this.scalars, (s) => s.getNexusTypeDefs())),
-        ...flatten(map(this.models, (m) => m.getNexusTypeDefs())),
-        ...flatten(map(this.controllers, (c) => c.getNexusTypeDefs())),
-      ],
-
-      outputs: {
-        schema: getAbsolutePath(".persimon/schema.graphql"),
-      },
-    });
+    const schema = this.generateGraphQLSchema();
+    const shieldRules = this.getShieldRules();
 
     this.graphQLServer = new ApolloServer({
       schema: applyMiddleware(
         schema,
-        shield(this.getShieldRules(), {
+        shield(shieldRules, {
           fallbackRule: deny,
           fallbackError: unauthorizedError.toGraphQLError(),
           debug: true,
@@ -316,8 +307,24 @@ export class Persimon {
    * @memberof Persimon
    * @async
    */
-  async generatePrismaSchema() {
+  generatePrismaSchema() {
     generatePrismaSchema(this);
+  }
+
+  generateGraphQLSchema() {
+    return makeSchema({
+      types: [
+        ...PersimonError.getStaticNexusTypeDefs(),
+        ...PersimonModelBlueprint.getStaticNexusTypeDefs(),
+        ...flatten(map(this.scalars, (s) => s.getNexusTypeDefs())),
+        ...flatten(map(this.models, (m) => m.getNexusTypeDefs())),
+        ...flatten(map(this.controllers, (c) => c.getNexusTypeDefs())),
+      ],
+
+      outputs: {
+        schema: getAbsolutePath(".persimon/schema.graphql"),
+      },
+    });
   }
 
   getErrors(silent = false) {

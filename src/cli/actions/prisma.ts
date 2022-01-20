@@ -16,13 +16,22 @@ export default async (params: PersimonParameters) => {
     if (!fast) {
       removeSync("./.persimon/dist");
 
-      executeCommand(params.runCommand, verbose);
+      if (params.typescript) {
+        // If Typescript, run `tsc` command to compile files to JS into dist folder
+        executeCommand(
+          `${params.runCommand} --skipLibCheck --project ${params.tsConfig}`,
+          verbose
+        );
+      } else {
+        // If Javascript, just copy files to dist folder
+        copySync("./src", ".persimon/dist", { overwrite: true });
+      }
     }
 
     const persimon = new Persimon(params);
 
     if (!fast) {
-      await persimon.generatePrismaSchema().catch(console.error);
+      await persimon.generatePrismaSchema();
 
       executePrismaCommand("format", verbose);
 

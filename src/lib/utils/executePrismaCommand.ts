@@ -8,7 +8,7 @@ import executeCommand from "./executeCommand";
 
 const prismaPrimaryPath = "./node_modules/prisma/build";
 const prismaSecondaryPath = "./node_modules/persimon/node_modules/prisma/build";
-const prismaSchema = "./.persimon/schema.prisma";
+export const prismaSchema = "./.persimon/schema.prisma";
 
 export default function (command: string, verbose: boolean = false) {
   const prismaPath = existsSync(resolve(prismaSecondaryPath))

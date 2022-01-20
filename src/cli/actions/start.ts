@@ -13,11 +13,30 @@ export default async (params: PersimonParameters) => {
   try {
     const { verbose, fast } = params;
 
+    /**
+     * There are several edge-cases for the start command
+     * 1. First time start where neither prisma schema nor prisma client code is generated
+     * 2. Start where everything is already generated and there are no schema changes
+     * 3. Start where everything is already generated and there are schema changes
+     * 4. Start where prisma schema has been deleted
+     */
+
     if (!fast) {
       removeSync("./.persimon/dist");
-      executeCommand(params.runCommand, verbose);
+
+      if (params.typescript) {
+        // If Typescript, run `tsc` command to compile files to JS into dist folder
+        executeCommand(
+          `${params.runCommand} --skipLibCheck --project ${params.tsConfig}`,
+          verbose
+        );
+      } else {
+        // If Javascript, just copy files to dist folder
+        copySync("./src", ".persimon/dist", { overwrite: true });
+      }
     }
 
+    // Create a new full Persimon instance
     const persimon = new Persimon(params);
 
     if (persimon.hasErrors) {
@@ -25,17 +44,19 @@ export default async (params: PersimonParameters) => {
     }
 
     if (!fast) {
-      await persimon.generatePrismaSchema().catch(console.error);
-
+      // Generate a new Schema from the new Persimon instance
+      // It has models, controllers and stuff to generate
+      // That is the reason why it is not generated with the previous instance
+      persimon.generatePrismaSchema();
       executePrismaCommand("format", verbose);
+
+      executePrismaCommand("generate", verbose);
 
       copySync(
         "./node_modules/.prisma",
         "./node_modules/persimon/node_modules/.prisma",
         { overwrite: true }
       );
-
-      executePrismaCommand("generate", verbose);
     }
 
     await persimon.start().catch((e) => {

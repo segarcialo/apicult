@@ -1,6 +1,6 @@
 {
   "name": "persimon",
-  "version": "0.8.2",
+  "version": "0.8.15",
   "author": {
     "name": "Baitic Soluciones",
     "url": "https://baitic.com"
@@ -55,7 +55,8 @@
   },
   "bin": "dist/cli/index.js",
   "files": [
-    "/dist"
+    "/dist",
+    "/boilerplates"
   ],
   "main": "dist/main.js",
   "types": "dist/main.d.ts",
