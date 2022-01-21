@@ -3,7 +3,7 @@
 // `node ./node_modules/persimon/node_modules/prisma/build ${command} --schema ./.persimon/schema.prisma`;
 
 import { resolve } from "path";
-import { existsSync } from "fs";
+import { existsSync, copySync } from "fs-extra";
 import executeCommand from "./executeCommand";
 
 const prismaPrimaryPath = "./node_modules/prisma/build";
@@ -15,7 +15,15 @@ export default function (command: string, verbose: boolean = false) {
     ? resolve(prismaSecondaryPath)
     : resolve(prismaPrimaryPath);
 
-  return executeCommand(
+  executeCommand(
     `node ${prismaPath} ${command} --schema ${resolve(prismaSchema)}`
   );
+
+  if (command === "generate") {
+    copySync(
+      "./node_modules/.prisma",
+      "./node_modules/persimon/node_modules/.prisma",
+      { overwrite: true }
+    );
+  }
 }

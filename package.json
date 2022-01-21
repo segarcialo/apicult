@@ -1,6 +1,6 @@
 {
   "name": "persimon",
-  "version": "0.8.15",
+  "version": "0.8.18",
   "author": {
     "name": "Baitic Soluciones",
     "url": "https://baitic.com"
@@ -23,6 +23,7 @@
     "graphql-scalars": "^1.14.1",
     "graphql-shield": "^7.5.0",
     "graphql-upload": "^13.0.0",
+    "hasha": "^5.2.2",
     "https": "^1.0.0",
     "json-bigint-patch": "^0.0.4",
     "jsonwebtoken": "^8.5.1",

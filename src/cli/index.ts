@@ -53,6 +53,7 @@ import type { PersimonParameters } from "../classes/Persimon";
     runCommand: getConfig("runCommand") || "tsc",
     typescript: getConfig("typescript") || false,
     tsConfig: getConfig("tsConfig") || "tsconfig.json",
+    prismaSchema: getConfig("prismaSchema"),
   });
 
   const safeAction = (args[0] || "").trim().toLowerCase();

@@ -7,7 +7,10 @@ import type { PersimonParameters } from "../../classes/Persimon";
 
 // utils
 import executeCommand from "../../lib/utils/executeCommand";
-import executePrismaCommand from "../../lib/utils/executePrismaCommand";
+import executePrismaCommand, {
+  prismaSchema,
+} from "../../lib/utils/executePrismaCommand";
+import { fromFile as hashFile } from "hasha";
 
 export default async (params: PersimonParameters) => {
   try {
@@ -22,7 +25,7 @@ export default async (params: PersimonParameters) => {
      */
 
     if (!fast) {
-      removeSync("./.persimon/dist");
+      // removeSync("./.persimon/dist");
 
       if (params.typescript) {
         // If Typescript, run `tsc` command to compile files to JS into dist folder
@@ -50,13 +53,11 @@ export default async (params: PersimonParameters) => {
       persimon.generatePrismaSchema();
       executePrismaCommand("format", verbose);
 
-      executePrismaCommand("generate", verbose);
+      const newPrismaSchema = await hashFile(prismaSchema);
 
-      copySync(
-        "./node_modules/.prisma",
-        "./node_modules/persimon/node_modules/.prisma",
-        { overwrite: true }
-      );
+      if (newPrismaSchema !== params.prismaSchema) {
+        executePrismaCommand("generate", verbose);
+      }
     }
 
     await persimon.start().catch((e) => {

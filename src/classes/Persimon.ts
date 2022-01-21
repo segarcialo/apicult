@@ -56,6 +56,7 @@ export interface PersimonParameters {
   runCommand?: string;
   typescript?: boolean;
   tsConfig?: string;
+  prismaSchema?: string;
 }
 
 /**

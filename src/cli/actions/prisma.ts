@@ -32,14 +32,7 @@ export default async (params: PersimonParameters) => {
 
     if (!fast) {
       await persimon.generatePrismaSchema();
-
       executePrismaCommand("format", verbose);
-
-      copySync(
-        "./node_modules/.prisma",
-        "./node_modules/persimon/node_modules/.prisma",
-        { overwrite: true }
-      );
     }
 
     executePrismaCommand(args.join(" "), true);

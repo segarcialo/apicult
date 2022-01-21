@@ -1,5 +1,5 @@
 // dependencies
-import { existsSync, writeFileSync, copySync } from "fs-extra";
+import { existsSync, writeFileSync, copySync, readFileSync } from "fs-extra";
 import { resolve } from "path";
 // classes
 import type { PersimonParameters } from "../../classes/Persimon";
@@ -10,12 +10,15 @@ import initDefaultPrismaSchema from "../../lib/prisma/initDefaultPrismaSchema";
 import initDefaultTypescriptConfig from "../../lib/utils/initDefaultTypescriptConfig";
 import hasTypescript from "../../lib/utils/detectTypescript";
 import executePrismaCommand from "../../lib/utils/executePrismaCommand";
+import { fromFile as hashFile } from "hasha";
 
 const configFile = ".persimon/persimon.config.json";
+const nodeModulesPrismaSchema = "node_modules/.prisma/client/schema.prisma";
 
 export default async (params: PersimonParameters) => {
   const oldTypescriptParam = params.typescript;
   const oldTsConfigParam = params.tsConfig;
+  const oldPrismaSchema = params.prismaSchema;
 
   // Generate a default empty Prisma schema if Prisma schema does not exist
   if (!existsSync(prismaSchema)) {
@@ -24,13 +27,15 @@ export default async (params: PersimonParameters) => {
 
   // Generate a new Prisma client
   if (!params.fast) {
-    executePrismaCommand("generate");
-    
-      copySync(
-        "./node_modules/.prisma",
-        "./node_modules/persimon/node_modules/.prisma",
-        { overwrite: true }
-      );
+    const newPrismaSchema = await hashFile(prismaSchema);
+
+    if (
+      !existsSync(nodeModulesPrismaSchema) ||
+      oldPrismaSchema !== newPrismaSchema
+    ) {
+      executePrismaCommand("generate", params.verbose);
+      params.prismaSchema = newPrismaSchema;
+    }
   }
 
   // Check if there is any TypeScript file in the src folder
@@ -56,7 +61,8 @@ export default async (params: PersimonParameters) => {
 
   if (
     oldTypescriptParam !== params.typescript ||
-    oldTsConfigParam !== params.tsConfig
+    oldTsConfigParam !== params.tsConfig ||
+    oldPrismaSchema !== params.prismaSchema
   ) {
     writeFileSync(
       configFile,
@@ -64,6 +70,7 @@ export default async (params: PersimonParameters) => {
         ...(require(resolve(configFile)) || {}),
         typescript: params.typescript,
         tsConfig: params.tsConfig,
+        prismaSchema: params.prismaSchema,
       })
     );
   }
