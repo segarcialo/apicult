@@ -1,5 +1,5 @@
 // dependencies
-import { removeSync, copySync } from "fs-extra";
+import { copySync } from "fs-extra";
 
 // classes
 import { Persimon } from "../../classes/Persimon";
@@ -25,8 +25,6 @@ export default async (params: PersimonParameters) => {
      */
 
     if (!fast) {
-      // removeSync("./.persimon/dist");
-
       if (params.typescript) {
         // If Typescript, run `tsc` command to compile files to JS into dist folder
         executeCommand(

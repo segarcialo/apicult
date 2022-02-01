@@ -1,5 +1,5 @@
 // dependencies
-import { existsSync, writeFileSync, copySync, readFileSync } from "fs-extra";
+import { existsSync, writeFileSync, removeSync } from "fs-extra";
 import { resolve } from "path";
 // classes
 import type { PersimonParameters } from "../../classes/Persimon";
@@ -27,6 +27,8 @@ export default async (params: PersimonParameters) => {
 
   // Generate a new Prisma client
   if (!params.fast) {
+    removeSync("./.persimon/dist");
+
     const newPrismaSchema = await hashFile(prismaSchema);
 
     if (
