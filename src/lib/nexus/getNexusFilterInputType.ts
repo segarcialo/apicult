@@ -19,19 +19,52 @@ export default (model: PersimonModel, ignoredAttribute?: string) =>
           return;
         }
 
+        /**
+         * If related attribute is a model, provide filters for the foreign model
+         *
+         * Apply the filter names with underscores in the form `${modelName}_${attribute_name}`. I.e.:
+         *
+         * input TicketFilterInput {
+         *     id: IntegerFilterInput
+         *     subject: StringFilterInput
+         *     user: StringFilterInput   <--- Same as user_${pk}
+         *     user_name: StringFilterInput
+         *     user_email: StringFilterInput
+         * }
+         */
         if (attribute.type === "model") {
           const foreignScalar = attribute.foreignModelPrimaryKey.scalar;
 
+          // First, provide a filter for the foreign model's PK
           if (
             !isEmpty(foreignScalar.prismaFilters) &&
             foreignScalar.nexusFilterTypeName
           ) {
             t.nullable.field({
               name: attribute.name,
-              description: `Filters records where ${attribute.foreignModel.name}.${attribute.foreignModelPrimaryKey.name} meets certain parameters`,
+              description: `Filters records where ${attribute.foreignModel.name}.${attribute.foreignModelPrimaryKey.name} (meaning ${model.name}.${attribute.name}) meets certain parameters`,
               type: foreignScalar.nexusFilterTypeName,
             });
           }
+
+          // Then, iterate over the whole foreign model to provide further filters
+          each(attribute.foreignModel.attributes, (foreignAttribute) => {
+            // Ignore private attributes and depth > 1 for now
+            if (foreignAttribute.private || foreignAttribute.type === "model") {
+              return;
+            }
+
+            if (
+              !isEmpty(foreignAttribute.scalar.prismaFilters) &&
+              foreignAttribute.scalar.nexusFilterTypeName
+            ) {
+              t.nullable.field({
+                name: `${attribute.name}_${foreignAttribute.name}`,
+                description: `Filters records where ${attribute.foreignModel.name}.${foreignAttribute.name} (meaning ${model.name}.${attribute.name}) meets certain parameters`,
+                type: foreignAttribute.scalar.nexusFilterTypeName,
+              });
+            }
+          });
 
           return;
         }

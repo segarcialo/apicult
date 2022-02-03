@@ -238,6 +238,7 @@ export class Persimon {
       formatError: (error) => {
         if (process.env.NODE_ENV !== "production") {
           console.error(error);
+          console.error(error?.extensions);
         }
 
         return new PersimonError(error).toGraphQLError();
