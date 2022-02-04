@@ -320,7 +320,7 @@ export class PersimonModelAttribute {
       this.type = "model";
       this.foreignModelName = pascalCase(params.model.trim());
       this.foreignReverseAttributeName =
-        params.reverseAttributeName || camelCase(this.model.pluralName);
+        params.reverseAttributeName || this.model.reverseAttributeName;
       this.privateReverseAttribute =
         Boolean(params.privateReverseAttribute) || false;
     } else {

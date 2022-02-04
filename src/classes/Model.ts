@@ -81,6 +81,15 @@ export interface PersimonModelParams {
   pluralName?: string;
 
   /**
+   * Default name of the attribute for the associated foreign model reverse relation.
+   * Defaults to a pluralized camelCased version of the model if not provided.
+   * If a model attribute has a `reverseAttributeName` value, it is overridden.
+   *
+   * Ignored if `type` is not set to `model`.
+   */
+  reverseAttributeName?: string;
+
+  /**
    * Custom description for the model
    */
   description?: string;
@@ -206,6 +215,7 @@ export class PersimonModel {
   tableName: string;
   pluralName: string;
   singularName: string;
+  reverseAttributeName: string;
   description: string;
   primaryKey: string;
   attributes: Record<string, PersimonModelAttribute>;
@@ -236,6 +246,7 @@ export class PersimonModel {
       this.singularName || singular(this.name)
     ).trim();
     this.pluralName = camelCase(this.pluralName || plural(this.name)).trim();
+    this.reverseAttributeName = params.reverseAttributeName || this.pluralName;
 
     this.attributes = reduce(
       params.attributes,
