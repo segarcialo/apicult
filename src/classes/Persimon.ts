@@ -10,7 +10,7 @@ import { ApolloServer, ExpressContext } from "apollo-server-express";
 import depthLimit from "graphql-depth-limit";
 import { applyMiddleware } from "graphql-middleware";
 import { shield, deny } from "graphql-shield";
-import { readFileSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 import { graphqlUploadExpress } from "graphql-upload";
 import { urlencoded, json, raw } from "body-parser";
 
@@ -314,7 +314,11 @@ export class Persimon {
   }
 
   generateGraphQLSchema() {
+    // Try to get .prettierrc.json from root if it exists. Otherwise, ignore it
+    const prettierConfig = resolve(__dirname, "../../.prettierrc.json");
+
     return makeSchema({
+      ...(existsSync(prettierConfig) ? { prettierConfig } : {}),
       types: [
         ...PersimonError.getStaticNexusTypeDefs(),
         ...PersimonModelBlueprint.getStaticNexusTypeDefs(),
