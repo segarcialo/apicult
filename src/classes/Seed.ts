@@ -1,6 +1,6 @@
 import type { Persimon } from "./Persimon";
 import type { PersimonModel } from "./Model";
-import { each, find, reduce, map, compact } from "lodash";
+import { each, find, reduce, map, compact, merge } from "lodash";
 import getFilesOfType from "../lib/utils/getFilesOfType";
 import seedPrismaData from "../lib/prisma/seedPrismaData";
 
@@ -25,7 +25,7 @@ export interface PersimonSeedParams {
   /**
    * Options for this seed
    */
-  options: PersimonModelSeedOptions;
+  options?: PersimonModelSeedOptions;
 
   /**
    * Array of data objects to seed
@@ -42,7 +42,10 @@ export class PersimonSeed {
 
   constructor(params: PersimonSeedParams) {
     this.params = params;
-    this.options = params.options;
+    this.options = merge(
+      { truncate: false, skipDuplicates: true },
+      params.options || {}
+    );
     this.data = params.data;
   }
 
@@ -82,7 +85,7 @@ export class PersimonSeed {
   }
 
   static getSeeds(persimon: Persimon) {
-    const seeds: PersimonSeed[] = getFilesOfType([persimon.src], "seed");
+    const seeds: PersimonSeed[] = getFilesOfType([persimon.src], "seeds");
 
     each(seeds, (seed) => seed.hydrate(persimon));
 
