@@ -42,7 +42,7 @@ import type {
 } from "nexus/dist/core";
 
 import type { Persimon, PersimonContext } from "./Persimon";
-import seedPrismaData from "../lib/prisma/seedPrismaData";
+import { PersimonSeed } from "./Seed";
 
 /**
  * Parameters for PersimonModel constructor
@@ -112,14 +112,6 @@ export interface PersimonModelParams {
   crud?:
     | Record<PersimonModelCrudAction, PersimonPolicyNamesList>
     | PersimonPolicyNamesList;
-
-  /**
-   * Seed data for the model.
-   * Model data will be dropped and reset to this seed data when app is started as `--seed`.
-   */
-  seeds?: any;
-
-  seedOptions?: PersimonModelSeedOptions;
 
   /**
    * Resolver function executed before a model is created by a blueprint.
@@ -195,18 +187,6 @@ export interface PersimonModelParams {
   ): Promise<any>;
 }
 
-export interface PersimonModelSeed {
-  model: PersimonModel;
-  options: PersimonModelSeedOptions;
-  after: string[];
-  data: any[];
-}
-
-export interface PersimonModelSeedOptions {
-  drop?: boolean;
-  skipDuplicates?: boolean;
-}
-
 /**
  * Database and API model
  */
@@ -231,10 +211,8 @@ export class PersimonModel {
     | NexusInputObjectTypeDef<string>
     | NexusEnumTypeDef<string>
   )[];
-  seeds: any;
-  seedOptions: PersimonModelSeedOptions;
-
   foreignReverseAttributes: PersimonModelAttribute[] = [];
+  seed: PersimonSeed;
 
   constructor(params: PersimonModelParams) {
     this.description = (params.description || params.name).trim();
@@ -287,13 +265,6 @@ export class PersimonModel {
           policies,
         })
     );
-
-    this.seeds = params.seeds;
-
-    this.seedOptions = defaults(params.seedOptions, {
-      drop: false,
-      skipDuplicates: true,
-    });
 
     this.beforeCreate = params.beforeCreate || this.beforeCreate;
     this.afterCreate = params.afterCreate || this.afterCreate;
@@ -441,10 +412,6 @@ export class PersimonModel {
     );
 
     return merge(modelRules, crudRules);
-  }
-
-  static async seedData(persimon: Persimon) {
-    return seedPrismaData(persimon);
   }
 
   async beforeCreate(

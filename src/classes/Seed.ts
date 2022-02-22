@@ -1,0 +1,95 @@
+import type { Persimon } from "./Persimon";
+import type { PersimonModel } from "./Model";
+import { each, find, reduce, map, compact } from "lodash";
+import getFilesOfType from "../lib/utils/getFilesOfType";
+import seedPrismaData from "../lib/prisma/seedPrismaData";
+
+export interface PersimonModelSeedOptions {
+  /**
+   * Truncate model table before inserting any record
+   */
+  truncate?: boolean;
+
+  /**
+   * Skip already existing records
+   */
+  skipDuplicates?: boolean;
+}
+
+export interface PersimonSeedParams {
+  /**
+   * Name of the model
+   */
+  model: string;
+
+  /**
+   * Options for this seed
+   */
+  options: PersimonModelSeedOptions;
+
+  /**
+   * Array of data objects to seed
+   */
+  data: any[];
+}
+
+export class PersimonSeed {
+  params: PersimonSeedParams;
+  model: PersimonModel;
+  options: PersimonModelSeedOptions;
+  data: any[];
+  after: string[];
+
+  constructor(params: PersimonSeedParams) {
+    this.params = params;
+    this.options = params.options;
+    this.data = params.data;
+  }
+
+  hydrate(persimon: Persimon) {
+    const foundModel = find(
+      persimon.models,
+      (m) => m.name === this.params.model
+    );
+
+    if (!foundModel) {
+      return;
+    }
+
+    foundModel.seed = this;
+    this.model = foundModel;
+
+    this.after = reduce(
+      this.model.attributes,
+      (memo, attribute) => {
+        if (attribute.type === "model") {
+          memo.push(attribute.foreignModel.name);
+        }
+        return memo;
+      },
+      []
+    );
+
+    this.data = compact(
+      map(this.data, (item) => {
+        try {
+          return this.model.parsePrismaModel(item);
+        } catch {
+          return null;
+        }
+      })
+    );
+  }
+
+  static getSeeds(persimon: Persimon) {
+    const seeds: PersimonSeed[] = getFilesOfType([persimon.src], "seed");
+
+    each(seeds, (seed) => seed.hydrate(persimon));
+
+    return seeds;
+  }
+
+  static async seedData(persimon: Persimon) {
+    return seedPrismaData(persimon);
+  }
+}

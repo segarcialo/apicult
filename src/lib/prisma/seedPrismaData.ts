@@ -1,60 +1,33 @@
-import { reduce, isArray, compact, map, isEmpty, includes } from "lodash";
+import { reduce, isEmpty, includes } from "lodash";
 
 import type { Persimon } from "../../classes/Persimon";
-import type { PersimonModelSeed } from "../../classes/Model";
+import type { PersimonSeed } from "../../classes/Seed";
 
 export default async function seedPrismaData(persimon: Persimon) {
   const seeds = reduce(
     persimon.models,
-    (memo: PersimonModelSeed[], model) => {
-      if (!model.seeds || !isArray(model.seeds)) {
+    (memo: PersimonSeed[], model) => {
+      if (!model.seed) {
         return memo;
       }
 
-      const sanitizedData = compact(
-        map(model.seeds, (seed) => {
-          try {
-            return model.parsePrismaModel(seed);
-          } catch {
-            return null;
-          }
-        })
-      );
-
-      if (isEmpty(sanitizedData)) {
-        return memo;
-      }
-
-      const seed: PersimonModelSeed = {
-        model: model,
-        data: sanitizedData,
-        options: model.seedOptions,
-        after: reduce(
-          model.attributes,
-          (memo2, attribute) => {
-            if (attribute.type === "model") {
-              memo2.push(attribute.foreignModel.name);
-            }
-            return memo2;
-          },
-          []
-        ),
-      };
-
-      memo.push(seed);
-
-      return memo;
+      return [...memo, model.seed];
     },
     []
   ).sort((prev, curr) => {
     return includes(prev.after, curr.model.name) ? 1 : -1;
   });
+
   const db = persimon.context.db as any;
 
   for (let i = 0; i < seeds.length; i++) {
     const seed = seeds[i];
 
-    if (seed.options.drop) {
+    if (isEmpty(seed.data)) {
+      continue;
+    }
+
+    if (seed.options.truncate) {
       await db[seed.model.singularName].deleteMany();
     }
 

@@ -10,6 +10,7 @@
 export { PersimonModel } from "./classes/Model";
 export { PersimonQuery, PersimonMutation } from "./classes/Controller";
 export { PersimonPolicy } from "./classes/Policy";
+export { PersimonSeed } from "./classes/Seed";
 // export { PersimonError } from "./classes/Error";
 
 // scalars
@@ -38,5 +39,6 @@ export { PersimonRESTController } from "./classes/RESTController";
 export type { PersimonRESTControllerParams } from "./classes/RESTController";
 
 import { PersimonFile } from "./classes/File";
+
 const { getFilePath } = PersimonFile;
 export { getFilePath, PersimonFile };

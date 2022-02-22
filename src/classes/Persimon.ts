@@ -20,6 +20,7 @@ import { PersimonModelBlueprint } from "./ModelBlueprint";
 import { PersimonController } from "./Controller";
 import { PersimonScalar } from "./Scalar";
 import { PersimonPolicy } from "./Policy";
+import { PersimonSeed } from "./Seed";
 import { PersimonError, unauthorizedError } from "./Error";
 import { PersimonFile } from "./File";
 import { PersimonRESTController } from "./RESTController";
@@ -131,6 +132,7 @@ export class Persimon {
   controllers: PersimonController[];
   scalars: PersimonScalar[];
   policies: PersimonPolicy[];
+  seeds: PersimonSeed[];
   restControllers: PersimonRESTController[];
   blueprintResolvers: any[];
 
@@ -187,6 +189,7 @@ export class Persimon {
     this.policies = PersimonPolicy.getPolicies(this);
     this.models = PersimonModel.getModels(this);
     this.controllers = PersimonController.getControllers(this);
+    this.seeds = this.seed ? PersimonSeed.getSeeds(this) : [];
     this.restControllers = PersimonRESTController.getRESTControllers(this);
 
     // Checks for errors in any definition
@@ -297,7 +300,7 @@ export class Persimon {
 
     if (this.seed) {
       // await loadPrismaSeedData(this);
-      await PersimonModel.seedData(this);
+      await PersimonSeed.seedData(this);
     }
   }
 

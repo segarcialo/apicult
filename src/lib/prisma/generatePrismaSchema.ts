@@ -38,9 +38,9 @@ export default (persimon: Persimon) => {
     map(persimon.models, (model) =>
       map(model.attributes, (attribute): PrismaAttributeConfig[] => {
         if (attribute.type === "model" || attribute.type === "file") {
-          const relationName = snakeCase(
-            `${model.tableName}_${attribute.columnName}`
-          );
+          const relationName = `${snakeCase(model.tableName)}__${snakeCase(
+            attribute.columnName
+          )}`;
           return [
             {
               name: attribute.name,
