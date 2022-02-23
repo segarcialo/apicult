@@ -66,9 +66,10 @@ export interface PersimonParameters {
  * @interface PersimonAuthenticatedUser
  */
 export interface PersimonAuthenticatedUser {
+  raw: string;
   payload: any;
-  iat: Number;
-  exp: Number;
+  iat: Date;
+  exp: Date;
 }
 
 /**
@@ -82,6 +83,7 @@ export interface PersimonContext {
   req?: any;
   res?: any;
   user?: any;
+  jwt?: PersimonAuthenticatedUser;
 }
 
 /**
@@ -90,7 +92,7 @@ export interface PersimonContext {
 declare global {
   namespace Express {
     interface Request {
-      user?: any;
+      jwt?: PersimonAuthenticatedUser;
     }
   }
 }
@@ -252,7 +254,8 @@ export class Persimon {
           ...this.context,
           req,
           res,
-          user: (req?.user as PersimonAuthenticatedUser)?.payload,
+          user: (req?.jwt as PersimonAuthenticatedUser)?.payload,
+          jwt: req?.jwt,
         };
       },
 
@@ -299,7 +302,6 @@ export class Persimon {
     );
 
     if (this.seed) {
-      // await loadPrismaSeedData(this);
       await PersimonSeed.seedData(this);
     }
   }
@@ -360,8 +362,26 @@ export class Persimon {
       const authorizationHeader = req.headers.authorization;
       const [, jwt] = (authorizationHeader || "").split(" ");
 
-      const decodedJwt: any = decodeJWT(jwt);
-      req.user = decodedJwt?.payload || decodedJwt;
+      const decodedJwt = decodeJWT(jwt);
+
+      if (!decodedJwt) {
+        return next();
+      }
+
+      req.jwt =
+        typeof decodedJwt === "string"
+          ? {
+              raw: jwt,
+              payload: undefined,
+              iat: new Date(),
+              exp: new Date(),
+            }
+          : {
+              raw: jwt,
+              payload: decodedJwt.payload,
+              iat: new Date(decodedJwt.iat * 1000),
+              exp: new Date(decodedJwt.exp * 1000),
+            };
 
       return next();
     });
