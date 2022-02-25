@@ -1,4 +1,4 @@
-import { isEmpty, reduce, merge, startsWith, camelCase } from "lodash";
+import { camelCase, isEmpty, merge, reduce, startsWith } from 'lodash';
 
 import type { PersimonModel } from "../../classes/Model";
 
@@ -14,8 +14,11 @@ export default function parsePrismaWhere(
   return reduce(
     filters,
     (memo, filter, displayAttributeName) => {
-      const [attributeName, foreignNestedAttributeName] =
-        displayAttributeName.split("_");
+      const [
+        attributeName,
+        foreignNestedAttributeName,
+        foreignNestedAttribute2,
+      ] = displayAttributeName.split("_");
       const attribute = model.attributes[attributeName];
 
       let fieldName = attribute.name;
@@ -24,9 +27,10 @@ export default function parsePrismaWhere(
       let foreignFieldName: string = null;
 
       /**
-       * If attribute is a model, two case-scenarios can occur:
+       * If attribute is a model, three case-scenarios can occur:
        * 1. Filter is just a plain ${attributeName} filter where it filters by PK
-       * 2. Filter is a nested filter with ${attributeName}_${foreignAttribute}
+       * 2. Filter is a depth 1 nested filter with ${attributeName}_${foreignAttribute}
+       * 3. Filter is a pseudo-depth 2 nested filter with ${attributeName}_${foreignAttributeName}(_${foreignAttribute2Name})
        *
        * Nested filters are detected by the use of underscores (`_`) in the name
        */
@@ -38,7 +42,7 @@ export default function parsePrismaWhere(
         prismaFilters = attribute.foreignModelPrimaryKey.scalar.prismaFilters;
       }
 
-      // Case 2:
+      // Case 2 + 3
       if (attribute.type === "model" && foreignNestedAttributeName) {
         const foreignAttribute =
           attribute.foreignModel.attributes[foreignNestedAttributeName];
@@ -47,6 +51,16 @@ export default function parsePrismaWhere(
         fieldType = foreignAttribute.type;
         prismaFilters = foreignAttribute.scalar.prismaFilters;
         fieldName = foreignAttribute.name;
+
+        // case 3
+        if (foreignAttribute.type === "model") {
+          const foreignDepth2Attribute =
+            foreignAttribute.foreignModelPrimaryKey;
+
+          fieldType = foreignDepth2Attribute.type;
+          prismaFilters = foreignDepth2Attribute.scalar.prismaFilters;
+          fieldName = `${foreignAttribute.name}_${foreignDepth2Attribute.name}`;
+        }
       }
 
       if (!prismaFilters) {

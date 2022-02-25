@@ -18,12 +18,18 @@ export interface DecodeJwtOptions {
 
 export function decodeJWT(jwt: string, options: DecodeJwtOptions = {}) {
   if (!jwt) {
-    return null;
+    return undefined;
   }
 
   try {
-    return verify(jwt, options?.secret || Persimon.jwtSecret);
+    const decodedJwt = verify(jwt, options?.secret || Persimon.jwtSecret);
+
+    if (typeof decodedJwt === "string") {
+      return undefined;
+    }
+
+    return decodedJwt;
   } catch (e) {
-    return null;
+    return undefined;
   }
 }

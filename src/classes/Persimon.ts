@@ -254,7 +254,7 @@ export class Persimon {
           ...this.context,
           req,
           res,
-          user: (req?.jwt as PersimonAuthenticatedUser)?.payload,
+          user: ((req?.jwt as PersimonAuthenticatedUser) || {})?.payload,
           jwt: req?.jwt,
         };
       },
@@ -368,20 +368,21 @@ export class Persimon {
         return next();
       }
 
-      req.jwt =
-        typeof decodedJwt === "string"
-          ? {
-              raw: jwt,
-              payload: undefined,
-              iat: new Date(),
-              exp: new Date(),
-            }
-          : {
-              raw: jwt,
-              payload: decodedJwt.payload,
-              iat: new Date(decodedJwt.iat * 1000),
-              exp: new Date(decodedJwt.exp * 1000),
-            };
+      // Check if token is expired
+      const iat = new Date(decodedJwt.iat * 1000);
+      const exp = new Date(decodedJwt.exp * 1000);
+      const now = new Date();
+
+      if (now < iat || now > exp) {
+        return next();
+      }
+
+      req.jwt = {
+        raw: jwt,
+        payload: decodedJwt.payload,
+        iat,
+        exp,
+      };
 
       return next();
     });

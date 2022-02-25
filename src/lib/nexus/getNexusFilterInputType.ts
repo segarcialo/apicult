@@ -1,7 +1,7 @@
-import { inputObjectType } from "nexus";
-import { each, isEmpty } from "lodash";
+import { each, isEmpty } from 'lodash';
+import { inputObjectType } from 'nexus';
 
-import pascalCase from "../utils/pascalCase";
+import pascalCase from '../utils/pascalCase';
 
 import type { PersimonModel } from "../../classes/Model";
 
@@ -49,8 +49,32 @@ export default (model: PersimonModel, ignoredAttribute?: string) =>
 
           // Then, iterate over the whole foreign model to provide further filters
           each(attribute.foreignModel.attributes, (foreignAttribute) => {
-            // Ignore private attributes and depth > 1 for now
-            if (foreignAttribute.private || foreignAttribute.type === "model") {
+            // Ignore private attributes
+            if (foreignAttribute.private) {
+              return;
+            }
+
+            // Only allow depth = 1 attributes and ID for a pseudo-depth 2 level
+            if (foreignAttribute.type === "model") {
+              const foreignDepth2Pk = foreignAttribute.foreignModelPrimaryKey;
+
+              if (
+                !isEmpty(foreignDepth2Pk.scalar.prismaFilters) &&
+                foreignDepth2Pk.scalar.nexusFilterTypeName
+              ) {
+                // Register the filter twice with different name: with and without _${pk} suffix
+                t.nullable.field({
+                  name: `${attribute.name}_${foreignAttribute.name}`,
+                  description: `Filters records where ${attribute.foreignModel.name}.${foreignAttribute.name}.${foreignDepth2Pk.name} (meaning ${model.name}.${attribute.name}.${foreignAttribute.name}) meets certain parameters`,
+                  type: foreignAttribute.scalar.nexusFilterTypeName,
+                });
+
+                t.nullable.field({
+                  name: `${attribute.name}_${foreignAttribute.name}_${foreignDepth2Pk.name}`,
+                  description: `Filters records where ${attribute.foreignModel.name}.${foreignAttribute.name}.${foreignDepth2Pk.name} (meaning ${model.name}.${attribute.name}.${foreignAttribute.name}) meets certain parameters`,
+                  type: foreignAttribute.scalar.nexusFilterTypeName,
+                });
+              }
               return;
             }
 
