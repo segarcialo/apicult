@@ -1,31 +1,18 @@
-// dependencies
-import {
-  camelCase,
-  snakeCase,
-  endsWith,
-  isEmpty,
-  map,
-  find,
-  compact,
-} from "lodash";
 import { and } from "graphql-shield";
+// dependencies
+import { camelCase, compact, endsWith, find, isEmpty, map, snakeCase } from "lodash";
 
+import { hashPassword } from "../lib/crypto/password";
 // lib
 import getNexusOptionsEnumType from "../lib/nexus/getNexusOptionsEnumType";
-import { hashPassword } from "../lib/crypto/password";
 import pascalCase from "../lib/utils/pascalCase";
+import { PersimonPolicy, PersimonPolicyList, PersimonPolicyNamesList } from "./Policy";
 
 // types
 import type { NexusEnumTypeDef } from "nexus/dist/core";
 import type { Persimon } from "./Persimon";
 import type { PersimonModel } from "./Model";
 import type { PersimonScalar } from "./Scalar";
-import {
-  PersimonPolicy,
-  PersimonPolicyNamesList,
-  PersimonPolicyList,
-} from "./Policy";
-
 /**
  * Possible values a string PersimonAttribute with restricted values can have
  */
@@ -494,7 +481,10 @@ export class PersimonModelAttribute {
         ),
       },
       // If type === 'model', also public reverse foreign attributes have to be shielded
-      ...(this.type === "model" && !this.privateReverseAttribute
+      // Beware! An attribute can point to it's own model, leading to an infinite loop of death
+      ...(this.type === "model" &&
+      !this.privateReverseAttribute &&
+      this.model.name !== this.foreignModel.name
         ? {
             [this.foreignModel.name]: {
               [this.foreignReverseAttributeName]: and(
