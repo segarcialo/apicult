@@ -473,26 +473,30 @@ export class PersimonModelAttribute {
       return {};
     }
 
+    const rules = PersimonPolicy.toPolicyRules(
+      PersimonPolicy.mergePolicies(
+        this.policies || true,
+        this.model.crud.read.policies
+      )
+    );
+
     return {
       [this.model.name]: {
-        [this.name]: PersimonPolicy.toPolicyRules(
-          PersimonPolicy.mergePolicies(
-            this.policies || true,
-            this.model.crud.read.policies
-          )
-        ),
+        [this.name]: rules,
+        // If type === 'model' pointing to the same model, add reverse foreign attribute here
+        ...(this.type === "model" &&
+        !this.privateReverseAttribute &&
+        this.foreignModel.name === this.model.name
+          ? { [this.foreignReverseAttributeName]: rules }
+          : {}),
       },
-      // If type === 'model', also public reverse foreign attributes have to be shielded
-      // Beware! An attribute can point to it's own model, leading to an infinite loop of death
+      // If type === 'model' pointing to another model
       ...(this.type === "model" &&
       !this.privateReverseAttribute &&
-      this.model.name !== this.foreignModel.name
+      this.foreignModel.name !== this.model.name
         ? {
             [this.foreignModel.name]: {
-              [this.foreignReverseAttributeName]: and(
-                PersimonPolicy.toPolicyRules(this.policies || true),
-                PersimonPolicy.toPolicyRules(this.model.crud.read.policies)
-              ),
+              [this.foreignReverseAttributeName]: rules,
             },
           }
         : {}),

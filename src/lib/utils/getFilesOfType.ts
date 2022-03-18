@@ -1,5 +1,5 @@
 import klawSync from "klaw-sync";
-import { endsWith, chain, map, flatten, first, some } from "lodash";
+import { chain, endsWith, first, flatten, map, some } from "lodash";
 import { basename } from "path";
 
 export default function getFilesOfType(
