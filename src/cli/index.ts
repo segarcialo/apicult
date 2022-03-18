@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 
 // dependencies
-import minimist from "minimist";
 import { config as loadEnv } from "dotenv";
-import { snakeCase, has } from "lodash";
-import { resolve } from "path";
 import { existsSync } from "fs";
+import { has, snakeCase } from "lodash";
+import minimist from "minimist";
+import { resolve } from "path";
 
 // actions
 import init from "./actions/init";
-import start from "./actions/start";
 import prisma from "./actions/prisma";
+import start from "./actions/start";
 
 // types
 import type { PersimonParameters } from "../classes/Persimon";
@@ -54,6 +54,7 @@ import type { PersimonParameters } from "../classes/Persimon";
     typescript: getConfig("typescript") || false,
     tsConfig: getConfig("tsConfig") || "tsconfig.json",
     prismaSchema: getConfig("prismaSchema"),
+    debug: Boolean(getConfig("debug")),
   });
 
   const safeAction = (args[0] || "").trim().toLowerCase();

@@ -3,11 +3,12 @@ import type {
   PersimonContext,
   PersimonAuthenticatedUser,
 } from "./Persimon";
-import { PersimonPolicy } from "./Policy";
-import type { PersimonPolicyList, PersimonPolicyNamesList } from "./Policy";
-import getFilesOfType from "../lib/utils/getFilesOfType";
 import { each } from "lodash";
 
+import getFilesOfType from "../lib/utils/getFilesOfType";
+import { PersimonPolicy } from "./Policy";
+
+import type { PersimonPolicyList, PersimonPolicyNamesList } from "./Policy";
 export type PersimonRESTControllerArgs = Record<string, any>;
 
 export interface PersimonRESTControllerParams {
@@ -63,8 +64,14 @@ export class PersimonRESTController {
         user: (req?.user as PersimonAuthenticatedUser)?.payload,
       };
 
+      const args: PersimonRESTControllerArgs = {
+        ...(req.body || {}),
+        ...(req.params || {}),
+      };
+
       const isAllowed = await PersimonPolicy.isAllowed(
         this.policies,
+        args,
         context
       ).catch((e) => {
         console.error(e);
@@ -76,11 +83,6 @@ export class PersimonRESTController {
         res.send("Unauthorized");
         return;
       }
-
-      const args: PersimonRESTControllerArgs = {
-        ...(req.body || {}),
-        ...(req.params || {}),
-      };
 
       return this.resolve(args, context).catch((e) => {
         console.error(e);

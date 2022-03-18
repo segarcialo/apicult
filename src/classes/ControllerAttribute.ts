@@ -1,17 +1,13 @@
-import { find, map, endsWith } from "lodash";
-import { and, allow, deny } from "graphql-shield";
+import { allow, and, deny } from "graphql-shield";
+import { endsWith, find, map } from "lodash";
+
+import pascalCase from "../lib/utils/pascalCase";
+import { PersimonPolicy, PersimonPolicyList, PersimonPolicyNamesList } from "./Policy";
 
 import type { Persimon } from "./Persimon";
 import type { PersimonController } from "./Controller";
 import type { PersimonScalar } from "./Scalar";
 import type { PersimonModel } from "./Model";
-import {
-  PersimonPolicy,
-  PersimonPolicyNamesList,
-  PersimonPolicyList,
-} from "./Policy";
-import pascalCase from "../lib/utils/pascalCase";
-
 /**
  * Input or output for a single PersimonController
  */
@@ -148,7 +144,7 @@ export class PersimonControllerAttribute {
     this.scalar = find(persimon.scalars, (s) => s.persimonType === this.type);
     this.policies = PersimonPolicy.hydratePolicies(
       persimon,
-      this.params.policies || true
+      this.params.policies || this.controller.params.policies || true
     );
     if (this.type === "model") {
       this.model = find(
@@ -162,19 +158,9 @@ export class PersimonControllerAttribute {
   }
 
   getShieldRules() {
-    if (typeof this.policies === "boolean") {
-      return {
-        [this.controller.nexusOutputTypeName]: {
-          [this.name]: this.policies ? allow : deny,
-        },
-      };
-    }
-
-    const guardPolicies = map(this.policies, (p) => p.rule);
-
     return {
       [this.controller.nexusOutputTypeName]: {
-        [this.name]: and(...guardPolicies),
+        [this.name]: PersimonPolicy.toPolicyRules(this.policies),
       },
     };
   }

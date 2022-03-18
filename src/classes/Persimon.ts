@@ -1,31 +1,32 @@
-// dependencies
-import { resolve } from "path";
-import express from "express";
-import { createServer as createHTTPServer } from "http";
-import { createServer as createHTTPSServer } from "https";
-import { PrismaClient } from "@prisma/client";
-import { makeSchema, nullabilityGuardPlugin } from "nexus";
-import { map, flatten, reduce, merge, each } from "lodash";
 import { ApolloServer, ExpressContext } from "apollo-server-express";
+import { json, raw, urlencoded } from "body-parser";
+import express from "express";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import depthLimit from "graphql-depth-limit";
 import { applyMiddleware } from "graphql-middleware";
-import { shield, deny } from "graphql-shield";
-import { existsSync, readFileSync } from "fs";
+import { deny, shield } from "graphql-shield";
 import { graphqlUploadExpress } from "graphql-upload";
-import { urlencoded, json, raw } from "body-parser";
+import { createServer as createHTTPServer } from "http";
+import { createServer as createHTTPSServer } from "https";
+import { each, flatten, map, merge, reduce } from "lodash";
+import { makeSchema, nullabilityGuardPlugin } from "nexus";
+// dependencies
+import { resolve } from "path";
 
+import { PrismaClient } from "@prisma/client";
+
+import { decodeJWT } from "../lib/crypto/jwt";
+import generatePrismaSchema from "../lib/prisma/generatePrismaSchema";
+import { PersimonController } from "./Controller";
+import { PersimonError, unauthorizedError } from "./Error";
+import { PersimonFile } from "./File";
 // lib
 import { PersimonModel } from "./Model";
 import { PersimonModelBlueprint } from "./ModelBlueprint";
-import { PersimonController } from "./Controller";
-import { PersimonScalar } from "./Scalar";
 import { PersimonPolicy } from "./Policy";
-import { PersimonSeed } from "./Seed";
-import { PersimonError, unauthorizedError } from "./Error";
-import { PersimonFile } from "./File";
 import { PersimonRESTController } from "./RESTController";
-import { decodeJWT } from "../lib/crypto/jwt";
-import generatePrismaSchema from "../lib/prisma/generatePrismaSchema";
+import { PersimonScalar } from "./Scalar";
+import { PersimonSeed } from "./Seed";
 
 // types
 import type { Express } from "express";
@@ -58,6 +59,7 @@ export interface PersimonParameters {
   typescript?: boolean;
   tsConfig?: string;
   prismaSchema?: string;
+  debug?: boolean;
 }
 
 /**
@@ -119,6 +121,7 @@ export class Persimon {
   port = 2000;
   hasErrors = false;
   depthLimit = 10;
+  debug = false;
 
   // Checks if seed files might be executed
   seed = false;
@@ -127,6 +130,7 @@ export class Persimon {
   src = getAbsolutePath(".persimon/dist");
   lib = getAbsolutePath(__dirname, "../");
   uploads = getAbsolutePath("uploads");
+  debugFolder = getAbsolutePath(".persimon/debug");
   downloadSlug = "file";
 
   // Loaded classes from Persimon and client
@@ -162,6 +166,12 @@ export class Persimon {
   constructor(params?: PersimonParameters) {
     if (params?.port) {
       this.port = params.port;
+    }
+
+    this.debug = Boolean(params?.debug);
+
+    if (this.debug && !existsSync(this.debugFolder)) {
+      mkdirSync(this.debugFolder);
     }
 
     if (params.jwtSecret) {
@@ -234,7 +244,7 @@ export class Persimon {
         shield(shieldRules, {
           fallbackRule: deny,
           fallbackError: unauthorizedError.toGraphQLError(),
-          debug: true,
+          debug: this.debug,
         })
       ),
 
@@ -353,7 +363,19 @@ export class Persimon {
       ...map(this.scalars, (s) => s.getShieldRules()),
     ];
 
-    return reduce(rules, (memo, rule) => merge(memo, rule), {});
+    const computedRules = reduce(rules, (memo, rule) => merge(memo, rule), {});
+
+    if (this.debug) {
+      writeFileSync(
+        getAbsolutePath(".persimon/debug/rules.json"),
+        JSON.stringify(computedRules)
+      );
+
+      console.log("SHIELD RULES:");
+      console.log(computedRules);
+    }
+
+    return computedRules;
   }
 
   registerExpressMiddleware() {

@@ -1,8 +1,7 @@
-import getFilesOfType from "../lib/utils/getFilesOfType";
-import { reduce, find, compact, map } from "lodash";
-import { rule } from "graphql-shield";
-import { IRule as GraphQLShieldRule, allow, deny, and } from "graphql-shield";
+import { allow, and, deny, IRule as GraphQLShieldRule, rule } from "graphql-shield";
+import { compact, find, isEmpty, map, reduce } from "lodash";
 
+import getFilesOfType from "../lib/utils/getFilesOfType";
 import { PersimonError, unauthorizedError } from "./Error";
 
 import type { Persimon, PersimonContext } from "./Persimon";
@@ -57,7 +56,12 @@ export interface PersimonPolicyParams {
    *
    * @param context PersimonContext
    */
-  resolve(context: PersimonContext): Promise<boolean>;
+  resolve(
+    parent: any,
+    args: any,
+    context: PersimonContext,
+    info: any
+  ): Promise<boolean>;
 }
 
 export class PersimonPolicy {
@@ -78,12 +82,15 @@ export class PersimonPolicy {
     this.cache = params.cache || "no_cache";
     this.resolve = params.resolve;
 
-    this.rule = rule({ cache: this.cache })((parent, args, context, info) =>
-      this.resolve(context)
-    );
+    this.rule = rule({ cache: this.cache })(this.resolve);
   }
 
-  async resolve(context: PersimonContext): Promise<boolean> {
+  async resolve(
+    parent: any,
+    args: any,
+    context: PersimonContext,
+    info: any
+  ): Promise<boolean> {
     // Overridden
     return false;
   }
@@ -109,8 +116,14 @@ export class PersimonPolicy {
         );
 
         if (!foundPolicy) {
-          // TODO Warn if a policy does not exist
+          console.error(`Policy ${policyName} does not exist.`);
           return memo;
+        }
+
+        if (persimon.debug) {
+          console.debug(
+            `Policy ${foundPolicy.name} found for policyName ${policyName}.`
+          );
         }
 
         return [...memo, foundPolicy];
@@ -134,16 +147,23 @@ export class PersimonPolicy {
     return compact([...policies1, ...policies2]);
   }
 
-  static toPolicyRules(policies: PersimonPolicyList = false) {
+  static toPolicyRules(policies: PersimonPolicyList) {
     if (typeof policies === "boolean") {
       return policies ? allow : deny;
     }
 
-    return and(...map(policies, (p) => p.rule));
+    const rules = map(policies, (p) => p.rule);
+
+    if (isEmpty(rules)) {
+      return deny;
+    }
+
+    return and(...rules);
   }
 
   static async isAllowed(
     policies: PersimonPolicyList = false,
+    args: any,
     context: PersimonContext
   ): Promise<boolean> {
     if (typeof policies === "boolean") {
@@ -151,9 +171,11 @@ export class PersimonPolicy {
     }
 
     for (let i = 0; i < policies.length; i++) {
-      const isAllowed = await policies[i].resolve(context).catch((e) => {
-        return false;
-      });
+      const isAllowed = await policies[i]
+        .resolve(null, args, context, null)
+        .catch((e) => {
+          return false;
+        });
 
       if (!isAllowed) {
         return false;

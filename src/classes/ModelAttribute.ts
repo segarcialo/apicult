@@ -475,9 +475,11 @@ export class PersimonModelAttribute {
 
     return {
       [this.model.name]: {
-        [this.name]: and(
-          PersimonPolicy.toPolicyRules(this.policies || true),
-          PersimonPolicy.toPolicyRules(this.model.crud.read.policies)
+        [this.name]: PersimonPolicy.toPolicyRules(
+          PersimonPolicy.mergePolicies(
+            this.policies || true,
+            this.model.crud.read.policies
+          )
         ),
       },
       // If type === 'model', also public reverse foreign attributes have to be shielded
@@ -498,7 +500,7 @@ export class PersimonModelAttribute {
   }
 
   getPrismaDefaultDecorator() {
-    if (this.defaultsTo === undefined) {
+    if (this.defaultsTo === undefined || this.isArray) {
       return null;
     }
 

@@ -1,20 +1,14 @@
-import { reduce, each, camelCase, first, map, merge } from "lodash";
-import { and, allow, deny } from "graphql-shield";
+import { allow, and, deny } from "graphql-shield";
+import { camelCase, each, first, map, merge, reduce } from "lodash";
 
-import {
-  PersimonControllerAttribute,
-  PersimonControllerAttributeParams,
-} from "./ControllerAttribute";
-import {
-  PersimonPolicy,
-  PersimonPolicyNamesList,
-  PersimonPolicyList,
-} from "./Policy";
-import { PersimonError, PersimonErrorParams } from "./Error";
-
+import getNexusControllerTypes from "../lib/nexus/getNexusControllerTypes";
 import getFilesOfType from "../lib/utils/getFilesOfType";
 import pascalCase from "../lib/utils/pascalCase";
-import getNexusControllerTypes from "../lib/nexus/getNexusControllerTypes";
+import {
+    PersimonControllerAttribute, PersimonControllerAttributeParams
+} from "./ControllerAttribute";
+import { PersimonError, PersimonErrorParams } from "./Error";
+import { PersimonPolicy, PersimonPolicyList, PersimonPolicyNamesList } from "./Policy";
 
 import type { Persimon, PersimonContext } from "./Persimon";
 
@@ -273,18 +267,10 @@ export class PersimonController {
       {}
     );
 
-    let controllerRules;
-
-    if (typeof this.policies === "boolean") {
-      controllerRules = this.policies ? allow : deny;
-    } else {
-      controllerRules = and(...map(this.policies, (p) => p.rule));
-    }
-
     return {
       ...outputRules,
       [this.operation]: {
-        [this.name]: controllerRules,
+        [this.name]: PersimonPolicy.toPolicyRules(this.policies),
       },
     };
   }

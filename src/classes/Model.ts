@@ -1,39 +1,24 @@
-// dependencies
-import { singular, plural } from "pluralize";
 import _, {
-  camelCase,
-  reduce,
-  map,
-  each,
-  compact,
-  isEmpty,
-  snakeCase,
-  merge,
-  mapValues,
-  defaults,
-  isBoolean,
-  isArray,
+    camelCase, compact, defaults, each, isArray, isBoolean, isEmpty, map, mapValues, merge, reduce,
+    snakeCase
 } from "lodash";
+// dependencies
+import { plural, singular } from "pluralize";
 
-// lib
-import pascalCase from "../lib/utils/pascalCase";
-import getFilesOfType from "../lib/utils/getFilesOfType";
+import getNexusFilterInputType from "../lib/nexus/getNexusFilterInputType";
 import getNexusModelTypes from "../lib/nexus/getNexusModelTypes";
 import getNexusSortEnumType from "../lib/nexus/getNexusSortEnumType";
-import getNexusFilterInputType from "../lib/nexus/getNexusFilterInputType";
-
-import parsePrismaWhere from "../lib/prisma/parsePrismaWhere";
 import parsePrismaOrderBy from "../lib/prisma/parsePrismaOrderBy";
-
+import parsePrismaWhere from "../lib/prisma/parsePrismaWhere";
+import getFilesOfType from "../lib/utils/getFilesOfType";
 import { getModelErrors } from "../lib/utils/getModelErrors";
-
+// lib
+import pascalCase from "../lib/utils/pascalCase";
 // models
-import {
-  PersimonModelAttribute,
-  PersimonModelAttributeParams,
-} from "./ModelAttribute";
+import { PersimonModelAttribute, PersimonModelAttributeParams } from "./ModelAttribute";
+import { PersimonModelCrud, PersimonModelCrudAction } from "./ModelCrud";
 import { PersimonPolicyNamesList } from "./Policy";
-import { PersimonModelCrudAction, PersimonModelCrud } from "./ModelCrud";
+import { PersimonSeed } from "./Seed";
 
 import type {
   NexusEnumTypeDef,
@@ -42,8 +27,6 @@ import type {
 } from "nexus/dist/core";
 
 import type { Persimon, PersimonContext } from "./Persimon";
-import { PersimonSeed } from "./Seed";
-
 /**
  * Parameters for PersimonModel constructor
  */
@@ -191,6 +174,7 @@ export interface PersimonModelParams {
  * Database and API model
  */
 export class PersimonModel {
+  params: PersimonModelParams;
   name: string;
   tableName: string;
   pluralName: string;
@@ -215,6 +199,7 @@ export class PersimonModel {
   seed: PersimonSeed;
 
   constructor(params: PersimonModelParams) {
+    this.params = params;
     this.description = (params.description || params.name).trim();
     this.primaryKey = camelCase(params.primaryKey).trim();
 
