@@ -50,7 +50,8 @@ export interface PersimonControllerAttributeParams {
     | "file"
     | "bigint"
     | "jwt"
-    | "model";
+    | "model"
+    | "model[]";
 
   /**
    * PersimonController instance attribute belongs to
