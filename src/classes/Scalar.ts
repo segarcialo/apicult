@@ -1,15 +1,12 @@
-import { compact, merge, reduce } from "lodash";
+import { allow } from "graphql-shield";
+import { compact, map, merge, reduce } from "lodash";
+import { NexusInputObjectTypeDef, NexusObjectTypeDef, NexusScalarTypeDef } from "nexus/dist/core";
 
 import getFilesOfType from "../lib/utils/getFilesOfType";
-
-import { NexusScalarTypeDef, NexusInputObjectTypeDef } from "nexus/dist/core";
-import { NexusObjectTypeDef } from "nexus/dist/core";
-import { allow } from "graphql-shield";
+import { PersimonModel } from "./Model";
 
 import type { Persimon } from "./Persimon";
 import type { GraphQLScalarType } from "graphql";
-import { PersimonModel } from "./Model";
-
 export interface PersimonScalarParams {
   persimonType: string;
   nexusType: String | NexusScalarTypeDef<string> | GraphQLScalarType;
@@ -113,17 +110,21 @@ export class PersimonScalar {
     return `@default(${value})`;
   }
 
-  getShieldRules() {
-    if (!this.model) {
-      return {};
-    }
+  static getShieldRules(persimon: Persimon) {
+    const rules = map(persimon.scalars, (s) => {
+      if (!s.model) {
+        return {};
+      }
 
-    return {
-      [this.model.name]: reduce(
-        this.model.attributes,
-        (memo2, attribute) => merge(memo2, { [attribute.name]: allow }),
-        {}
-      ),
-    };
+      return {
+        [s.model.name]: reduce(
+          s.model.attributes,
+          (memo2, attribute) => merge(memo2, { [attribute.name]: allow }),
+          {}
+        ),
+      };
+    });
+
+    return reduce(rules, (memo, rule) => merge(memo, rule), {});
   }
 }

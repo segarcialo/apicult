@@ -1,6 +1,6 @@
 import _, {
-    camelCase, compact, defaults, each, isArray, isBoolean, isEmpty, map, mapValues, merge, reduce,
-    snakeCase
+    camelCase, compact, each, filter, isArray, isBoolean, isEmpty, map, mapValues, merge, reduce,
+    snakeCase, some
 } from "lodash";
 // dependencies
 import { plural, singular } from "pluralize";
@@ -383,20 +383,63 @@ export class PersimonModel {
     return hasErrors;
   }
 
-  getShieldRules() {
-    const modelRules = reduce(
-      this.attributes,
-      (memo, attribute) => merge(memo, attribute.getShieldRules()),
-      {}
-    );
+  static getShieldRules(persimon: Persimon) {
+    // Merge rules from all sources
+    // There is a special edge-case where models can be denied but an associated model
+    // with a type: model attribute can point to the denied model.
+    // In this case, the model is allowed with an OR clause
 
-    const crudRules = reduce(
-      this.crud,
-      (memo, crud) => merge(memo, crud.getShieldRules()),
-      {}
-    );
+    const rules = map(persimon.models, (model) => {
+      // Check if current model is referenced by another model
+      const foreignRefModels = filter(
+        persimon.models,
+        (m) =>
+          m.name !== model.name &&
+          some(
+            m.attributes,
+            (a) => a.type === "model" && a.foreignModel.name === model.name
+          )
+      );
 
-    return merge(modelRules, crudRules);
+      // Check if current model is referenced by another controller
+      const foreignRefControllers = filter(persimon.controllers, (c) =>
+        some(c.output, (o) => o.type === "model" && o.model.name === model.name)
+      );
+
+      // Get policies for referenced models/controllers to pass down to model attribute getShield method
+      const additionalOrPolicies = [
+        ...map(foreignRefModels, (m) => m.crud.read.policies),
+        ...map(foreignRefControllers, (c) => c.policies),
+      ];
+
+      if (persimon.debug) {
+        console.log();
+        console.log(`===> Policies for model ${model.name}`);
+        console.log(`Found foreignRefModels=${foreignRefModels.length}`);
+        console.log(
+          `Found foreignRefControllers=${foreignRefControllers.length}`
+        );
+        console.log(`AdditionalOrPolicies: ${additionalOrPolicies.length}`);
+        console.log(additionalOrPolicies);
+      }
+
+      const modelRules = reduce(
+        model.attributes,
+        (memo, attribute) =>
+          merge(memo, attribute.getShieldRules(additionalOrPolicies)),
+        {}
+      );
+
+      const crudRules = reduce(
+        model.crud,
+        (memo, crud) => merge(memo, crud.getShieldRules()),
+        {}
+      );
+
+      return merge(modelRules, crudRules);
+    });
+
+    return reduce(rules, (memo, rule) => merge(memo, rule), {});
   }
 
   async beforeCreate(

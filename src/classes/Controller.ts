@@ -260,19 +260,23 @@ export class PersimonController {
     return getNexusControllerTypes(this);
   }
 
-  getShieldRules() {
-    const outputRules = reduce(
-      this.output,
-      (memo, output) => merge(memo, output.getShieldRules()),
-      {}
-    );
+  static getShieldRules(persimon: Persimon) {
+    const rules = map(persimon.controllers, (controller) => {
+      const outputRules = reduce(
+        controller.output,
+        (memo, output) => merge(memo, output.getShieldRules()),
+        {}
+      );
 
-    return {
-      ...outputRules,
-      [this.operation]: {
-        [this.name]: PersimonPolicy.toPolicyRules(this.policies),
-      },
-    };
+      return {
+        ...outputRules,
+        [controller.operation]: {
+          [controller.name]: PersimonPolicy.toPolicyRules(controller.policies),
+        },
+      };
+    });
+
+    return reduce(rules, (memo, rule) => merge(memo, rule), {});
   }
 }
 

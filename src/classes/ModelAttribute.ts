@@ -1,4 +1,4 @@
-import { and } from "graphql-shield";
+import { and, or } from "graphql-shield";
 // dependencies
 import { camelCase, compact, endsWith, find, isEmpty, map, snakeCase } from "lodash";
 
@@ -468,17 +468,26 @@ export class PersimonModelAttribute {
     return compact([this.nexusEnumTypeDef]);
   }
 
-  getShieldRules() {
+  getShieldRules(additionalOrPolicies: PersimonPolicyList[]) {
     if (this.private) {
       return {};
     }
 
-    const rules = PersimonPolicy.toPolicyRules(
+    // Computed regular attribute rules without further references from other models/controllers
+    const attributeRules = PersimonPolicy.toPolicyRules(
       PersimonPolicy.mergePolicies(
         this.policies || true,
         this.model.crud.read.policies
       )
     );
+
+    // Rules taking into account computed rules + additionalOrPolicies
+    const rules = isEmpty(additionalOrPolicies)
+      ? attributeRules
+      : or(
+          attributeRules,
+          ...map(additionalOrPolicies, (p) => PersimonPolicy.toPolicyRules(p))
+        );
 
     return {
       [this.model.name]: {

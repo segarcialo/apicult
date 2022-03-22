@@ -358,9 +358,9 @@ export class Persimon {
 
   getShieldRules() {
     const rules = [
-      ...map(this.controllers, (c) => c.getShieldRules()),
-      ...map(this.models, (m) => m.getShieldRules()),
-      ...map(this.scalars, (s) => s.getShieldRules()),
+      PersimonController.getShieldRules(this),
+      PersimonModel.getShieldRules(this),
+      PersimonScalar.getShieldRules(this),
     ];
 
     const computedRules = reduce(rules, (memo, rule) => merge(memo, rule), {});
