@@ -15,8 +15,8 @@ import { resolve } from "path";
 
 import { PrismaClient } from "@prisma/client";
 
-import { decodeJWT } from "../lib/crypto/jwt";
 import generatePrismaSchema from "../lib/prisma/generatePrismaSchema";
+import { addJwtToReq, getContextFromReq } from "../lib/utils/reqUtils";
 import { PersimonController } from "./Controller";
 import { PersimonError, unauthorizedError } from "./Error";
 import { PersimonFile } from "./File";
@@ -31,7 +31,6 @@ import { PersimonSeed } from "./Seed";
 // types
 import type { Express } from "express";
 import type { Server } from "http";
-
 const { ApolloServerPluginDrainHttpServer } = require("apollo-server-core");
 
 // Required `json-bigint-patch` in order to suport bigint serialization
@@ -260,13 +259,7 @@ export class Persimon {
       },
 
       context: ({ req, res }) => {
-        return {
-          ...this.context,
-          req,
-          res,
-          user: ((req?.jwt as PersimonAuthenticatedUser) || {})?.payload,
-          jwt: req?.jwt,
-        };
+        return getContextFromReq(this, req, res);
       },
 
       plugins: [
@@ -381,31 +374,7 @@ export class Persimon {
   registerExpressMiddleware() {
     // JWT decoding middleware
     this.app.use((req: any, res, next) => {
-      const authorizationHeader = req.headers.authorization;
-      const [, jwt] = (authorizationHeader || "").split(" ");
-
-      const decodedJwt = decodeJWT(jwt);
-
-      if (!decodedJwt) {
-        return next();
-      }
-
-      // Check if token is expired
-      const iat = new Date(decodedJwt.iat * 1000);
-      const exp = new Date(decodedJwt.exp * 1000);
-      const now = new Date();
-
-      if (now < iat || now > exp) {
-        return next();
-      }
-
-      req.jwt = {
-        raw: jwt,
-        payload: decodedJwt.payload,
-        iat,
-        exp,
-      };
-
+      req = addJwtToReq(req, res);
       return next();
     });
 

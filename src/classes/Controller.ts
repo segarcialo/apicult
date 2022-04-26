@@ -1,4 +1,3 @@
-import { allow, and, deny } from "graphql-shield";
 import { camelCase, each, first, map, merge, reduce } from "lodash";
 
 import getNexusControllerTypes from "../lib/nexus/getNexusControllerTypes";
@@ -13,9 +12,10 @@ import { PersimonPolicy, PersimonPolicyList, PersimonPolicyNamesList } from "./P
 import type { Persimon, PersimonContext } from "./Persimon";
 
 /**
- * Key/value pairs as defined in `PersimonController.input`.
+ * Key/value pairs as defined in `PersimonController.args`.
  */
 export type PersimonControllerArgs = Record<string, any>;
+export type PersimonControllerOutput = Record<string, any>;
 
 /**
  * `myCustomError` refers to the camelCased name of every defined error
@@ -127,7 +127,10 @@ type PersimonControllerOperation = "Query" | "Mutation";
  * @export
  * @class PersimonController
  */
-export class PersimonController {
+export class PersimonController<
+  ArgsType = PersimonControllerArgs,
+  OutputType = PersimonControllerOutput
+> {
   params: PersimonControllerParams;
   name: string;
   description: string;
@@ -208,9 +211,9 @@ export class PersimonController {
     }
 
     this.resolve = async (
-      args: PersimonControllerArgs,
+      args: ArgsType,
       context: PersimonContext
-    ) => {
+    ): Promise<OutputType> => {
       const response = await params.resolve(args, context, this.errors);
 
       if (response instanceof PersimonError) {
@@ -280,13 +283,19 @@ export class PersimonController {
   }
 }
 
-export class PersimonQuery extends PersimonController {
+export class PersimonQuery<
+  ArgsType = PersimonControllerArgs,
+  OutputType = PersimonControllerOutput
+> extends PersimonController<ArgsType, OutputType> {
   constructor(params: PersimonControllerParams) {
     super("Query", params);
   }
 }
 
-export class PersimonMutation extends PersimonController {
+export class PersimonMutation<
+  ArgsType = PersimonControllerArgs,
+  OutputType = PersimonControllerOutput
+> extends PersimonController<ArgsType, OutputType> {
   constructor(params: PersimonControllerParams) {
     super("Mutation", params);
   }
