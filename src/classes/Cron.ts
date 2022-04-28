@@ -52,13 +52,13 @@ export class PersimonCron {
       async () => {
         if (this.blocked) {
           console.debug(
-            `🕑🔴 Cronjob ${this.name} did not start because a previous execution is still running.`
+            `🔴 Cronjob ${this.name} did not start because a previous execution is still running.`
           );
           return;
         }
 
         if (persimon.verbose || persimon.debug) {
-          console.debug(`🕑🔵 Cronjob ${this.name} starting now...`);
+          console.debug(`🔵 Cronjob ${this.name} starting now...`);
         }
 
         this.blocked = true;
@@ -67,7 +67,7 @@ export class PersimonCron {
           this.blocked = false;
 
           if (persimon.verbose || persimon.debug) {
-            console.debug(`🕑🟢 Cronjob ${this.name} ended.`);
+            console.debug(`🟢 Cronjob ${this.name} ended.`);
           }
         });
       },
