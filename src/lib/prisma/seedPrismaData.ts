@@ -1,4 +1,4 @@
-import { reduce, isEmpty, includes, padEnd } from "lodash";
+import { includes, isEmpty, padEnd, reduce } from "lodash";
 
 import type { Persimon } from "../../classes/Persimon";
 import type { PersimonSeed } from "../../classes/Seed";
@@ -27,14 +27,11 @@ export default async function seedPrismaData(persimon: Persimon) {
   const db = persimon.context.db as any;
 
   if (isEmpty(seeds)) {
-    console.debug();
-    console.debug("🌱 No seeds were found.");
+    console.debug("\n🌱 No seeds detected.");
     return;
   }
 
-  console.info();
-  console.info(`🌱 ${seeds.length} models with seeds were found.`);
-  console.info();
+  console.info(`\n🌱 ${seeds.length} models with seeds detected:`);
 
   let totalRecords = 0;
 
@@ -46,7 +43,7 @@ export default async function seedPrismaData(persimon: Persimon) {
 
     if (seed.options.truncate) {
       console.debug(
-        `${displayName} — Table \`${seed.model.tableName}\` was truncated before inserting records.`
+        `\t${displayName} — Table \`${seed.model.tableName}\` was truncated before inserting records.`
       );
 
       await db[seed.model.singularName].deleteMany();
@@ -57,7 +54,9 @@ export default async function seedPrismaData(persimon: Persimon) {
       skipDuplicates: seed.options.skipDuplicates,
     });
 
-    console.info(`${displayName} — ${seed.data.length} records were created.`);
+    console.info(
+      `\t${displayName} — ${seed.data.length} records were created.`
+    );
 
     const primaryKey = seed.model.attributes[seed.model.primaryKey];
 
@@ -69,9 +68,5 @@ export default async function seedPrismaData(persimon: Persimon) {
     }
   }
 
-  console.info();
-  console.info(
-    `🌻 Database seeded with a total of ${totalRecords} records. Enjoy!`
-  );
-  console.info();
+  console.info(`\n🌻 Database seeded with a total of ${totalRecords} records.`);
 }

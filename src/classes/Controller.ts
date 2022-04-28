@@ -9,6 +9,12 @@ import {
 import { PersimonError, PersimonErrorParams } from "./Error";
 import { PersimonPolicy, PersimonPolicyList, PersimonPolicyNamesList } from "./Policy";
 
+import type {
+  NexusEnumTypeDef,
+  NexusExtendTypeDef,
+  NexusObjectTypeDef,
+} from "nexus/dist/core";
+
 import type { Persimon, PersimonContext } from "./Persimon";
 
 /**
@@ -259,7 +265,10 @@ export class PersimonController<
     );
   }
 
-  getNexusTypeDefs() {
+  getNexusTypeDefs(): (
+    | NexusObjectTypeDef<string>
+    | NexusExtendTypeDef<string>
+  )[] {
     return getNexusControllerTypes(this);
   }
 

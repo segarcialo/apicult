@@ -18,6 +18,7 @@ import { PrismaClient } from "@prisma/client";
 import generatePrismaSchema from "../lib/prisma/generatePrismaSchema";
 import { addJwtToReq, getContextFromReq } from "../lib/utils/reqUtils";
 import { PersimonController } from "./Controller";
+import { PersimonCron } from "./Cron";
 import { PersimonError, unauthorizedError } from "./Error";
 import { PersimonFile } from "./File";
 // lib
@@ -85,6 +86,8 @@ export interface PersimonContext {
   res?: any;
   user?: any;
   jwt?: PersimonAuthenticatedUser;
+  verbose?: boolean;
+  debug?: boolean;
 }
 
 /**
@@ -121,6 +124,7 @@ export class Persimon {
   hasErrors = false;
   depthLimit = 10;
   debug = false;
+  verbose = false;
 
   // Checks if seed files might be executed
   seed = false;
@@ -140,6 +144,7 @@ export class Persimon {
   seeds: PersimonSeed[];
   restControllers: PersimonRESTController[];
   blueprintResolvers: any[];
+  cronJobs: PersimonCron[];
 
   // Server classes
   app: Express = express();
@@ -168,6 +173,7 @@ export class Persimon {
     }
 
     this.debug = Boolean(params?.debug);
+    this.verbose = Boolean(params?.verbose);
 
     if (this.debug && !existsSync(this.debugFolder)) {
       mkdirSync(this.debugFolder);
@@ -202,6 +208,7 @@ export class Persimon {
     this.controllers = PersimonController.getControllers(this);
     this.seeds = this.seed ? PersimonSeed.getSeeds(this) : [];
     this.restControllers = PersimonRESTController.getRESTControllers(this);
+    this.cronJobs = PersimonCron.getCronJobs(this);
 
     // Checks for errors in any definition
     // If there is at least one error, Persimon is stopped
@@ -232,6 +239,8 @@ export class Persimon {
 
     this.context = {
       db: new PrismaClient(),
+      verbose: this.verbose,
+      debug: this.debug,
     };
 
     const schema = this.generateGraphQLSchema();
@@ -298,15 +307,18 @@ export class Persimon {
       this.httpServer.listen({ port }, resolve)
     );
 
-    console.log(
-      `🍊 Server ready at ${this.https ? "https" : "http"}://localhost:${
-        this.port
-      }${this.graphQLServer.graphqlPath}`
-    );
-
     if (this.seed) {
       await PersimonSeed.seedData(this);
     }
+
+    PersimonCron.startJobs(this);
+
+    console.log(
+      `\n✅ Server ready at ${this.https ? "https" : "http"}://localhost:${
+        this.port
+      }${this.graphQLServer.graphqlPath}`
+    );
+    console.log("🍊 Enjoy!\n");
   }
 
   /**

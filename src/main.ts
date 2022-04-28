@@ -11,6 +11,8 @@ export { PersimonModel } from "./classes/Model";
 export { PersimonQuery, PersimonMutation } from "./classes/Controller";
 export { PersimonPolicy } from "./classes/Policy";
 export { PersimonSeed } from "./classes/Seed";
+export { PersimonCron } from "./classes/Cron";
+
 // export { PersimonError } from "./classes/Error";
 
 // scalars
@@ -33,6 +35,7 @@ export type {
   PersimonControllerArgs,
   PersimonControllerErrors,
 } from "./classes/Controller";
+export type { PersimonCronParams } from "./classes/Cron";
 export { unauthorizedError, serverError, PersimonError } from "./classes/Error";
 
 export { PersimonRESTController } from "./classes/RESTController";

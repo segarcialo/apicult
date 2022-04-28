@@ -1,8 +1,4 @@
-import type {
-  Persimon,
-  PersimonContext,
-  PersimonAuthenticatedUser,
-} from "./Persimon";
+import type { Persimon, PersimonContext } from "./Persimon";
 import { each } from "lodash";
 
 import getFilesOfType from "../lib/utils/getFilesOfType";
