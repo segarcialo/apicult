@@ -16,7 +16,7 @@ import { resolve } from "path";
 import { PrismaClient } from "@prisma/client";
 
 import generatePrismaSchema from "../lib/prisma/generatePrismaSchema";
-import { addJwtToReq, getContextFromReq } from "../lib/utils/reqUtils";
+import { enhanceContext, enhanceReq } from "../lib/utils/reqUtils";
 import { PersimonController } from "./Controller";
 import { PersimonCron } from "./Cron";
 import { PersimonError, unauthorizedError } from "./Error";
@@ -268,7 +268,7 @@ export class Persimon {
       },
 
       context: ({ req, res }) => {
-        return getContextFromReq(this, req, res);
+        return enhanceContext(this.context, req, res);
       },
 
       plugins: [
@@ -386,7 +386,7 @@ export class Persimon {
   registerExpressMiddleware() {
     // JWT decoding middleware
     this.app.use((req: any, res, next) => {
-      req = addJwtToReq(req, res);
+      req = enhanceReq(req);
       return next();
     });
 

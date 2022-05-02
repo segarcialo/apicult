@@ -8,7 +8,7 @@ import type {
 } from "../../classes/Persimon";
 import type { Persimon } from "../../main";
 
-export function addJwtToReq(req: any, res: any) {
+export function enhanceReq(req: any) {
   // Look for __jwt in parameters or body
   // Also check for Authorization Header
   const { __jwt: jwtArg } = getArgsFromReq(req);
@@ -40,20 +40,24 @@ export function addJwtToReq(req: any, res: any) {
     exp,
   };
 
+  req.user = (req?.jwt as PersimonAuthenticatedUser)?.payload;
+
   return req;
 }
 
-export function getContextFromReq(
-  persimon: Persimon,
+export function enhanceContext(
+  context: PersimonContext,
   req: any,
   res: any
 ): PersimonContext {
+  const enhancedReq = enhanceReq(req);
+
   return {
-    ...persimon.context,
-    req,
+    ...context,
+    req: enhancedReq,
     res,
-    user: (req?.jwt as PersimonAuthenticatedUser)?.payload,
-    jwt: req?.jwt,
+    user: enhancedReq?.user,
+    jwt: enhancedReq?.jwt,
   };
 }
 
@@ -61,5 +65,6 @@ export function getArgsFromReq(req: any): Record<string, any> {
   return {
     ...(req.body || {}),
     ...(req.params || {}),
+    ...(req.query || {}),
   };
 }

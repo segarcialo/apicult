@@ -2,7 +2,7 @@ import type { Persimon, PersimonContext } from "./Persimon";
 import { each } from "lodash";
 
 import getFilesOfType from "../lib/utils/getFilesOfType";
-import { addJwtToReq, getArgsFromReq, getContextFromReq } from "../lib/utils/reqUtils";
+import { enhanceContext, getArgsFromReq } from "../lib/utils/reqUtils";
 import { PersimonPolicy } from "./Policy";
 
 import type { PersimonPolicyList, PersimonPolicyNamesList } from "./Policy";
@@ -54,8 +54,7 @@ export class PersimonRESTController {
 
   registerMiddleware(persimon: Persimon) {
     persimon.app[this.method](this.url, async (req: any, res: any) => {
-      req = addJwtToReq(req, res);
-      const context = getContextFromReq(persimon, req, res);
+      const context = enhanceContext(persimon.context, req, res);
 
       const args: PersimonRESTControllerArgs = getArgsFromReq(req);
 
