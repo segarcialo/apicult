@@ -1,5 +1,6 @@
 import { each } from "lodash";
-import { arg, extendType, inputObjectType, nonNull, list } from "nexus";
+import { arg, extendType, inputObjectType, list, nonNull } from "nexus";
+
 import type { PersimonModelBlueprint } from "../classes/ModelBlueprint";
 
 export default (blueprint: PersimonModelBlueprint) => {
@@ -56,18 +57,26 @@ export default (blueprint: PersimonModelBlueprint) => {
           const beforeUpdateRecord =
             (await model.beforeUpdate(pk, data, context)) ?? data;
 
-          const updatedRecord = await context.db[model.singularName].update({
-            where: {
-              [primaryKeyAttribute.name]: pk,
-            },
-            data: beforeUpdateRecord,
-          });
+          const updatedRecord = await context.db[model.singularName]
+            .update({
+              where: {
+                [primaryKeyAttribute.name]: pk,
+              },
+              data: beforeUpdateRecord,
+            })
+            .catch((e: any) => {
+              throw e;
+            });
 
-          const afterUpdatedRecord = await model.afterUpdate(
-            updatedRecord[primaryKeyAttribute.name],
-            updatedRecord,
-            context
-          );
+          const afterUpdatedRecord = await model
+            .afterUpdate(
+              updatedRecord[primaryKeyAttribute.name],
+              updatedRecord,
+              context
+            )
+            .catch((e: any) => {
+              throw e;
+            });
 
           return afterUpdatedRecord ?? updatedRecord;
         },

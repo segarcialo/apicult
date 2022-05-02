@@ -1,5 +1,6 @@
-import { extendType, arg, nullable } from "nexus";
-import { reduce, camelCase, map } from "lodash";
+import { camelCase, map, reduce } from "lodash";
+import { arg, extendType, nullable } from "nexus";
+
 import { PersimonModelBlueprint } from "../classes/ModelBlueprint";
 
 export default (blueprint: PersimonModelBlueprint) => {
@@ -57,20 +58,22 @@ export default (blueprint: PersimonModelBlueprint) => {
               }),
             },
             async resolve(parent, args, context) {
-              const fetchedRecords = await context.db[
-                model.singularName
-              ].findMany({
-                where: {
-                  ...model.parsePrismaWhere(args.filters),
-                },
-                orderBy: {
-                  [attribute.name]: args.sort || "asc",
-                },
-                distinct: [attribute.name],
-                select: {
-                  [attribute.name]: true,
-                },
-              });
+              const fetchedRecords = await context.db[model.singularName]
+                .findMany({
+                  where: {
+                    ...model.parsePrismaWhere(args.filters),
+                  },
+                  orderBy: {
+                    [attribute.name]: args.sort || "asc",
+                  },
+                  distinct: [attribute.name],
+                  select: {
+                    [attribute.name]: true,
+                  },
+                })
+                .catch((e: any) => {
+                  throw e;
+                });
 
               // Convert fetched records into an array of values
               return map(fetchedRecords, (item) => item[attribute.name]);

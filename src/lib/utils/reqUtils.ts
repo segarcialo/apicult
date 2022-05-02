@@ -6,7 +6,6 @@ import type {
   PersimonAuthenticatedUser,
   PersimonContext,
 } from "../../classes/Persimon";
-import type { Persimon } from "../../main";
 
 export function enhanceReq(req: any) {
   // Look for __jwt in parameters or body

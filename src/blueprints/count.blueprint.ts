@@ -1,4 +1,4 @@
-import { extendType, arg } from "nexus";
+import { arg, extendType } from "nexus";
 
 import { PersimonModelBlueprint } from "../classes/ModelBlueprint";
 

@@ -1,5 +1,6 @@
 import { map } from "lodash";
 import { arg, extendType, list, nonNull } from "nexus";
+
 import type { PersimonModelBlueprint } from "../classes/ModelBlueprint";
 
 export default (blueprint: PersimonModelBlueprint) => {
@@ -29,15 +30,23 @@ export default (blueprint: PersimonModelBlueprint) => {
             const beforeCreatedRecord =
               (await model.beforeCreate(data[i], context)) ?? data[i];
 
-            const createdRecord = await context.db[model.singularName].create({
-              data: beforeCreatedRecord,
-            });
+            const createdRecord = await context.db[model.singularName]
+              .create({
+                data: beforeCreatedRecord,
+              })
+              .catch((e: any) => {
+                throw e;
+              });
 
-            const afterCreatedRecord = await model.afterCreate(
-              createdRecord[primaryKeyAttribute.name],
-              createdRecord,
-              context
-            );
+            const afterCreatedRecord = await model
+              .afterCreate(
+                createdRecord[primaryKeyAttribute.name],
+                createdRecord,
+                context
+              )
+              .catch((e: any) => {
+                throw e;
+              });
 
             createdRecords.push(afterCreatedRecord ?? createdRecord);
           }

@@ -1,4 +1,5 @@
 import { arg, extendType, nonNull } from "nexus";
+
 import type { PersimonModelBlueprint } from "../classes/ModelBlueprint";
 
 export default (blueprint: PersimonModelBlueprint) => {
@@ -21,17 +22,25 @@ export default (blueprint: PersimonModelBlueprint) => {
 
           await model.beforeDelete(pk, context);
 
-          const deletedRecord = await context.db[model.singularName].delete({
-            where: {
-              [primaryKeyAttribute.name]: pk,
-            },
-          });
+          const deletedRecord = await context.db[model.singularName]
+            .delete({
+              where: {
+                [primaryKeyAttribute.name]: pk,
+              },
+            })
+            .catch((e: any) => {
+              throw e;
+            });
 
-          const afterDeletedRecord = await model.afterDelete(
-            deletedRecord[primaryKeyAttribute.name],
-            deletedRecord,
-            context
-          );
+          const afterDeletedRecord = await model
+            .afterDelete(
+              deletedRecord[primaryKeyAttribute.name],
+              deletedRecord,
+              context
+            )
+            .catch((e: any) => {
+              throw e;
+            });
 
           return afterDeletedRecord ?? deletedRecord;
         },

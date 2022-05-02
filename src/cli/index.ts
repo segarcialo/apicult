@@ -43,7 +43,7 @@ import type { PersimonParameters } from "../classes/Persimon";
 
   const parameters = await init({
     args: args.slice(1),
-    verbose: Boolean(getConfig("verbose")),
+    verbose: Boolean(getConfig("verbose")) || Boolean(getConfig("debug")),
     seed: Boolean(getConfig("seed")),
     fast: Boolean(getConfig("fast")),
     port: parseInt(getConfig("port"), 10),

@@ -174,6 +174,8 @@ export class PersimonPolicy {
       const isAllowed = await policies[i]
         .resolve(null, args, context, null)
         .catch((e) => {
+          console.error(`Policy ${policies[i].name} threw an error:`);
+          console.error(e);
           return false;
         });
 

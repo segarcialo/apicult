@@ -1,4 +1,4 @@
-import { camelCase, each, first, map, merge, reduce } from "lodash";
+import { camelCase, each, first, isFunction, map, merge, reduce } from "lodash";
 
 import getNexusControllerTypes from "../lib/nexus/getNexusControllerTypes";
 import getFilesOfType from "../lib/utils/getFilesOfType";
@@ -6,7 +6,7 @@ import pascalCase from "../lib/utils/pascalCase";
 import {
     PersimonControllerAttribute, PersimonControllerAttributeParams
 } from "./ControllerAttribute";
-import { PersimonError, PersimonErrorParams } from "./Error";
+import { PersimonError, PersimonErrorParamObject, PersimonErrorParams } from "./Error";
 import { PersimonPolicy, PersimonPolicyList, PersimonPolicyNamesList } from "./Policy";
 
 import type {
@@ -210,7 +210,16 @@ export class PersimonController<
         params.errors,
         (memo, value, key) => ({
           ...memo,
-          [camelCase(key)]: new PersimonError(value),
+          [camelCase(key)]: (message?: string) => {
+            if (message) {
+              console.error(message);
+            }
+
+            throw new PersimonError({
+              code: key,
+              message: message || value,
+            } as PersimonErrorParamObject);
+          },
         }),
         {}
       );

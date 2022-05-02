@@ -1,5 +1,6 @@
 import { each } from "lodash";
-import { arg, extendType, inputObjectType, nonNull, list } from "nexus";
+import { arg, extendType, inputObjectType, list, nonNull } from "nexus";
+
 import type { PersimonModelBlueprint } from "../classes/ModelBlueprint";
 
 export default (blueprint: PersimonModelBlueprint) => {
@@ -53,17 +54,27 @@ export default (blueprint: PersimonModelBlueprint) => {
           const data = model.parsePrismaModel(args?.data);
 
           const beforeCreatedRecord =
-            (await model.beforeCreate(data, context)) ?? data;
+            (await model.beforeCreate(data, context)).catch((e: any) => {
+              throw e;
+            }) ?? data;
 
-          const createdRecord = await context.db[model.singularName].create({
-            data: beforeCreatedRecord,
-          });
+          const createdRecord = await context.db[model.singularName]
+            .create({
+              data: beforeCreatedRecord,
+            })
+            .catch((e: any) => {
+              throw e;
+            });
 
-          const afterCreatedRecord = await model.afterCreate(
-            createdRecord[primaryKeyAttribute.name],
-            createdRecord,
-            context
-          );
+          const afterCreatedRecord = await model
+            .afterCreate(
+              createdRecord[primaryKeyAttribute.name],
+              createdRecord,
+              context
+            )
+            .catch((e: any) => {
+              throw e;
+            });
 
           return afterCreatedRecord ?? createdRecord;
         },

@@ -4,21 +4,11 @@
  * import { whatever } from 'persimon'
  */
 
-// imports
-// import type { Prisma } from "@prisma/client";
-
 export { PersimonModel } from "./classes/Model";
 export { PersimonQuery, PersimonMutation } from "./classes/Controller";
 export { PersimonPolicy } from "./classes/Policy";
 export { PersimonSeed } from "./classes/Seed";
 export { PersimonCron } from "./classes/Cron";
-
-// export { PersimonError } from "./classes/Error";
-
-// scalars
-// export const JSON = (input: any) => {
-//   return input as Prisma.JsonObject;
-// };
 
 // utils
 export { hashPassword, comparePassword } from "./lib/crypto/password";
