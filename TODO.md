@@ -5,9 +5,9 @@
 - [x] Express middleware
 - [x] findMany filters
 - [x] Custom controllers
-- [ ] JSON where filters
-- [ ] `updateOne` blueprint
-- [ ] `deleteOne` blueprint
+- [x] JSON where filters
+- [x] `updateOne` blueprint
+- [x] `deleteOne` blueprint
 - [x] `count` blueprint
 - [x] permissions
 - [x] custom errors
@@ -17,10 +17,12 @@
 - [ ] N-to-M relations
 - [x] default values
 - [x] JWT auth
-- [ ] routes
-- [ ] REST endpoints
+- [x] routes
+- [x] REST endpoints
 - [x] file uploads
-- [ ] cron
+- [x] cron
 - [ ] mock data using `faker`
 - [x] mocks with model.mock.ts
 - [ ] check server connectivity before starting server
+- [x] structs
+- [ ] JSON validator (`jsonschema`) to ensure validation for REST Controllers

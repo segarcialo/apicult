@@ -1,13 +1,31 @@
-import { allow, and, deny } from "graphql-shield";
-import { endsWith, find, map } from "lodash";
+import { camelCase, endsWith, find } from "lodash";
 
 import pascalCase from "../lib/utils/pascalCase";
 import { PersimonPolicy, PersimonPolicyList, PersimonPolicyNamesList } from "./Policy";
+import { PersimonStruct } from "./Struct";
 
 import type { Persimon } from "./Persimon";
 import type { PersimonController } from "./Controller";
 import type { PersimonScalar } from "./Scalar";
 import type { PersimonModel } from "./Model";
+export type PersimonControllerAttributeType =
+  | "string"
+  | "string[]"
+  | "integer"
+  | "integer[]"
+  | "float"
+  | "float[]"
+  | "boolean"
+  | "datetime"
+  | "json"
+  | "file"
+  | "bigint"
+  | "jwt"
+  | "model"
+  | "model[]"
+  | "struct"
+  | "struct[]";
+
 /**
  * Input or output for a single PersimonController
  */
@@ -37,21 +55,7 @@ export interface PersimonControllerAttributeParams {
    * * `datetime`: `Date` instance serialized into [ISOString format](https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Date/toISOString)
    * * `json`: plain JSON object serialized into string
    */
-  type:
-    | "string"
-    | "string[]"
-    | "integer"
-    | "integer[]"
-    | "float"
-    | "float[]"
-    | "boolean"
-    | "datetime"
-    | "json"
-    | "file"
-    | "bigint"
-    | "jwt"
-    | "model"
-    | "model[]";
+  type: PersimonControllerAttributeType;
 
   /**
    * PersimonController instance attribute belongs to
@@ -96,6 +100,13 @@ export interface PersimonControllerAttributeParams {
    * Ignored if `type` is not set to `model`
    */
   model?: string;
+
+  /**
+   * Name of the associated PersimonStruct
+   *
+   * Ignored if `type` is not set to `struct`
+   */
+  struct?: string;
 }
 
 /**
@@ -109,11 +120,12 @@ export class PersimonControllerAttribute {
   name: string;
   description: string;
   required: boolean;
-  type: string;
+  type: PersimonControllerAttributeType;
   scalar: PersimonScalar;
   controller: PersimonController;
   policies: PersimonPolicyList;
   model: PersimonModel;
+  struct: PersimonStruct;
   isArray: boolean;
 
   // uploads
@@ -125,14 +137,14 @@ export class PersimonControllerAttribute {
     this.params = params;
     this.controller = params._controller;
 
-    this.name = params.name;
+    this.name = camelCase(params.name);
     this.description = params.description || params.name;
     this.required = !Boolean(params.allowNull);
 
     this.isArray = endsWith(params.type, "[]");
     this.type = (
       this.isArray ? params.type.slice(0, -2) : params.type
-    ).toLowerCase();
+    ).toLowerCase() as PersimonControllerAttributeType;
 
     if (this.type === "file") {
       this.ignoredMimeTypes = params.ignoredMimeTypes;
@@ -147,14 +159,22 @@ export class PersimonControllerAttribute {
       persimon,
       this.params.policies || this.controller.params.policies || true
     );
+
     if (this.type === "model") {
       this.model = find(
         persimon.models,
-        (model) => model.name === pascalCase(this.params?.model)
+        (model) => model.name === pascalCase(this.params.model)
       );
       this.scalar = this.model
         ? this.model.attributes[this.model.primaryKey].scalar
         : this.scalar;
+    }
+
+    if (this.type === "struct") {
+      this.struct = find(
+        persimon.structs,
+        (s) => s.name === pascalCase(this.params.struct)
+      );
     }
   }
 

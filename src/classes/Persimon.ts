@@ -28,6 +28,7 @@ import { PersimonPolicy } from "./Policy";
 import { PersimonRESTController } from "./RESTController";
 import { PersimonScalar } from "./Scalar";
 import { PersimonSeed } from "./Seed";
+import { PersimonStruct } from "./Struct";
 
 // types
 import type { Express } from "express";
@@ -144,6 +145,7 @@ export class Persimon {
   seeds: PersimonSeed[];
   restControllers: PersimonRESTController[];
   blueprintResolvers: any[];
+  structs: PersimonStruct[];
   cronJobs: PersimonCron[];
 
   // Server classes
@@ -205,6 +207,7 @@ export class Persimon {
     this.scalars = PersimonScalar.getScalars(this);
     this.policies = PersimonPolicy.getPolicies(this);
     this.models = PersimonModel.getModels(this);
+    this.structs = PersimonStruct.getStructs(this);
     this.controllers = PersimonController.getControllers(this);
     this.seeds = this.seed ? PersimonSeed.getSeeds(this) : [];
     this.restControllers = PersimonRESTController.getRESTControllers(this);
@@ -340,10 +343,12 @@ export class Persimon {
     return makeSchema({
       ...(existsSync(prettierConfig) ? { prettierConfig } : {}),
       types: [
+        // Order is important!
         ...PersimonError.getStaticNexusTypeDefs(),
         ...PersimonModelBlueprint.getStaticNexusTypeDefs(),
         ...flatten(map(this.scalars, (s) => s.getNexusTypeDefs())),
         ...flatten(map(this.models, (m) => m.getNexusTypeDefs())),
+        ...flatten(map(this.structs, (s) => s.getNexusTypeDefs())),
         ...flatten(map(this.controllers, (c) => c.getNexusTypeDefs())),
       ],
 
@@ -366,6 +371,7 @@ export class Persimon {
       PersimonController.getShieldRules(this),
       PersimonModel.getShieldRules(this),
       PersimonScalar.getShieldRules(this),
+      PersimonStruct.getShieldRules(this),
     ];
 
     const computedRules = reduce(rules, (memo, rule) => merge(memo, rule), {});

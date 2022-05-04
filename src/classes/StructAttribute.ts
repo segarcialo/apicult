@@ -1,0 +1,99 @@
+import { camelCase, endsWith, find } from "lodash";
+
+import pascalCase from "../lib/utils/pascalCase";
+import { PersimonModel } from "./Model";
+import { Persimon } from "./Persimon";
+import { PersimonScalar } from "./Scalar";
+import { PersimonStruct } from "./Struct";
+
+export type PersimonStructAttributeType =
+  | "string"
+  | "string[]"
+  | "integer"
+  | "integer[]"
+  | "float"
+  | "float[]"
+  | "boolean"
+  | "datetime"
+  | "json"
+  | "bigint"
+  | "jwt"
+  | "model"
+  | "model[]"
+  | "struct"
+  | "struct[]";
+
+export interface PersimonStructAttributeParams {
+  name?: string;
+  description?: string;
+  allowNull?: boolean;
+  type: PersimonStructAttributeType;
+  /**
+   * Name of the associated PersimonModel
+   *
+   * Ignored if `type` is not set to `model`
+   */
+  model?: string;
+
+  /**
+   * Name of the associated PersimonStruct
+   *
+   * Ignored if `type` is not set to `struct`
+   */
+  struct?: string;
+}
+
+export class PersimonStructAttribute {
+  params: PersimonStructAttributeParams;
+  _struct: PersimonStruct;
+  struct: PersimonStruct;
+  foreignStruct: PersimonStruct;
+
+  name: string;
+  description: string;
+  type: PersimonStructAttributeType;
+  model: PersimonModel;
+  scalar: PersimonScalar;
+  isArray: boolean;
+  required: boolean;
+
+  constructor(params: PersimonStructAttributeParams, struct: PersimonStruct) {
+    this.params = params;
+    this._struct = struct;
+
+    this.name = camelCase(params.name);
+    this.description = params.description || params.name;
+    this.required = !Boolean(params.allowNull);
+
+    this.isArray = endsWith(params.type, "[]");
+    this.type = (
+      this.isArray ? params.type.slice(0, -2) : params.type
+    ).toLowerCase() as PersimonStructAttributeType;
+  }
+
+  hydrate(persimon: Persimon, structs: PersimonStruct[]) {
+    this.scalar = find(persimon.scalars, (s) => s.persimonType === this.type);
+
+    if (this.type === "model") {
+      this.model = find(
+        persimon.models,
+        (model) => model.name === pascalCase(this.params.model)
+      );
+    }
+
+    if (this.type === "struct") {
+      this.struct = find(
+        structs,
+        (s) => s.name === pascalCase(this.params.struct)
+      );
+
+      if (!this.struct) {
+        throw new Error(`Struct ${this.params.struct} does not exist.`);
+      }
+
+      if (this.struct.name === this._struct.name) {
+        throw new Error(`Struct ${this.name} cannot reference within itself.`);
+      }
+    }
+  }
+}

@@ -54,9 +54,9 @@ export default (blueprint: PersimonModelBlueprint) => {
           const data = model.parsePrismaModel(args?.data);
 
           const beforeCreatedRecord =
-            (await model.beforeCreate(data, context)).catch((e: any) => {
+            (await model.beforeCreate(data, context).catch((e: any) => {
               throw e;
-            }) ?? data;
+            })) ?? data;
 
           const createdRecord = await context.db[model.singularName]
             .create({

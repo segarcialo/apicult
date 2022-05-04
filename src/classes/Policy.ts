@@ -120,12 +120,6 @@ export class PersimonPolicy {
           return memo;
         }
 
-        if (persimon.debug) {
-          console.debug(
-            `Policy ${foundPolicy.name} found for policyName ${policyName}.`
-          );
-        }
-
         return [...memo, foundPolicy];
       },
       []

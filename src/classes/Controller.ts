@@ -9,11 +9,7 @@ import {
 import { PersimonError, PersimonErrorParamObject, PersimonErrorParams } from "./Error";
 import { PersimonPolicy, PersimonPolicyList, PersimonPolicyNamesList } from "./Policy";
 
-import type {
-  NexusEnumTypeDef,
-  NexusExtendTypeDef,
-  NexusObjectTypeDef,
-} from "nexus/dist/core";
+import type { NexusExtendTypeDef, NexusObjectTypeDef } from "nexus/dist/core";
 
 import type { Persimon, PersimonContext } from "./Persimon";
 

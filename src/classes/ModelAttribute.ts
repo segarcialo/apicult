@@ -13,6 +13,27 @@ import type { NexusEnumTypeDef } from "nexus/dist/core";
 import type { Persimon } from "./Persimon";
 import type { PersimonModel } from "./Model";
 import type { PersimonScalar } from "./Scalar";
+
+export type ModelAttributeType =
+  | "string"
+  | "string[]"
+  | "integer"
+  | "integer[]"
+  | "float"
+  | "float[]"
+  | "boolean"
+  | "boolean[]"
+  | "datetime"
+  | "datetime[]"
+  | "json"
+  | "model"
+  | "password"
+  | "file"
+  | "uuid"
+  | "cuid"
+  | "bigint"
+  | "jwt";
+
 /**
  * Possible values a string PersimonAttribute with restricted values can have
  */
@@ -107,25 +128,7 @@ export interface PersimonModelAttributeParams {
    * https://www.prisma.io/docs/reference/api-reference/prisma-schema-reference#uuid
    * https://www.prisma.io/docs/reference/api-reference/prisma-schema-reference#cuid
    */
-  type:
-    | "string"
-    | "string[]"
-    | "integer"
-    | "integer[]"
-    | "float"
-    | "float[]"
-    | "boolean"
-    | "boolean[]"
-    | "datetime"
-    | "datetime[]"
-    | "json"
-    | "model"
-    | "password"
-    | "file"
-    | "uuid"
-    | "cuid"
-    | "bigint"
-    | "jwt";
+  type: ModelAttributeType;
   /**
    * Name of the PersimonModel the key of type `model` refers to.
    *
@@ -242,7 +245,7 @@ export class PersimonModelAttribute {
   columnName: string;
   description: string;
   model: PersimonModel;
-  type: string;
+  type: ModelAttributeType;
   private: boolean;
   params: PersimonModelAttributeParams;
   isPrimaryKey: boolean;
@@ -313,7 +316,7 @@ export class PersimonModelAttribute {
     } else {
       this.type = (
         this.isArray ? params.type.slice(0, -2) : params.type
-      ).toLowerCase();
+      ).toLowerCase() as ModelAttributeType;
     }
 
     if (this.type === "file") {
