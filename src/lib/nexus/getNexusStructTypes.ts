@@ -14,20 +14,12 @@ export default function getNexusObjectTypes(struct: PersimonStruct) {
           ? tOutputRequired.list
           : tOutputRequired;
 
-        let type = attribute.scalar.nexusInputTypeName;
-
-        if (attribute.model) {
-          type = attribute.model.nexusModelTypeName;
-        }
-
-        if (attribute.struct) {
-          type = attribute.struct.nexusInputTypeName;
-        }
-
         tOutput.field({
           name: attribute.name,
           description: attribute.description,
-          type,
+          type: attribute.struct
+            ? attribute.struct.nexusInputTypeName
+            : attribute.scalar.nexusInputTypeName,
         });
       });
     },
@@ -43,7 +35,7 @@ export default function getNexusObjectTypes(struct: PersimonStruct) {
           ? tOutputRequired.list
           : tOutputRequired;
 
-        let type = attribute.scalar.nexusOutputTypeName;
+        let type = attribute.scalar?.nexusOutputTypeName;
 
         if (attribute.model) {
           type = attribute.model.nexusModelTypeName;

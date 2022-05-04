@@ -79,6 +79,10 @@ export class PersimonStructAttribute {
         persimon.models,
         (model) => model.name === pascalCase(this.params.model)
       );
+
+      this.scalar = this.model
+        ? this.model.attributes[this.model.primaryKey].scalar
+        : this.scalar;
     }
 
     if (this.type === "struct") {
