@@ -1,0 +1,22 @@
+image: baitic/node-timezone:16-alpine
+
+stages:
+  - install
+  - build
+
+cache:
+  untracked: false
+  key: "${CI_PROJECT_PATH_SLUG}"
+  paths:
+    - node_modules/
+    - ".cache/"
+
+node_modules:
+  stage: install
+  script:
+    - yarn install --production --frozen-lockfile
+
+build:
+  stage: build
+  script:
+    - yarn build
