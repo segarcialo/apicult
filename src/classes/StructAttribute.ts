@@ -69,6 +69,15 @@ export class PersimonStructAttribute {
     this.type = (
       this.isArray ? params.type.slice(0, -2) : params.type
     ).toLowerCase() as PersimonStructAttributeType;
+
+    if (params.allowNull && this.type === "struct") {
+      console.log(
+        `⚠️ Struct attribute ${this._struct.name}.${this.name} set to allowNull = true to prevent infinite loops 💫`
+      );
+      this.required = false;
+    } else {
+      this.required = !Boolean(params.allowNull);
+    }
   }
 
   hydrate(persimon: Persimon, structs: PersimonStruct[]) {
@@ -93,10 +102,6 @@ export class PersimonStructAttribute {
 
       if (!this.struct) {
         throw new Error(`Struct ${this.params.struct} does not exist.`);
-      }
-
-      if (this.struct.name === this._struct.name) {
-        throw new Error(`Struct ${this.name} cannot reference within itself.`);
       }
     }
   }
