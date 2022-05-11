@@ -2,15 +2,19 @@
 //   `node ./node_modules/prisma/build ${command} --schema ./.persimon/schema.prisma`;
 // `node ./node_modules/persimon/node_modules/prisma/build ${command} --schema ./.persimon/schema.prisma`;
 
+import { copySync, existsSync } from "fs-extra";
 import { resolve } from "path";
-import { existsSync, copySync } from "fs-extra";
+
 import executeCommand from "./executeCommand";
 
 const prismaPrimaryPath = "./node_modules/prisma/build";
 const prismaSecondaryPath = "./node_modules/persimon/node_modules/prisma/build";
 export const prismaSchema = "./.persimon/schema.prisma";
 
-export default function (command: string, verbose: boolean = false) {
+export default function executePrismaCommand(
+  command: string,
+  verbose: boolean = false
+) {
   const prismaPath = existsSync(resolve(prismaSecondaryPath))
     ? resolve(prismaSecondaryPath)
     : resolve(prismaPrimaryPath);

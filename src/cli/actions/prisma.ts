@@ -1,30 +1,16 @@
-// dependencies
-import { copySync } from "fs-extra";
-
 // classes
 import { Persimon } from "../../classes/Persimon";
-import type { PersimonParameters } from "../../classes/Persimon";
-
 // utils
-import executeCommand from "../../lib/utils/executeCommand";
 import executePrismaCommand from "../../lib/utils/executePrismaCommand";
+import transpile from "./transpile";
+
+import type { PersimonParameters } from "../../classes/Persimon";
 
 export default async (params: PersimonParameters) => {
   try {
     const { verbose, args, fast } = params;
 
-    if (!fast) {
-      if (params.typescript) {
-        // If Typescript, run `tsc` command to compile files to JS into dist folder
-        executeCommand(
-          `${params.runCommand} --skipLibCheck --project ${params.tsConfig}`,
-          verbose
-        );
-      } else {
-        // If Javascript, just copy files to dist folder
-        copySync("./src", ".persimon/dist", { overwrite: true });
-      }
-    }
+    transpile({ verbose });
 
     const persimon = new Persimon(params);
 

@@ -1,10 +1,11 @@
-import { isArray, includes } from "lodash";
-import { PersimonError } from "./Error";
-import type { Persimon } from "./Persimon";
+import { createWriteStream, existsSync, mkdirSync, statSync } from "fs";
+import { includes, isArray } from "lodash";
 import { resolve } from "path";
-import { existsSync, mkdirSync, createWriteStream, statSync } from "fs-extra";
 import { finished } from "stream/promises";
 
+import { PersimonError } from "./Error";
+
+import type { Persimon } from "./Persimon";
 export interface PersimonFileParams {
   filename: string;
   mimetype: string;
