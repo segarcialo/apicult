@@ -1,5 +1,5 @@
-import { inputObjectType } from "nexus";
 import { JWTResolver } from "graphql-scalars";
+
 import { PersimonScalar } from "../classes/Scalar";
 
 export default new PersimonScalar({
