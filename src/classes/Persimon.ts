@@ -317,11 +317,10 @@ export class Persimon {
     PersimonCron.startJobs(this);
 
     console.log(
-      `\n✅ Server ready at ${this.https ? "https" : "http"}://localhost:${
+      `\n🍊 Server ready at ${this.https ? "https" : "http"}://localhost:${
         this.port
-      }${this.graphQLServer.graphqlPath}`
+      }${this.graphQLServer.graphqlPath}. Enjoy!`
     );
-    console.log("🍊 Enjoy!\n");
   }
 
   /**

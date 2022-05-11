@@ -1,10 +1,9 @@
-import { each, reduce } from "lodash";
+import { each, reduce, times } from "lodash";
 import { arg, extendType, list, nonNull, nullable, objectType } from "nexus";
 
 import { sanitizeArgs } from "./sanitizeNexusArgs";
 
 import type { PersimonController } from "../../classes/Controller";
-
 export default (controller: PersimonController) => {
   const controllerType = extendType({
     type: controller.operation,
@@ -22,9 +21,11 @@ export default (controller: PersimonController) => {
               description: controllerArg.description,
             };
 
-            const argObj = controllerArg.isArray
-              ? list(arg(commonArgParams))
-              : arg(commonArgParams);
+            let argObj: any = arg(commonArgParams);
+
+            times(controllerArg.arrayDepth, () => {
+              argObj = list(argObj);
+            });
 
             return {
               ...memo,
@@ -52,8 +53,11 @@ export default (controller: PersimonController) => {
     description: `Output of ${controller.name} controller`,
     definition(t) {
       each(controller.output, (output) => {
-        const tOutputRequired = output.required ? t.nonNull : t.nullable;
-        const tOutput = output.isArray ? tOutputRequired.list : tOutputRequired;
+        let tOutput = output.required ? t.nonNull : t.nullable;
+
+        times(output.arrayDepth, () => {
+          tOutput = tOutput.list;
+        });
 
         let type = output.scalar?.nexusOutputTypeName;
 

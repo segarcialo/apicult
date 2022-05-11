@@ -1,7 +1,7 @@
 // dependencies
 import { writeFileSync } from "fs";
+import { compact, find, flattenDeep, groupBy, map, snakeCase, times } from "lodash";
 import { resolve } from "path";
-import { map, flattenDeep, compact, groupBy, find, snakeCase } from "lodash";
 
 // types
 import type { Persimon } from "../../classes/Persimon";
@@ -106,9 +106,10 @@ export default (persimon: Persimon) => {
             name: attribute.name,
             description: attribute.description,
             model: model.name,
-            type: `${attribute.scalar.prismaType}${
-              attribute.isArray ? "[]" : ""
-            }${
+            type: `${attribute.scalar.prismaType}${times(
+              attribute.arrayDepth,
+              () => "[]"
+            ).join("")}${
               attribute.isPrimaryKey || attribute.required || attribute.isArray
                 ? ""
                 : "?"

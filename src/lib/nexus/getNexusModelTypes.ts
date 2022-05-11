@@ -1,8 +1,9 @@
+import { each, times } from "lodash";
 // dependencies
-import { list, objectType, arg } from "nexus";
-import { each } from "lodash";
+import { arg, list, objectType } from "nexus";
 
 import getNexusFilterInputType from "./getNexusFilterInputType";
+import getNexusSortEnumType from "./getNexusSortEnumType";
 
 // types
 import type { PersimonModel } from "../../classes/Model";
@@ -10,8 +11,6 @@ import type {
   NexusInputObjectTypeDef,
   NexusEnumTypeDef,
 } from "nexus/dist/core";
-import getNexusSortEnumType from "./getNexusSortEnumType";
-
 export default (model: PersimonModel) => {
   // Array to store Nexus filterInput definitions for filters reverse attributes
   const reverseTypeDefs: (
@@ -41,9 +40,9 @@ export default (model: PersimonModel) => {
             : t.nonNull;
 
         // Check if attribute is an array
-        if (attribute.isArray) {
+        times(attribute.arrayDepth, () => {
           tAttribute = tAttribute.list;
-        }
+        });
 
         // Define attribute based on foreign model if type === 'model'
         if (attribute.type === "model") {

@@ -107,6 +107,16 @@ export interface PersimonControllerAttributeParams {
    * Ignored if `type` is not set to `struct`
    */
   struct?: string;
+
+  /**
+   * Depth of the array. Defaults to `1`
+   * Ignored if `type` does not end with `[]`.
+   * Only valid for scalar types
+   *
+   * Ie. An attribute with type `string[]` and `arrayDepth = 3`
+   * will be converted to `string[][][]`.
+   */
+  arrayDepth?: number;
 }
 
 /**
@@ -127,6 +137,7 @@ export class PersimonControllerAttribute {
   model: PersimonModel;
   struct: PersimonStruct;
   isArray: boolean;
+  arrayDepth: number;
 
   // uploads
   saveOnUpload: boolean;
@@ -142,6 +153,8 @@ export class PersimonControllerAttribute {
     this.required = !Boolean(params.allowNull);
 
     this.isArray = endsWith(params.type, "[]");
+    this.arrayDepth = this.isArray ? params?.arrayDepth || 1 : 0;
+
     this.type = (
       this.isArray ? params.type.slice(0, -2) : params.type
     ).toLowerCase() as PersimonControllerAttributeType;

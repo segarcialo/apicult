@@ -1,4 +1,4 @@
-import { camelCase, endsWith, find } from "lodash";
+import { camelCase, endsWith, find, includes } from "lodash";
 
 import pascalCase from "../lib/utils/pascalCase";
 import { PersimonModel } from "./Model";
@@ -41,6 +41,16 @@ export interface PersimonStructAttributeParams {
    * Ignored if `type` is not set to `struct`
    */
   struct?: string;
+
+  /**
+   * Depth of the array. Defaults to `1`
+   * Ignored if `type` does not end with `[]`
+   * Only valid for scalar types
+   *
+   * Ie. An attribute with type `string[]` and `arrayDepth = 3`
+   * will be converted to `string[][][]`.
+   */
+  arrayDepth?: number;
 }
 
 export class PersimonStructAttribute {
@@ -56,6 +66,7 @@ export class PersimonStructAttribute {
   scalar: PersimonScalar;
   isArray: boolean;
   required: boolean;
+  arrayDepth: number;
 
   constructor(params: PersimonStructAttributeParams, struct: PersimonStruct) {
     this.params = params;
@@ -66,13 +77,15 @@ export class PersimonStructAttribute {
     this.required = !Boolean(params.allowNull);
 
     this.isArray = endsWith(params.type, "[]");
+    this.arrayDepth = this.isArray ? params?.arrayDepth || 1 : 0;
+
     this.type = (
       this.isArray ? params.type.slice(0, -2) : params.type
     ).toLowerCase() as PersimonStructAttributeType;
 
     if (params.allowNull && this.type === "struct") {
       console.log(
-        `⚠️ Struct attribute ${this._struct.name}.${this.name} set to allowNull = true to prevent infinite loops 💫`
+        `💫 Struct attribute ${this._struct.name}.${this.name} set to allowNull = true to prevent infinite loops!`
       );
       this.required = false;
     } else {

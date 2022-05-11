@@ -1,4 +1,4 @@
-import { each } from "lodash";
+import { each, times } from "lodash";
 import { inputObjectType, objectType } from "nexus";
 
 import { PersimonStruct } from "../../classes/Struct";
@@ -9,10 +9,11 @@ export default function getNexusObjectTypes(struct: PersimonStruct) {
     description: `Custom ${struct.name} object`,
     definition(t) {
       each(struct.attributes, (attribute) => {
-        const tOutputRequired = attribute.required ? t.nonNull : t.nullable;
-        const tOutput = attribute.isArray
-          ? tOutputRequired.list
-          : tOutputRequired;
+        let tOutput = attribute.required ? t.nonNull : t.nullable;
+
+        times(attribute.arrayDepth, () => {
+          tOutput = tOutput.list;
+        });
 
         tOutput.field({
           name: attribute.name,
@@ -30,10 +31,11 @@ export default function getNexusObjectTypes(struct: PersimonStruct) {
     description: struct.description || `Custom ${struct.name} struct output`,
     definition(t) {
       each(struct.attributes, (attribute) => {
-        const tOutputRequired = attribute.required ? t.nonNull : t.nullable;
-        const tOutput = attribute.isArray
-          ? tOutputRequired.list
-          : tOutputRequired;
+        let tOutput = attribute.required ? t.nonNull : t.nullable;
+
+        times(attribute.arrayDepth, () => {
+          tOutput = tOutput.list;
+        });
 
         let type = attribute.scalar?.nexusOutputTypeName;
 

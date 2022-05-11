@@ -1,6 +1,6 @@
 import { and, or } from "graphql-shield";
 // dependencies
-import { camelCase, compact, endsWith, find, isEmpty, map, snakeCase } from "lodash";
+import { camelCase, compact, endsWith, find, includes, isEmpty, map, snakeCase } from "lodash";
 
 import { hashPassword } from "../lib/crypto/password";
 // lib
@@ -237,6 +237,16 @@ export interface PersimonModelAttributeParams {
    * If set to true, attribute will not be listed as an input of the update blueprint
    */
   noUpdateInput?: boolean;
+
+  /**
+   * Depth of the array. Defaults to `1`
+   * Ignored if `type` does not end with `[]`.
+   * Only valid for scalar types
+   *
+   * Ie. An attribute with type `string[]` and `arrayDepth = 3`
+   * will be converted to `string[][][]`.
+   */
+  arrayDepth?: number;
 }
 
 export class PersimonModelAttribute {
@@ -259,6 +269,7 @@ export class PersimonModelAttribute {
   required: boolean;
   unique: boolean;
   isArray: boolean;
+  arrayDepth: number;
   autoIncrement: boolean;
   autoCreatedAt: boolean;
   options: PersimonModelAttributeOption[];
@@ -301,6 +312,7 @@ export class PersimonModelAttribute {
     this.deprecation = params.deprecated || null;
 
     this.isArray = endsWith(params.type, "[]");
+    this.arrayDepth = this.isArray ? params?.arrayDepth || 1 : 0;
     this.isPrimaryKey = this.name === this.model.primaryKey;
 
     if (params.type === "cuid") {
@@ -326,6 +338,13 @@ export class PersimonModelAttribute {
       this.ignoredMimeTypes = params.ignoredMimeTypes;
       this.allowedMimeTypes = params.allowedMimeTypes;
       this.saveOnUpload = Boolean(params.saveOnUpload);
+    }
+
+    if (includes(["model", "file"], this.type) && this.arrayDepth > 1) {
+      this.arrayDepth = 1;
+      console.log(
+        `⚠️ Model attribute ${this.model.name}.${this.name} arrayDepth set to 1 as arrayDepth > 1 is not supported for type \`${this.type}\`.`
+      );
     }
 
     this.private =
