@@ -58,7 +58,6 @@ export interface PersimonParameters {
   depthLimit?: number;
   prismaSchema?: string;
   debug?: boolean;
-  schemaOnly?: boolean;
 }
 
 /**
@@ -124,7 +123,6 @@ export class Persimon {
   depthLimit = 10;
   debug = false;
   verbose = false;
-  schemaOnly = false;
 
   // Checks if seed files might be executed
   seed = false;
@@ -175,7 +173,6 @@ export class Persimon {
 
     this.debug = Boolean(params?.debug);
     this.verbose = Boolean(params?.verbose);
-    this.schemaOnly = Boolean(params?.schemaOnly);
 
     if (this.debug && !existsSync(this.debugFolder)) {
       mkdirSync(this.debugFolder);

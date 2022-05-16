@@ -12,12 +12,10 @@
     "listFiles": true,
     "pretty": true,
     "outDir": "./dist",
-    "newLine": "lf"
+    "newLine": "lf",
+    "resolveJsonModule": true
   },
 
-  "resolveJsonModule": true,
-  // "include": ["src/**/*"],
-  // "exclude": ["node_modules", "dist"]
   "include": ["src"],
   "exclude": ["node_modules"]
 }
