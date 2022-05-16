@@ -467,23 +467,9 @@ export class PersimonModelAttribute {
     // * If no policy was defined, fall back to model read policies
     // * If it's a type = `model`, fall back to foreign model's read policies + model read policies
 
-    if (this.private) {
-      this.policies = false;
-    } else {
-      // const foreignModelReadPolicies = this.foreignModel.crud.read;
-      const attributePolicies = PersimonPolicy.hydratePolicies(
-        persimon,
-        this.params.policies || true
-      );
-
-      const foreignModelPolicies =
-        this.type === "model" ? this.foreignModel.crud.read.policies : [];
-
-      this.policies = PersimonPolicy.mergePolicies(
-        attributePolicies,
-        foreignModelPolicies
-      );
-    }
+    this.policies = this.private
+      ? false
+      : PersimonPolicy.hydratePolicies(persimon, this.params.policies || true);
   }
 
   getNexusTypeDefs() {
@@ -496,12 +482,20 @@ export class PersimonModelAttribute {
     }
 
     // Computed regular attribute rules without further references from other models/controllers
-    const attributeRules = PersimonPolicy.toPolicyRules(
-      PersimonPolicy.mergePolicies(
-        this.policies || true,
-        this.model.crud.read.policies
-      )
+
+    let attributePolicies = PersimonPolicy.mergePolicies(
+      this.policies,
+      this.model.crud.read.policies
     );
+
+    if (this.type === "model") {
+      attributePolicies = PersimonPolicy.mergePolicies(
+        attributePolicies,
+        this.foreignModel.crud.read.policies
+      );
+    }
+
+    const attributeRules = PersimonPolicy.toPolicyRules(attributePolicies);
 
     // Rules taking into account computed rules + additionalOrPolicies
     const rules = isEmpty(additionalOrPolicies)

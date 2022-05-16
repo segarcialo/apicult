@@ -1,17 +1,11 @@
-import { each, map, flatten, merge, reduce } from "lodash";
 import { allow } from "graphql-shield";
-import type { Persimon } from "./Persimon";
-import { PersimonModel } from "./Model";
-import {
-  PersimonModelBlueprint,
-  PersimonModelBlueprintType,
-} from "./ModelBlueprint";
-import {
-  PersimonPolicy,
-  PersimonPolicyList,
-  PersimonPolicyNamesList,
-} from "./Policy";
+import { each, flatten, map, merge, reduce } from "lodash";
 
+import { PersimonModel } from "./Model";
+import { PersimonModelBlueprint, PersimonModelBlueprintType } from "./ModelBlueprint";
+import { PersimonPolicy, PersimonPolicyList, PersimonPolicyNamesList } from "./Policy";
+
+import type { Persimon } from "./Persimon";
 export type PersimonModelCrudAction = "create" | "read" | "update" | "delete";
 
 const blueprintMap: Record<

@@ -1,5 +1,5 @@
 import { allow, and, deny, IRule as GraphQLShieldRule, rule } from "graphql-shield";
-import { compact, find, isEmpty, map, reduce } from "lodash";
+import { compact, find, first, isEmpty, map, reduce } from "lodash";
 
 import getFilesOfType from "../lib/utils/getFilesOfType";
 import { PersimonError, unauthorizedError } from "./Error";
@@ -150,6 +150,10 @@ export class PersimonPolicy {
 
     if (isEmpty(rules)) {
       return deny;
+    }
+
+    if (rules.length === 1) {
+      return first(rules);
     }
 
     return and(...rules);

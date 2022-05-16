@@ -1,6 +1,6 @@
 import _, {
     camelCase, compact, each, filter, isArray, isBoolean, isEmpty, map, mapValues, merge, reduce,
-    snakeCase, some
+    snakeCase, some, uniq
 } from "lodash";
 // dependencies
 import { plural, singular } from "pluralize";
@@ -407,10 +407,10 @@ export class PersimonModel {
       );
 
       // Get policies for referenced models/controllers to pass down to model attribute getShield method
-      const additionalOrPolicies = [
+      const additionalOrPolicies = uniq([
         ...map(foreignRefModels, (m) => m.crud.read.policies),
         ...map(foreignRefControllers, (c) => c.policies),
-      ];
+      ]);
 
       if (persimon.debug) {
         console.log();
