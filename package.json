@@ -1,7 +1,7 @@
 {
   "name": "persimon",
   "description": "Backend framework for easy GraphQL/REST API creation",
-  "version": "0.16.8",
+  "version": "0.16.9",
   "author": {
     "name": "Baitic Soluciones",
     "url": "https://baitic.com"
@@ -52,7 +52,6 @@
     "@types/klaw-sync": "^6.0.1",
     "@types/lodash": "^4.14.175",
     "@types/md5": "^2.3.2",
-    "@types/minimist": "^1.2.2",
     "@types/node": "^16.11.1",
     "@types/pluralize": "^0.0.29",
     "@types/rc": "^1.2.0",

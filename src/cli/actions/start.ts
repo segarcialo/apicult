@@ -8,7 +8,11 @@ import { hashFile } from "../../lib/utils/hash";
 import transpile from "./transpile";
 
 import type { PersimonParameters } from "../../classes/Persimon";
-export default async (params: PersimonParameters) => {
+
+export default async function start(
+  params: PersimonParameters,
+  args: string[]
+) {
   try {
     const { verbose, fast } = params;
 
@@ -41,4 +45,4 @@ export default async (params: PersimonParameters) => {
   } catch (e) {
     console.error(e);
   }
-};
+}

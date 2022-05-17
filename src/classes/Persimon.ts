@@ -49,7 +49,6 @@ require("json-bigint-patch");
 export interface PersimonParameters {
   verbose?: boolean;
   fast?: boolean;
-  args?: string[];
   port: number;
   seed: boolean;
   jwtSecret?: string;

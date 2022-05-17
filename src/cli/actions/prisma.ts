@@ -6,10 +6,12 @@ import transpile from "./transpile";
 
 import type { PersimonParameters } from "../../classes/Persimon";
 
-export default async (params: PersimonParameters) => {
+export default async function prisma(
+  params: PersimonParameters,
+  args: string[]
+) {
   try {
-    const { verbose, args, fast } = params;
-
+    const { verbose, fast } = params;
     transpile({ verbose });
 
     const persimon = new Persimon(params);
@@ -23,4 +25,4 @@ export default async (params: PersimonParameters) => {
   } catch (e) {
     console.error(e);
   }
-};
+}
