@@ -17,5 +17,5 @@ model File {
   size     BigInt?   @default(0) @map("size") @db.BigInt
   date     DateTime? @default(now()) @map("date")
 
-  @@map("file")
+  @@map("__file")
 }

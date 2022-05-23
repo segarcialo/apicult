@@ -1,5 +1,7 @@
 # TODOs
 
+## Pending
+
 - [x] scalars
 - [x] enums
 - [x] Express middleware
@@ -14,15 +16,23 @@
 - [x] array model attributes
 - [x] json model attributes
 - [x] password model attributes
-- [ ] N-to-M relations
 - [x] default values
 - [x] JWT auth
 - [x] routes
 - [x] REST endpoints
 - [x] file uploads
 - [x] cron
-- [ ] mock data using `faker`
 - [x] mocks with model.mock.ts
-- [ ] check server connectivity before starting server
 - [x] structs
+
+## Pending
+
+- [ ] N-to-M relations
+- [ ] mock data using `faker`
+- [ ] check server connectivity before starting server
 - [ ] JSON validator (`jsonschema`) to ensure validation for REST Controllers
+- [ ] Plugin system. Extract REST to plugin
+- [ ] Curated REST responses
+- [ ] GraphQL Subscriptions
+- [ ] Persimon init wizard (with CLI)
+- [ ] Colors in terminal (`chalk`)
