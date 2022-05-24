@@ -1,7 +1,7 @@
 {
   "name": "persimon",
   "description": "Backend framework for easy GraphQL/REST API creation",
-  "version": "0.17.14",
+  "version": "0.17.15",
   "author": {
     "name": "Baitic Soluciones",
     "url": "https://baitic.com"
@@ -65,15 +65,13 @@
   "bin": "dist/cli/index.js",
   "files": [
     "dist",
-    "types",
     "boilerplates"
   ],
   "main": "dist/main.js",
-  "types": "types/main.d.ts",
+  "types": "dist/main.d.ts",
   "scripts": {
     "prebuild": "rimraf dist",
-    "build": "tsc --project tsconfig.json",
-    "postbuild": "node ./scripts/postbuild.js"
+    "build": "tsc --project tsconfig.json"
   },
   "keywords": [
     "persimon",
