@@ -21,7 +21,7 @@ export type { EncodeJwtOptions, DecodeJwtOptions } from "./lib/crypto/jwt";
 // types
 export type {
   Persimon,
-  PersimonParameters as PersimonParams,
+  PersimonParameters,
   PersimonContext,
 } from "./classes/Persimon";
 export type {

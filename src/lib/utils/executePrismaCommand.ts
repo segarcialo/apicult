@@ -20,7 +20,8 @@ export default function executePrismaCommand(
     : resolve(prismaPrimaryPath);
 
   executeCommand(
-    `node ${prismaPath} ${command} --schema ${resolve(prismaSchema)}`
+    `node ${prismaPath} ${command} --schema ${resolve(prismaSchema)}`,
+    verbose
   );
 
   if (command === "generate") {

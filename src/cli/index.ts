@@ -7,8 +7,10 @@ import { existsSync, readFileSync } from "fs";
 import { has, snakeCase } from "lodash";
 import { resolve } from "path";
 
+import { Persimon, PersimonParameters } from "../classes/Persimon";
 import { intParser } from "../lib/utils/commander";
 import init from "./actions/init";
+import migrate from "./actions/migrate";
 import prisma from "./actions/prisma.js";
 import start from "./actions/start";
 
@@ -16,7 +18,13 @@ const packageJson = require("../../package.json");
 
 const program = new Command(packageJson.name);
 
-type PersimonCommand = "start" | "prisma";
+type PersimonCommand = "start" | "prisma" | "migrate" | "deploy";
+
+export interface PersimonCliParameters extends PersimonParameters {
+  prismaSchema?: string;
+  fast?: boolean;
+  createOnly?: boolean;
+}
 
 loadEnv();
 
@@ -37,7 +45,6 @@ program
   .addHelpCommand("help [command]", "🔎 Displays help for command");
 
 // Start command
-
 program
   .command("start")
   .description("🍊 Starts a Persimon server")
@@ -100,6 +107,25 @@ program
     executeCommand("prisma", options, args)
   );
 
+program
+  .command("migrate")
+  .description(
+    "💻 Converts code changes into SQL statements and applies them to current database (use for development)"
+  )
+  .option("--create-only", "Do not apply changes to database", false)
+  .action(async (options: Record<string, any>, { args }) =>
+    executeCommand("migrate", options, args)
+  );
+
+program
+  .command("deploy")
+  .description(
+    "🎢 Deploys all SQL statements to the current database (use for production)"
+  )
+  .action(async (options: Record<string, any>, { args }) =>
+    executeCommand("deploy", options, args)
+  );
+
 program.parse();
 
 async function executeCommand(
@@ -129,7 +155,7 @@ async function executeCommand(
       process.env[snakeCase(key).toUpperCase()]);
   null;
 
-  const parameters = await init({
+  const parameters: PersimonCliParameters = {
     verbose: Boolean(getConfig("verbose")) || Boolean(getConfig("debug")),
     seed: Boolean(getConfig("seed")),
     fast: Boolean(getConfig("fast")),
@@ -139,13 +165,21 @@ async function executeCommand(
     sslKey: getConfig("sslKey"),
     debug: Boolean(getConfig("debug")),
     prismaSchema: prismaSchemaHash,
-  });
+    createOnly: getConfig("createOnly"),
+  };
+
+  const persimon = new Persimon(parameters);
+
+  await init(persimon, parameters, args);
 
   switch (command) {
     case "start":
-      return start(parameters, args);
+      return start(persimon, parameters, args);
+
+    case "migrate":
+      return migrate(persimon, parameters, args);
 
     case "prisma":
-      return prisma(parameters, args);
+      return prisma(persimon, parameters, args);
   }
 }

@@ -1,13 +1,13 @@
 // classes
+import { PersimonCliParameters } from "../";
 import { Persimon } from "../../classes/Persimon";
 // utils
 import executePrismaCommand from "../../lib/utils/executePrismaCommand";
-import transpile from "./transpile";
-
-import type { PersimonParameters } from "../../classes/Persimon";
+import transpile from "../../lib/utils/transpiler";
 
 export default async function prisma(
-  params: PersimonParameters,
+  persimon: Persimon,
+  params: PersimonCliParameters,
   args: string[]
 ) {
   try {
