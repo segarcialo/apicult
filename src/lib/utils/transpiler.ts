@@ -80,6 +80,12 @@ export function rewriteAliases(params: RewriteAliasesParams) {
       replacedContent = replacedContent.replace(new RegExp(key, "g"), val);
     });
 
+    // Replace `__toESM(require("persimon"))` to just `require("persimon")
+    replacedContent = replacedContent
+      .replace(/\_\_toESM\(require\(\"persimon\"\)\)/gm, 'require("persimon")')
+      // Replace `import_persimon.default` to `import_persimon`
+      .replace(/import\_persimon\.default/gm, "import_persimon");
+
     if (replacedContent !== fileContent) {
       writeFileSync(path, replacedContent);
     }

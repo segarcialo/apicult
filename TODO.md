@@ -31,8 +31,10 @@
 - [ ] mock data using `faker`
 - [ ] check server connectivity before starting server
 - [ ] JSON validator (`jsonschema`) to ensure validation for REST Controllers
-- [ ] Plugin system. Extract REST to plugin
+- [ ] Plugin system.
+  - [ ] Extract REST to plugin
+  - [ ] Extract CRON to plugin
 - [ ] Curated REST responses
-- [ ] GraphQL Subscriptions
+- [ ] GraphQL Subscriptions (maybe as plugin)
 - [ ] Persimon init wizard (with CLI)
 - [ ] Colors in terminal (`chalk`)

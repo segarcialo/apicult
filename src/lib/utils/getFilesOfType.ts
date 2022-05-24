@@ -1,11 +1,10 @@
 import klawSync from "klaw-sync";
-import { chain, endsWith, first, flatten, map, some } from "lodash";
+import { chain, endsWith, first, flatten, has, map, some } from "lodash";
 import { basename } from "path";
 
 export default function getFilesOfType(
   dir: string | string[],
-  type: string | string[],
-  requireFiles: boolean = true
+  type: string | string[]
 ) {
   const dirs = flatten([dir]);
   const types = flatten([type]);
@@ -21,7 +20,8 @@ export default function getFilesOfType(
     .flatten()
     .map((file) => {
       try {
-        return requireFiles ? require(file.path).default : file.path;
+        const requiredFile = require(file.path);
+        return requiredFile?.default || requiredFile;
       } catch (e) {
         console.error(`Error trying to load ${file.path}`);
         console.error(e);

@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "module": "commonjs",
+    "noImplicitAny": true,
+    "preserveConstEnums": true,
+    "sourceMap": false,
+    "esModuleInterop": true,
+    "target": "es3",
+    "types": ["node"],
+    "moduleResolution": "Node",
+    "declaration": false,
+    "listFiles": true,
+    "pretty": true,
+    "outDir": "./cjs",
+    "newLine": "lf",
+    "resolveJsonModule": true
+  },
+
+  "include": ["src"],
+  "exclude": ["node_modules"]
+}

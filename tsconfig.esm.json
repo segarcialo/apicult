@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "module": "ESNext",
+    "noImplicitAny": true,
+    "preserveConstEnums": true,
+    "sourceMap": false,
+    "esModuleInterop": true,
+    "target": "ES6",
+    "types": ["node"],
+    "moduleResolution": "Node",
+    "declaration": false,
+    "listFiles": true,
+    "pretty": true,
+    "outDir": "./esm",
+    "newLine": "lf",
+    "resolveJsonModule": true
+  },
+
+  "include": ["src"],
+  "exclude": ["node_modules", "src/cli"]
+}

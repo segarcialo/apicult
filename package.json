@@ -1,11 +1,12 @@
 {
   "name": "persimon",
   "description": "Backend framework for easy GraphQL/REST API creation",
-  "version": "0.17.3",
+  "version": "0.17.13",
   "author": {
     "name": "Baitic Soluciones",
     "url": "https://baitic.com"
   },
+  "type": "commonjs",
   "license": "MIT",
   "homepage": "https://baitic.com",
   "dependencies": {
@@ -61,16 +62,32 @@
   "prisma": {
     "schema": ".persimon/schema.prisma"
   },
-  "bin": "dist/cli/index.js",
+  "bin": "cjs/cli/index.js",
   "files": [
-    "dist",
+    "cjs",
+    "esm",
+    "types",
     "boilerplates"
   ],
-  "main": "dist/main.js",
-  "types": "dist/main.d.ts",
+  "main": "cjs/main.js",
+  "module": "esm/main.js",
+  "types": "types/main.d.ts",
+  "typings": "types/main.d.ts",
+  "exports": {
+    ".": {
+      "require": "./cjs/main.js",
+      "default": "./esm/main.js"
+    }
+  },
   "scripts": {
-    "prebuild": "rimraf dist",
-    "build": "tsc --build"
+    "build": "yarn build:cjs && yarn build:esm && yarn build:types",
+    "prebuild:cjs": "rimraf cjs",
+    "build:cjs": "tsc --project tsconfig.cjs.json",
+    "postbuild:cjs": "node ./scripts/postbuild.js",
+    "prebuild:esm": "rimraf esm",
+    "build:esm": "tsc --project tsconfig.esm.json",
+    "prebuild:types": "rimraf types",
+    "build:types": "tsc --project tsconfig.types.json"
   },
   "keywords": [
     "persimon",

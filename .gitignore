@@ -4,3 +4,6 @@ node_modules
 yarn-error.log
 .env
 esbuild
+esm
+cjs
+types

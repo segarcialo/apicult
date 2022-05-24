@@ -1,4 +1,4 @@
-import { camelCase, isEmpty, merge, reduce, startsWith } from 'lodash';
+import { isEmpty, merge, reduce, startsWith } from "lodash";
 
 import type { PersimonModel } from "../../classes/Model";
 
@@ -14,11 +14,8 @@ export default function parsePrismaWhere(
   return reduce(
     filters,
     (memo, filter, displayAttributeName) => {
-      const [
-        attributeName,
-        foreignNestedAttributeName,
-        foreignNestedAttribute2,
-      ] = displayAttributeName.split("_");
+      const [attributeName, foreignNestedAttributeName] =
+        displayAttributeName.split("_");
       const attribute = model.attributes[attributeName];
 
       let fieldName = attribute.name;
