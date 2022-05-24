@@ -6,6 +6,6 @@ const content = {
 };
 
 writeFileSync(
-  resolve(__dirname, "../cjs/package.json"),
+  resolve(__dirname, "../dist/package.json"),
   JSON.stringify(content)
 );
