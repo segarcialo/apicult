@@ -3,14 +3,14 @@
 // dependencies
 import { Command, Option } from "commander";
 import { config as loadEnv } from "dotenv";
-import { existsSync, readFileSync } from "fs";
+import { existsSync } from "fs";
 import { has, snakeCase } from "lodash";
-import { resolve } from "path";
 
-import { Persimon, PersimonParameters } from "../classes/Persimon";
+import { PersimonParameters } from "../classes/Persimon";
 import { intParser } from "../lib/utils/commander";
+import deploy from "./actions/deploy";
 import init from "./actions/init";
-import migrate from "./actions/migrate";
+import patch from "./actions/patch";
 import prisma from "./actions/prisma.js";
 import start from "./actions/start";
 
@@ -18,11 +18,9 @@ const packageJson = require("../../package.json");
 
 const program = new Command(packageJson.name);
 
-type PersimonCommand = "start" | "prisma" | "migrate" | "deploy";
+type PersimonCommand = "start" | "prisma" | "patch" | "deploy";
 
 export interface PersimonCliParameters extends PersimonParameters {
-  prismaSchema?: string;
-  fast?: boolean;
   createOnly?: boolean;
 }
 
@@ -59,12 +57,6 @@ program
     new Option(
       "-s, --seed",
       "Seed database on start with *.seed.{js|ts} files"
-    ).default(false)
-  )
-  .addOption(
-    new Option(
-      "-f, --fast",
-      "Do not transpile code (use only if no code is changed)"
     ).default(false)
   )
   .addOption(
@@ -108,13 +100,13 @@ program
   );
 
 program
-  .command("migrate")
+  .command("patch")
   .description(
     "💻 Converts code changes into SQL statements and applies them to current database (use for development)"
   )
   .option("--create-only", "Do not apply changes to database", false)
   .action(async (options: Record<string, any>, { args }) =>
-    executeCommand("migrate", options, args)
+    executeCommand("patch", options, args)
   );
 
 program
@@ -138,17 +130,6 @@ async function executeCommand(
     return process.exit(0);
   }
 
-  const hashFile = resolve(".persimon/.md5");
-  let prismaSchemaHash: string = undefined;
-
-  if (existsSync(hashFile)) {
-    try {
-      prismaSchemaHash = readFileSync(hashFile).toString();
-    } catch {
-      prismaSchemaHash = undefined;
-    }
-  }
-
   const getConfig = (key: string): any =>
     (has(options, key) && options[key]) ||
     (has(process.env, snakeCase(key).toUpperCase()) &&
@@ -158,26 +139,25 @@ async function executeCommand(
   const parameters: PersimonCliParameters = {
     verbose: Boolean(getConfig("verbose")) || Boolean(getConfig("debug")),
     seed: Boolean(getConfig("seed")),
-    fast: Boolean(getConfig("fast")),
     port: parseInt(getConfig("port"), 10),
     jwtSecret: getConfig("jwtSecret"),
     sslCert: getConfig("sslCert"),
     sslKey: getConfig("sslKey"),
     debug: Boolean(getConfig("debug")),
-    prismaSchema: prismaSchemaHash,
     createOnly: getConfig("createOnly"),
   };
 
-  const persimon = new Persimon(parameters);
-
-  await init(persimon, parameters, args);
+  const persimon = await init(parameters);
 
   switch (command) {
     case "start":
       return start(persimon, parameters, args);
 
-    case "migrate":
-      return migrate(persimon, parameters, args);
+    case "patch":
+      return patch(persimon, parameters, args);
+
+    case "deploy":
+      return deploy(persimon, parameters, args);
 
     case "prisma":
       return prisma(persimon, parameters, args);

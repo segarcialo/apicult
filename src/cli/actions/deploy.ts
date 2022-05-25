@@ -7,5 +7,9 @@ export default async function deploy(
   params: PersimonCliParameters,
   args: string[]
 ) {
-  executePrismaCommand("migrate deploy", true);
+  try {
+    executePrismaCommand("migrate deploy", true);
+  } catch (e) {
+    console.error(e);
+  }
 }

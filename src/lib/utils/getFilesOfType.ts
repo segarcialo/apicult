@@ -1,5 +1,6 @@
+import { existsSync } from "fs";
 import klawSync from "klaw-sync";
-import { chain, endsWith, first, flatten, has, map, some } from "lodash";
+import { chain, endsWith, first, flatten, map, some } from "lodash";
 import { basename } from "path";
 
 export default function getFilesOfType(
@@ -11,11 +12,14 @@ export default function getFilesOfType(
 
   return chain(dirs)
     .map((dir) =>
-      klawSync(dir, {
-        traverseAll: true,
-        nodir: true,
-        filter: ({ path }) => some(types, (t) => endsWith(path, `.${t}.js`)),
-      })
+      existsSync(dir)
+        ? klawSync(dir, {
+            traverseAll: true,
+            nodir: true,
+            filter: ({ path }) =>
+              some(types, (t) => endsWith(path, `.${t}.js`)),
+          })
+        : []
     )
     .flatten()
     .map((file) => {
@@ -35,13 +39,15 @@ export default function getFilesOfType(
 export function getBlueprintResolver(dirs: string[], name: string) {
   const files = flatten(
     map(dirs, (dir) =>
-      klawSync(dir, {
-        traverseAll: true,
-        nodir: true,
-        filter: ({ path }) => {
-          return basename(path) === `${name}.blueprint.js`;
-        },
-      })
+      existsSync(dir)
+        ? klawSync(dir, {
+            traverseAll: true,
+            nodir: true,
+            filter: ({ path }) => {
+              return basename(path) === `${name}.blueprint.js`;
+            },
+          })
+        : []
     )
   );
 
