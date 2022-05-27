@@ -446,6 +446,7 @@ export class Persimon {
           break;
 
         case "findMany":
+        case "aggregate":
           if (foundModel.softDelete) {
             params.args = merge({ where: { deletedAt: null } }, params.args);
             // Note: If `deletedAt: true` is specified in the original where, deleted records will be returned
