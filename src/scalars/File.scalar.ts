@@ -1,6 +1,7 @@
 import { GraphQLUpload } from "graphql-upload";
-import { PersimonScalar } from "../classes/Scalar";
+
 import { PersimonModel } from "../classes/Model";
+import { PersimonScalar } from "../classes/Scalar";
 
 export default new PersimonScalar({
   persimonType: "file",
@@ -10,6 +11,7 @@ export default new PersimonScalar({
   nexusOutputType: new PersimonModel({
     name: "File",
     primaryKey: "id",
+    softDelete: false,
     crud: {
       create: false,
       read: false,

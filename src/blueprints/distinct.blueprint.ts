@@ -14,29 +14,9 @@ export default (blueprint: PersimonModelBlueprint) => {
         return memo;
       }
 
-      // const onlyAttributeResultName = pascalCase(
-      //   `${model.name}_with_${attribute.name}_only`
-      // );
-
       const blueprintName = camelCase(
         `${model.name}_distinct_${attribute.name}`
       );
-
-      // // Type for `ModelNameWithAttributeNameOnly`
-      // const onlyAttributeResultDef = objectType({
-      //   name: onlyAttributeResultName,
-      //   description: `${model.name} record with only ${attribute.name} attribute`,
-      //   definition(t) {
-      //     t.field(attribute.name, {
-      //       description: attribute.description,
-      //       deprecation: attribute.deprecation,
-      //       type: attribute.scalar.nexusOutputTypeName,
-      //     });
-      //   },
-      // });
-
-      // As for now, blueprint returns an array of values
-      // In the future, it can return records with only the given attribute
 
       const blueprintDef = extendType({
         type: blueprint.operation,

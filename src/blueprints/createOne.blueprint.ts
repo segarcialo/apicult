@@ -53,30 +53,15 @@ export default (blueprint: PersimonModelBlueprint) => {
         async resolve(_, args, context) {
           const data = model.parsePrismaModel(args?.data);
 
-          const beforeCreatedRecord =
-            (await model.beforeCreate(data, context).catch((e: any) => {
-              throw e;
-            })) ?? data;
-
           const createdRecord = await context.db[model.singularName]
             .create({
-              data: beforeCreatedRecord,
+              data,
             })
             .catch((e: any) => {
               throw e;
             });
 
-          const afterCreatedRecord = await model
-            .afterCreate(
-              createdRecord[primaryKeyAttribute.name],
-              createdRecord,
-              context
-            )
-            .catch((e: any) => {
-              throw e;
-            });
-
-          return afterCreatedRecord ?? createdRecord;
+          return createdRecord;
         },
       });
     },

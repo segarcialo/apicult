@@ -137,11 +137,6 @@ export interface PersimonModelAttributeParams {
   model?: string;
 
   /**
-   * Associated PersimonModel instance
-   */
-  _model?: PersimonModel;
-
-  /**
    * Description for the attribute
    */
   description?: string;
@@ -310,11 +305,11 @@ export class PersimonModelAttribute {
    * @name constructor
    * @param params {ImodelAttribute}
    */
-  constructor(params: PersimonModelAttributeParams) {
+  constructor(params: PersimonModelAttributeParams, model: PersimonModel) {
     this.params = params;
     this.name = camelCase(params.name);
     this.columnName = params.columnName || snakeCase(params.name);
-    this.model = params._model;
+    this.model = model;
 
     this.description = params.description || this.name;
     this.deprecation = params.deprecated || null;

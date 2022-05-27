@@ -27,28 +27,15 @@ export default (blueprint: PersimonModelBlueprint) => {
 
           // Use `create` because `createMany` does not return created rows
           for (let i = 0; i < data.length; i++) {
-            const beforeCreatedRecord =
-              (await model.beforeCreate(data[i], context)) ?? data[i];
-
             const createdRecord = await context.db[model.singularName]
               .create({
-                data: beforeCreatedRecord,
+                data: data[i],
               })
               .catch((e: any) => {
                 throw e;
               });
 
-            const afterCreatedRecord = await model
-              .afterCreate(
-                createdRecord[primaryKeyAttribute.name],
-                createdRecord,
-                context
-              )
-              .catch((e: any) => {
-                throw e;
-              });
-
-            createdRecords.push(afterCreatedRecord ?? createdRecord);
+            createdRecords.push(createdRecord);
           }
 
           return createdRecords;

@@ -1,4 +1,4 @@
-import { camelCase, each, first, isFunction, map, merge, reduce } from "lodash";
+import { camelCase, each, first, map, merge, reduce } from "lodash";
 
 import getNexusControllerTypes from "../lib/nexus/getNexusControllerTypes";
 import getFilesOfType from "../lib/utils/getFilesOfType";

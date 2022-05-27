@@ -20,8 +20,6 @@ export default (blueprint: PersimonModelBlueprint) => {
         async resolve(_, args, context) {
           const pk = args[primaryKeyAttribute.name];
 
-          await model.beforeDelete(pk, context);
-
           const deletedRecord = await context.db[model.singularName]
             .delete({
               where: {
@@ -32,17 +30,7 @@ export default (blueprint: PersimonModelBlueprint) => {
               throw e;
             });
 
-          const afterDeletedRecord = await model
-            .afterDelete(
-              deletedRecord[primaryKeyAttribute.name],
-              deletedRecord,
-              context
-            )
-            .catch((e: any) => {
-              throw e;
-            });
-
-          return afterDeletedRecord ?? deletedRecord;
+          return deletedRecord;
         },
       });
     },

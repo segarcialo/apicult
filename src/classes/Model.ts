@@ -97,6 +97,14 @@ export interface PersimonModelParams {
     | PersimonPolicyNamesList;
 
   /**
+   * If set to `true`, delete actions such as `context.db.delete` and `context.db.deleteMany`
+   * will not delete the record in database, but to update a `deletedAt` attribute
+   *
+   * Defaults to `true`
+   */
+  softDelete?: boolean;
+
+  /**
    * Resolver function executed before a model is created by a blueprint.
    *
    * @async
@@ -197,11 +205,13 @@ export class PersimonModel {
   )[];
   foreignReverseAttributes: PersimonModelAttribute[] = [];
   seed: PersimonSeed;
+  softDelete: boolean;
 
   constructor(params: PersimonModelParams) {
     this.params = params;
     this.description = (params.description || params.name).trim();
     this.primaryKey = camelCase(params.primaryKey).trim();
+    this.softDelete = params.softDelete ?? true;
 
     this.name = pascalCase(params.name.trim());
     this.tableName = params.tableName || snakeCase(this.name);
@@ -214,11 +224,13 @@ export class PersimonModel {
     this.attributes = reduce(
       params.attributes,
       (memo, attribute, attributeName) => {
-        const modelAttribute = new PersimonModelAttribute({
-          ...attribute,
-          name: attributeName,
-          _model: this,
-        });
+        const modelAttribute = new PersimonModelAttribute(
+          {
+            ...attribute,
+            name: attributeName,
+          },
+          this
+        );
 
         return {
           ...memo,
@@ -227,6 +239,22 @@ export class PersimonModel {
       },
       {}
     );
+
+    // If model has `softDelete` enabled, create also private `deletedAt` attribute
+    if (this.softDelete) {
+      this.attributes = {
+        ...this.attributes,
+        deletedAt: new PersimonModelAttribute(
+          {
+            name: "deletedAt",
+            type: "datetime",
+            allowNull: true,
+            private: true,
+          },
+          this
+        ),
+      };
+    }
 
     let sanitizedCrudParam: Record<
       PersimonModelCrudAction,
