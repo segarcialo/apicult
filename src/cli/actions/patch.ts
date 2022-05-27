@@ -1,3 +1,5 @@
+import { trim } from "lodash";
+
 import { PersimonCliParameters } from "../";
 import { Persimon } from "../../classes/Persimon";
 import executePrismaCommand from "../../lib/utils/executePrismaCommand";
@@ -7,8 +9,9 @@ export default async function patch(
   params: PersimonCliParameters,
   args: string[]
 ) {
+  const commandParams = params?.createOnly ? "--create-only" : "";
   try {
-    executePrismaCommand("migrate dev", true);
+    executePrismaCommand(trim(`migrate dev ${commandParams}`), true);
   } catch (e) {
     console.error(e);
   }

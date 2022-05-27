@@ -22,7 +22,7 @@
 - [x] REST endpoints
 - [x] file uploads
 - [x] cron
-- [x] mocks with model.mock.ts
+- [x] seeds with model.seeds.ts
 - [x] structs
 
 ## Pending
@@ -34,6 +34,7 @@
 - [ ] Plugin system.
   - [ ] Extract REST to plugin
   - [ ] Extract CRON to plugin
+  - [ ] Faker plugin
 - [ ] Curated REST responses
 - [ ] GraphQL Subscriptions (maybe as plugin)
 - [ ] Persimon init wizard (with CLI)

@@ -187,6 +187,13 @@ export interface PersimonModelAttributeParams {
   autoCreatedAt?: boolean;
 
   /**
+   * If set to `true`, Persimon will give the attribute the current timestamp value when it's updated.
+   *
+   * Ignored if `type` is not set to `datetime`.
+   */
+  autoUpdatedAt?: boolean;
+
+  /**
    * Possible value options the attribute can have.
    *
    * Ignored if `type` is not set to `string`.
@@ -272,6 +279,7 @@ export class PersimonModelAttribute {
   arrayDepth: number;
   autoIncrement: boolean;
   autoCreatedAt: boolean;
+  autoUpdatedAt: boolean;
   options: PersimonModelAttributeOption[];
 
   // foreign relations
@@ -357,6 +365,7 @@ export class PersimonModelAttribute {
     this.autoIncrement = params.autoIncrement && this.type === "integer";
 
     this.autoCreatedAt = this.type === "datetime" && params.autoCreatedAt;
+    this.autoUpdatedAt = this.type === "datetime" && params.autoUpdatedAt;
 
     this.defaultsTo = params.defaultsTo;
     this.required =
@@ -364,6 +373,7 @@ export class PersimonModelAttribute {
       (this.isPrimaryKey && !this.autoIncrement) ||
       (!params.allowNull &&
         !this.autoCreatedAt &&
+        !this.autoUpdatedAt &&
         !this.autoIncrement &&
         !this.cuid &&
         this.type !== "uuid" &&
@@ -374,7 +384,8 @@ export class PersimonModelAttribute {
       this.autoIncrement ||
       params.allowNull ||
       this.defaultsTo === undefined ||
-      this.autoCreatedAt;
+      this.autoCreatedAt ||
+      this.autoUpdatedAt;
 
     this.options =
       this.type !== "string" || isEmpty(params.options)

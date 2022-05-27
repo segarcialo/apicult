@@ -123,6 +123,7 @@ export default (persimon: Persimon) => {
               attribute.unique ? "@unique" : null,
               attribute.autoIncrement ? "@default(autoincrement())" : null,
               attribute.autoCreatedAt ? "@default(now())" : null,
+              attribute.autoCreatedAt ? "@updatedAt" : null,
               attribute.getPrismaDefaultDecorator(),
             ]),
           },
