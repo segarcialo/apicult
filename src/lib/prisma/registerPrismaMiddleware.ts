@@ -176,14 +176,20 @@ export default function registerPrismaMiddleware(persimon: Persimon) {
     // If so, return the affected records instead of a count
     // Prisma docs on CRUD actions: https://www.prisma.io/docs/concepts/components/prisma-client/crud
     if (includes(["createMany", "updateMany"], params.action)) {
-      const orClause = map(params.args.data || [], (item) => {
-        return mapValues(merge(params.args.where || {}, item), (val) =>
-          isArray(val) ? { equals: val } : val
-        );
-      });
+      const where = isArray(params.args.data)
+        ? {
+            OR: map(params.args.data || [], (item) => {
+              return mapValues(merge(params.args.where || {}, item), (val) =>
+                isArray(val) ? { equals: val } : val
+              );
+            }),
+          }
+        : mapValues(merge(params.args.where || {}, params.args.data), (val) =>
+            isArray(val) ? { equals: val } : val
+          );
 
       result = await persimon.context.db[camelCase(params.model)].findMany({
-        where: { OR: orClause },
+        where,
       });
     } else if (params.action === "deleteMany") {
       result = foundRecord;
