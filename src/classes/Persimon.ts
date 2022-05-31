@@ -8,15 +8,14 @@ import { deny, shield } from "graphql-shield";
 import { graphqlUploadExpress } from "graphql-upload";
 import { createServer as createHTTPServer } from "http";
 import { createServer as createHTTPSServer } from "https";
-import {
-    camelCase, each, find, flatten, includes, isArray, map, mapValues, merge, reduce
-} from "lodash";
+import { each, flatten, map, merge, reduce } from "lodash";
 import { makeSchema, nullabilityGuardPlugin } from "nexus";
 import { resolve } from "path";
 
 import { PrismaClient } from "@prisma/client";
 
 import generatePrismaSchema from "../lib/prisma/generatePrismaSchema";
+import registerPrismaMiddleware from "../lib/prisma/registerPrismaMiddleware";
 import { enhanceContext, enhanceReq } from "../lib/utils/reqUtils";
 import { PersimonController } from "./Controller";
 import { PersimonCron } from "./Cron";
@@ -239,7 +238,7 @@ export class Persimon {
       debug: this.debug,
     };
 
-    this.registerPrismaMiddleware();
+    registerPrismaMiddleware(this);
 
     const schema = this.generateGraphQLSchema();
     const shieldRules = this.getShieldRules();
@@ -402,196 +401,6 @@ export class Persimon {
     // REST Controllers
     each(this.restControllers, (controller) => {
       controller.registerMiddleware(this);
-    });
-  }
-
-  /**
-   * Creates a new Prisma Client for `context.db` and sets soft delete and lifecycle middlewares for models
-   * @returns PrismaClient
-   */
-  registerPrismaMiddleware() {
-    // Prisma Middleware Docs: https://www.prisma.io/docs/concepts/components/prisma-client/middleware
-
-    // Apply a soft delete middleware for models with enabled `softDelete`
-    // Prisma Docs for soft delete: https://www.prisma.io/docs/concepts/components/prisma-client/middleware/soft-delete-middleware
-    this.context.db.$use(async (params: any, next: any) => {
-      const originalAction = params.action;
-
-      const foundModel = find(this.models, (m) => m.name === params.model);
-
-      switch (params.action) {
-        case "create":
-          params.args.data =
-            (await foundModel.beforeCreate(params.args.data, this.context)) ||
-            params.args.data;
-          break;
-
-        case "createMany":
-          params.args.data = await Promise.all(
-            map(
-              params.args.data || [],
-              (m) => foundModel.beforeCreate(m, this.context) || m
-            )
-          );
-          break;
-
-        // Change findUnique to findFirst, as findUnique only allows a where criteria for PK
-        case "findUnique":
-        case "findFirst":
-          if (foundModel.softDelete) {
-            params.action = "findFirst";
-            params.args = merge({ where: { deletedAt: null } }, params.args);
-            // Note: If `deletedAt` is specified in the original where, deleted records will be returned
-          }
-          break;
-
-        case "findMany":
-        case "aggregate":
-          if (foundModel.softDelete) {
-            params.args = merge({ where: { deletedAt: null } }, params.args);
-            // Note: If `deletedAt: true` is specified in the original where, deleted records will be returned
-          }
-          break;
-
-        case "update":
-          // Execute beforeUpdate callback
-          params.args.data =
-            (await foundModel.beforeUpdate(
-              params.args.where[foundModel.primaryKey],
-              params.args.data,
-              this.context
-            )) ||
-            params.args?.data ||
-            {};
-        // NO BREAK HERE, so it also executes "updateMany"
-
-        case "updateMany":
-          // Change update to updateMany, as update only allows a where criteria for PK
-          if (foundModel.softDelete) {
-            params.action = "updateMany";
-            params.args = merge(params.args, {
-              where: { deletedAt: null },
-              data: { deletedAt: null },
-            });
-          }
-          break;
-
-        // If deleting a soft delete model, change `delete` for `update` with a new `deletedAt` value
-        case "delete":
-          await foundModel.beforeDelete(
-            params.args.where[foundModel.primaryKey],
-            this.context
-          );
-
-          if (foundModel.softDelete) {
-            params.action = "update";
-            params.args = merge(params.args, {
-              data: { deletedAt: new Date() },
-            });
-          }
-          break;
-
-        case "deleteMany":
-          if (foundModel.softDelete) {
-            params.action = "updateMany";
-            params.args = merge(params.args, {
-              data: { deletedAt: new Date() },
-            });
-          }
-          break;
-      }
-
-      // Run the actual query
-      let result = await next(params);
-
-      // Check if findMany, createMany or deleteMany has been called
-      // If so, return the affected records instead of a count
-      // Prisma docs on CRUD actions: https://www.prisma.io/docs/concepts/components/prisma-client/crud
-      if (includes(["createMany", "updateMany", "deleteMany"], params.action)) {
-        const where = mapValues(
-          merge(params.args.data || {}, params.args.where || {}),
-          (val) => (isArray(val) ? { equals: val } : val)
-        );
-
-        result = await this.context.db[camelCase(params.model)].findMany({
-          where,
-        });
-      }
-
-      // Execute afterCreate/afterUpdate/afterDelete callbacks
-      switch (originalAction) {
-        case "create":
-          result =
-            (await foundModel.afterCreate(
-              result[foundModel.primaryKey],
-              result,
-              this.context
-            )) || result;
-          break;
-
-        case "createMany":
-          result = await Promise.all(
-            map(
-              result || [],
-              (m) =>
-                foundModel.afterCreate(
-                  result[foundModel.primaryKey],
-                  m,
-                  this.context
-                ) || m
-            )
-          );
-          break;
-
-        case "update":
-          result = result[0];
-          result =
-            (await foundModel.afterUpdate(
-              result[foundModel.primaryKey],
-              result,
-              this.context
-            )) || result;
-          break;
-
-        case "updateMany":
-          result = await Promise.all(
-            map(
-              result || [],
-              (m) =>
-                foundModel.afterUpdate(
-                  result[foundModel.primaryKey],
-                  m,
-                  this.context
-                ) || m
-            )
-          );
-          break;
-
-        case "delete":
-          result =
-            (await foundModel.afterDelete(
-              result[foundModel.primaryKey],
-              result,
-              this.context
-            )) || result;
-          break;
-
-        case "deleteMany":
-          result = await Promise.all(
-            map(
-              result || [],
-              (m) =>
-                foundModel.afterDelete(
-                  result[foundModel.primaryKey],
-                  m,
-                  this.context
-                ) || m
-            )
-          );
-          break;
-      }
-
-      return result;
     });
   }
 }

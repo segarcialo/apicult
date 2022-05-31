@@ -4,9 +4,9 @@ import { existsSync, readFileSync, writeFileSync } from "fs";
 import { PersimonCliParameters } from "../";
 // classes
 import { Persimon } from "../../classes/Persimon";
-import initDefaultPrismaSchema from "../../lib/prisma/initDefaultPrismaSchema";
 // utils
-import executePrismaCommand, { prismaSchema } from "../../lib/utils/executePrismaCommand";
+import executePrismaCommand, { prismaSchema } from "../../lib/prisma/executePrismaCommand";
+import initDefaultPrismaSchema from "../../lib/prisma/initDefaultPrismaSchema";
 import { hashFile } from "../../lib/utils/hash";
 import transpile from "../../lib/utils/transpiler";
 

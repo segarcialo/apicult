@@ -2,7 +2,7 @@ import { trim } from "lodash";
 
 import { PersimonCliParameters } from "../";
 import { Persimon } from "../../classes/Persimon";
-import executePrismaCommand from "../../lib/utils/executePrismaCommand";
+import executePrismaCommand from "../../lib/prisma/executePrismaCommand";
 
 export default async function patch(
   persimon: Persimon,
