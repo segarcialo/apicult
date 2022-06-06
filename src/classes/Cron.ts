@@ -37,7 +37,7 @@ export class PersimonCron {
     this.schedule = params.schedule;
     this.timeout = params.timeout;
     this.timezone = params.timezone;
-    this.disabled = params.disabled ?? false;
+    this.disabled = Boolean(params.disabled);
 
     this.resolve = params.resolve;
   }

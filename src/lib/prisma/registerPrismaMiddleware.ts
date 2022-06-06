@@ -1,4 +1,6 @@
-import { camelCase, clone, each, find, includes, isArray, map, mapValues, merge } from "lodash";
+import {
+    camelCase, cloneDeep, each, find, includes, isArray, isObject, map, merge, reduce
+} from "lodash";
 
 import type { Persimon } from "../../classes/Persimon";
 
@@ -65,13 +67,13 @@ export default function registerPrismaMiddleware(persimon: Persimon) {
         if (foundModel.hasBeforeUpdate || foundModel.hasAfterUpdate) {
           foundRecord = await persimon.context.db[
             camelCase(params.model)
-          ].findUnique(params.args.where);
+          ].findFirst({ where: params.args.where });
         }
 
         if (foundModel.hasBeforeUpdate && foundRecord) {
           params.args.data =
             (await foundModel.beforeUpdate(
-              clone(foundRecord),
+              cloneDeep(foundRecord),
               params.args.data,
               persimon.context
             )) || params.args?.data;
@@ -90,7 +92,7 @@ export default function registerPrismaMiddleware(persimon: Persimon) {
         if (foundModel.hasBeforeUpdate || foundModel.hasAfterUpdate) {
           foundRecord = await persimon.context.db[
             camelCase(params.model)
-          ].findMany(params.args.where);
+          ].findMany({ where: params.args.where });
         }
 
         if (foundModel.hasBeforeUpdate) {
@@ -99,7 +101,7 @@ export default function registerPrismaMiddleware(persimon: Persimon) {
               foundRecord,
               async (record) =>
                 (await foundRecord.beforeUpdate(
-                  clone(record),
+                  cloneDeep(record),
                   params.args?.data,
                   persimon.context
                 )) || record
@@ -122,12 +124,12 @@ export default function registerPrismaMiddleware(persimon: Persimon) {
         if (foundModel.hasBeforeDelete || foundModel.hasAfterDelete) {
           foundRecord = await persimon.context.db[
             camelCase(params.model)
-          ].findUnique(params.args.where);
+          ].findUnique({ where: params.args.where });
         }
 
         if (foundModel.hasBeforeDelete) {
           await foundModel.beforeDelete(
-            clone(foundRecord),
+            cloneDeep(foundRecord),
             params.args.where,
             persimon.context
           );
@@ -144,7 +146,7 @@ export default function registerPrismaMiddleware(persimon: Persimon) {
       case "deleteMany":
         foundRecord = await persimon.context.db[
           camelCase(params.model)
-        ].findMany(params.args.where);
+        ].findMany({ where: params.args.where });
 
         if (foundModel.hasBeforeDelete) {
           await Promise.all(
@@ -152,7 +154,7 @@ export default function registerPrismaMiddleware(persimon: Persimon) {
               foundRecord,
               async (record) =>
                 (await foundRecord.beforeDelete(
-                  clone(record),
+                  cloneDeep(record),
                   params.args.where,
                   persimon.context
                 )) || record
@@ -179,13 +181,29 @@ export default function registerPrismaMiddleware(persimon: Persimon) {
       const where = isArray(params.args.data)
         ? {
             OR: map(params.args.data || [], (item) => {
-              return mapValues(merge(params.args.where || {}, item), (val) =>
-                isArray(val) ? { equals: val } : val
+              return reduce(
+                merge(params.args?.where || {}, item),
+                (memo, val, key) => {
+                  if (isObject(val)) {
+                    return memo;
+                  }
+
+                  return merge(memo, { [key]: val });
+                },
+                {} as Record<string, any>
               );
             }),
           }
-        : mapValues(merge(params.args.where || {}, params.args.data), (val) =>
-            isArray(val) ? { equals: val } : val
+        : reduce(
+            merge(params.args.where || {}, params.args.data),
+            (memo, val, key) => {
+              if (isObject(val)) {
+                return memo;
+              }
+
+              return merge(memo, { [key]: val });
+            },
+            {} as Record<string, any>
           );
 
       result = await persimon.context.db[camelCase(params.model)].findMany({
@@ -212,7 +230,8 @@ export default function registerPrismaMiddleware(persimon: Persimon) {
         break;
 
       case "update":
-        await foundModel.afterUpdate(result[0], foundRecord, persimon.context);
+        result = isArray(result) ? result[0] : result;
+        await foundModel.afterUpdate(result, foundRecord, persimon.context);
         break;
 
       case "updateMany":

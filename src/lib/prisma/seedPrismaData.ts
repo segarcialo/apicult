@@ -9,7 +9,7 @@ export default async function seedPrismaData(persimon: Persimon) {
   const seeds = reduce(
     persimon.models,
     (memo: PersimonSeed[], model) => {
-      if (!model.seed || isEmpty(model.seed.data)) {
+      if (!model.seed || isEmpty(model.seed.data) || model.seed.disabled) {
         return memo;
       }
 
