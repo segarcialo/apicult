@@ -687,12 +687,12 @@ cors@^2.8.5:
     object-assign "^4"
     vary "^1"
 
-cron@^1.8.2:
-  version "1.8.2"
-  resolved "https://registry.yarnpkg.com/cron/-/cron-1.8.2.tgz#4ac5e3c55ba8c163d84f3407bde94632da8370ce"
-  integrity sha512-Gk2c4y6xKEO8FSAUTklqtfSr7oTq0CiPQeLBG5Fl0qoXpZyMcj1SG59YL+hqq04bu6/IuEA7lMkYDAplQNKkyg==
+cron@^2.0.0:
+  version "2.0.0"
+  resolved "https://registry.yarnpkg.com/cron/-/cron-2.0.0.tgz#15c6bf37c1cebf6da1d7a688b9ba1c68338bfe6b"
+  integrity sha512-RPeRunBCFr/WEo7WLp8Jnm45F/ziGJiHVvVQEBSDTSGu6uHW49b2FOP2O14DcXlGJRLhwE7TIoDzHHK4KmlL6g==
   dependencies:
-    moment-timezone "^0.5.x"
+    luxon "^1.23.x"
 
 cronstrue@^2.4.0:
   version "2.4.0"
@@ -1265,6 +1265,11 @@ lru-cache@^6.0.0:
   dependencies:
     yallist "^4.0.0"
 
+luxon@^1.23.x:
+  version "1.28.0"
+  resolved "https://registry.yarnpkg.com/luxon/-/luxon-1.28.0.tgz#e7f96daad3938c06a62de0fb027115d251251fbf"
+  integrity sha512-TfTiyvZhwBYM/7QdAVDh+7dBTBA29v4ik0Ce9zda3Mnf8on1S5KJI8P2jKFZ8+5C0jhmr0KwJEO/Wdpm0VeWJQ==
+
 md5@^2.3.0:
   version "2.3.0"
   resolved "https://registry.yarnpkg.com/md5/-/md5-2.3.0.tgz#c3da9a6aae3a30b46b7b0c349b87b110dc3bda4f"
@@ -1313,14 +1318,7 @@ minimatch@^3.0.4:
   dependencies:
     brace-expansion "^1.1.7"
 
-moment-timezone@^0.5.x:
-  version "0.5.34"
-  resolved "https://registry.yarnpkg.com/moment-timezone/-/moment-timezone-0.5.34.tgz#a75938f7476b88f155d3504a9343f7519d9a405c"
-  integrity sha512-3zAEHh2hKUs3EXLESx/wsgw6IQdusOT8Bxm3D9UrHPQR7zlMmzwybC8zHEM1tQ4LJwP7fcxrWr8tuBg05fFCbg==
-  dependencies:
-    moment ">= 2.9.0"
-
-"moment@>= 2.9.0", moment@>=2.14.0:
+moment@>=2.14.0:
   version "2.29.3"
   resolved "https://registry.yarnpkg.com/moment/-/moment-2.29.3.tgz#edd47411c322413999f7a5940d526de183c031f3"
   integrity sha512-c6YRvhEo//6T2Jz/vVtYzqBzwvPT95JBQ+smCytzf7c50oMZRsR/a4w88aD34I+/QVSfnoAnSBFPJHItlOMJVw==
@@ -1403,42 +1401,6 @@ path-to-regexp@0.1.7:
   version "0.1.7"
   resolved "https://registry.yarnpkg.com/path-to-regexp/-/path-to-regexp-0.1.7.tgz#df604178005f522f15eb4490e7247a1bfaa67f8c"
   integrity sha1-32BBeABfUi8V60SQ5yR6G/qmf4w=
-
-persimon@^0.18.18:
-  version "0.18.18"
-  resolved "https://registry.yarnpkg.com/persimon/-/persimon-0.18.18.tgz#241d54d05989027701474b22d95dd4c0c7a7765a"
-  integrity sha512-z29tmvD0VpJKMWGMs6zKslQpSFpCy8hODPKiU67PDvJvAl+q1zZwMJxMkKR26Jvd7CeipHSeeHwr6sEEu0BvLg==
-  dependencies:
-    "@hyrious/esbuild-plugin-commonjs" "^0.2.1"
-    "@prisma/client" "3"
-    apollo-server-core "^3.4.0"
-    apollo-server-express "^3.4.0"
-    bcryptjs "^2.4.3"
-    body-parser "^1.19.1"
-    cjs-module-lexer "^1.2.2"
-    commander "^9.2.0"
-    cron "^1.8.2"
-    cronstrue "^2.4.0"
-    dotenv "^10.0.0"
-    esbuild "^0.14.38"
-    express "^4.17.1"
-    fs-extra "^10.1.0"
-    graphql "^15.6.1"
-    graphql-depth-limit "^1.1.0"
-    graphql-middleware "^6.1.12"
-    graphql-scalars "^1.14.1"
-    graphql-shield "^7.5.0"
-    graphql-upload "^13.0.0"
-    https "^1.0.0"
-    json-bigint-patch "^0.0.4"
-    json-easy-strip "^1.0.6"
-    jsonwebtoken "^8.5.1"
-    klaw-sync "^6.0.0"
-    lodash "^4.17.21"
-    md5 "^2.3.0"
-    nexus "^1.1.0"
-    pluralize "^8.0.0"
-    prisma "3"
 
 pluralize@^8.0.0:
   version "8.0.0"
