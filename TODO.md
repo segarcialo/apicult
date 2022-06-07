@@ -1,6 +1,6 @@
 # TODOs
 
-## Pending
+## Done
 
 - [x] scalars
 - [x] enums
@@ -27,15 +27,27 @@
 
 ## Pending
 
-- [ ] N-to-M relations
+- [ ] Config file in project root: `persimon.config.json`
+- [ ] `updateMany` blueprint
+- [ ] `deleteMany` blueprint
+- [ ] N-to-M relations with `model[]` types
+- [ ] Validate model attributes with an async `validation(value)` function. Ie. for validating emails, regexp...
+- [ ] Better errors
+- [ ] Better error report on start
+- [ ] TypeScript types for created models and resolvers
 - [ ] mock data using `faker`
-- [ ] check server connectivity before starting server
+- [ ] check database connectivity before starting server
 - [ ] JSON validator (`jsonschema`) to ensure validation for REST Controllers
-- [ ] Plugin system.
+- [ ] Plugin system:
   - [ ] Extract REST to plugin
   - [ ] Extract CRON to plugin
   - [ ] Faker plugin
+  - [ ] Validation plugin
 - [ ] Curated REST responses
 - [ ] GraphQL Subscriptions (maybe as plugin)
-- [ ] Persimon init wizard (with CLI)
+- [ ] Persimon init wizard (with CLI). Initialize `package.json` with scripts, demo with SQLite...
 - [ ] Colors in terminal (`chalk`)
+- [ ] GraphQL Subscriptions!!
+- [ ] Better file handling and deletion
+- [ ] Flexibility for private attributes as mutation inputs
+- [ ] Allow other Prisma connectors: MySQL, SQLite, SQLServer

@@ -5,7 +5,6 @@ import type { PersimonModelBlueprint } from "../classes/ModelBlueprint";
 
 export default (blueprint: PersimonModelBlueprint) => {
   const { model, inputTypeName } = blueprint;
-  const primaryKeyAttribute = model.attributes[model.primaryKey];
 
   const inputTypeDef = inputObjectType({
     name: inputTypeName,
