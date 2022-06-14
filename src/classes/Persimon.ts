@@ -238,6 +238,12 @@ export class Persimon {
       debug: this.debug,
     };
 
+    // Explicitly close PrismaClient when process exits
+    // https://www.prisma.io/docs/concepts/components/prisma-client/working-with-prismaclient/connection-management
+    process.on("exit", () => {
+      this.context.db.$disconnect();
+    });
+
     registerPrismaMiddleware(this);
 
     const schema = this.generateGraphQLSchema();

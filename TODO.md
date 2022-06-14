@@ -27,6 +27,9 @@
 
 ## Pending
 
+- [ ] Types for arguments in `resolve` functions
+- [ ] Better JSDocs
+- [ ] Type `serial` for attributes as alias for BigInt with `autoIncrement: true`
 - [ ] Config file in project root: `persimon.config.json`
 - [ ] `updateMany` blueprint
 - [ ] `deleteMany` blueprint
@@ -51,3 +54,5 @@
 - [ ] Better file handling and deletion
 - [ ] Flexibility for private attributes as mutation inputs
 - [ ] Allow other Prisma connectors: MySQL, SQLite, SQLServer
+- [ ] ESLint plugin!!
+- [ ] Inferr name of model/controller/etc from filename in the form of `<name>.model.ts`
