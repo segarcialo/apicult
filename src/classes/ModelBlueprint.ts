@@ -77,7 +77,7 @@ export class PersimonModelBlueprint {
       distinct: "distinct",
       findMany: this.model.pluralName,
       findOne: this.model.singularName,
-      findFirst: camelCase(`find_first_${this.model.singularName}`),
+      findFirst: camelCase(`first_${this.model.singularName}`),
       updateOne: camelCase(`update_${this.model.singularName}`),
       deleteOne: camelCase(`delete_${this.model.singularName}`),
     }[this.type];
