@@ -13,7 +13,7 @@ const blueprintMap: Record<
   PersimonModelBlueprintType[]
 > = {
   create: ["createOne", "createMany"],
-  read: ["findOne", "findMany", "count", "distinct"],
+  read: ["findOne", "findMany", "count", "distinct", "findFirst"],
   update: ["updateOne"],
   delete: ["deleteOne"],
 };

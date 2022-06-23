@@ -1,4 +1,5 @@
 import { arg, extendType, list } from "nexus";
+
 import type { PersimonModelBlueprint } from "../classes/ModelBlueprint";
 
 export default (blueprint: PersimonModelBlueprint) => {

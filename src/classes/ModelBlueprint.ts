@@ -1,14 +1,13 @@
-import { isFunction, camelCase, reduce } from "lodash";
-import { objectType, enumType } from "nexus";
+import { camelCase, isFunction, reduce } from "lodash";
+import { enumType, objectType } from "nexus";
 
-import { Persimon } from "./Persimon";
+import { getBlueprintResolver } from "../lib/utils/getFilesOfType";
+import pascalCase from "../lib/utils/pascalCase";
 import { PersimonModel } from "./Model";
+import { Persimon } from "./Persimon";
 import { PersimonPolicy, PersimonPolicyList } from "./Policy";
 
 import type { NexusExtendTypeDef } from "nexus/dist/core";
-import { getBlueprintResolver } from "../lib/utils/getFilesOfType";
-import pascalCase from "../lib/utils/pascalCase";
-
 /**
  * Available Persimon blueprints
  *
@@ -25,7 +24,8 @@ export type PersimonModelBlueprintReadType =
   | "findOne"
   | "findMany"
   | "count"
-  | "distinct";
+  | "distinct"
+  | "findFirst";
 
 export type PersimonModelBlueprintUpdateType = "updateOne";
 
@@ -77,6 +77,7 @@ export class PersimonModelBlueprint {
       distinct: "distinct",
       findMany: this.model.pluralName,
       findOne: this.model.singularName,
+      findFirst: camelCase(`find_first_${this.model.singularName}`),
       updateOne: camelCase(`update_${this.model.singularName}`),
       deleteOne: camelCase(`delete_${this.model.singularName}`),
     }[this.type];
@@ -88,6 +89,7 @@ export class PersimonModelBlueprint {
       distinct: "Query",
       findMany: "Query",
       findOne: "Query",
+      findFirst: "Query",
       updateOne: "Mutation",
       deleteOne: "Mutation",
     }[this.type] as PersimonModelBlueprintOperation;
@@ -99,6 +101,7 @@ export class PersimonModelBlueprint {
       distinct: null,
       findMany: null,
       findOne: null,
+      findFirst: null,
       updateOne: pascalCase(`update_${this.model.singularName}_input`),
       deleteOne: pascalCase(`delete_${this.model.singularName}_input`),
     }[this.type];
