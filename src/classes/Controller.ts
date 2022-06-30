@@ -225,7 +225,12 @@ export class PersimonController<
       args: ArgsType,
       context: PersimonContext
     ): Promise<OutputType> => {
-      const response = await params.resolve(args, context, this.errors);
+      const response = await params
+        .resolve(args, context, this.errors)
+        .catch((e) => {
+          console.error(e);
+          throw e;
+        });
 
       if (response instanceof PersimonError) {
         throw response;

@@ -1,6 +1,6 @@
 import type { Persimon } from "./Persimon";
 import type { PersimonModel } from "./Model";
-import { compact, each, filter, find, map, merge, reduce } from "lodash";
+import { compact, each, filter, find, map, merge, reduce, uniq } from "lodash";
 
 import seedPrismaData from "../lib/prisma/seedPrismaData";
 import getFilesOfType from "../lib/utils/getFilesOfType";
@@ -44,7 +44,7 @@ export class PersimonSeed {
   model: PersimonModel;
   options: PersimonModelSeedOptions;
   data: any[];
-  after: string[];
+  dependencies: PersimonModel[];
   disabled: boolean;
 
   constructor(params: PersimonSeedParams) {
@@ -70,15 +70,23 @@ export class PersimonSeed {
     foundModel.seed = this;
     this.model = foundModel;
 
-    this.after = reduce(
-      this.model.attributes,
-      (memo, attribute) => {
-        if (attribute.type === "model") {
-          memo.push(attribute.foreignModel.name);
-        }
-        return memo;
-      },
-      []
+    // Get foreign model names to insert their seeds before inserting
+    // the seeds for the current model.
+    // Otherwise, it will crash with a foreign constraint database error
+    this.dependencies = uniq(
+      reduce(
+        this.model.attributes,
+        (memo, attribute) => {
+          if (
+            attribute.type === "model" &&
+            attribute.foreignModel.name !== this.model.name
+          ) {
+            memo.push(attribute.foreignModel);
+          }
+          return memo;
+        },
+        []
+      )
     );
 
     this.data = compact(
