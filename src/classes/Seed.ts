@@ -1,6 +1,6 @@
 import type { Persimon } from "./Persimon";
 import type { PersimonModel } from "./Model";
-import { compact, each, filter, find, map, merge, reduce, uniq } from "lodash";
+import { compact, each, filter, find, isEmpty, map, merge, reduce, uniq } from "lodash";
 
 import seedPrismaData from "../lib/prisma/seedPrismaData";
 import getFilesOfType from "../lib/utils/getFilesOfType";
@@ -44,7 +44,8 @@ export class PersimonSeed {
   model: PersimonModel;
   options: PersimonModelSeedOptions;
   data: any[];
-  dependencies: PersimonModel[];
+  dependencies: PersimonModel[] = [];
+  nullableDependencies: PersimonModel[] = [];
   disabled: boolean;
 
   constructor(params: PersimonSeedParams) {
@@ -73,6 +74,8 @@ export class PersimonSeed {
     // Get foreign model names to insert their seeds before inserting
     // the seeds for the current model.
     // Otherwise, it will crash with a foreign constraint database error
+    let nullableDependencies: PersimonModel[] = [];
+
     this.dependencies = uniq(
       reduce(
         this.model.attributes,
@@ -81,13 +84,35 @@ export class PersimonSeed {
             attribute.type === "model" &&
             attribute.foreignModel.name !== this.model.name
           ) {
-            memo.push(attribute.foreignModel);
+            const isDependency = !attribute.allowNull;
+
+            if (isDependency) {
+              memo.push(attribute.foreignModel);
+            }
+
+            const isAlreadyNullableDependency = Boolean(
+              find(
+                nullableDependencies,
+                (d) => d.name === attribute.foreignModel.name
+              )
+            );
+
+            if (isDependency && isAlreadyNullableDependency) {
+              nullableDependencies = filter(
+                nullableDependencies,
+                (d) => d.name !== attribute.foreignModel.name
+              );
+            } else if (!isDependency && !isAlreadyNullableDependency) {
+              nullableDependencies.push(attribute.foreignModel);
+            }
           }
           return memo;
         },
         []
       )
     );
+
+    this.nullableDependencies = uniq(nullableDependencies);
 
     this.data = compact(
       map(this.data, (item) => {

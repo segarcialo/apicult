@@ -21,16 +21,6 @@ export default async function seedPrismaData(persimon: Persimon) {
     },
     [] as PersimonSeed[]
   );
-  //   .sort((prev, curr) => {
-  //   // If current has no foreign keys, put if before previous (-1)
-  //   if (isEmpty(curr.dependencies)) {
-  //     return -1;
-  //   }
-
-  //   // If current has previous as foreign key, put current after (1)
-  //   // If current does not have previous as foreign key, leave it as is (0)
-  //   return includes(curr.dependencies, prev.model.name) ? 1 : 0;
-  // });
 
   seeds = sortSeedsByDependencies(seeds);
 
@@ -39,10 +29,6 @@ export default async function seedPrismaData(persimon: Persimon) {
       `Seed order:`,
       map(seeds, (s) => s.model.name)
     );
-
-    each(seeds, (s) => {
-      console.log(`${s.model.name} is after: ${s.dependencies.join(", ")}`);
-    });
   }
 
   const db = persimon.context.db as any;
@@ -101,10 +87,16 @@ export default async function seedPrismaData(persimon: Persimon) {
 function sortSeedsByDependencies(seeds: PersimonSeed[]) {
   // Put seeds without dependencies first
   const withoutDependencies = sortBy(
-    filter(seeds, (s) => isEmpty(s.dependencies))
+    filter(
+      seeds,
+      (s) => isEmpty(s.dependencies) && isEmpty(s.nullableDependencies)
+    )
   );
   const withDependencies = sortBy(
-    filter(seeds, (s) => !isEmpty(s.dependencies)),
+    filter(
+      seeds,
+      (s) => !isEmpty(s.dependencies) || !isEmpty(s.nullableDependencies)
+    ),
     (s) => s.model.name
   );
 
@@ -114,20 +106,43 @@ function sortSeedsByDependencies(seeds: PersimonSeed[]) {
   }
 
   const orderedSeeds = reduce(
-    withDependencies,
+    [...withoutDependencies, ...withDependencies],
     (memo, seed) => {
-      // Current model must be BEFORE dependenants
+      let lastDependencyPosition = 0;
+
       const firstDependantPosition = reduce(
         memo,
         (memo2, item, i) => {
-          const isDependant = !isEmpty(
+          const isDependant = Boolean(
             find(item.dependencies, (d) => d.name === seed.model.name)
           );
 
-          return isDependant && i < memo2 ? i : memo2;
+          const isNullableDependant = Boolean(
+            find(item.nullableDependencies, (d) => d.name === seed.model.name)
+          );
+
+          const isDependency = Boolean(
+            find(seed.dependencies, (d) => d.name === seed.model.name)
+          );
+
+          if (!isDependant && !isNullableDependant && !isDependency) {
+            return memo2;
+          }
+
+          // Current model must be BEFORE dependenants
+          if (!isDependency || isNullableDependant) {
+            return i < memo2 && i > lastDependencyPosition ? i : memo2;
+          }
+
+          lastDependencyPosition =
+            i > lastDependencyPosition ? i : lastDependencyPosition;
+
+          return lastDependencyPosition + 1;
         },
         memo.length
       );
+
+      // Model must be BEFORE firstDependantPosition but AFTER lastDependencyPosition
 
       return [
         ...memo.slice(0, firstDependantPosition),
@@ -138,5 +153,5 @@ function sortSeedsByDependencies(seeds: PersimonSeed[]) {
     [] as PersimonSeed[]
   );
 
-  return [...withoutDependencies, ...orderedSeeds];
+  return orderedSeeds;
 }
