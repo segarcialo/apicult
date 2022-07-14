@@ -3,7 +3,7 @@ import { resolve } from "path";
 
 const prismaSchemaFile = resolve(
   __dirname,
-  "../../../boilerplates/schema.prisma"
+  "../../../boilerplates/prisma/postgresql.prisma"
 );
 
 export default function initDefaultPrismaSchema() {
