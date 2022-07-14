@@ -13,7 +13,8 @@
     "pretty": true,
     "outDir": "./dist",
     "newLine": "lf",
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "skipLibCheck": true
   },
 
   "include": ["src"],

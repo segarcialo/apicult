@@ -24,12 +24,12 @@
 - [x] cron
 - [x] seeds with model.seeds.ts
 - [x] structs
+- [x] Type `serial` for attributes as alias for int with `autoIncrement: true`
 
 ## Pending
 
 - [ ] Types for arguments in `resolve` functions
 - [ ] Better JSDocs
-- [ ] Type `serial` for attributes as alias for BigInt with `autoIncrement: true`
 - [ ] Config file in project root: `persimon.config.json`
 - [ ] `updateMany` blueprint
 - [ ] `deleteMany` blueprint
@@ -38,7 +38,6 @@
 - [ ] Better errors
 - [ ] Better error report on start
 - [ ] TypeScript types for created models and resolvers
-- [ ] mock data using `faker`
 - [ ] check database connectivity before starting server
 - [ ] JSON validator (`jsonschema`) to ensure validation for REST Controllers
 - [ ] Plugin system:

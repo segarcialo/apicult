@@ -6,13 +6,13 @@ import { Scalar } from "../classes/Scalar";
 export default new Scalar({
   persimonType: "file",
 
-  nexusType: GraphQLUpload,
+  nexusType: GraphQLUpload as any,
 
   nexusOutputType: new Model({
     name: "File",
     primaryKey: "id",
     softDelete: false,
-    crud: {
+    policies: {
       create: false,
       read: false,
       update: false,

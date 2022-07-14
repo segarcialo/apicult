@@ -95,7 +95,7 @@ export interface ModelParams {
   /**
    * Configuration for the automated Persimon CRUD blueprints
    */
-  crud?: Record<ModelCrudAction, PolicyNamesList> | PolicyNamesList;
+  policies: Record<ModelCrudAction, PolicyNamesList> | PolicyNamesList;
 
   /**
    * If set to `true`, delete actions such as `context.db.delete` and `context.db.deleteMany`
@@ -254,14 +254,14 @@ export class Model {
     }
 
     let sanitizedCrudParam: Record<ModelCrudAction, PolicyNamesList> =
-      isArray(params.crud) || isBoolean(params.crud)
+      isArray(params.policies) || isBoolean(params.policies)
         ? {
-            create: params.crud as any,
-            read: params.crud as any,
-            update: params.crud as any,
-            delete: params.crud as any,
+            create: params.policies as PolicyNamesList,
+            read: params.policies as PolicyNamesList,
+            update: params.policies as PolicyNamesList,
+            delete: params.policies as PolicyNamesList,
           }
-        : (params.crud as any);
+        : params.policies;
 
     this.crud = mapValues(
       sanitizedCrudParam,

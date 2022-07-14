@@ -355,7 +355,7 @@ export class ModelAttribute {
     this.autoIncrement = this.type === "serial";
 
     if (this.autoIncrement) {
-      this.type = "bigint";
+      this.type = "integer";
     }
 
     this.autoCreatedAt = this.type === "datetime" && params.autoCreatedAt;
