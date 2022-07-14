@@ -1,53 +1,47 @@
 import { allow } from "graphql-shield";
 import { each, flatten, map, merge, reduce } from "lodash";
 
-import { PersimonModel } from "./Model";
-import { PersimonModelBlueprint, PersimonModelBlueprintType } from "./ModelBlueprint";
-import { PersimonPolicy, PersimonPolicyList, PersimonPolicyNamesList } from "./Policy";
+import { Model } from "./Model";
+import { ModelBlueprint, ModelBlueprintType } from "./ModelBlueprint";
+import { Policy, PolicyList, PolicyNamesList } from "./Policy";
 
 import type { Persimon } from "./Persimon";
-export type PersimonModelCrudAction = "create" | "read" | "update" | "delete";
+export type ModelCrudAction = "create" | "read" | "update" | "delete";
 
-const blueprintMap: Record<
-  PersimonModelCrudAction,
-  PersimonModelBlueprintType[]
-> = {
+const blueprintMap: Record<ModelCrudAction, ModelBlueprintType[]> = {
   create: ["createOne", "createMany"],
   read: ["findOne", "findMany", "count", "distinct", "findFirst"],
   update: ["updateOne"],
   delete: ["deleteOne"],
 };
 
-export interface PersimonModelCrudParams {
-  model: PersimonModel;
-  type: PersimonModelCrudAction;
-  policies: PersimonPolicyNamesList;
+export interface ModelCrudParams {
+  model: Model;
+  type: ModelCrudAction;
+  policies: PolicyNamesList;
 }
 
-export class PersimonModelCrud {
-  params: PersimonModelCrudParams;
-  model: PersimonModel;
-  type: PersimonModelCrudAction;
-  blueprints: PersimonModelBlueprint[] = [];
-  policies: PersimonPolicyList;
+export class ModelCrud {
+  params: ModelCrudParams;
+  model: Model;
+  type: ModelCrudAction;
+  blueprints: ModelBlueprint[] = [];
+  policies: PolicyList;
 
-  constructor(params: PersimonModelCrudParams) {
+  constructor(params: ModelCrudParams) {
     this.params = params;
     this.model = params.model;
     this.type = params.type;
   }
 
   hydrate(persimon: Persimon) {
-    this.policies = PersimonPolicy.hydratePolicies(
-      persimon,
-      this.params.policies
-    );
+    this.policies = Policy.hydratePolicies(persimon, this.params.policies);
 
     if (this.policies) {
       this.blueprints = map(
         blueprintMap[this.type],
         (type) =>
-          new PersimonModelBlueprint({
+          new ModelBlueprint({
             model: this.model,
             policies: this.policies,
             type,
@@ -69,7 +63,7 @@ export class PersimonModelCrud {
       this.blueprints,
       (memo, b) => merge(memo, b.getShieldRules()),
       {
-        [PersimonModelBlueprint.countOutputTypeName]: allow,
+        [ModelBlueprint.countOutputTypeName]: allow,
       }
     );
   }

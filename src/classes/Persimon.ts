@@ -17,17 +17,17 @@ import { PrismaClient } from "@prisma/client";
 import generatePrismaSchema from "../lib/prisma/generatePrismaSchema";
 import registerPrismaMiddleware from "../lib/prisma/registerPrismaMiddleware";
 import { enhanceContext, enhanceReq } from "../lib/utils/reqUtils";
-import { PersimonController } from "./Controller";
-import { PersimonCron } from "./Cron";
+import { Controller } from "./Controller";
+import { Cron } from "./Cron";
 import { PersimonError, unauthorizedError } from "./Error";
-import { PersimonFile } from "./File";
-import { PersimonModel } from "./Model";
-import { PersimonModelBlueprint } from "./ModelBlueprint";
-import { PersimonPolicy } from "./Policy";
-import { PersimonRESTController } from "./RESTController";
-import { PersimonScalar } from "./Scalar";
-import { PersimonSeed } from "./Seed";
-import { PersimonStruct } from "./Struct";
+import { File } from "./File";
+import { Model } from "./Model";
+import { ModelBlueprint } from "./ModelBlueprint";
+import { Policy } from "./Policy";
+import { RestController } from "./RESTController";
+import { Scalar } from "./Scalar";
+import { Seed } from "./Seed";
+import { Struct } from "./Struct";
 
 import type { Express } from "express";
 import type { Server } from "http";
@@ -130,15 +130,15 @@ export class Persimon {
   downloadSlug = "file";
 
   // Loaded classes from Persimon and client
-  models: PersimonModel[];
-  controllers: PersimonController[];
-  scalars: PersimonScalar[];
-  policies: PersimonPolicy[];
-  seeds: PersimonSeed[];
-  restControllers: PersimonRESTController[];
+  models: Model[];
+  controllers: Controller[];
+  scalars: Scalar[];
+  policies: Policy[];
+  seeds: Seed[];
+  restControllers: RestController[];
   blueprintResolvers: any[];
-  structs: PersimonStruct[];
-  cronJobs: PersimonCron[];
+  structs: Struct[];
+  cronJobs: Cron[];
 
   // Server classes
   app: Express = express();
@@ -187,7 +187,7 @@ export class Persimon {
       this.depthLimit = params.depthLimit;
     }
 
-    PersimonFile.setPersimon(this);
+    File.setPersimon(this);
 
     this.seed = Boolean(params?.seed);
 
@@ -196,14 +196,14 @@ export class Persimon {
     // 2. Policies are loaded, as they don't need models or controllers
     // 3. Models need policies to be populated so ModelBlueprints can be initialized
     // 4. Controllers need models and policies too
-    this.scalars = PersimonScalar.getScalars(this);
-    this.policies = PersimonPolicy.getPolicies(this);
-    this.models = PersimonModel.getModels(this);
-    this.structs = PersimonStruct.getStructs(this);
-    this.controllers = PersimonController.getControllers(this);
-    this.seeds = this.seed ? PersimonSeed.getSeeds(this) : [];
-    this.restControllers = PersimonRESTController.getRESTControllers(this);
-    this.cronJobs = PersimonCron.getCronJobs(this);
+    this.scalars = Scalar.getScalars(this);
+    this.policies = Policy.getPolicies(this);
+    this.models = Model.getModels(this);
+    this.structs = Struct.getStructs(this);
+    this.controllers = Controller.getControllers(this);
+    this.seeds = this.seed ? Seed.getSeeds(this) : [];
+    this.restControllers = RestController.getRESTControllers(this);
+    this.cronJobs = Cron.getCronJobs(this);
 
     // Checks for errors in any definition
     // If there is at least one error, Persimon is stopped
@@ -311,10 +311,10 @@ export class Persimon {
     );
 
     if (this.seed) {
-      await PersimonSeed.seedData(this);
+      await Seed.seedData(this);
     }
 
-    PersimonCron.startJobs(this);
+    Cron.startJobs(this);
 
     console.log(
       `\n🍊 Server ready at ${this.https ? "https" : "http"}://localhost:${
@@ -344,7 +344,7 @@ export class Persimon {
       types: [
         // Order is important!
         ...PersimonError.getStaticNexusTypeDefs(),
-        ...PersimonModelBlueprint.getStaticNexusTypeDefs(),
+        ...ModelBlueprint.getStaticNexusTypeDefs(),
         ...flatten(map(this.scalars, (s) => s.getNexusTypeDefs())),
         ...flatten(map(this.models, (m) => m.getNexusTypeDefs())),
         ...flatten(map(this.structs, (s) => s.getNexusTypeDefs())),
@@ -358,7 +358,7 @@ export class Persimon {
   }
 
   getErrors(silent = false) {
-    const modelErrors = PersimonModel.getErrors(this.models, silent);
+    const modelErrors = Model.getErrors(this.models, silent);
 
     this.hasErrors = modelErrors;
 
@@ -367,10 +367,10 @@ export class Persimon {
 
   getShieldRules() {
     const rules = [
-      PersimonController.getShieldRules(this),
-      PersimonModel.getShieldRules(this),
-      PersimonScalar.getShieldRules(this),
-      PersimonStruct.getShieldRules(this),
+      Controller.getShieldRules(this),
+      Model.getShieldRules(this),
+      Scalar.getShieldRules(this),
+      Struct.getShieldRules(this),
     ];
 
     const computedRules = reduce(rules, (memo, rule) => merge(memo, rule), {});

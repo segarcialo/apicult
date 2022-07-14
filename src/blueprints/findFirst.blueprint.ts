@@ -1,8 +1,8 @@
 import { arg, extendType, list } from "nexus";
 
-import type { PersimonModelBlueprint } from "../classes/ModelBlueprint";
+import type { ModelBlueprint } from "../classes/ModelBlueprint";
 
-export default (blueprint: PersimonModelBlueprint) => {
+export default (blueprint: ModelBlueprint) => {
   const { model } = blueprint;
 
   const queryDef = extendType({

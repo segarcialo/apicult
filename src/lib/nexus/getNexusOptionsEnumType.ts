@@ -1,13 +1,13 @@
-import { enumType } from "nexus";
 import { map } from "lodash";
+import { enumType } from "nexus";
 
 // lib
 import pascalCase from "../utils/pascalCase";
 
 // types
-import type { PersimonModelAttribute } from "../../classes/ModelAttribute";
+import type { ModelAttribute } from "../../classes/ModelAttribute";
 
-export default (attribute: PersimonModelAttribute) =>
+export default (attribute: ModelAttribute) =>
   enumType({
     name: pascalCase(`${attribute.model.name}_${attribute.name}_enum`),
     description:

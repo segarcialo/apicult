@@ -1,15 +1,15 @@
 import { arg, extendType } from "nexus";
 
-import { PersimonModelBlueprint } from "../classes/ModelBlueprint";
+import { ModelBlueprint } from "../classes/ModelBlueprint";
 
-export default (blueprint: PersimonModelBlueprint) => {
+export default (blueprint: ModelBlueprint) => {
   const { model } = blueprint;
 
   const queryDef = extendType({
     type: blueprint.operation,
     definition(t) {
       t.nonNull.field(blueprint.name, {
-        type: PersimonModelBlueprint.countOutputTypeName,
+        type: ModelBlueprint.countOutputTypeName,
         description: `Count ${model.name} records`,
         args: {
           filters: arg({

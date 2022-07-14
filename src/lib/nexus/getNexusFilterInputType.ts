@@ -1,11 +1,11 @@
-import { each, isEmpty } from 'lodash';
-import { inputObjectType } from 'nexus';
+import { each, isEmpty } from "lodash";
+import { inputObjectType } from "nexus";
 
-import pascalCase from '../utils/pascalCase';
+import pascalCase from "../utils/pascalCase";
 
-import type { PersimonModel } from "../../classes/Model";
+import type { Model } from "../../classes/Model";
 
-export default (model: PersimonModel, ignoredAttribute?: string) =>
+export default (model: Model, ignoredAttribute?: string) =>
   inputObjectType({
     name: ignoredAttribute
       ? pascalCase(`${model.name}_without_${ignoredAttribute}_filter_input`)

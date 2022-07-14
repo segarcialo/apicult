@@ -1,9 +1,9 @@
 import { each, times } from "lodash";
 import { inputObjectType, objectType } from "nexus";
 
-import { PersimonStruct } from "../../classes/Struct";
+import { Struct } from "../../classes/Struct";
 
-export default function getNexusObjectTypes(struct: PersimonStruct) {
+export default function getNexusObjectTypes(struct: Struct) {
   const inputType = inputObjectType({
     name: struct.nexusInputTypeName,
     description: `Custom ${struct.name} object`,

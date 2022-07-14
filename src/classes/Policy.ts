@@ -7,20 +7,20 @@ import { PersimonError, unauthorizedError } from "./Error";
 import type { Persimon, PersimonContext } from "./Persimon";
 import type { PersimonErrorParams } from "./Error";
 
-export type PersimonPolicyList = PersimonPolicy[] | boolean;
+export type PolicyList = Policy[] | boolean;
 
-export type PersimonPolicyNamesList = string[] | boolean;
+export type PolicyNamesList = string[] | boolean;
 
-export type PersimonPolicyCache = "no_cache" | "strict" | "contextual";
+export type PolicyCache = "no_cache" | "strict" | "contextual";
 
 /**
- * Parameters for PersimonPolicy constructor
+ * Parameters for Policy constructor
  */
-export interface PersimonPolicyParams {
+export interface PolicyParams {
   /**
    * Name of the policy.
    *
-   * This name will be referred to by PersimonControllers and PersimonModels.
+   * This name will be referred to by Controllers and Models.
    */
   name: string;
 
@@ -47,7 +47,7 @@ export interface PersimonPolicyParams {
    * * `contextual` - use when rule only relies on context parameter (useful for authentication).
    * * `strict` - use when rule relies on parent or args parameter as well (field specific modifications).
    */
-  cache?: PersimonPolicyCache;
+  cache?: PolicyCache;
 
   /**
    * Function to execute whenever the policy needs to be checked.
@@ -64,14 +64,14 @@ export interface PersimonPolicyParams {
   ): Promise<boolean>;
 }
 
-export class PersimonPolicy {
+export class Policy {
   name: string;
   description: string;
-  cache: PersimonPolicyCache;
+  cache: PolicyCache;
   error: PersimonError;
   rule: GraphQLShieldRule;
 
-  constructor(params: PersimonPolicyParams) {
+  constructor(params: PolicyParams) {
     this.name = params.name;
     this.description = params.description || params.name;
 
@@ -96,13 +96,13 @@ export class PersimonPolicy {
   }
 
   static getPolicies(persimon: Persimon) {
-    return <PersimonPolicy[]>getFilesOfType([persimon.src], ["policy"]);
+    return <Policy[]>getFilesOfType([persimon.src], ["policy"]);
   }
 
   static hydratePolicies(
     persimon: Persimon,
-    policyNames: PersimonPolicyNamesList
-  ): PersimonPolicyList {
+    policyNames: PolicyNamesList
+  ): PolicyList {
     if (typeof policyNames === "boolean") {
       return policyNames;
     }
@@ -123,13 +123,10 @@ export class PersimonPolicy {
         return [...memo, foundPolicy];
       },
       []
-    ) as PersimonPolicy[];
+    ) as Policy[];
   }
 
-  static mergePolicies(
-    policies1: PersimonPolicyList,
-    policies2: PersimonPolicyList
-  ) {
+  static mergePolicies(policies1: PolicyList, policies2: PolicyList) {
     if (typeof policies1 === "boolean") {
       return policies1 ? policies2 : false;
     }
@@ -141,7 +138,7 @@ export class PersimonPolicy {
     return compact([...policies1, ...policies2]);
   }
 
-  static toPolicyRules(policies: PersimonPolicyList) {
+  static toPolicyRules(policies: PolicyList) {
     if (typeof policies === "boolean") {
       return policies ? allow : deny;
     }
@@ -160,7 +157,7 @@ export class PersimonPolicy {
   }
 
   static async isAllowed(
-    policies: PersimonPolicyList = false,
+    policies: PolicyList = false,
     args: any,
     context: PersimonContext
   ): Promise<boolean> {

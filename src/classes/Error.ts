@@ -1,6 +1,6 @@
 import { GraphQLError } from "graphql";
+import { first, snakeCase } from "lodash";
 import { objectType } from "nexus";
-import { snakeCase, first } from "lodash";
 
 /**
  * Parameters for PersimonObject constructor. Errors are in the form:

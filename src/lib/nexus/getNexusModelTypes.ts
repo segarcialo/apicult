@@ -6,12 +6,12 @@ import getNexusFilterInputType from "./getNexusFilterInputType";
 import getNexusSortEnumType from "./getNexusSortEnumType";
 
 // types
-import type { PersimonModel } from "../../classes/Model";
+import type { Model } from "../../classes/Model";
 import type {
   NexusInputObjectTypeDef,
   NexusEnumTypeDef,
 } from "nexus/dist/core";
-export default (model: PersimonModel) => {
+export default (model: Model) => {
   // Array to store Nexus filterInput definitions for filters reverse attributes
   const reverseTypeDefs: (
     | NexusInputObjectTypeDef<string>

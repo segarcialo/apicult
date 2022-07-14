@@ -3,8 +3,8 @@ import { arg, extendType, list, nonNull, nullable, objectType } from "nexus";
 
 import { sanitizeArgs } from "./sanitizeNexusArgs";
 
-import type { PersimonController } from "../../classes/Controller";
-export default (controller: PersimonController) => {
+import type { Controller } from "../../classes/Controller";
+export default (controller: Controller) => {
   const controllerType = extendType({
     type: controller.operation,
     definition(t) {

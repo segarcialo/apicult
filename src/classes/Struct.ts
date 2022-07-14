@@ -5,29 +5,29 @@ import getNexusStructTypes from "../lib/nexus/getNexusStructTypes";
 import getFilesOfType from "../lib/utils/getFilesOfType";
 import pascalCase from "../lib/utils/pascalCase";
 import { Persimon } from "./Persimon";
-import { PersimonStructAttribute } from "./StructAttribute";
+import { StructAttribute } from "./StructAttribute";
 
-import type { PersimonStructAttributeParams } from "./StructAttribute";
+import type { StructAttributeParams } from "./StructAttribute";
 
-export interface PersimonStructParams {
+export interface StructParams {
   name: string;
   description?: string;
-  attributes: Record<string, PersimonStructAttributeParams>;
+  attributes: Record<string, StructAttributeParams>;
   inputName?: string;
   outputName?: string;
 }
 
-export class PersimonStruct {
-  params: PersimonStructParams;
+export class Struct {
+  params: StructParams;
 
   name: string;
   description?: string;
-  attributes: Record<string, PersimonStructAttribute>;
+  attributes: Record<string, StructAttribute>;
 
   nexusInputTypeName: string;
   nexusOutputTypeName: string;
 
-  constructor(params: PersimonStructParams) {
+  constructor(params: StructParams) {
     this.params = params;
     this.name = pascalCase(params.name);
     this.description = params.description || this.name;
@@ -42,7 +42,7 @@ export class PersimonStruct {
     this.attributes = reduce(
       params.attributes || {},
       (memo, attribute, attributeName) => {
-        const structAttribute = new PersimonStructAttribute(
+        const structAttribute = new StructAttribute(
           {
             ...attribute,
             name: attributeName,
@@ -60,9 +60,7 @@ export class PersimonStruct {
   }
 
   static getStructs(persimon: Persimon) {
-    const structs = <PersimonStruct[]>(
-      getFilesOfType([persimon.src], ["struct"])
-    );
+    const structs = <Struct[]>getFilesOfType([persimon.src], ["struct"]);
 
     each(structs, (struct) => {
       each(struct.attributes, (attribute) => {

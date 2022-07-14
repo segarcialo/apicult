@@ -1,8 +1,9 @@
-import { scalarType, inputObjectType } from "nexus";
 import { Kind } from "graphql/language";
-import { PersimonScalar } from "../classes/Scalar";
+import { inputObjectType, scalarType } from "nexus";
 
-export default new PersimonScalar({
+import { Scalar } from "../classes/Scalar";
+
+export default new Scalar({
   persimonType: "datetime",
 
   nexusType: scalarType({

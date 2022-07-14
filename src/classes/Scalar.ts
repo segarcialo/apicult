@@ -3,16 +3,16 @@ import { compact, map, merge, reduce } from "lodash";
 import { NexusInputObjectTypeDef, NexusObjectTypeDef, NexusScalarTypeDef } from "nexus/dist/core";
 
 import getFilesOfType from "../lib/utils/getFilesOfType";
-import { PersimonModel } from "./Model";
+import { Model } from "./Model";
 
 import type { Persimon } from "./Persimon";
 import type { GraphQLScalarType } from "graphql";
-export interface PersimonScalarParams {
+export interface ScalarParams {
   persimonType: string;
   nexusType: String | NexusScalarTypeDef<string> | GraphQLScalarType;
   nexusInputType?: NexusInputObjectTypeDef<string>;
   nexusFilterType?: NexusInputObjectTypeDef<string>;
-  nexusOutputType?: String | NexusObjectTypeDef<string> | PersimonModel;
+  nexusOutputType?: String | NexusObjectTypeDef<string> | Model;
   prismaType: string;
   prismaSchema?: string;
   prismaFilters?: Record<string, string>;
@@ -21,9 +21,9 @@ export interface PersimonScalarParams {
   prismaDefaultDecorator?(value: any): string;
 }
 
-export class PersimonScalar {
+export class Scalar {
   persimonType: string;
-  model: PersimonModel;
+  model: Model;
 
   prismaType: string;
   prismaSchema: string;
@@ -47,7 +47,7 @@ export class PersimonScalar {
 
   fallback: any;
 
-  constructor(params: PersimonScalarParams) {
+  constructor(params: ScalarParams) {
     this.persimonType = params.persimonType;
     this.prismaType = params.prismaType;
     this.prismaSchema = params.prismaSchema;
@@ -68,7 +68,7 @@ export class PersimonScalar {
     } else if (params.nexusOutputType instanceof NexusObjectTypeDef) {
       this.nexusOutputTypeDef = params.nexusOutputType;
       this.nexusOutputTypeName = this.nexusOutputTypeDef.name;
-    } else if (params.nexusOutputType instanceof PersimonModel) {
+    } else if (params.nexusOutputType instanceof Model) {
       this.model = params.nexusOutputType;
       this.nexusOutputTypeName = this.model.name;
     } else {
@@ -93,7 +93,7 @@ export class PersimonScalar {
   }
 
   static getScalars(persimon: Persimon) {
-    return <PersimonScalar[]>getFilesOfType([persimon.lib], ["scalar"]);
+    return <Scalar[]>getFilesOfType([persimon.lib], ["scalar"]);
   }
 
   getNexusTypeDefs() {

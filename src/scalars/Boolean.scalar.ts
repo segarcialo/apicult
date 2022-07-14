@@ -1,7 +1,8 @@
 import { inputObjectType } from "nexus";
-import { PersimonScalar } from "../classes/Scalar";
 
-export default new PersimonScalar({
+import { Scalar } from "../classes/Scalar";
+
+export default new Scalar({
   persimonType: "boolean",
 
   nexusType: "Boolean",

@@ -1,7 +1,8 @@
-import { isEmpty, map, includes, initial, last } from "lodash";
-import type { PersimonModel } from "../../classes/Model";
+import { includes, initial, isEmpty, last, map } from "lodash";
 
-export default (model: PersimonModel, sort: string) => {
+import type { Model } from "../../classes/Model";
+
+export default (model: Model, sort: string) => {
   if (isEmpty(sort)) {
     return {
       [model.primaryKey]: "asc",

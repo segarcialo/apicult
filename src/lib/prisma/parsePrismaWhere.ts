@@ -1,9 +1,9 @@
 import { isEmpty, merge, reduce, startsWith } from "lodash";
 
-import type { PersimonModel } from "../../classes/Model";
+import type { Model } from "../../classes/Model";
 
 export default function parsePrismaWhere(
-  model: PersimonModel,
+  model: Model,
   filters: any = {},
   insensitive: boolean
 ) {

@@ -1,7 +1,8 @@
-import { arg, nonNull, extendType } from "nexus";
-import type { PersimonModelBlueprint } from "../classes/ModelBlueprint";
+import { arg, extendType, nonNull } from "nexus";
 
-export default (blueprint: PersimonModelBlueprint) => {
+import type { ModelBlueprint } from "../classes/ModelBlueprint";
+
+export default (blueprint: ModelBlueprint) => {
   const { model } = blueprint;
 
   const primaryKeyAttribute = model.attributes[model.primaryKey];

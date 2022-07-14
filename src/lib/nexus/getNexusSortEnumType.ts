@@ -1,20 +1,18 @@
-import { enumType } from "nexus";
 import { compact, reduce } from "lodash";
+import { enumType } from "nexus";
+
 import pascalCase from "../utils/pascalCase";
 
-import type { PersimonModel } from "../../classes/Model";
-import type { PersimonModelAttribute } from "../../classes/ModelAttribute";
+import type { Model } from "../../classes/Model";
+import type { ModelAttribute } from "../../classes/ModelAttribute";
 
 const directionMap: Record<string, string> = {
   asc: "ascending",
   desc: "descending",
 };
 
-export default (model: PersimonModel, ignoredAttribute?: string) => {
-  const getEnumSortItem = (
-    attribute: PersimonModelAttribute,
-    direction: string
-  ) => {
+export default (model: Model, ignoredAttribute?: string) => {
+  const getEnumSortItem = (attribute: ModelAttribute, direction: string) => {
     if (
       attribute.private ||
       attribute.name === ignoredAttribute ||

@@ -1,14 +1,14 @@
 import { camelCase, endsWith, find } from "lodash";
 
 import pascalCase from "../lib/utils/pascalCase";
-import { PersimonPolicy, PersimonPolicyList, PersimonPolicyNamesList } from "./Policy";
-import { PersimonStruct } from "./Struct";
+import { Policy, PolicyList, PolicyNamesList } from "./Policy";
+import { Struct } from "./Struct";
 
 import type { Persimon } from "./Persimon";
-import type { PersimonController } from "./Controller";
-import type { PersimonScalar } from "./Scalar";
-import type { PersimonModel } from "./Model";
-export type PersimonControllerAttributeType =
+import type { Controller } from "./Controller";
+import type { Scalar } from "./Scalar";
+import type { Model } from "./Model";
+export type ControllerAttributeType =
   | "string"
   | "string[]"
   | "integer"
@@ -27,9 +27,9 @@ export type PersimonControllerAttributeType =
   | "struct[]";
 
 /**
- * Input or output for a single PersimonController
+ * Input or output for a single Controller
  */
-export interface PersimonControllerAttributeParams {
+export interface ControllerAttributeParams {
   /**
    * Custom name for the controller input or output.
    */
@@ -55,12 +55,12 @@ export interface PersimonControllerAttributeParams {
    * * `datetime`: `Date` instance serialized into [ISOString format](https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Date/toISOString)
    * * `json`: plain JSON object serialized into string
    */
-  type: PersimonControllerAttributeType;
+  type: ControllerAttributeType;
 
   /**
-   * PersimonController instance attribute belongs to
+   * Controller instance attribute belongs to
    */
-  _controller?: PersimonController;
+  _controller?: Controller;
 
   /**
    * If set to `true`, attribute will be accessible via API
@@ -69,7 +69,7 @@ export interface PersimonControllerAttributeParams {
    *
    * Defaults to `true`.
    */
-  policies?: PersimonPolicyNamesList;
+  policies?: PolicyNamesList;
 
   /**
    * If set to `true`, the uploaded file will be saved into the filesystem
@@ -95,14 +95,14 @@ export interface PersimonControllerAttributeParams {
   ignoredMimeTypes?: string[];
 
   /**
-   * Name of the associated PersimonModel
+   * Name of the associated Model
    *
    * Ignored if `type` is not set to `model`
    */
   model?: string;
 
   /**
-   * Name of the associated PersimonStruct
+   * Name of the associated Struct
    *
    * Ignored if `type` is not set to `struct`
    */
@@ -120,22 +120,22 @@ export interface PersimonControllerAttributeParams {
 }
 
 /**
- * Input or output for a single PersimonController
+ * Input or output for a single Controller
  *
  * @export
- * @class PersimonControllerAttribute
+ * @class ControllerAttribute
  */
-export class PersimonControllerAttribute {
-  params: PersimonControllerAttributeParams;
+export class ControllerAttribute {
+  params: ControllerAttributeParams;
   name: string;
   description: string;
   required: boolean;
-  type: PersimonControllerAttributeType;
-  scalar: PersimonScalar;
-  controller: PersimonController;
-  policies: PersimonPolicyList;
-  model: PersimonModel;
-  struct: PersimonStruct;
+  type: ControllerAttributeType;
+  scalar: Scalar;
+  controller: Controller;
+  policies: PolicyList;
+  model: Model;
+  struct: Struct;
   isArray: boolean;
   arrayDepth: number;
 
@@ -144,7 +144,7 @@ export class PersimonControllerAttribute {
   allowedMimeTypes: string[];
   ignoredMimeTypes: string[];
 
-  constructor(params: PersimonControllerAttributeParams) {
+  constructor(params: ControllerAttributeParams) {
     this.params = params;
     this.controller = params._controller;
 
@@ -157,7 +157,7 @@ export class PersimonControllerAttribute {
 
     this.type = (
       this.isArray ? params.type.slice(0, -2) : params.type
-    ).toLowerCase() as PersimonControllerAttributeType;
+    ).toLowerCase() as ControllerAttributeType;
 
     if (this.type === "file") {
       this.ignoredMimeTypes = params.ignoredMimeTypes;
@@ -168,7 +168,7 @@ export class PersimonControllerAttribute {
 
   hydrate(persimon: Persimon) {
     this.scalar = find(persimon.scalars, (s) => s.persimonType === this.type);
-    this.policies = PersimonPolicy.hydratePolicies(
+    this.policies = Policy.hydratePolicies(
       persimon,
       this.params.policies || this.controller.params.policies || true
     );
@@ -194,7 +194,7 @@ export class PersimonControllerAttribute {
   getShieldRules() {
     return {
       [this.controller.nexusOutputTypeName]: {
-        [this.name]: PersimonPolicy.toPolicyRules(this.policies),
+        [this.name]: Policy.toPolicyRules(this.policies),
       },
     };
   }

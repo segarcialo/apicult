@@ -1,12 +1,12 @@
 import { camelCase, endsWith, find, includes } from "lodash";
 
 import pascalCase from "../lib/utils/pascalCase";
-import { PersimonModel } from "./Model";
+import { Model } from "./Model";
 import { Persimon } from "./Persimon";
-import { PersimonScalar } from "./Scalar";
-import { PersimonStruct } from "./Struct";
+import { Scalar } from "./Scalar";
+import { Struct } from "./Struct";
 
-export type PersimonStructAttributeType =
+export type StructAttributeType =
   | "string"
   | "string[]"
   | "integer"
@@ -23,20 +23,20 @@ export type PersimonStructAttributeType =
   | "struct"
   | "struct[]";
 
-export interface PersimonStructAttributeParams {
+export interface StructAttributeParams {
   name?: string;
   description?: string;
   required?: boolean;
-  type: PersimonStructAttributeType;
+  type: StructAttributeType;
   /**
-   * Name of the associated PersimonModel
+   * Name of the associated Model
    *
    * Ignored if `type` is not set to `model`
    */
   model?: string;
 
   /**
-   * Name of the associated PersimonStruct
+   * Name of the associated Struct
    *
    * Ignored if `type` is not set to `struct`
    */
@@ -53,22 +53,22 @@ export interface PersimonStructAttributeParams {
   arrayDepth?: number;
 }
 
-export class PersimonStructAttribute {
-  params: PersimonStructAttributeParams;
-  _struct: PersimonStruct;
-  struct: PersimonStruct;
-  foreignStruct: PersimonStruct;
+export class StructAttribute {
+  params: StructAttributeParams;
+  _struct: Struct;
+  struct: Struct;
+  foreignStruct: Struct;
 
   name: string;
   description: string;
-  type: PersimonStructAttributeType;
-  model: PersimonModel;
-  scalar: PersimonScalar;
+  type: StructAttributeType;
+  model: Model;
+  scalar: Scalar;
   isArray: boolean;
   required: boolean;
   arrayDepth: number;
 
-  constructor(params: PersimonStructAttributeParams, struct: PersimonStruct) {
+  constructor(params: StructAttributeParams, struct: Struct) {
     this.params = params;
     this._struct = struct;
 
@@ -81,7 +81,7 @@ export class PersimonStructAttribute {
 
     this.type = (
       this.isArray ? params.type.slice(0, -2) : params.type
-    ).toLowerCase() as PersimonStructAttributeType;
+    ).toLowerCase() as StructAttributeType;
 
     if (params.required && this.type === "struct") {
       console.log(
@@ -91,7 +91,7 @@ export class PersimonStructAttribute {
     }
   }
 
-  hydrate(persimon: Persimon, structs: PersimonStruct[]) {
+  hydrate(persimon: Persimon, structs: Struct[]) {
     this.scalar = find(persimon.scalars, (s) => s.persimonType === this.type);
 
     if (this.type === "model") {

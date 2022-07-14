@@ -3,30 +3,30 @@ import { each } from "lodash";
 
 import getFilesOfType from "../lib/utils/getFilesOfType";
 import { enhanceContext, getArgsFromReq } from "../lib/utils/reqUtils";
-import { PersimonPolicy } from "./Policy";
+import { Policy } from "./Policy";
 
-import type { PersimonPolicyList, PersimonPolicyNamesList } from "./Policy";
-export type PersimonRESTControllerArgs = Record<string, any>;
+import type { PolicyList, PolicyNamesList } from "./Policy";
+export type RestControllerArgs = Record<string, any>;
 
-export interface PersimonRESTControllerParams {
+export interface RestControllerParams {
   name: string;
   description?: string;
   method: "get" | "post";
   url: string;
-  policies: PersimonPolicyNamesList;
-  resolve(args: PersimonRESTControllerArgs, context: PersimonContext): any;
+  policies: PolicyNamesList;
+  resolve(args: RestControllerArgs, context: PersimonContext): any;
 }
 
-export class PersimonRESTController {
-  params: PersimonRESTControllerParams;
+export class RestController {
+  params: RestControllerParams;
   name: string;
   description: string;
   method: "get" | "post";
-  policies: PersimonPolicyList;
+  policies: PolicyList;
   url: string;
-  args: PersimonRESTControllerArgs;
+  args: RestControllerArgs;
 
-  constructor(params: PersimonRESTControllerParams) {
+  constructor(params: RestControllerParams) {
     this.params = params;
     this.name = params.name;
     this.method = params.method;
@@ -38,14 +38,11 @@ export class PersimonRESTController {
   }
 
   hydrate(persimon: Persimon) {
-    this.policies = PersimonPolicy.hydratePolicies(
-      persimon,
-      this.params.policies
-    );
+    this.policies = Policy.hydratePolicies(persimon, this.params.policies);
   }
 
   async resolve(
-    args: PersimonRESTControllerArgs,
+    args: RestControllerArgs,
     context: PersimonContext
   ): Promise<any> {
     // Overridden
@@ -56,9 +53,9 @@ export class PersimonRESTController {
     persimon.app[this.method](this.url, async (req: any, res: any) => {
       const context = enhanceContext(persimon.context, req, res);
 
-      const args: PersimonRESTControllerArgs = getArgsFromReq(req);
+      const args: RestControllerArgs = getArgsFromReq(req);
 
-      const isAllowed = await PersimonPolicy.isAllowed(
+      const isAllowed = await Policy.isAllowed(
         this.policies,
         args,
         context
@@ -82,7 +79,7 @@ export class PersimonRESTController {
   }
 
   static getRESTControllers(persimon: Persimon) {
-    const restControllers = <PersimonRESTController[]>(
+    const restControllers = <RestController[]>(
       getFilesOfType([persimon.src], ["rest"])
     );
 

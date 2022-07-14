@@ -6,13 +6,13 @@ import { hashPassword } from "../lib/crypto/password";
 // lib
 import getNexusOptionsEnumType from "../lib/nexus/getNexusOptionsEnumType";
 import pascalCase from "../lib/utils/pascalCase";
-import { PersimonPolicy, PersimonPolicyList, PersimonPolicyNamesList } from "./Policy";
+import { Policy, PolicyList, PolicyNamesList } from "./Policy";
 
 // types
 import type { NexusEnumTypeDef } from "nexus/dist/core";
 import type { Persimon } from "./Persimon";
-import type { PersimonModel } from "./Model";
-import type { PersimonScalar } from "./Scalar";
+import type { Model } from "./Model";
+import type { Scalar } from "./Scalar";
 
 export type ModelAttributeType =
   | "string"
@@ -38,7 +38,7 @@ export type ModelAttributeType =
 /**
  * Possible values a string PersimonAttribute with restricted values can have
  */
-export interface PersimonModelAttributeOption {
+export interface ModelAttributeOption {
   /**
    * Actual value of the field
    */
@@ -52,7 +52,7 @@ export interface PersimonModelAttributeOption {
 /**
  * Parameters for PersimonAttribute constructor
  */
-export interface PersimonModelAttributeParams {
+export interface ModelAttributeParams {
   /**
    * Name of the attribute
    */
@@ -120,7 +120,7 @@ export interface PersimonModelAttributeParams {
    * * `boolean`
    * * `datetime`: `Date` instance serialized into [ISOString format](https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Date/toISOString)
    * * `json`: plain JSON object serialized into string
-   * * `model`: Foreign key for another defined PersimonModel. A `model` string key with the foreign model name must be declared
+   * * `model`: Foreign key for another defined Model. A `model` string key with the foreign model name must be declared
    * * `password`: String value for password. This attribute will not be returned by the API and will be stored as an encrypted string in database
    *
    * `string[]`, `integer[]`, `float[]`, `boolean[]`, `datetime[]` array versions are also accepted.
@@ -131,7 +131,7 @@ export interface PersimonModelAttributeParams {
    */
   type: ModelAttributeType;
   /**
-   * Name of the PersimonModel the key of type `model` refers to.
+   * Name of the Model the key of type `model` refers to.
    *
    * Ignored if `type` is not set to `model`.
    */
@@ -189,7 +189,7 @@ export interface PersimonModelAttributeParams {
    *
    * Ignored if `type` is not set to `string`.
    */
-  options?: PersimonModelAttributeOption[];
+  options?: ModelAttributeOption[];
 
   /**
    * If set to `true`, the attribute will not be returned in the GraphQL API by the blueprints.
@@ -201,7 +201,7 @@ export interface PersimonModelAttributeParams {
    * If set to `false`, it will not (same behavior as `private: true`)
    * If set to an array of policies, they will be applied before returning the value
    */
-  policies?: PersimonPolicyNamesList;
+  policies?: PolicyNamesList;
 
   /**
    * If set to `true`, the uploaded file will be saved into the filesystem
@@ -247,17 +247,17 @@ export interface PersimonModelAttributeParams {
   arrayDepth?: number;
 }
 
-export class PersimonModelAttribute {
+export class ModelAttribute {
   // meta info
   name: string;
   columnName: string;
   description: string;
-  model: PersimonModel;
+  model: Model;
   type: ModelAttributeType;
   private: boolean;
-  params: PersimonModelAttributeParams;
+  params: ModelAttributeParams;
   isPrimaryKey: boolean;
-  policies: PersimonPolicyList;
+  policies: PolicyList;
 
   // specific options
   cuid: boolean;
@@ -270,19 +270,19 @@ export class PersimonModelAttribute {
   autoIncrement: boolean;
   autoCreatedAt: boolean;
   autoUpdatedAt: boolean;
-  options: PersimonModelAttributeOption[];
+  options: ModelAttributeOption[];
 
   // foreign relations
   foreignModelName: string;
   foreignAttributeName: string;
-  foreignModel: PersimonModel;
-  foreignModelPrimaryKey: PersimonModelAttribute;
+  foreignModel: Model;
+  foreignModelPrimaryKey: ModelAttribute;
 
   foreignReverseAttributeName: string;
   privateReverseAttribute: boolean;
 
   // definitions and meta
-  scalar: PersimonScalar;
+  scalar: Scalar;
   nexusEnumTypeName: string;
   nexusEnumTypeDef: NexusEnumTypeDef<string>;
 
@@ -300,7 +300,7 @@ export class PersimonModelAttribute {
    * @name constructor
    * @param params {ImodelAttribute}
    */
-  constructor(params: PersimonModelAttributeParams, model: PersimonModel) {
+  constructor(params: ModelAttributeParams, model: Model) {
     this.params = params;
     this.name = camelCase(params.name);
     this.columnName = params.columnName || snakeCase(params.name);
@@ -406,7 +406,7 @@ export class PersimonModelAttribute {
    * - Create relations between ModelAttributes to populate foreign models
    * - Set `scalar` based on `persimon.scalars`
    */
-  hydrate(persimon: Persimon, models: PersimonModel[]) {
+  hydrate(persimon: Persimon, models: Model[]) {
     let scalarName = this.type;
 
     if (this.type === "password") {
@@ -465,40 +465,40 @@ export class PersimonModelAttribute {
 
     this.policies = this.private
       ? false
-      : PersimonPolicy.hydratePolicies(persimon, this.params.policies || true);
+      : Policy.hydratePolicies(persimon, this.params.policies || true);
   }
 
   getNexusTypeDefs() {
     return compact([this.nexusEnumTypeDef]);
   }
 
-  getShieldRules(additionalOrPolicies: PersimonPolicyList[]) {
+  getShieldRules(additionalOrPolicies: PolicyList[]) {
     if (this.private) {
       return {};
     }
 
     // Computed regular attribute rules without further references from other models/controllers
 
-    let attributePolicies = PersimonPolicy.mergePolicies(
+    let attributePolicies = Policy.mergePolicies(
       this.policies,
       this.model.crud.read.policies
     );
 
     if (this.type === "model") {
-      attributePolicies = PersimonPolicy.mergePolicies(
+      attributePolicies = Policy.mergePolicies(
         attributePolicies,
         this.foreignModel.crud.read.policies
       );
     }
 
-    const attributeRules = PersimonPolicy.toPolicyRules(attributePolicies);
+    const attributeRules = Policy.toPolicyRules(attributePolicies);
 
     // Rules taking into account computed rules + additionalOrPolicies
     const rules = isEmpty(additionalOrPolicies)
       ? attributeRules
       : or(
           attributeRules,
-          ...map(additionalOrPolicies, (p) => PersimonPolicy.toPolicyRules(p))
+          ...map(additionalOrPolicies, (p) => Policy.toPolicyRules(p))
         );
 
     return {

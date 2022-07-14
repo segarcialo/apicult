@@ -6,20 +6,20 @@ import { finished } from "stream/promises";
 import { PersimonError } from "./Error";
 
 import type { Persimon } from "./Persimon";
-export interface PersimonFileParams {
+export interface FileParams {
   filename: string;
   mimetype: string;
   encoding: string;
   createReadStream(): ReadableStream;
 }
 
-export interface PersimonFileConfig {
+export interface FileConfig {
   save: boolean;
   allowedMimeTypes?: string[];
   ignoredMimeTypes?: string[];
 }
 
-export class PersimonFile {
+export class File {
   id: string;
   filename: string;
   mimetype: string;
@@ -30,7 +30,7 @@ export class PersimonFile {
 
   static persimon: Persimon;
 
-  constructor(params: PersimonFileParams) {
+  constructor(params: FileParams) {
     this.filename = params.filename;
     this.mimetype = params.mimetype;
     this.encoding = params.encoding;
@@ -47,11 +47,8 @@ export class PersimonFile {
     return null;
   }
 
-  static async process(
-    file: Promise<PersimonFileParams>,
-    config?: PersimonFileConfig
-  ) {
-    const upload = new PersimonFile(await file);
+  static async process(file: Promise<FileParams>, config?: FileConfig) {
+    const upload = new File(await file);
 
     if (
       (isArray(config.allowedMimeTypes) &&
@@ -78,7 +75,7 @@ export class PersimonFile {
     }
 
     try {
-      const createdRow = await PersimonFile.persimon.context.db.file.create({
+      const createdRow = await File.persimon.context.db.file.create({
         data: {
           filename: this.filename,
           mimetype: this.mimetype,
@@ -92,7 +89,7 @@ export class PersimonFile {
       await this.writeFile();
       this.getFileSize();
 
-      const updatedRow = await PersimonFile.persimon.context.db.file.update({
+      const updatedRow = await File.persimon.context.db.file.update({
         where: {
           id: this.id,
         },
@@ -112,10 +109,7 @@ export class PersimonFile {
 
   private async writeFile() {
     try {
-      this.path = resolve(
-        PersimonFile.getFileFolder(this.id, true),
-        this.filename
-      );
+      this.path = resolve(File.getFileFolder(this.id, true), this.filename);
 
       const stream: any = this.createReadStream();
       const output = createWriteStream(this.path);
@@ -132,7 +126,7 @@ export class PersimonFile {
     // Hashed Directory Structured is used to optimize file readings
     // See https://medium.com/eonian-technologies/file-name-hashing-creating-a-hashed-directory-structure-eabb03aa4091
     const folder = resolve(
-      PersimonFile.persimon.uploads,
+      File.persimon.uploads,
       id.slice(0, 2),
       id.slice(2, 4),
       id
@@ -179,7 +173,7 @@ export class PersimonFile {
       return null;
     }
 
-    const file = await PersimonFile.persimon.context.db.file.findUnique({
+    const file = await File.persimon.context.db.file.findUnique({
       where: { id },
     });
 
@@ -187,7 +181,7 @@ export class PersimonFile {
       return null;
     }
 
-    const filePath = resolve(PersimonFile.getFileFolder(id), file.filename);
+    const filePath = resolve(File.getFileFolder(id), file.filename);
 
     if (!existsSync(filePath)) {
       return null;

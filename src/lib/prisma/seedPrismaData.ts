@@ -1,7 +1,7 @@
 import { each, filter, find, first, isEmpty, map, padEnd, reduce, sortBy } from "lodash";
 
 import type { Persimon } from "../../classes/Persimon";
-import type { PersimonSeed } from "../../classes/Seed";
+import type { Seed } from "../../classes/Seed";
 
 export default async function seedPrismaData(persimon: Persimon) {
   let longestModelNameLength = 15;
@@ -19,7 +19,7 @@ export default async function seedPrismaData(persimon: Persimon) {
 
       return [...memo, model.seed];
     },
-    [] as PersimonSeed[]
+    [] as Seed[]
   );
 
   seeds = sortSeedsByDependencies(seeds);
@@ -80,11 +80,11 @@ export default async function seedPrismaData(persimon: Persimon) {
 }
 
 /**
- * Sort the PersimonSeed array by its foreign model dependencies,
+ * Sort the Seed array by its foreign model dependencies,
  * so no seed will be inserted before its foreign models, avoiding
  * a foreign key contraint error
  */
-function sortSeedsByDependencies(seeds: PersimonSeed[]) {
+function sortSeedsByDependencies(seeds: Seed[]) {
   // Put seeds without dependencies first
   const withoutDependencies = sortBy(
     filter(
@@ -150,7 +150,7 @@ function sortSeedsByDependencies(seeds: PersimonSeed[]) {
         ...memo.slice(firstDependantPosition),
       ];
     },
-    [] as PersimonSeed[]
+    [] as Seed[]
   );
 
   return orderedSeeds;

@@ -1,16 +1,15 @@
 import { find, keys } from "lodash";
 
-import { PersimonModel } from "../../classes/Model";
-import { PersimonController } from "../../classes/Controller";
-import { PersimonFile } from "../../classes/File";
+import { Controller } from "../../classes/Controller";
+import { File } from "../../classes/File";
+import { Model } from "../../classes/Model";
 
 export async function sanitizeArgs(
-  model: PersimonModel | PersimonController,
+  model: Model | Controller,
   args: Record<string, any>,
   context: any
 ) {
-  const attributes =
-    model instanceof PersimonModel ? model.attributes : model.args;
+  const attributes = model instanceof Model ? model.attributes : model.args;
 
   const sanitizedArgs: Record<string, any> = {};
   const argNames = keys(args);
@@ -20,9 +19,9 @@ export async function sanitizeArgs(
     const argValue = args[argName];
     const argDef = find(attributes, (attribute) => attribute.name === argName);
 
-    // If it's a file, it needs to be processed as a PersimonFile instance
+    // If it's a file, it needs to be processed as a File instance
     if (argDef.type === "file") {
-      sanitizedArgs[argName] = await PersimonFile.process(argValue, {
+      sanitizedArgs[argName] = await File.process(argValue, {
         allowedMimeTypes: argDef.allowedMimeTypes,
         ignoredMimeTypes: argDef.ignoredMimeTypes,
         save: argDef.saveOnUpload,

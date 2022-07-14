@@ -1,8 +1,9 @@
-import { inputObjectType } from "nexus";
 import { UUIDResolver } from "graphql-scalars";
-import { PersimonScalar } from "../classes/Scalar";
+import { inputObjectType } from "nexus";
 
-export default new PersimonScalar({
+import { Scalar } from "../classes/Scalar";
+
+export default new Scalar({
   persimonType: "uuid",
 
   // https://github.com/Urigo/graphql-scalars/blob/master/src/scalars/UUID.ts

@@ -3,35 +3,33 @@ import { camelCase, each, first, map, merge, reduce } from "lodash";
 import getNexusControllerTypes from "../lib/nexus/getNexusControllerTypes";
 import getFilesOfType from "../lib/utils/getFilesOfType";
 import pascalCase from "../lib/utils/pascalCase";
-import {
-    PersimonControllerAttribute, PersimonControllerAttributeParams
-} from "./ControllerAttribute";
+import { ControllerAttribute, ControllerAttributeParams } from "./ControllerAttribute";
 import { PersimonError, PersimonErrorParamObject, PersimonErrorParams } from "./Error";
-import { PersimonPolicy, PersimonPolicyList, PersimonPolicyNamesList } from "./Policy";
+import { Policy, PolicyList, PolicyNamesList } from "./Policy";
 
 import type { NexusExtendTypeDef, NexusObjectTypeDef } from "nexus/dist/core";
 
 import type { Persimon, PersimonContext } from "./Persimon";
 
 /**
- * Key/value pairs as defined in `PersimonController.args`.
+ * Key/value pairs as defined in `Controller.args`.
  */
-export type PersimonControllerArgs = Record<string, any>;
-export type PersimonControllerOutput = Record<string, any>;
+export type ControllerArgs = Record<string, any>;
+export type ControllerOutput = Record<string, any>;
 
 /**
  * `myCustomError` refers to the camelCased name of every defined error
- * in `PersimonController.output.error`.
+ * in `Controller.output.error`.
  */
-export type PersimonControllerErrors = Record<string, PersimonError>;
+export type ControllerErrors = Record<string, PersimonError>;
 
 /**
- * Accepted parameters for creating a new PersimonController instance
+ * Accepted parameters for creating a new Controller instance
  *
  * @export
- * @interface PersimonControllerParams
+ * @interface ControllerParams
  */
-export interface PersimonControllerParams {
+export interface ControllerParams {
   /**
    * Name of the query or mutation field in GraphQL.
    *
@@ -47,18 +45,18 @@ export interface PersimonControllerParams {
   /**
    * PersimonPolicies to apply for this controller.
    *
-   * Accepts either a boolean or an array of defined PersimonPolicy names:
+   * Accepts either a boolean or an array of defined Policy names:
    *
    * * If boolean, it specifies if the controller is allowed to be accessed (`true`) or not (`false`).
    *
    * * If string[], all relative policies must be allowed to access this controller. It checks every policy in the specified array order.
    */
-  policies: PersimonPolicyNamesList;
+  policies: PolicyNamesList;
 
   /**
    * Accepted parameters the controlled can be called with.
    */
-  args?: Record<string, PersimonControllerAttributeParams>;
+  args?: Record<string, ControllerAttributeParams>;
 
   /**
    * Structure definition for returned object on successful API calls.
@@ -70,8 +68,8 @@ export interface PersimonControllerParams {
    * with an object/collection following this structure.
    */
   output:
-    | Record<string, PersimonControllerAttributeParams>
-    | Record<string, PersimonControllerAttributeParams>[];
+    | Record<string, ControllerAttributeParams>
+    | Record<string, ControllerAttributeParams>[];
 
   /**
    * Optional name for the GraphQL type given to controller output.
@@ -110,48 +108,45 @@ export interface PersimonControllerParams {
    * Has to return either `response.success(payload)` or `output.error.myCustomError()`
    *
    * @async
-   * @param {PersimonControllerAttributes} args Input parameters defined in controller's `args` key
+   * @param {ControllerAttributes} args Input parameters defined in controller's `args` key
    * @param {PersimonContext} context Context in which the controller is being called
-   * @param {PersimonControllerErrors} errors Exposes all throwable errors
+   * @param {ControllerErrors} errors Exposes all throwable errors
    */
   resolve(
-    args: PersimonControllerArgs,
+    args: ControllerArgs,
     context: PersimonContext,
-    errors: PersimonControllerErrors
+    errors: ControllerErrors
   ): Promise<any>;
 }
 
-type PersimonControllerOperation = "Query" | "Mutation";
+type ControllerOperation = "Query" | "Mutation";
 
 /**
  * Custom controller callable from the GraphQL API
  *
  * @export
- * @class PersimonController
+ * @class Controller
  */
-export class PersimonController<
-  ArgsType = PersimonControllerArgs,
-  OutputType = PersimonControllerOutput
+export class Controller<
+  ArgsType = ControllerArgs,
+  OutputType = ControllerOutput
 > {
-  params: PersimonControllerParams;
+  params: ControllerParams;
   name: string;
   description: string;
-  operation: PersimonControllerOperation;
+  operation: ControllerOperation;
   isArray: boolean;
 
-  args: Record<string, PersimonControllerAttribute>;
-  output: Record<string, PersimonControllerAttribute>;
+  args: Record<string, ControllerAttribute>;
+  output: Record<string, ControllerAttribute>;
   outputName: string;
   errors: Record<string, PersimonError> = {};
 
-  policies: PersimonPolicyList;
+  policies: PolicyList;
 
   nexusOutputTypeName: string;
 
-  constructor(
-    operation: PersimonControllerOperation,
-    params: PersimonControllerParams
-  ) {
+  constructor(operation: ControllerOperation, params: ControllerParams) {
     this.params = params;
     this.name = camelCase(params.name);
     this.description = params.description || params.name;
@@ -170,7 +165,7 @@ export class PersimonController<
     this.args = reduce(
       params.args || {},
       (memo, input, inputName) => {
-        const controllerInput = new PersimonControllerAttribute({
+        const controllerInput = new ControllerAttribute({
           ...input,
           name: inputName,
           _controller: this,
@@ -187,7 +182,7 @@ export class PersimonController<
     this.output = reduce(
       iterableOutputs,
       (memo, output, outputName) => {
-        const controllerOutput = new PersimonControllerAttribute({
+        const controllerOutput = new ControllerAttribute({
           ...output,
           name: outputName,
           _controller: this,
@@ -241,7 +236,7 @@ export class PersimonController<
   }
 
   static getControllers(persimon: Persimon) {
-    const controllers = <PersimonController[]>(
+    const controllers = <Controller[]>(
       getFilesOfType([persimon.src], ["query", "mutation"])
     );
 
@@ -260,19 +255,13 @@ export class PersimonController<
     return controllers;
   }
 
-  async resolve(
-    args: PersimonControllerArgs,
-    context: PersimonContext
-  ): Promise<any> {
+  async resolve(args: ControllerArgs, context: PersimonContext): Promise<any> {
     // Overridden
     return {};
   }
 
   hydrate(persimon: Persimon) {
-    this.policies = PersimonPolicy.hydratePolicies(
-      persimon,
-      this.params.policies
-    );
+    this.policies = Policy.hydratePolicies(persimon, this.params.policies);
   }
 
   getNexusTypeDefs(): (
@@ -293,7 +282,7 @@ export class PersimonController<
       return {
         ...outputRules,
         [controller.operation]: {
-          [controller.name]: PersimonPolicy.toPolicyRules(controller.policies),
+          [controller.name]: Policy.toPolicyRules(controller.policies),
         },
       };
     });
@@ -303,19 +292,19 @@ export class PersimonController<
 }
 
 export class PersimonQuery<
-  ArgsType = PersimonControllerArgs,
-  OutputType = PersimonControllerOutput
-> extends PersimonController<ArgsType, OutputType> {
-  constructor(params: PersimonControllerParams) {
+  ArgsType = ControllerArgs,
+  OutputType = ControllerOutput
+> extends Controller<ArgsType, OutputType> {
+  constructor(params: ControllerParams) {
     super("Query", params);
   }
 }
 
 export class PersimonMutation<
-  ArgsType = PersimonControllerArgs,
-  OutputType = PersimonControllerOutput
-> extends PersimonController<ArgsType, OutputType> {
-  constructor(params: PersimonControllerParams) {
+  ArgsType = ControllerArgs,
+  OutputType = ControllerOutput
+> extends Controller<ArgsType, OutputType> {
+  constructor(params: ControllerParams) {
     super("Mutation", params);
   }
 }

@@ -1,11 +1,11 @@
 import type { Persimon } from "./Persimon";
-import type { PersimonModel } from "./Model";
+import type { Model } from "./Model";
 import { compact, each, filter, find, isEmpty, map, merge, reduce, uniq } from "lodash";
 
 import seedPrismaData from "../lib/prisma/seedPrismaData";
 import getFilesOfType from "../lib/utils/getFilesOfType";
 
-export interface PersimonModelSeedOptions {
+export interface SeedOptions {
   /**
    * Truncate model table before inserting any record
    */
@@ -17,7 +17,7 @@ export interface PersimonModelSeedOptions {
   skipDuplicates?: boolean;
 }
 
-export interface PersimonSeedParams {
+export interface SeedParams {
   /**
    * Name of the model
    */
@@ -26,7 +26,7 @@ export interface PersimonSeedParams {
   /**
    * Options for this seed
    */
-  options?: PersimonModelSeedOptions;
+  options?: SeedOptions;
 
   /**
    * Array of data objects to seed
@@ -39,16 +39,16 @@ export interface PersimonSeedParams {
   disabled?: boolean;
 }
 
-export class PersimonSeed {
-  params: PersimonSeedParams;
-  model: PersimonModel;
-  options: PersimonModelSeedOptions;
+export class Seed {
+  params: SeedParams;
+  model: Model;
+  options: SeedOptions;
   data: any[];
-  dependencies: PersimonModel[] = [];
-  nullableDependencies: PersimonModel[] = [];
+  dependencies: Model[] = [];
+  nullableDependencies: Model[] = [];
   disabled: boolean;
 
-  constructor(params: PersimonSeedParams) {
+  constructor(params: SeedParams) {
     this.params = params;
     this.options = merge(
       { truncate: false, skipDuplicates: true },
@@ -74,7 +74,7 @@ export class PersimonSeed {
     // Get foreign model names to insert their seeds before inserting
     // the seeds for the current model.
     // Otherwise, it will crash with a foreign constraint database error
-    let nullableDependencies: PersimonModel[] = [];
+    let nullableDependencies: Model[] = [];
 
     this.dependencies = uniq(
       reduce(
@@ -126,7 +126,7 @@ export class PersimonSeed {
   }
 
   static getSeeds(persimon: Persimon) {
-    const seeds: PersimonSeed[] = getFilesOfType([persimon.src], ["seed"]);
+    const seeds: Seed[] = getFilesOfType([persimon.src], ["seed"]);
 
     each(seeds, (seed) => seed.hydrate(persimon));
 

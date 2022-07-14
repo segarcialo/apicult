@@ -3,9 +3,9 @@ import { enumType, objectType } from "nexus";
 
 import { getBlueprintResolver } from "../lib/utils/getFilesOfType";
 import pascalCase from "../lib/utils/pascalCase";
-import { PersimonModel } from "./Model";
+import { Model } from "./Model";
 import { Persimon } from "./Persimon";
-import { PersimonPolicy, PersimonPolicyList } from "./Policy";
+import { Policy, PolicyList } from "./Policy";
 
 import type { NexusExtendTypeDef } from "nexus/dist/core";
 /**
@@ -18,52 +18,52 @@ import type { NexusExtendTypeDef } from "nexus/dist/core";
  * * `findOne` returns a single model record given a primary key value
  */
 
-export type PersimonModelBlueprintCreateType = "createOne" | "createMany";
+export type ModelBlueprintCreateType = "createOne" | "createMany";
 
-export type PersimonModelBlueprintReadType =
+export type ModelBlueprintReadType =
   | "findOne"
   | "findMany"
   | "count"
   | "distinct"
   | "findFirst";
 
-export type PersimonModelBlueprintUpdateType = "updateOne";
+export type ModelBlueprintUpdateType = "updateOne";
 
-export type PersimonModelBlueprintDeleteType = "deleteOne";
+export type ModelBlueprintDeleteType = "deleteOne";
 
-export type PersimonModelBlueprintType =
-  | PersimonModelBlueprintCreateType
-  | PersimonModelBlueprintReadType
-  | PersimonModelBlueprintUpdateType
-  | PersimonModelBlueprintDeleteType;
+export type ModelBlueprintType =
+  | ModelBlueprintCreateType
+  | ModelBlueprintReadType
+  | ModelBlueprintUpdateType
+  | ModelBlueprintDeleteType;
 /**
  * Options for blueprints
  */
 
-type PersimonModelBlueprintOperation = "Query" | "Mutation";
+type ModelBlueprintOperation = "Query" | "Mutation";
 
 /**
- * Options for the PersimonModelBlueprint constructor
+ * Options for the ModelBlueprint constructor
  */
-interface PersimonModelBlueprintConstructorParams {
-  type: PersimonModelBlueprintType;
-  model: PersimonModel;
-  policies: PersimonPolicyList;
+interface ModelBlueprintConstructorParams {
+  type: ModelBlueprintType;
+  model: Model;
+  policies: PolicyList;
 }
 
-export class PersimonModelBlueprint {
-  params: PersimonModelBlueprintConstructorParams;
+export class ModelBlueprint {
+  params: ModelBlueprintConstructorParams;
   name: string;
-  type: PersimonModelBlueprintType;
-  model: PersimonModel;
-  policies: PersimonPolicyList;
+  type: ModelBlueprintType;
+  model: Model;
+  policies: PolicyList;
   inputTypeName: string;
-  operation: PersimonModelBlueprintOperation;
+  operation: ModelBlueprintOperation;
 
   static countOutputTypeName = "Count";
   static sortDirectionEnumTypeName = "SortDirectionEnum";
 
-  constructor(params: PersimonModelBlueprintConstructorParams) {
+  constructor(params: ModelBlueprintConstructorParams) {
     this.params = params;
     this.type = params.type;
     this.model = params.model;
@@ -92,7 +92,7 @@ export class PersimonModelBlueprint {
       findFirst: "Query",
       updateOne: "Mutation",
       deleteOne: "Mutation",
-    }[this.type] as PersimonModelBlueprintOperation;
+    }[this.type] as ModelBlueprintOperation;
 
     this.inputTypeName = {
       createOne: pascalCase(`create_${this.model.singularName}_input`),
@@ -135,7 +135,7 @@ export class PersimonModelBlueprint {
 
   static getStaticNexusTypeDefs() {
     const countOutputTypeDef = objectType({
-      name: PersimonModelBlueprint.countOutputTypeName,
+      name: ModelBlueprint.countOutputTypeName,
       description: "Result for counting records",
       definition(t) {
         t.nonNull.field({
@@ -152,7 +152,7 @@ export class PersimonModelBlueprint {
     });
 
     const sortEnumDef = enumType({
-      name: PersimonModelBlueprint.sortDirectionEnumTypeName,
+      name: ModelBlueprint.sortDirectionEnumTypeName,
       description: "Direction to sort results",
       members: [
         {
@@ -185,8 +185,8 @@ export class PersimonModelBlueprint {
 
             return {
               ...memo,
-              [queryName]: PersimonPolicy.toPolicyRules(
-                PersimonPolicy.mergePolicies(this.policies, attribute.policies)
+              [queryName]: Policy.toPolicyRules(
+                Policy.mergePolicies(this.policies, attribute.policies)
               ),
             };
           },
@@ -197,7 +197,7 @@ export class PersimonModelBlueprint {
 
     return {
       [this.operation]: {
-        [this.name]: PersimonPolicy.toPolicyRules(this.policies),
+        [this.name]: Policy.toPolicyRules(this.policies),
       },
     };
   }

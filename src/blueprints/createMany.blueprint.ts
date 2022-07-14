@@ -1,9 +1,9 @@
 import { map } from "lodash";
 import { arg, extendType, list, nonNull } from "nexus";
 
-import type { PersimonModelBlueprint } from "../classes/ModelBlueprint";
+import type { ModelBlueprint } from "../classes/ModelBlueprint";
 
-export default (blueprint: PersimonModelBlueprint) => {
+export default (blueprint: ModelBlueprint) => {
   const { model, inputTypeName } = blueprint;
   const primaryKeyAttribute = model.attributes[model.primaryKey];
 

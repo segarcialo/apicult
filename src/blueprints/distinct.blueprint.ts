@@ -1,9 +1,9 @@
 import { camelCase, map, reduce } from "lodash";
 import { arg, extendType, nullable } from "nexus";
 
-import { PersimonModelBlueprint } from "../classes/ModelBlueprint";
+import { ModelBlueprint } from "../classes/ModelBlueprint";
 
-export default (blueprint: PersimonModelBlueprint) => {
+export default (blueprint: ModelBlueprint) => {
   const { model } = blueprint;
 
   const typeDefs = reduce(
@@ -33,7 +33,7 @@ export default (blueprint: PersimonModelBlueprint) => {
                 })
               ),
               sort: arg({
-                type: PersimonModelBlueprint.sortDirectionEnumTypeName,
+                type: ModelBlueprint.sortDirectionEnumTypeName,
                 description: "Sort direction",
               }),
             },

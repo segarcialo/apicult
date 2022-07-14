@@ -15,10 +15,10 @@ import { getModelErrors } from "../lib/utils/getModelErrors";
 // lib
 import pascalCase from "../lib/utils/pascalCase";
 // models
-import { PersimonModelAttribute, PersimonModelAttributeParams } from "./ModelAttribute";
-import { PersimonModelCrud, PersimonModelCrudAction } from "./ModelCrud";
-import { PersimonPolicyNamesList } from "./Policy";
-import { PersimonSeed } from "./Seed";
+import { ModelAttribute, ModelAttributeParams } from "./ModelAttribute";
+import { ModelCrud, ModelCrudAction } from "./ModelCrud";
+import { PolicyNamesList } from "./Policy";
+import { Seed } from "./Seed";
 
 import type {
   NexusEnumTypeDef,
@@ -28,12 +28,12 @@ import type {
 
 import type { Persimon, PersimonContext } from "./Persimon";
 
-export type PersimonModelRecord = Record<string, any>;
+export type ModelRecord = Record<string, any>;
 
 /**
- * Parameters for PersimonModel constructor
+ * Parameters for Model constructor
  */
-export interface PersimonModelParams {
+export interface ModelParams {
   /**
    * Name for the model. It will be PascalCased.
    *
@@ -90,14 +90,12 @@ export interface PersimonModelParams {
    *
    * Each one refers to a column in the database and a value returnable by the API
    */
-  attributes: Record<string, PersimonModelAttributeParams>;
+  attributes: Record<string, ModelAttributeParams>;
 
   /**
    * Configuration for the automated Persimon CRUD blueprints
    */
-  crud?:
-    | Record<PersimonModelCrudAction, PersimonPolicyNamesList>
-    | PersimonPolicyNamesList;
+  crud?: Record<ModelCrudAction, PolicyNamesList> | PolicyNamesList;
 
   /**
    * If set to `true`, delete actions such as `context.db.delete` and `context.db.deleteMany`
@@ -111,48 +109,39 @@ export interface PersimonModelParams {
    * Resolver function executed before a model is created by a blueprint.
    *
    * @async
-   * @param {PersimonControllerAttributes} model Object to pass to Prisma `create` function
+   * @param {ControllerAttributes} model Object to pass to Prisma `create` function
    * @param {PersimonContext} context Context in which the controller is being called
    */
-  beforeCreate?(
-    record: PersimonModelRecord,
-    context: PersimonContext
-  ): Promise<any>;
+  beforeCreate?(record: ModelRecord, context: PersimonContext): Promise<any>;
 
   /**
    * Resolver function executed after a model is created by a blueprint.
    *
    * @async
-   * @param {PersimonControllerAttributes} model Returned object by Prisma `create` function without any populated relation
+   * @param {ControllerAttributes} model Returned object by Prisma `create` function without any populated relation
    * @param {PersimonContext} context Context in which the controller is being called
    */
-  afterCreate?(
-    record: PersimonModelRecord,
-    context: PersimonContext
-  ): Promise<any>;
+  afterCreate?(record: ModelRecord, context: PersimonContext): Promise<any>;
 
   /**
    * Resolver function executed before a model is updated by a blueprint.
    *
    * @async
-   * @param {PersimonControllerAttributes} model Object to pass to Prisma `update` function
+   * @param {ControllerAttributes} model Object to pass to Prisma `update` function
    * @param {PersimonContext} context Context in which the controller is being called
    */
-  beforeUpdate?(
-    record: PersimonModelRecord,
-    context: PersimonContext
-  ): Promise<any>;
+  beforeUpdate?(record: ModelRecord, context: PersimonContext): Promise<any>;
 
   /**
    * Resolver function executed after a model is updated by a blueprint.
    *
    * @async
-   * @param {PersimonControllerAttributes} model Returned object by Prisma `update` function without any populated relation
+   * @param {ControllerAttributes} model Returned object by Prisma `update` function without any populated relation
    * @param {PersimonContext} context Context in which the controller is being called
    */
   afterUpdate?(
-    newRecord: PersimonModelRecord,
-    oldrecord: PersimonModelRecord,
+    newRecord: ModelRecord,
+    oldrecord: ModelRecord,
     context: PersimonContext
   ): Promise<any>;
 
@@ -160,12 +149,12 @@ export interface PersimonModelParams {
    * Resolver function executed before a model is deleted by a blueprint.
    *
    * @async
-   * @param {PersimonControllerAttributes} model Object to pass to Prisma `delete` function
+   * @param {ControllerAttributes} model Object to pass to Prisma `delete` function
    * @param {PersimonContext} context Context in which the controller is being called
    */
   beforeDelete?(
-    record: PersimonModelRecord,
-    criteria: PersimonModelRecord,
+    record: ModelRecord,
+    criteria: ModelRecord,
     context: PersimonContext
   ): Promise<any>;
 
@@ -173,20 +162,17 @@ export interface PersimonModelParams {
    * Resolver function executed after a model is deleted by a blueprint.
    *
    * @async
-   * @param {PersimonControllerAttributes} model Returned object by Prisma `delete` function without any populated relation
+   * @param {ControllerAttributes} model Returned object by Prisma `delete` function without any populated relation
    * @param {PersimonContext} context Context in which the controller is being called
    */
-  afterDelete?(
-    model: PersimonModelRecord,
-    context: PersimonContext
-  ): Promise<any>;
+  afterDelete?(model: ModelRecord, context: PersimonContext): Promise<any>;
 }
 
 /**
  * Database and API model
  */
-export class PersimonModel {
-  params: PersimonModelParams;
+export class Model {
+  params: ModelParams;
   name: string;
   tableName: string;
   pluralName: string;
@@ -194,9 +180,9 @@ export class PersimonModel {
   reverseAttributeName: string;
   description: string;
   primaryKey: string;
-  attributes: Record<string, PersimonModelAttribute>;
+  attributes: Record<string, ModelAttribute>;
   errors: string[] = [];
-  crud: Record<PersimonModelCrudAction, PersimonModelCrud>;
+  crud: Record<ModelCrudAction, ModelCrud>;
   nexusSortEnumTypeName: string;
   nexusSortEnumTypeDef: NexusEnumTypeDef<string>;
   nexusFilterInputTypeName: string;
@@ -207,8 +193,8 @@ export class PersimonModel {
     | NexusInputObjectTypeDef<string>
     | NexusEnumTypeDef<string>
   )[];
-  foreignReverseAttributes: PersimonModelAttribute[] = [];
-  seed: PersimonSeed;
+  foreignReverseAttributes: ModelAttribute[] = [];
+  seed: Seed;
   softDelete: boolean;
 
   hasBeforeCreate = false;
@@ -218,7 +204,7 @@ export class PersimonModel {
   hasBeforeDelete = false;
   hasAfterDelete = false;
 
-  constructor(params: PersimonModelParams) {
+  constructor(params: ModelParams) {
     this.params = params;
     this.description = (params.description || params.name).trim();
     this.primaryKey = camelCase(params.primaryKey).trim();
@@ -235,7 +221,7 @@ export class PersimonModel {
     this.attributes = reduce(
       params.attributes,
       (memo, attribute, attributeName) => {
-        const modelAttribute = new PersimonModelAttribute(
+        const modelAttribute = new ModelAttribute(
           {
             ...attribute,
             name: attributeName,
@@ -255,7 +241,7 @@ export class PersimonModel {
     if (this.softDelete) {
       this.attributes = {
         ...this.attributes,
-        deletedAt: new PersimonModelAttribute(
+        deletedAt: new ModelAttribute(
           {
             name: "deletedAt",
             type: "datetime",
@@ -267,10 +253,7 @@ export class PersimonModel {
       };
     }
 
-    let sanitizedCrudParam: Record<
-      PersimonModelCrudAction,
-      PersimonPolicyNamesList
-    > =
+    let sanitizedCrudParam: Record<ModelCrudAction, PolicyNamesList> =
       isArray(params.crud) || isBoolean(params.crud)
         ? {
             create: params.crud as any,
@@ -282,8 +265,8 @@ export class PersimonModel {
 
     this.crud = mapValues(
       sanitizedCrudParam,
-      (policies, type: PersimonModelCrudAction) =>
-        new PersimonModelCrud({
+      (policies, type: ModelCrudAction) =>
+        new ModelCrud({
           model: this,
           type,
           policies,
@@ -324,7 +307,7 @@ export class PersimonModel {
   static getModels(persimon: Persimon) {
     const models = [
       // Client models
-      ...(getFilesOfType([persimon.src], ["model"]) as PersimonModel[]),
+      ...(getFilesOfType([persimon.src], ["model"]) as Model[]),
       // Scalar models (i.e. __File)
       ...compact(map(persimon.scalars, (s) => s.model)),
     ];
@@ -332,7 +315,7 @@ export class PersimonModel {
     // First, all model attributes need hydration to check foreign relationships
     each(models, (model) => {
       each(model.attributes, (attribute) => {
-        attribute.hydrate(persimon, models as PersimonModel[]);
+        attribute.hydrate(persimon, models as Model[]);
       });
     });
 
@@ -342,7 +325,7 @@ export class PersimonModel {
     });
 
     // If an error is encountered in a model, models are returned as is
-    if (PersimonModel.getErrors(models, true)) {
+    if (Model.getErrors(models, true)) {
       return models;
     }
 
@@ -413,7 +396,7 @@ export class PersimonModel {
     );
   }
 
-  static getErrors(models: PersimonModel[], silent: boolean) {
+  static getErrors(models: Model[], silent: boolean) {
     let hasErrors = false;
 
     // Model errors
@@ -427,7 +410,7 @@ export class PersimonModel {
         if (!hasErrors) {
           console.log();
           console.log(
-            "⚠ Oops! It looks like some PersimonModels might have inconsistencies."
+            "⚠ Oops! It looks like some Models might have inconsistencies."
           );
         }
 
@@ -503,39 +486,39 @@ export class PersimonModel {
   }
 
   async beforeCreate(
-    record: PersimonModelRecord,
+    record: ModelRecord,
     context: PersimonContext
-  ): Promise<PersimonModelRecord> {
+  ): Promise<ModelRecord> {
     return record;
   }
 
   async afterCreate(
-    record: PersimonModelRecord,
+    record: ModelRecord,
     context: PersimonContext
   ): Promise<void> {}
 
   async beforeUpdate(
-    record: PersimonModelRecord,
-    changes: PersimonModelRecord,
+    record: ModelRecord,
+    changes: ModelRecord,
     context: PersimonContext
-  ): Promise<PersimonModelRecord> {
+  ): Promise<ModelRecord> {
     return record;
   }
 
   async afterUpdate(
-    newRecord: PersimonModelRecord,
-    oldRecord: PersimonModelRecord,
+    newRecord: ModelRecord,
+    oldRecord: ModelRecord,
     context: PersimonContext
   ): Promise<void> {}
 
   async beforeDelete(
-    record: PersimonModelRecord,
-    criteria: PersimonModelRecord,
+    record: ModelRecord,
+    criteria: ModelRecord,
     context: PersimonContext
   ): Promise<void> {}
 
   async afterDelete(
-    record: PersimonModelRecord,
+    record: ModelRecord,
     context: PersimonContext
   ): Promise<void> {}
 }

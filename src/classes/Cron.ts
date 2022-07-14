@@ -5,7 +5,7 @@ import { each, filter, isEmpty } from "lodash";
 import getFilesOfType from "../lib/utils/getFilesOfType";
 import { Persimon, PersimonContext } from "./Persimon";
 
-export interface PersimonCronParams {
+export interface CronParams {
   name: string;
   description?: string;
   schedule: string;
@@ -16,7 +16,7 @@ export interface PersimonCronParams {
   disabled?: boolean;
 }
 
-export class PersimonCron {
+export class Cron {
   name: string;
   description?: string;
   schedule: string;
@@ -31,7 +31,7 @@ export class PersimonCron {
     return;
   }
 
-  constructor(params: PersimonCronParams) {
+  constructor(params: CronParams) {
     this.name = params.name;
     this.description = params.description;
     this.schedule = params.schedule;
@@ -79,7 +79,7 @@ export class PersimonCron {
   }
 
   static getCronJobs(persimon: Persimon) {
-    const cronJobs = <PersimonCron[]>getFilesOfType([persimon.src], ["cron"]);
+    const cronJobs = <Cron[]>getFilesOfType([persimon.src], ["cron"]);
 
     each(cronJobs, (cronJob) => {
       cronJob.hydrate(persimon);

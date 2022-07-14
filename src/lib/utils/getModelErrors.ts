@@ -1,9 +1,9 @@
 import { each, find, has } from "lodash";
 
-import type { PersimonModel } from "../../classes/Model";
-import type { PersimonModelAttribute } from "../../classes/ModelAttribute";
+import type { Model } from "../../classes/Model";
+import type { ModelAttribute } from "../../classes/ModelAttribute";
 
-export function getModelErrors(model: PersimonModel, models: PersimonModel[]) {
+export function getModelErrors(model: Model, models: Model[]) {
   let errors: string[] = [];
 
   if (model.singularName === model.pluralName) {
@@ -26,8 +26,8 @@ export function getModelErrors(model: PersimonModel, models: PersimonModel[]) {
 }
 
 export function getModelAttributeErrors(
-  attribute: PersimonModelAttribute,
-  models: PersimonModel[]
+  attribute: ModelAttribute,
+  models: Model[]
 ) {
   const errors: string[] = [];
 
