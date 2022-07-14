@@ -26,7 +26,7 @@ import type {
   NexusObjectTypeDef,
 } from "nexus/dist/core";
 
-import type { Persimon, PersimonContext } from "./Persimon";
+import type { Persimon, Context } from "./Persimon";
 
 export type ModelRecord = Record<string, any>;
 
@@ -110,39 +110,39 @@ export interface ModelParams {
    *
    * @async
    * @param {ControllerAttributes} model Object to pass to Prisma `create` function
-   * @param {PersimonContext} context Context in which the controller is being called
+   * @param {Context} context Context in which the controller is being called
    */
-  beforeCreate?(record: ModelRecord, context: PersimonContext): Promise<any>;
+  beforeCreate?(record: ModelRecord, context: Context): Promise<any>;
 
   /**
    * Resolver function executed after a model is created by a blueprint.
    *
    * @async
    * @param {ControllerAttributes} model Returned object by Prisma `create` function without any populated relation
-   * @param {PersimonContext} context Context in which the controller is being called
+   * @param {Context} context Context in which the controller is being called
    */
-  afterCreate?(record: ModelRecord, context: PersimonContext): Promise<any>;
+  afterCreate?(record: ModelRecord, context: Context): Promise<any>;
 
   /**
    * Resolver function executed before a model is updated by a blueprint.
    *
    * @async
    * @param {ControllerAttributes} model Object to pass to Prisma `update` function
-   * @param {PersimonContext} context Context in which the controller is being called
+   * @param {Context} context Context in which the controller is being called
    */
-  beforeUpdate?(record: ModelRecord, context: PersimonContext): Promise<any>;
+  beforeUpdate?(record: ModelRecord, context: Context): Promise<any>;
 
   /**
    * Resolver function executed after a model is updated by a blueprint.
    *
    * @async
    * @param {ControllerAttributes} model Returned object by Prisma `update` function without any populated relation
-   * @param {PersimonContext} context Context in which the controller is being called
+   * @param {Context} context Context in which the controller is being called
    */
   afterUpdate?(
     newRecord: ModelRecord,
     oldrecord: ModelRecord,
-    context: PersimonContext
+    context: Context
   ): Promise<any>;
 
   /**
@@ -150,12 +150,12 @@ export interface ModelParams {
    *
    * @async
    * @param {ControllerAttributes} model Object to pass to Prisma `delete` function
-   * @param {PersimonContext} context Context in which the controller is being called
+   * @param {Context} context Context in which the controller is being called
    */
   beforeDelete?(
     record: ModelRecord,
     criteria: ModelRecord,
-    context: PersimonContext
+    context: Context
   ): Promise<any>;
 
   /**
@@ -163,9 +163,9 @@ export interface ModelParams {
    *
    * @async
    * @param {ControllerAttributes} model Returned object by Prisma `delete` function without any populated relation
-   * @param {PersimonContext} context Context in which the controller is being called
+   * @param {Context} context Context in which the controller is being called
    */
-  afterDelete?(model: ModelRecord, context: PersimonContext): Promise<any>;
+  afterDelete?(model: ModelRecord, context: Context): Promise<any>;
 }
 
 /**
@@ -487,20 +487,17 @@ export class Model {
 
   async beforeCreate(
     record: ModelRecord,
-    context: PersimonContext
+    context: Context
   ): Promise<ModelRecord> {
     return record;
   }
 
-  async afterCreate(
-    record: ModelRecord,
-    context: PersimonContext
-  ): Promise<void> {}
+  async afterCreate(record: ModelRecord, context: Context): Promise<void> {}
 
   async beforeUpdate(
     record: ModelRecord,
     changes: ModelRecord,
-    context: PersimonContext
+    context: Context
   ): Promise<ModelRecord> {
     return record;
   }
@@ -508,17 +505,14 @@ export class Model {
   async afterUpdate(
     newRecord: ModelRecord,
     oldRecord: ModelRecord,
-    context: PersimonContext
+    context: Context
   ): Promise<void> {}
 
   async beforeDelete(
     record: ModelRecord,
     criteria: ModelRecord,
-    context: PersimonContext
+    context: Context
   ): Promise<void> {}
 
-  async afterDelete(
-    record: ModelRecord,
-    context: PersimonContext
-  ): Promise<void> {}
+  async afterDelete(record: ModelRecord, context: Context): Promise<void> {}
 }

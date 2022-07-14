@@ -71,9 +71,9 @@ export interface PersimonAuthenticatedUser {
  * Context passed to every GraphQL and Persimon resolver
  *
  * @export
- * @interface PersimonContext
+ * @interface Context
  */
-export interface PersimonContext {
+export interface Context {
   db: PrismaClient;
   req?: any;
   res?: any;
@@ -151,7 +151,7 @@ export class Persimon {
   sslKey: string;
 
   // Initial context passed to resolvers
-  context: PersimonContext;
+  context: Context;
 
   // Global JWT secret
   static jwtSecret = "persimon";

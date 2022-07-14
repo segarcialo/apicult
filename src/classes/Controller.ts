@@ -9,7 +9,7 @@ import { Policy, PolicyList, PolicyNamesList } from "./Policy";
 
 import type { NexusExtendTypeDef, NexusObjectTypeDef } from "nexus/dist/core";
 
-import type { Persimon, PersimonContext } from "./Persimon";
+import type { Persimon, Context } from "./Persimon";
 
 /**
  * Key/value pairs as defined in `Controller.args`.
@@ -109,12 +109,12 @@ export interface ControllerParams {
    *
    * @async
    * @param {ControllerAttributes} args Input parameters defined in controller's `args` key
-   * @param {PersimonContext} context Context in which the controller is being called
+   * @param {Context} context Context in which the controller is being called
    * @param {ControllerErrors} errors Exposes all throwable errors
    */
   resolve(
     args: ControllerArgs,
-    context: PersimonContext,
+    context: Context,
     errors: ControllerErrors
   ): Promise<any>;
 }
@@ -218,7 +218,7 @@ export class Controller<
 
     this.resolve = async (
       args: ArgsType,
-      context: PersimonContext
+      context: Context
     ): Promise<OutputType> => {
       const response = await params
         .resolve(args, context, this.errors)
@@ -255,7 +255,7 @@ export class Controller<
     return controllers;
   }
 
-  async resolve(args: ControllerArgs, context: PersimonContext): Promise<any> {
+  async resolve(args: ControllerArgs, context: Context): Promise<any> {
     // Overridden
     return {};
   }
@@ -291,7 +291,7 @@ export class Controller<
   }
 }
 
-export class PersimonQuery<
+export class Query<
   ArgsType = ControllerArgs,
   OutputType = ControllerOutput
 > extends Controller<ArgsType, OutputType> {
@@ -300,7 +300,7 @@ export class PersimonQuery<
   }
 }
 
-export class PersimonMutation<
+export class Mutation<
   ArgsType = ControllerArgs,
   OutputType = ControllerOutput
 > extends Controller<ArgsType, OutputType> {

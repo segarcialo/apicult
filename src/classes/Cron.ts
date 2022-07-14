@@ -3,7 +3,7 @@ import cronstrue from "cronstrue";
 import { each, filter, isEmpty } from "lodash";
 
 import getFilesOfType from "../lib/utils/getFilesOfType";
-import { Persimon, PersimonContext } from "./Persimon";
+import { Context, Persimon } from "./Persimon";
 
 export interface CronParams {
   name: string;
@@ -12,7 +12,7 @@ export interface CronParams {
   timeout?: number;
   timezone?: string;
   runOnInit?: boolean;
-  resolve(context: PersimonContext): Promise<void>;
+  resolve(context: Context): Promise<void>;
   disabled?: boolean;
 }
 
@@ -27,7 +27,7 @@ export class Cron {
   disabled = false;
 
   // onTick -- overridden
-  async resolve(context: PersimonContext): Promise<void> {
+  async resolve(context: Context): Promise<void> {
     return;
   }
 

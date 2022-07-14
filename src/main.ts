@@ -5,7 +5,7 @@
  */
 
 export { Model } from "./classes/Model";
-export { PersimonQuery, PersimonMutation } from "./classes/Controller";
+export { Query, Mutation } from "./classes/Controller";
 export { ControllerAttribute } from "./classes/ControllerAttribute";
 export { Policy } from "./classes/Policy";
 export { Seed } from "./classes/Seed";
@@ -19,11 +19,7 @@ export { encodeJWT, decodeJWT } from "./lib/crypto/jwt";
 export type { EncodeJwtOptions, DecodeJwtOptions } from "./lib/crypto/jwt";
 
 // types
-export type {
-  Persimon,
-  PersimonParameters,
-  PersimonContext,
-} from "./classes/Persimon";
+export type { Persimon, PersimonParameters, Context } from "./classes/Persimon";
 export type { ControllerArgs, ControllerErrors } from "./classes/Controller";
 export type {
   ControllerAttributeParams,

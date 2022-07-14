@@ -1,4 +1,4 @@
-import type { Persimon, PersimonContext } from "./Persimon";
+import type { Persimon, Context } from "./Persimon";
 import { each } from "lodash";
 
 import getFilesOfType from "../lib/utils/getFilesOfType";
@@ -14,7 +14,7 @@ export interface RestControllerParams {
   method: "get" | "post";
   url: string;
   policies: PolicyNamesList;
-  resolve(args: RestControllerArgs, context: PersimonContext): any;
+  resolve(args: RestControllerArgs, context: Context): any;
 }
 
 export class RestController {
@@ -41,10 +41,7 @@ export class RestController {
     this.policies = Policy.hydratePolicies(persimon, this.params.policies);
   }
 
-  async resolve(
-    args: RestControllerArgs,
-    context: PersimonContext
-  ): Promise<any> {
+  async resolve(args: RestControllerArgs, context: Context): Promise<any> {
     // Overridden
     return {};
   }

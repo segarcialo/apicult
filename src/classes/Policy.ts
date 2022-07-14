@@ -4,7 +4,7 @@ import { compact, find, first, isEmpty, map, reduce } from "lodash";
 import getFilesOfType from "../lib/utils/getFilesOfType";
 import { PersimonError, unauthorizedError } from "./Error";
 
-import type { Persimon, PersimonContext } from "./Persimon";
+import type { Persimon, Context } from "./Persimon";
 import type { PersimonErrorParams } from "./Error";
 
 export type PolicyList = Policy[] | boolean;
@@ -54,12 +54,12 @@ export interface PolicyParams {
    * It must return `true` to allow, `false` to deny with a default Unauthorized error
    * or throw an error to return a custom error
    *
-   * @param context PersimonContext
+   * @param context Context
    */
   resolve(
     parent: any,
     args: any,
-    context: PersimonContext,
+    context: Context,
     info: any
   ): Promise<boolean>;
 }
@@ -88,7 +88,7 @@ export class Policy {
   async resolve(
     parent: any,
     args: any,
-    context: PersimonContext,
+    context: Context,
     info: any
   ): Promise<boolean> {
     // Overridden
@@ -159,7 +159,7 @@ export class Policy {
   static async isAllowed(
     policies: PolicyList = false,
     args: any,
-    context: PersimonContext
+    context: Context
   ): Promise<boolean> {
     if (typeof policies === "boolean") {
       return policies;

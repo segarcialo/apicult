@@ -4,7 +4,7 @@ import { decodeJWT } from "../crypto/jwt";
 
 import type {
   PersimonAuthenticatedUser,
-  PersimonContext,
+  Context,
 } from "../../classes/Persimon";
 
 export function enhanceReq(req: any) {
@@ -44,11 +44,7 @@ export function enhanceReq(req: any) {
   return req;
 }
 
-export function enhanceContext(
-  context: PersimonContext,
-  req: any,
-  res: any
-): PersimonContext {
+export function enhanceContext(context: Context, req: any, res: any): Context {
   const enhancedReq = enhanceReq(req);
 
   return {
