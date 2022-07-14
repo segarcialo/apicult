@@ -222,7 +222,7 @@ export class PersimonModel {
     this.params = params;
     this.description = (params.description || params.name).trim();
     this.primaryKey = camelCase(params.primaryKey).trim();
-    this.softDelete = params.softDelete ?? true;
+    this.softDelete = params.softDelete ?? false;
 
     this.name = pascalCase(params.name.trim());
     this.tableName = params.tableName || snakeCase(this.name);
@@ -259,7 +259,7 @@ export class PersimonModel {
           {
             name: "deletedAt",
             type: "datetime",
-            allowNull: true,
+            required: false,
             private: true,
           },
           this
@@ -324,7 +324,7 @@ export class PersimonModel {
   static getModels(persimon: Persimon) {
     const models = [
       // Client models
-      ...(getFilesOfType([persimon.src], "model") as PersimonModel[]),
+      ...(getFilesOfType([persimon.src], ["model"]) as PersimonModel[]),
       // Scalar models (i.e. __File)
       ...compact(map(persimon.scalars, (s) => s.model)),
     ];

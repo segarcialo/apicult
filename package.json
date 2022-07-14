@@ -1,7 +1,7 @@
 {
   "name": "persimon",
   "description": "🔨 Dwarven-forged GraphQL + Prisma framework",
-  "version": "0.18.49",
+  "version": "1.0.0",
   "author": {
     "name": "Baitic Soluciones",
     "url": "https://baitic.com"

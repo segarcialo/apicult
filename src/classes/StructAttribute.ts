@@ -26,7 +26,7 @@ export type PersimonStructAttributeType =
 export interface PersimonStructAttributeParams {
   name?: string;
   description?: string;
-  allowNull?: boolean;
+  required?: boolean;
   type: PersimonStructAttributeType;
   /**
    * Name of the associated PersimonModel
@@ -74,7 +74,7 @@ export class PersimonStructAttribute {
 
     this.name = camelCase(params.name);
     this.description = params.description || params.name;
-    this.required = !Boolean(params.allowNull);
+    this.required = params.required ?? true;
 
     this.isArray = endsWith(params.type, "[]");
     this.arrayDepth = this.isArray ? params?.arrayDepth || 1 : 0;
@@ -83,13 +83,11 @@ export class PersimonStructAttribute {
       this.isArray ? params.type.slice(0, -2) : params.type
     ).toLowerCase() as PersimonStructAttributeType;
 
-    if (params.allowNull && this.type === "struct") {
+    if (params.required && this.type === "struct") {
       console.log(
-        `💫 Struct attribute ${this._struct.name}.${this.name} set to allowNull = true to prevent infinite loops!`
+        `💫 Struct attribute ${this._struct.name}.${this.name} set to required = false to prevent infinite loops!`
       );
       this.required = false;
-    } else {
-      this.required = !Boolean(params.allowNull);
     }
   }
 

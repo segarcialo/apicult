@@ -32,7 +32,8 @@ export type ModelAttributeType =
   | "uuid"
   | "cuid"
   | "bigint"
-  | "jwt";
+  | "jwt"
+  | "serial";
 
 /**
  * Possible values a string PersimonAttribute with restricted values can have
@@ -142,11 +143,6 @@ export interface PersimonModelAttributeParams {
   description?: string;
 
   /**
-   * If set to `true`, the field is not required in the API
-   */
-  allowNull?: boolean;
-
-  /**
    * Default value for the attribute when none is defined
    */
   defaultsTo?: any;
@@ -158,7 +154,7 @@ export interface PersimonModelAttributeParams {
   deprecated?: string;
 
   /**
-   * If set to `true`, the attribute is required in mutations
+   * If set to `true`, the attribute is required and can not be null
    */
   required?: boolean;
 
@@ -167,12 +163,12 @@ export interface PersimonModelAttributeParams {
    */
   unique?: boolean;
 
-  /**
-   * If set to `true`, Persimon will give an auto increment value (+1) from the previous record when it's created.
-   *
-   * Ignored if `type` is not set to `integer`.
-   */
-  autoIncrement?: boolean;
+  // /**
+  //  * If set to `true`, Persimon will give an auto increment value (+1) from the previous record when it's created.
+  //  *
+  //  * Ignored if `type` is not set to `integer`.
+  //  */
+  // autoIncrement?: boolean;
 
   /**
    * If set to `true`, Persimon will give the attribute the current timestamp value when it's created.
@@ -265,7 +261,6 @@ export class PersimonModelAttribute {
 
   // specific options
   cuid: boolean;
-  allowNull: boolean;
   defaultsTo: any;
   deprecation: string;
   required: boolean;
@@ -357,7 +352,11 @@ export class PersimonModelAttribute {
 
     this.unique = Boolean(this.unique);
 
-    this.autoIncrement = params.autoIncrement && this.type === "integer";
+    this.autoIncrement = this.type === "serial";
+
+    if (this.autoIncrement) {
+      this.type = "bigint";
+    }
 
     this.autoCreatedAt = this.type === "datetime" && params.autoCreatedAt;
     this.autoUpdatedAt = this.type === "datetime" && params.autoUpdatedAt;
@@ -366,21 +365,12 @@ export class PersimonModelAttribute {
     this.required =
       params.required ||
       (this.isPrimaryKey && !this.autoIncrement) ||
-      (!params.allowNull &&
-        !this.autoCreatedAt &&
+      (!this.autoCreatedAt &&
         !this.autoUpdatedAt &&
         !this.autoIncrement &&
         !this.cuid &&
         this.type !== "uuid" &&
         params.defaultsTo === undefined);
-
-    this.allowNull =
-      !this.required ||
-      this.autoIncrement ||
-      params.allowNull ||
-      this.defaultsTo === undefined ||
-      this.autoCreatedAt ||
-      this.autoUpdatedAt;
 
     this.options =
       this.type !== "string" || isEmpty(params.options)

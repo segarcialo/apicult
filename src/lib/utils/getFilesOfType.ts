@@ -3,13 +3,7 @@ import klawSync from "klaw-sync";
 import { chain, endsWith, first, flatten, map, some } from "lodash";
 import { basename } from "path";
 
-export default function getFilesOfType(
-  dir: string | string[],
-  type: string | string[]
-) {
-  const dirs = flatten([dir]);
-  const types = flatten([type]);
-
+export default function getFilesOfType(dirs: string[], types: string[]) {
   return chain(dirs)
     .map((dir) =>
       existsSync(dir)

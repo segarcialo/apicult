@@ -9,10 +9,10 @@ import { has, snakeCase } from "lodash";
 import { PersimonParameters } from "../classes/Persimon";
 import { intParser } from "../lib/utils/commander";
 import deploy from "./actions/deploy";
-import init from "./actions/init";
 import patch from "./actions/patch";
 import prisma from "./actions/prisma.js";
 import start from "./actions/start";
+import init from "./init";
 
 const packageJson = require("../../package.json");
 

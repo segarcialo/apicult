@@ -43,7 +43,7 @@ export interface PersimonControllerAttributeParams {
   /**
    * Is it required to call the controller or to return it inside the success response?
    */
-  allowNull?: boolean;
+  required?: boolean;
 
   /**
    * Value type. Options are:
@@ -150,7 +150,7 @@ export class PersimonControllerAttribute {
 
     this.name = camelCase(params.name);
     this.description = params.description || params.name;
-    this.required = !Boolean(params.allowNull);
+    this.required = params.required ?? true;
 
     this.isArray = endsWith(params.type, "[]");
     this.arrayDepth = this.isArray ? params?.arrayDepth || 1 : 0;

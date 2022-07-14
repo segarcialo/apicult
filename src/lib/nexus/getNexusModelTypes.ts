@@ -35,9 +35,7 @@ export default (model: PersimonModel) => {
 
         // Check if attribute is null or required
         let tAttribute =
-          attribute.allowNull && !attribute.required && !attribute.isArray
-            ? t.nullable
-            : t.nonNull;
+          !attribute.required && !attribute.isArray ? t.nullable : t.nonNull;
 
         // Check if attribute is an array
         times(attribute.arrayDepth, () => {

@@ -84,7 +84,7 @@ export class PersimonSeed {
             attribute.type === "model" &&
             attribute.foreignModel.name !== this.model.name
           ) {
-            const isDependency = !attribute.allowNull;
+            const isDependency = attribute.required;
 
             if (isDependency) {
               memo.push(attribute.foreignModel);
@@ -126,7 +126,7 @@ export class PersimonSeed {
   }
 
   static getSeeds(persimon: Persimon) {
-    const seeds: PersimonSeed[] = getFilesOfType([persimon.src], "seeds");
+    const seeds: PersimonSeed[] = getFilesOfType([persimon.src], ["seed"]);
 
     each(seeds, (seed) => seed.hydrate(persimon));
 

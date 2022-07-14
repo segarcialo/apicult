@@ -1,4 +1,5 @@
-import { has, each, find } from "lodash";
+import { each, find, has } from "lodash";
+
 import type { PersimonModel } from "../../classes/Model";
 import type { PersimonModelAttribute } from "../../classes/ModelAttribute";
 
@@ -33,12 +34,6 @@ export function getModelAttributeErrors(
   if (attribute.isPrimaryKey && attribute.isArray) {
     errors.push(
       `Attribute \`${attribute.name}\` cannot be an array (\`${attribute.params.type}\`) and a primary key.`
-    );
-  }
-
-  if (attribute.params.required && attribute.params.allowNull) {
-    errors.push(
-      `Attribute \`${attribute.name}\` cannot be \`required\` and \`allowNull\` at the same time.`
     );
   }
 
