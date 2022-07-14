@@ -6,27 +6,26 @@ import { enhanceContext, getArgsFromReq } from "../lib/utils/reqUtils";
 import { Policy } from "./Policy";
 
 import type { PolicyList, PolicyNamesList } from "./Policy";
-export type RestControllerArgs = Record<string, any>;
+export type RestEndpointArgs = Record<string, any>;
 
-export interface RestControllerParams {
+export interface RestEndpointParams {
   name: string;
   description?: string;
   method: "get" | "post";
   url: string;
   policies: PolicyNamesList;
-  resolve(args: RestControllerArgs, context: Context): any;
+  resolve(args: RestEndpointArgs, context: Context): any;
 }
 
-export class RestController {
-  params: RestControllerParams;
+export class RestEndpoint {
+  params: RestEndpointParams;
   name: string;
   description: string;
   method: "get" | "post";
   policies: PolicyList;
   url: string;
-  args: RestControllerArgs;
 
-  constructor(params: RestControllerParams) {
+  constructor(params: RestEndpointParams) {
     this.params = params;
     this.name = params.name;
     this.method = params.method;
@@ -41,7 +40,7 @@ export class RestController {
     this.policies = Policy.hydratePolicies(persimon, this.params.policies);
   }
 
-  async resolve(args: RestControllerArgs, context: Context): Promise<any> {
+  async resolve(args: RestEndpointArgs, context: Context): Promise<any> {
     // Overridden
     return {};
   }
@@ -50,7 +49,7 @@ export class RestController {
     persimon.app[this.method](this.url, async (req: any, res: any) => {
       const context = enhanceContext(persimon.context, req, res);
 
-      const args: RestControllerArgs = getArgsFromReq(req);
+      const args: RestEndpointArgs = getArgsFromReq(req);
 
       const isAllowed = await Policy.isAllowed(
         this.policies,
@@ -75,15 +74,15 @@ export class RestController {
     });
   }
 
-  static getRESTControllers(persimon: Persimon) {
-    const restControllers = <RestController[]>(
+  static getRestEndpoints(persimon: Persimon) {
+    const restEndpoints = <RestEndpoint[]>(
       getFilesOfType([persimon.src], ["rest"])
     );
 
-    each(restControllers, (controller) => {
+    each(restEndpoints, (controller) => {
       controller.hydrate(persimon);
     });
 
-    return restControllers;
+    return restEndpoints;
   }
 }

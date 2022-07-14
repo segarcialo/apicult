@@ -24,7 +24,7 @@ import { File } from "./File";
 import { Model } from "./Model";
 import { ModelBlueprint } from "./ModelBlueprint";
 import { Policy } from "./Policy";
-import { RestController } from "./RESTController";
+import { RestEndpoint } from "./RestEndpoint";
 import { Scalar } from "./Scalar";
 import { Seed } from "./Seed";
 import { Struct } from "./Struct";
@@ -135,7 +135,7 @@ export class Persimon {
   scalars: Scalar[];
   policies: Policy[];
   seeds: Seed[];
-  restControllers: RestController[];
+  restEndpoints: RestEndpoint[];
   blueprintResolvers: any[];
   structs: Struct[];
   cronJobs: Cron[];
@@ -202,7 +202,7 @@ export class Persimon {
     this.structs = Struct.getStructs(this);
     this.controllers = Controller.getControllers(this);
     this.seeds = this.seed ? Seed.getSeeds(this) : [];
-    this.restControllers = RestController.getRESTControllers(this);
+    this.restEndpoints = RestEndpoint.getRestEndpoints(this);
     this.cronJobs = Cron.getCronJobs(this);
 
     // Checks for errors in any definition
@@ -405,7 +405,7 @@ export class Persimon {
     this.app.use(raw());
 
     // REST Controllers
-    each(this.restControllers, (controller) => {
+    each(this.restEndpoints, (controller) => {
       controller.registerMiddleware(this);
     });
   }

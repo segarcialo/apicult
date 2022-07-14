@@ -16,7 +16,6 @@ const blueprintMap: Record<ModelCrudAction, ModelBlueprintType[]> = {
 };
 
 export interface ModelCrudParams {
-  model: Model;
   type: ModelCrudAction;
   policies: PolicyNamesList;
 }
@@ -28,9 +27,9 @@ export class ModelCrud {
   blueprints: ModelBlueprint[] = [];
   policies: PolicyList;
 
-  constructor(params: ModelCrudParams) {
+  constructor(params: ModelCrudParams, model: Model) {
     this.params = params;
-    this.model = params.model;
+    this.model = model;
     this.type = params.type;
   }
 

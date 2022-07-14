@@ -165,11 +165,13 @@ export class Controller<
     this.args = reduce(
       params.args || {},
       (memo, input, inputName) => {
-        const controllerInput = new ControllerAttribute({
-          ...input,
-          name: inputName,
-          _controller: this,
-        });
+        const controllerInput = new ControllerAttribute(
+          {
+            ...input,
+            name: inputName,
+          },
+          this
+        );
 
         return {
           ...memo,
@@ -182,11 +184,13 @@ export class Controller<
     this.output = reduce(
       iterableOutputs,
       (memo, output, outputName) => {
-        const controllerOutput = new ControllerAttribute({
-          ...output,
-          name: outputName,
-          _controller: this,
-        });
+        const controllerOutput = new ControllerAttribute(
+          {
+            ...output,
+            name: outputName,
+          },
+          this
+        );
 
         return {
           ...memo,

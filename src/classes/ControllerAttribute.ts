@@ -58,11 +58,6 @@ export interface ControllerAttributeParams {
   type: ControllerAttributeType;
 
   /**
-   * Controller instance attribute belongs to
-   */
-  _controller?: Controller;
-
-  /**
    * If set to `true`, attribute will be accessible via API
    * If set to `false`, it will not (same behavior as `private: true`)
    * If set to an array of policies, they will be applied before returning the value
@@ -144,9 +139,9 @@ export class ControllerAttribute {
   allowedMimeTypes: string[];
   ignoredMimeTypes: string[];
 
-  constructor(params: ControllerAttributeParams) {
+  constructor(params: ControllerAttributeParams, controller: Controller) {
     this.params = params;
-    this.controller = params._controller;
+    this.controller = controller;
 
     this.name = camelCase(params.name);
     this.description = params.description || params.name;

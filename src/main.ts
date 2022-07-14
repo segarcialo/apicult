@@ -34,8 +34,8 @@ export type {
 } from "./classes/StructAttribute";
 export { unauthorizedError, serverError, PersimonError } from "./classes/Error";
 
-export { RestController } from "./classes/RESTController";
-export type { RestControllerParams } from "./classes/RESTController";
+export { RestEndpoint } from "./classes/RestEndpoint";
+export type { RestEndpointParams } from "./classes/RestEndpoint";
 
 import { File } from "./classes/File";
 

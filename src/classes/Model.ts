@@ -266,11 +266,13 @@ export class Model {
     this.crud = mapValues(
       sanitizedCrudParam,
       (policies, type: ModelCrudAction) =>
-        new ModelCrud({
-          model: this,
-          type,
-          policies,
-        })
+        new ModelCrud(
+          {
+            type,
+            policies,
+          },
+          this
+        )
     );
 
     if (params.beforeCreate) {
