@@ -3,7 +3,9 @@ import { each } from "lodash";
 
 import getFilesOfType from "../lib/utils/getFilesOfType";
 import { enhanceContext, getArgsFromReq } from "../lib/utils/reqUtils";
+import { HttpMessages, HttpStatuses } from "./HTTPResponses";
 import { Policy } from "./Policy";
+import { RestResponse } from "./RestResponse";
 
 import type { PolicyList, PolicyNamesList } from "./Policy";
 export type RestEndpointArgs = Record<string, any>;
@@ -61,16 +63,35 @@ export class RestEndpoint {
       });
 
       if (!isAllowed) {
-        res.status(401);
-        res.send("Unauthorized");
+        res.status(HttpStatuses.UNAUTHORIZED);
+        res.send(HttpMessages.UNAUTHORIZED);
         return;
       }
 
-      return this.resolve(args, context).catch((e) => {
+      // Invoke resolver and return the returned value as 200 OK
+      // If it throws an error, return a 500 Server Error
+      // If it returns a RestError instance, return it as an error
+
+      let done = false;
+      const output = await this.resolve(args, context).catch((e) => {
         console.error(e);
-        res.status(500);
-        res.send("Server Error");
+        res.status(HttpStatuses.SERVER_ERROR);
+        res.send(HttpMessages.SERVER_ERROR);
+        done = true;
+        return undefined;
       });
+
+      if (done) {
+        return;
+      }
+
+      if (output instanceof RestResponse) {
+        res.status(output.status);
+        res.send(output.message);
+      } else {
+        res.status(HttpStatuses.OK);
+        res.send(output ?? HttpMessages.OK);
+      }
     });
   }
 

@@ -19,8 +19,8 @@ import registerPrismaMiddleware from "../lib/prisma/registerPrismaMiddleware";
 import { enhanceContext, enhanceReq } from "../lib/utils/reqUtils";
 import { Controller } from "./Controller";
 import { Cron } from "./Cron";
-import { PersimonError, unauthorizedError } from "./Error";
 import { File } from "./File";
+import { HttpMessages } from "./HTTPResponses";
 import { Model } from "./Model";
 import { ModelBlueprint } from "./ModelBlueprint";
 import { Policy } from "./Policy";
@@ -254,7 +254,7 @@ export class Persimon {
         schema,
         shield(shieldRules, {
           fallbackRule: deny,
-          fallbackError: unauthorizedError.toGraphQLError(),
+          fallbackError: HttpMessages.UNAUTHORIZED,
           debug: this.debug,
         })
       ),
@@ -267,7 +267,7 @@ export class Persimon {
           console.error(error?.extensions);
         }
 
-        return new PersimonError(error).toGraphQLError();
+        return error;
       },
 
       context: ({ req, res }) => {
@@ -343,7 +343,6 @@ export class Persimon {
       ...(existsSync(prettierConfig) ? { prettierConfig } : {}),
       types: [
         // Order is important!
-        ...PersimonError.getStaticNexusTypeDefs(),
         ...ModelBlueprint.getStaticNexusTypeDefs(),
         ...flatten(map(this.scalars, (s) => s.getNexusTypeDefs())),
         ...flatten(map(this.models, (m) => m.getNexusTypeDefs())),

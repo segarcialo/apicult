@@ -4,38 +4,87 @@
  * import { whatever } from 'persimon'
  */
 
-export { Model } from "./classes/Model";
-export { Query, Mutation } from "./classes/Controller";
-export { ControllerAttribute } from "./classes/ControllerAttribute";
-export { Policy } from "./classes/Policy";
-export { Seed } from "./classes/Seed";
-export { Cron } from "./classes/Cron";
-export { Struct } from "./classes/Struct";
-export { StructAttribute } from "./classes/StructAttribute";
-
-// utils
-export { hashPassword, comparePassword } from "./lib/crypto/password";
-export { encodeJWT, decodeJWT } from "./lib/crypto/jwt";
-export type { EncodeJwtOptions, DecodeJwtOptions } from "./lib/crypto/jwt";
-
-// types
-export type { Persimon, PersimonParameters, Context } from "./classes/Persimon";
-export type { ControllerArgs, ControllerErrors } from "./classes/Controller";
-export type {
+export { Model, ModelParams, ModelRecord } from "./classes/Model";
+export {
+  Query,
+  Mutation,
+  QueryArgs,
+  QueryOutput,
+  QueryParams,
+  MutationArgs,
+  MutationOutput,
+  MutationParams,
+} from "./classes/Controller";
+export {
+  ControllerAttribute,
   ControllerAttributeParams,
   ControllerAttributeType,
 } from "./classes/ControllerAttribute";
-export type { CronParams } from "./classes/Cron";
-export type { SeedParams } from "./classes/Seed";
-export type { StructParams } from "./classes/Struct";
-export type {
+export {
+  Policy,
+  PolicyParams,
+  PolicyCache,
+  PolicyList,
+  PolicyNamesList,
+} from "./classes/Policy";
+export { Seed, SeedParams, SeedOptions } from "./classes/Seed";
+export { Cron, CronParams } from "./classes/Cron";
+export { Struct, StructParams } from "./classes/Struct";
+export {
+  StructAttribute,
   StructAttributeParams,
   StructAttributeType,
 } from "./classes/StructAttribute";
-export { unauthorizedError, serverError, PersimonError } from "./classes/Error";
 
-export { RestEndpoint } from "./classes/RestEndpoint";
-export type { RestEndpointParams } from "./classes/RestEndpoint";
+// utils
+export { hashPassword, comparePassword } from "./lib/crypto/password";
+export {
+  encodeJWT,
+  decodeJWT,
+  EncodeJwtOptions,
+  DecodeJwtOptions,
+} from "./lib/crypto/jwt";
+
+// types
+export {
+  Persimon,
+  PersimonParameters,
+  Context,
+  PersimonAuthenticatedUser,
+} from "./classes/Persimon";
+export {
+  PersimonError,
+  PersimonErrorParams,
+  badRequestGraphQLResponse,
+  unauthorizedGraphQLResponse,
+  forbiddenGraphQLResponse,
+  notFoundGraphQLResponse,
+  methodNotAllowedGraphQLResponse,
+  serverErrorGraphQLResponse,
+  notImplementedGraphQLResponse,
+  badGatewayGraphQLResponse,
+} from "./classes/PersimonError";
+
+export {
+  RestEndpoint,
+  RestEndpointParams,
+  RestEndpointArgs,
+} from "./classes/RestEndpoint";
+
+export {
+  RestResponse,
+  RestResponseParams,
+  badGatewayHttpResponse,
+  badRequestHttpResponse,
+  forbiddenHttpResponse,
+  methodNotAllowedHttpResponse,
+  notFoundHttpResponse,
+  notImplementedHttpResponse,
+  serverErrorHttpResponse,
+  unauthorizedHttpResponse,
+} from "./classes/RestResponse";
+
+export { HttpMessages, HttpStatuses } from "./classes/HTTPResponses";
 
 import { File } from "./classes/File";
 

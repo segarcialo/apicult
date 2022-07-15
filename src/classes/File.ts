@@ -3,7 +3,7 @@ import { includes, isArray } from "lodash";
 import { resolve } from "path";
 import { finished } from "stream/promises";
 
-import { PersimonError } from "./Error";
+import { PersimonError } from "./PersimonError";
 
 import type { Persimon } from "./Persimon";
 export interface FileParams {
@@ -57,9 +57,9 @@ export class File {
         includes(config.ignoredMimeTypes, upload.mimetype))
     ) {
       throw new PersimonError({
-        code: "INVALID_MIMETYPE",
+        status: "INVALID_MIMETYPE",
         message: `MIME Type ${upload.mimetype} not allowed`,
-      });
+      }).graphQLError;
     }
 
     if (config.save) {

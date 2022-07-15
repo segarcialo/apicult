@@ -1,12 +1,11 @@
+import { GraphQLError } from "graphql";
 import { allow, and, deny, IRule as GraphQLShieldRule, rule } from "graphql-shield";
 import { compact, find, first, isEmpty, map, reduce } from "lodash";
 
 import getFilesOfType from "../lib/utils/getFilesOfType";
-import { PersimonError, unauthorizedError } from "./Error";
+import { PersimonError, unauthorizedGraphQLResponse } from "./PersimonError";
 
 import type { Persimon, Context } from "./Persimon";
-import type { PersimonErrorParams } from "./Error";
-
 export type PolicyList = Policy[] | boolean;
 
 export type PolicyNamesList = string[] | boolean;
@@ -34,7 +33,7 @@ export interface PolicyParams {
    *
    * If none is provided, a default `UNAUTHORIZED` error is returned.
    */
-  error?: PersimonErrorParams;
+  error?: GraphQLError;
 
   /**
    * https://graphql-shield.vercel.app/docs/rules#cache
@@ -68,16 +67,14 @@ export class Policy {
   name: string;
   description: string;
   cache: PolicyCache;
-  error: PersimonError;
+  error: GraphQLError;
   rule: GraphQLShieldRule;
 
   constructor(params: PolicyParams) {
     this.name = params.name;
     this.description = params.description || params.name;
 
-    this.error = params.error
-      ? new PersimonError(params.error)
-      : unauthorizedError;
+    this.error = params.error || unauthorizedGraphQLResponse;
 
     this.cache = params.cache || "no_cache";
     this.resolve = params.resolve;

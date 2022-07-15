@@ -1,27 +1,21 @@
+import { GraphQLError } from "graphql";
 import { camelCase, each, first, map, merge, reduce } from "lodash";
 
 import getNexusControllerTypes from "../lib/nexus/getNexusControllerTypes";
 import getFilesOfType from "../lib/utils/getFilesOfType";
 import pascalCase from "../lib/utils/pascalCase";
 import { ControllerAttribute, ControllerAttributeParams } from "./ControllerAttribute";
-import { PersimonError, PersimonErrorParamObject, PersimonErrorParams } from "./Error";
+import { PersimonError } from "./PersimonError";
 import { Policy, PolicyList, PolicyNamesList } from "./Policy";
 
 import type { NexusExtendTypeDef, NexusObjectTypeDef } from "nexus/dist/core";
 
 import type { Persimon, Context } from "./Persimon";
-
 /**
  * Key/value pairs as defined in `Controller.args`.
  */
-export type ControllerArgs = Record<string, any>;
-export type ControllerOutput = Record<string, any>;
-
-/**
- * `myCustomError` refers to the camelCased name of every defined error
- * in `Controller.output.error`.
- */
-export type ControllerErrors = Record<string, PersimonError>;
+type ControllerArgs = Record<string, any>;
+type ControllerOutput = Record<string, any>;
 
 /**
  * Accepted parameters for creating a new Controller instance
@@ -29,7 +23,8 @@ export type ControllerErrors = Record<string, PersimonError>;
  * @export
  * @interface ControllerParams
  */
-export interface ControllerParams {
+
+interface ControllerParams {
   /**
    * Name of the query or mutation field in GraphQL.
    *
@@ -78,31 +73,6 @@ export interface ControllerParams {
   outputName?: string;
 
   /**
-   * Error definition for all possible errors the controller can throw.
-   * When an error is thrown, a PersimonError instance is returned.
-   *
-   * To return an error, `return response.myErrorCode()` in the resolver function.
-   * All defined keys under `errors` will expose `output.error` camelCased methods.
-   *
-   * I.e., given this `errors` definition:
-   * ```json
-   * {
-   *   "errors": {
-   *      "UNAUTHORIZED": "Not allowed to perform this action",
-   *      "INVALID_CREDENTIALS": "Incorrect username or password"
-   *   }
-   * }
-   * ```
-   *
-   * ...those methods for the resolver function will be exposed:
-   * ```typescript
-   *    return response.unauthorized();
-   *    return response.invalidCredentials();
-   * ```
-   */
-  errors?: Record<string, PersimonErrorParams>;
-
-  /**
    * Resolver function for the controller. Business logic is executed here.
    *
    * Has to return either `response.success(payload)` or `output.error.myCustomError()`
@@ -110,13 +80,8 @@ export interface ControllerParams {
    * @async
    * @param {ControllerAttributes} args Input parameters defined in controller's `args` key
    * @param {Context} context Context in which the controller is being called
-   * @param {ControllerErrors} errors Exposes all throwable errors
    */
-  resolve(
-    args: ControllerArgs,
-    context: Context,
-    errors: ControllerErrors
-  ): Promise<any>;
+  resolve(args: ControllerArgs, context: Context): Promise<any>;
 }
 
 type ControllerOperation = "Query" | "Mutation";
@@ -140,7 +105,6 @@ export class Controller<
   args: Record<string, ControllerAttribute>;
   output: Record<string, ControllerAttribute>;
   outputName: string;
-  errors: Record<string, PersimonError> = {};
 
   policies: PolicyList;
 
@@ -200,39 +164,17 @@ export class Controller<
       {}
     );
 
-    if (params.errors) {
-      this.errors = reduce(
-        params.errors,
-        (memo, value, key) => ({
-          ...memo,
-          [camelCase(key)]: (message?: string) => {
-            if (message) {
-              console.error(message);
-            }
-
-            throw new PersimonError({
-              code: key,
-              message: message || value,
-            } as PersimonErrorParamObject);
-          },
-        }),
-        {}
-      );
-    }
-
     this.resolve = async (
       args: ArgsType,
       context: Context
-    ): Promise<OutputType> => {
-      const response = await params
-        .resolve(args, context, this.errors)
-        .catch((e) => {
-          console.error(e);
-          throw e;
-        });
+    ): Promise<OutputType | GraphQLError> => {
+      let error: GraphQLError | Error = undefined;
+      const response = await params.resolve(args, context).catch((e: Error) => {
+        return;
+      });
 
-      if (response instanceof PersimonError) {
-        throw response;
+      if (error) {
+        return new PersimonError(error).graphQLError;
       }
 
       return response;
@@ -295,20 +237,28 @@ export class Controller<
   }
 }
 
+export type QueryArgs = ControllerArgs;
+export type QueryOutput = ControllerOutput;
+export type QueryParams = ControllerParams;
+
 export class Query<
-  ArgsType = ControllerArgs,
-  OutputType = ControllerOutput
+  ArgsType = QueryArgs,
+  OutputType = QueryOutput
 > extends Controller<ArgsType, OutputType> {
-  constructor(params: ControllerParams) {
+  constructor(params: QueryParams) {
     super("Query", params);
   }
 }
 
+export type MutationArgs = ControllerArgs;
+export type MutationOutput = ControllerOutput;
+export type MutationParams = ControllerParams;
+
 export class Mutation<
-  ArgsType = ControllerArgs,
-  OutputType = ControllerOutput
+  ArgsType = MutationArgs,
+  OutputType = MutationOutput
 > extends Controller<ArgsType, OutputType> {
-  constructor(params: ControllerParams) {
+  constructor(params: MutationParams) {
     super("Mutation", params);
   }
 }
