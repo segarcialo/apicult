@@ -1,4 +1,4 @@
-import { HttpMessages, HttpStatuses } from "./HTTPResponses";
+import { HttpMessages, HttpStatuses } from "./HttpResponses";
 
 export interface RestResponseParams {
   status: number;

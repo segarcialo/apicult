@@ -1,6 +1,6 @@
 import { GraphQLError } from "graphql";
 
-import { HttpMessages, HttpStatuses } from "./HTTPResponses";
+import { HttpMessages, HttpStatuses } from "./HttpResponses";
 
 export interface PersimonErrorParams {
   message?: string;

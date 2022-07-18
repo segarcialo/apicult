@@ -3,7 +3,7 @@ import { each } from "lodash";
 
 import getFilesOfType from "../lib/utils/getFilesOfType";
 import { enhanceContext, getArgsFromReq } from "../lib/utils/reqUtils";
-import { HttpMessages, HttpStatuses } from "./HTTPResponses";
+import { HttpMessages, HttpStatuses } from "./HttpResponses";
 import { Policy } from "./Policy";
 import { RestResponse } from "./RestResponse";
 

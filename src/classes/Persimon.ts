@@ -20,7 +20,7 @@ import { enhanceContext, enhanceReq } from "../lib/utils/reqUtils";
 import { Controller } from "./Controller";
 import { Cron } from "./Cron";
 import { File } from "./File";
-import { HttpMessages } from "./HTTPResponses";
+import { HttpMessages } from "./HttpResponses";
 import { Model } from "./Model";
 import { ModelBlueprint } from "./ModelBlueprint";
 import { Policy } from "./Policy";

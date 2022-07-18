@@ -84,7 +84,7 @@ export {
   unauthorizedHttpResponse,
 } from "./classes/RestResponse";
 
-export { HttpMessages, HttpStatuses } from "./classes/HTTPResponses";
+export { HttpMessages, HttpStatuses } from "./classes/HttpResponses";
 
 import { File } from "./classes/File";
 
