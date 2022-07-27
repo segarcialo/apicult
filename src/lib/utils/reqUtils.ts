@@ -44,13 +44,12 @@ export function enhanceReq(req: any) {
   return req;
 }
 
-export function enhanceContext(context: Context, req: any, res: any): Context {
+export function enhanceContext(context: Context, req: any): Context {
   const enhancedReq = enhanceReq(req);
 
   return {
     ...context,
     req: enhancedReq,
-    res,
     user: enhancedReq?.user,
     jwt: enhancedReq?.jwt,
   };

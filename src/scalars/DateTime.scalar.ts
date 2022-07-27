@@ -11,15 +11,15 @@ export default new Scalar({
 
     description: "Date custom scalar type",
 
-    parseValue(value) {
+    parseValue(value: any) {
       return new Date(value || null);
     },
 
-    serialize(value) {
+    serialize(value: any) {
       return value.toISOString();
     },
 
-    parseLiteral(ast) {
+    parseLiteral(ast: any) {
       if (ast.kind !== Kind.STRING) {
         return null;
       }

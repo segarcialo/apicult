@@ -74,7 +74,7 @@ export class Policy {
     this.name = params.name;
     this.description = params.description || params.name;
 
-    this.error = params.error || unauthorizedGraphQLResponse;
+    this.error = params.error || unauthorizedGraphQLResponse();
 
     this.cache = params.cache || "no_cache";
     this.resolve = params.resolve;

@@ -41,42 +41,50 @@ export class PersimonError {
   }
 }
 
-export const badRequestGraphQLResponse = new PersimonError({
-  status: HttpStatuses.BAD_REQUEST,
-  message: HttpMessages.BAD_REQUEST,
-}).graphQLError;
+export const badRequestGraphQLResponse = (message?: string) =>
+  new PersimonError({
+    status: HttpStatuses.BAD_REQUEST,
+    message: message ?? HttpMessages.BAD_REQUEST,
+  }).graphQLError;
 
-export const unauthorizedGraphQLResponse = new PersimonError({
-  status: HttpStatuses.UNAUTHORIZED,
-  message: HttpMessages.UNAUTHORIZED,
-}).graphQLError;
+export const unauthorizedGraphQLResponse = (message?: string) =>
+  new PersimonError({
+    status: HttpStatuses.UNAUTHORIZED,
+    message: message ?? HttpMessages.UNAUTHORIZED,
+  }).graphQLError;
 
-export const forbiddenGraphQLResponse = new PersimonError({
-  status: HttpStatuses.FORBIDDEN,
-  message: HttpMessages.FORBIDDEN,
-}).graphQLError;
+export const forbiddenGraphQLResponse = (message?: string) =>
+  new PersimonError({
+    status: HttpStatuses.FORBIDDEN,
+    message: message ?? HttpMessages.FORBIDDEN,
+  }).graphQLError;
 
-export const notFoundGraphQLResponse = new PersimonError({
-  status: HttpStatuses.NOT_FOUND,
-  message: HttpMessages.NOT_FOUND,
-}).graphQLError;
+export const notFoundGraphQLResponse = (message?: string) =>
+  new PersimonError({
+    status: HttpStatuses.NOT_FOUND,
+    message: message ?? HttpMessages.NOT_FOUND,
+  }).graphQLError;
 
-export const methodNotAllowedGraphQLResponse = new PersimonError({
-  status: HttpStatuses.METHOD_NOT_ALLOWED,
-  message: HttpMessages.METHOD_NOT_ALLOWED,
-}).graphQLError;
+export const methodNotAllowedGraphQLResponse = (message?: string) =>
+  new PersimonError({
+    status: HttpStatuses.METHOD_NOT_ALLOWED,
+    message: message ?? HttpMessages.METHOD_NOT_ALLOWED,
+  }).graphQLError;
 
-export const serverErrorGraphQLResponse = new PersimonError({
-  status: HttpStatuses.SERVER_ERROR,
-  message: HttpMessages.SERVER_ERROR,
-}).graphQLError;
+export const serverErrorGraphQLResponse = (message?: string) =>
+  new PersimonError({
+    status: HttpStatuses.SERVER_ERROR,
+    message: message ?? HttpMessages.SERVER_ERROR,
+  }).graphQLError;
 
-export const notImplementedGraphQLResponse = new PersimonError({
-  status: HttpStatuses.NOT_IMPLEMENTED,
-  message: HttpMessages.NOT_IMPLEMENTED,
-}).graphQLError;
+export const notImplementedGraphQLResponse = (message?: string) =>
+  new PersimonError({
+    status: HttpStatuses.NOT_IMPLEMENTED,
+    message: message ?? HttpMessages.NOT_IMPLEMENTED,
+  }).graphQLError;
 
-export const badGatewayGraphQLResponse = new PersimonError({
-  status: HttpStatuses.BAD_GATEWAY,
-  message: HttpMessages.BAD_GATEWAY,
-}).graphQLError;
+export const badGatewayGraphQLResponse = (message?: string) =>
+  new PersimonError({
+    status: HttpStatuses.BAD_GATEWAY,
+    message: message ?? HttpMessages.BAD_GATEWAY,
+  }).graphQLError;

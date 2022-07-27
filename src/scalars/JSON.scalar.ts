@@ -13,7 +13,7 @@ export default new Scalar({
 
     description: "JSON custom scalar type",
 
-    parseValue(value) {
+    parseValue(value: any) {
       return JSON.parse(value);
     },
 
@@ -21,7 +21,7 @@ export default new Scalar({
       return JSON.stringify(value);
     },
 
-    parseLiteral(ast) {
+    parseLiteral(ast: any) {
       if (ast.kind === Kind.STRING) {
         return JSON.parse(ast.value);
       }

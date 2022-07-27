@@ -1,6 +1,16 @@
 import { and, or } from "graphql-shield";
 // dependencies
-import { camelCase, compact, endsWith, find, includes, isEmpty, map, snakeCase } from "lodash";
+import {
+  camelCase,
+  compact,
+  endsWith,
+  find,
+  includes,
+  isEmpty,
+  isUndefined,
+  map,
+  snakeCase,
+} from "lodash";
 
 import { hashPassword } from "../lib/crypto/password";
 // lib
@@ -362,15 +372,24 @@ export class ModelAttribute {
     this.autoUpdatedAt = this.type === "datetime" && params.autoUpdatedAt;
 
     this.defaultsTo = params.defaultsTo;
+
+    /**
+     * Attribute is required when:
+     * - `params.required` is explicitly set to `true`
+     * - Is a non-serial primary key
+     * - Is not an autoincrement, autotimestamp or cuid
+     * - Has no `params.defaultsTo`
+     * -
+     */
     this.required =
-      params.required ||
-      (this.isPrimaryKey && !this.autoIncrement) ||
-      (!this.autoCreatedAt &&
-        !this.autoUpdatedAt &&
-        !this.autoIncrement &&
-        !this.cuid &&
-        this.type !== "uuid" &&
-        params.defaultsTo === undefined);
+      params.required ??
+      ((!this.isPrimaryKey && !this.autoIncrement) ||
+        (!this.autoCreatedAt &&
+          !this.autoUpdatedAt &&
+          !this.autoIncrement &&
+          !this.cuid &&
+          this.type !== "uuid" &&
+          isUndefined(params.defaultsTo)));
 
     this.options =
       this.type !== "string" || isEmpty(params.options)
@@ -525,7 +544,7 @@ export class ModelAttribute {
   }
 
   getPrismaDefaultDecorator() {
-    if (this.defaultsTo === undefined || this.isArray) {
+    if (isUndefined(this.defaultsTo) || this.isArray) {
       return null;
     }
 

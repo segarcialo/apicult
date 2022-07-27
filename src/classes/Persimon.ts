@@ -33,7 +33,7 @@ import type { Express } from "express";
 import type { Server } from "http";
 const { ApolloServerPluginDrainHttpServer } = require("apollo-server-core");
 
-// Required `json-bigint-patch` in order to suport bigint serialization
+// Require `json-bigint-patch` to support bigint serialization
 // https://github.com/ardatan/json-bigint-patch
 // https://www.graphql-scalars.dev/docs/scalars/big-int
 require("json-bigint-patch");
@@ -76,7 +76,6 @@ export interface PersimonAuthenticatedUser {
 export interface Context {
   db: PrismaClient;
   req?: any;
-  res?: any;
   user?: any;
   jwt?: PersimonAuthenticatedUser;
   verbose?: boolean;
@@ -271,7 +270,7 @@ export class Persimon {
       },
 
       context: ({ req, res }) => {
-        return enhanceContext(this.context, req, res);
+        return enhanceContext(this.context, req);
       },
 
       plugins: [

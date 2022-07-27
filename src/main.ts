@@ -72,6 +72,8 @@ export {
 } from "./classes/RestEndpoint";
 
 export {
+  HttpMessages,
+  HttpStatuses,
   RestResponse,
   RestResponseParams,
   badGatewayHttpResponse,
@@ -82,9 +84,8 @@ export {
   notImplementedHttpResponse,
   serverErrorHttpResponse,
   unauthorizedHttpResponse,
-} from "./classes/RestResponse";
-
-export { HttpMessages, HttpStatuses } from "./classes/HttpResponses";
+  fileDownloadHttpResponse,
+} from "./classes/HttpResponses";
 
 import { File } from "./classes/File";
 

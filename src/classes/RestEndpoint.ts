@@ -3,9 +3,8 @@ import { each } from "lodash";
 
 import getFilesOfType from "../lib/utils/getFilesOfType";
 import { enhanceContext, getArgsFromReq } from "../lib/utils/reqUtils";
-import { HttpMessages, HttpStatuses } from "./HttpResponses";
+import { HttpMessages, HttpStatuses, RestResponse } from "./HttpResponses";
 import { Policy } from "./Policy";
-import { RestResponse } from "./RestResponse";
 
 import type { PolicyList, PolicyNamesList } from "./Policy";
 export type RestEndpointArgs = Record<string, any>;
@@ -49,7 +48,7 @@ export class RestEndpoint {
 
   registerMiddleware(persimon: Persimon) {
     persimon.app[this.method](this.url, async (req: any, res: any) => {
-      const context = enhanceContext(persimon.context, req, res);
+      const context = enhanceContext(persimon.context, req);
 
       const args: RestEndpointArgs = getArgsFromReq(req);
 
@@ -86,12 +85,17 @@ export class RestEndpoint {
       }
 
       if (output instanceof RestResponse) {
+        if (output.download) {
+          res.status(output.status);
+          return res.download(output.download, output.downloadFilename);
+        }
+
         res.status(output.status);
-        res.send(output.message);
-      } else {
-        res.status(HttpStatuses.OK);
-        res.send(output ?? HttpMessages.OK);
+        return res.send(output.message);
       }
+
+      res.status(HttpStatuses.OK);
+      return res.send(output ?? HttpMessages.OK);
     });
   }
 
