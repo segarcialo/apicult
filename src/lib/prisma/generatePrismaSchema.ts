@@ -90,7 +90,7 @@ export default (persimon: Persimon) => {
               description: attribute.description,
               model: model.name,
               type: `${attribute.nexusEnumTypeName}${
-                attribute.required ? "" : "?"
+                attribute.required || attribute.hasDefaultValue ? "" : "?"
               }`,
               decorators: compact([
                 `@map("${attribute.columnName}")`,
@@ -110,7 +110,10 @@ export default (persimon: Persimon) => {
               attribute.arrayDepth,
               () => "[]"
             ).join("")}${
-              attribute.isPrimaryKey || attribute.required || attribute.isArray
+              attribute.isPrimaryKey ||
+              attribute.required ||
+              attribute.isArray ||
+              attribute.hasDefaultValue
                 ? ""
                 : "?"
             }`,

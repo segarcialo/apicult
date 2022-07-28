@@ -37,9 +37,9 @@ export function getModelAttributeErrors(
     );
   }
 
-  if (attribute.params.required && attribute.params.defaultsTo) {
+  if (attribute.params.required && attribute.hasDefaultValue) {
     errors.push(
-      `Attribute \`${attribute.name}\` cannot be \`required\` and have a \`defaultsTo\` value (\`${attribute.defaultsTo}\`) at the same time.`
+      `Attribute \`${attribute.name}\` cannot be \`required\` and have a \`defaultValue\` value (\`${attribute.hasDefaultValue}\`) at the same time.`
     );
   }
 
@@ -49,15 +49,15 @@ export function getModelAttributeErrors(
     );
   }
 
-  if (attribute.options) {
+  if (attribute.options && attribute.hasDefaultValue) {
     const hasDefaultOption = find(
       attribute.options,
-      (option) => option.value === attribute.defaultsTo
+      (option) => option.value === attribute.defaultValue
     );
 
     if (!hasDefaultOption) {
       errors.push(
-        `Attribute \`${attribute.name}\` has a \`defaultsTo\` of \`${attribute.defaultsTo}\` not in \`options\`.`
+        `Attribute \`${attribute.name}\` has a \`defaultValue\` of \`${attribute.defaultValue}\` not in \`options\`.`
       );
     }
   }

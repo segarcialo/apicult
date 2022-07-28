@@ -33,11 +33,11 @@ export default new Scalar({
       },
       saved: {
         type: "boolean",
-        defaultsTo: false,
+        defaultValue: false,
       },
       size: {
         type: "bigint",
-        defaultsTo: 0,
+        defaultValue: 0,
       },
       date: {
         type: "datetime",

@@ -43,7 +43,7 @@ export default (controller: Controller) => {
           const sanitizedArgs = await sanitizeArgs(controller, args, context);
 
           const transformedArgs = await controller.transformArgs({
-            args: sanitizeArgs,
+            args: sanitizedArgs,
             context,
           });
 

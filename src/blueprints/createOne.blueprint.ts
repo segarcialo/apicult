@@ -30,7 +30,8 @@ export default (blueprint: ModelBlueprint) => {
           type = attribute.scalar.nexusInputTypeName;
         }
         const tAttribute =
-          attribute.required || (attribute.options && !attribute.defaultsTo)
+          attribute.required ||
+          (attribute.options && !attribute.hasDefaultValue)
             ? t.nonNull
             : t.nullable;
 

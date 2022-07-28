@@ -1,15 +1,7 @@
 import { and, or } from "graphql-shield";
 // dependencies
 import {
-  camelCase,
-  compact,
-  endsWith,
-  find,
-  includes,
-  isEmpty,
-  isUndefined,
-  map,
-  snakeCase,
+    camelCase, compact, endsWith, find, has, includes, isEmpty, isUndefined, map, snakeCase
 } from "lodash";
 
 import { hashPassword } from "../lib/crypto/password";
@@ -155,7 +147,7 @@ export interface ModelAttributeParams {
   /**
    * Default value for the attribute when none is defined
    */
-  defaultsTo?: any;
+  defaultValue?: any;
 
   /**
    * If a string message is provided, attribute will be displayed as `@deprecated` in the GraphQL API
@@ -271,7 +263,8 @@ export class ModelAttribute {
 
   // specific options
   cuid: boolean;
-  defaultsTo: any;
+  defaultValue: any;
+  hasDefaultValue: boolean;
   deprecation: string;
   required: boolean;
   unique: boolean;
@@ -371,25 +364,26 @@ export class ModelAttribute {
     this.autoCreatedAt = this.type === "datetime" && params.autoCreatedAt;
     this.autoUpdatedAt = this.type === "datetime" && params.autoUpdatedAt;
 
-    this.defaultsTo = params.defaultsTo;
+    this.defaultValue = params.defaultValue;
+    this.hasDefaultValue = !isUndefined(this.defaultValue);
 
     /**
      * Attribute is required when:
      * - `params.required` is explicitly set to `true`
      * - Is a non-serial primary key
      * - Is not an autoincrement, autotimestamp or cuid
-     * - Has no `params.defaultsTo`
+     * - Has no default value
      * -
      */
     this.required =
       params.required ??
-      ((!this.isPrimaryKey && !this.autoIncrement) ||
+      ((this.isPrimaryKey && !this.autoIncrement) ||
         (!this.autoCreatedAt &&
           !this.autoUpdatedAt &&
           !this.autoIncrement &&
           !this.cuid &&
           this.type !== "uuid" &&
-          isUndefined(params.defaultsTo)));
+          !this.hasDefaultValue));
 
     this.options =
       this.type !== "string" || isEmpty(params.options)
@@ -544,16 +538,16 @@ export class ModelAttribute {
   }
 
   getPrismaDefaultDecorator() {
-    if (isUndefined(this.defaultsTo) || this.isArray) {
+    if (!this.hasDefaultValue || this.isArray) {
       return null;
     }
 
     if (this.options) {
       // If options is set, default value is returned as a string without quotes
       // as it is an enum value, hence no quotes are expected from prisma
-      return `@default(${this.defaultsTo})`;
+      return `@default(${this.defaultValue})`;
     }
 
-    return this.scalar.getPrismaDefaultDecorator(this.defaultsTo);
+    return this.scalar.getPrismaDefaultDecorator(this.defaultValue);
   }
 }
