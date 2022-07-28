@@ -42,7 +42,18 @@ export default (controller: Controller) => {
           // Args have to be sanitized to process file uploads and model types
           const sanitizedArgs = await sanitizeArgs(controller, args, context);
 
-          return controller.resolve(sanitizedArgs, context);
+          const transformedArgs = await controller.transformArgs({
+            args: sanitizeArgs,
+            context,
+          });
+
+          const output = await controller.resolve(transformedArgs, context);
+
+          return controller.transformOutput({
+            args: transformedArgs,
+            context,
+            output,
+          });
         },
       });
     },

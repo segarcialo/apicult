@@ -1,7 +1,12 @@
 import { each } from "lodash";
 import { arg, extendType, inputObjectType, list, nonNull } from "nexus";
 
-import type { ModelBlueprint } from "../classes/ModelBlueprint";
+import type {
+  ModelBlueprint,
+  ModelBlueprintType,
+} from "../classes/ModelBlueprint";
+
+const action = "updateOne" as ModelBlueprintType;
 
 export default (blueprint: ModelBlueprint) => {
   const { model, inputTypeName } = blueprint;
@@ -51,10 +56,16 @@ export default (blueprint: ModelBlueprint) => {
           }),
         },
         async resolve(_, args, context) {
-          const pk = args[primaryKeyAttribute.name];
-          const data = model.parsePrismaModel(args?.data);
+          const transformedArgs = await model.transformArgs({
+            context,
+            action,
+            args,
+          });
 
-          const updatedRecord = await context.db[model.singularName]
+          const pk = transformedArgs[primaryKeyAttribute.name];
+          const data = model.parsePrismaModel(transformedArgs?.data);
+
+          const output = await context.db[model.singularName]
             .update({
               where: {
                 [primaryKeyAttribute.name]: pk,
@@ -65,7 +76,12 @@ export default (blueprint: ModelBlueprint) => {
               throw e;
             });
 
-          return updatedRecord;
+          return model.transformOutput({
+            context,
+            output,
+            action,
+            args: transformedArgs,
+          });
         },
       });
     },

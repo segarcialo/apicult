@@ -1,6 +1,11 @@
 import { arg, extendType, nonNull } from "nexus";
 
-import type { ModelBlueprint } from "../classes/ModelBlueprint";
+import type {
+  ModelBlueprint,
+  ModelBlueprintType,
+} from "../classes/ModelBlueprint";
+
+const action = "deleteOne" as ModelBlueprintType;
 
 export default (blueprint: ModelBlueprint) => {
   const { model } = blueprint;
@@ -18,9 +23,14 @@ export default (blueprint: ModelBlueprint) => {
           }),
         },
         async resolve(_, args, context) {
-          const pk = args[primaryKeyAttribute.name];
+          const transformedArgs = await model.transformArgs({
+            context,
+            action,
+            args,
+          });
+          const pk = transformedArgs[primaryKeyAttribute.name];
 
-          const deletedRecord = await context.db[model.singularName]
+          const output = await context.db[model.singularName]
             .delete({
               where: {
                 [primaryKeyAttribute.name]: pk,
@@ -30,7 +40,12 @@ export default (blueprint: ModelBlueprint) => {
               throw e;
             });
 
-          return deletedRecord;
+          return model.transformOutput({
+            context,
+            output,
+            action,
+            args: transformedArgs,
+          });
         },
       });
     },

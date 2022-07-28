@@ -16,6 +16,7 @@ import { getModelErrors } from "../lib/utils/getModelErrors";
 import pascalCase from "../lib/utils/pascalCase";
 // models
 import { ModelAttribute, ModelAttributeParams } from "./ModelAttribute";
+import { ModelBlueprintType } from "./ModelBlueprint";
 import { ModelCrud, ModelCrudAction } from "./ModelCrud";
 import { PolicyNamesList } from "./Policy";
 import { Seed } from "./Seed";
@@ -29,6 +30,8 @@ import type {
 import type { Persimon, Context } from "./Persimon";
 
 export type ModelRecord = Record<string, any>;
+export type ModelChanges = Record<string, any>;
+export type ModelArgs = Record<string, any>;
 
 /**
  * Parameters for Model constructor
@@ -109,63 +112,123 @@ export interface ModelParams {
    * Resolver function executed before a model is created by a blueprint.
    *
    * @async
-   * @param {ControllerAttributes} model Object to pass to Prisma `create` function
-   * @param {Context} context Context in which the controller is being called
+   * @param {params.ControllerAttributes} model Object to pass to Prisma `create` function
+   * @param {params.Context} context Context in which the controller is being called
    */
-  beforeCreate?(record: ModelRecord, context: Context): Promise<any>;
+  beforeCreate?(params: ModelBeforeCreateParams): Promise<any>;
 
   /**
    * Resolver function executed after a model is created by a blueprint.
    *
    * @async
-   * @param {ControllerAttributes} model Returned object by Prisma `create` function without any populated relation
-   * @param {Context} context Context in which the controller is being called
+   * @param {params.ControllerAttributes} model Returned object by Prisma `create` function without any populated relation
+   * @param {params.Context} context Context in which the controller is being called
    */
-  afterCreate?(record: ModelRecord, context: Context): Promise<any>;
+  afterCreate?(params: ModelAfterCreateParams): Promise<any>;
 
   /**
    * Resolver function executed before a model is updated by a blueprint.
    *
    * @async
-   * @param {ControllerAttributes} model Object to pass to Prisma `update` function
-   * @param {Context} context Context in which the controller is being called
+   * @param {params.ControllerAttributes} model Object to pass to Prisma `update` function
+   * @param {params.Context} context Context in which the controller is being called
    */
-  beforeUpdate?(record: ModelRecord, context: Context): Promise<any>;
+  beforeUpdate?(params: ModelBeforeUpdateParams): Promise<any>;
 
   /**
    * Resolver function executed after a model is updated by a blueprint.
    *
    * @async
-   * @param {ControllerAttributes} model Returned object by Prisma `update` function without any populated relation
-   * @param {Context} context Context in which the controller is being called
+   * @param {params.ControllerAttributes} model Returned object by Prisma `update` function without any populated relation
+   * @param {params.Context} context Context in which the controller is being called
    */
-  afterUpdate?(
-    newRecord: ModelRecord,
-    oldrecord: ModelRecord,
-    context: Context
-  ): Promise<any>;
+  afterUpdate?(params: ModelAfterUpdateParams): Promise<any>;
 
   /**
    * Resolver function executed before a model is deleted by a blueprint.
    *
    * @async
-   * @param {ControllerAttributes} model Object to pass to Prisma `delete` function
-   * @param {Context} context Context in which the controller is being called
+   * @param {params.ControllerAttributes} model Object to pass to Prisma `delete` function
+   * @param {params.Context} context Context in which the controller is being called
    */
-  beforeDelete?(
-    record: ModelRecord,
-    criteria: ModelRecord,
-    context: Context
-  ): Promise<any>;
+  beforeDelete?(params: ModelBeforeDeleteParams): Promise<any>;
 
   /**
    * Resolver function executed after a model is deleted by a blueprint.
    *
    * @async
-   * @param {ControllerAttributes} model Returned object by Prisma `delete` function without any populated relation
-   * @param {Context} context Context in which the controller is being called
+   * @param {params.ControllerAttributes} model Returned object by Prisma `delete` function without any populated relation
+   * @param {params.Context} context Context in which the controller is being called
    */
-  afterDelete?(model: ModelRecord, context: Context): Promise<any>;
+  afterDelete?(params: ModelAfterDeleteParams): Promise<any>;
+
+  /**
+   * Function to transform inputs of blueprints to apply row-level permissions.
+   * Returned object will be forwarded to blueprint as `args`
+   *
+   * @async
+   * @param {params.ModelArgs} args Object containing all args passed by the user
+   * @param {params.ModelBlueprintType} action Blueprint type
+   * @param {params.Context} context Persimon context with user data
+   */
+  transformArgs?(params: ModelTransformArgsParams): Promise<ModelArgs>;
+
+  /**
+   * Function to transform output of blueprints to apply row-level permissions.
+   * Returned object will be forwarded to client
+   *
+   * @async
+   * @param {params.ModelArgs} args Object containing all args passed by the user
+   * @param {params.ModelBlueprintType} action Blueprint type
+   * @param {params.Context} context Persimon context with user data
+   */
+  transformOutput?(params: ModelTransformOutputParams): Promise<ModelArgs>;
+}
+
+export interface ModelBeforeCreateParams {
+  record: ModelRecord;
+  context: Context;
+}
+
+export interface ModelAfterCreateParams {
+  record: ModelRecord;
+  context: Context;
+}
+
+export interface ModelBeforeUpdateParams {
+  record: ModelRecord;
+  changes: ModelChanges;
+  context: Context;
+}
+
+export interface ModelAfterUpdateParams {
+  newRecord: ModelRecord;
+  oldRecord: ModelRecord;
+  context: Context;
+}
+
+export interface ModelBeforeDeleteParams {
+  record: ModelRecord;
+  criteria: ModelRecord;
+  context: Context;
+}
+
+export interface ModelAfterDeleteParams {
+  record: ModelRecord;
+  context: Context;
+}
+
+export interface ModelTransformArgsParams {
+  args: ModelArgs;
+  action: ModelBlueprintType;
+  context: Context;
+}
+
+export interface ModelTransformOutputParams {
+  args: ModelArgs;
+  output: any;
+  action: ModelBlueprintType;
+  context: Context;
 }
 
 /**
@@ -303,6 +366,14 @@ export class Model {
     if (params.afterDelete) {
       this.afterDelete = params.afterDelete;
       this.hasAfterDelete = true;
+    }
+
+    if (params.transformArgs) {
+      this.transformArgs = params.transformArgs;
+    }
+
+    if (params.transformOutput) {
+      this.transformOutput = params.transformOutput;
     }
   }
 
@@ -487,34 +558,27 @@ export class Model {
     return reduce(rules, (memo, rule) => merge(memo, rule), {});
   }
 
-  async beforeCreate(
-    record: ModelRecord,
-    context: Context
-  ): Promise<ModelRecord> {
-    return record;
+  async beforeCreate(params: ModelBeforeCreateParams): Promise<ModelRecord> {
+    return params.record;
   }
 
-  async afterCreate(record: ModelRecord, context: Context): Promise<void> {}
+  async afterCreate(params: ModelAfterCreateParams): Promise<void> {}
 
-  async beforeUpdate(
-    record: ModelRecord,
-    changes: ModelRecord,
-    context: Context
-  ): Promise<ModelRecord> {
-    return record;
+  async beforeUpdate(params: ModelBeforeUpdateParams): Promise<ModelRecord> {
+    return params.record;
   }
 
-  async afterUpdate(
-    newRecord: ModelRecord,
-    oldRecord: ModelRecord,
-    context: Context
-  ): Promise<void> {}
+  async afterUpdate(params: ModelAfterUpdateParams): Promise<void> {}
 
-  async beforeDelete(
-    record: ModelRecord,
-    criteria: ModelRecord,
-    context: Context
-  ): Promise<void> {}
+  async beforeDelete(params: ModelBeforeDeleteParams): Promise<void> {}
 
-  async afterDelete(record: ModelRecord, context: Context): Promise<void> {}
+  async afterDelete(params: ModelAfterDeleteParams): Promise<void> {}
+
+  async transformArgs(params: ModelTransformArgsParams): Promise<ModelArgs> {
+    return params.args;
+  }
+
+  async transformOutput(params: ModelTransformOutputParams): Promise<any> {
+    return params.output;
+  }
 }

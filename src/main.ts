@@ -4,7 +4,21 @@
  * import { whatever } from 'persimon'
  */
 
-export { Model, ModelParams, ModelRecord } from "./classes/Model";
+export {
+  Model,
+  ModelParams,
+  ModelRecord,
+  ModelArgs,
+  ModelChanges,
+  ModelBeforeCreateParams,
+  ModelAfterCreateParams,
+  ModelBeforeUpdateParams,
+  ModelAfterUpdateParams,
+  ModelBeforeDeleteParams,
+  ModelAfterDeleteParams,
+  ModelTransformArgsParams,
+  ModelTransformOutputParams,
+} from "./classes/Model";
 export {
   Query,
   Mutation,
@@ -14,6 +28,8 @@ export {
   MutationArgs,
   MutationOutput,
   MutationParams,
+  ControllerTransformArgsParams,
+  ControllerTransformOutputParams,
 } from "./classes/Controller";
 export {
   ControllerAttribute,
@@ -27,6 +43,13 @@ export {
   PolicyList,
   PolicyNamesList,
 } from "./classes/Policy";
+export {
+  ModelBlueprintType,
+  ModelBlueprintCreateType,
+  ModelBlueprintReadType,
+  ModelBlueprintUpdateType,
+  ModelBlueprintDeleteType,
+} from "./classes/ModelBlueprint";
 export { Seed, SeedParams, SeedOptions } from "./classes/Seed";
 export { Cron, CronParams } from "./classes/Cron";
 export { Struct, StructParams } from "./classes/Struct";

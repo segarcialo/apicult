@@ -16,6 +16,7 @@ export default function registerPrismaMiddleware(persimon: Persimon) {
   // Prisma Docs for soft delete: https://www.prisma.io/docs/concepts/components/prisma-client/middleware/soft-delete-middleware
   persimon.context.db.$use(async (params: any, next: any) => {
     const originalAction = params.action;
+    const { context } = persimon;
 
     const foundModel = find(
       persimon.models,
@@ -26,10 +27,10 @@ export default function registerPrismaMiddleware(persimon: Persimon) {
       case "create":
         if (foundModel.hasBeforeCreate) {
           params.args.data =
-            (await foundModel.beforeCreate(
-              params.args.data,
-              persimon.context
-            )) || params.args.data;
+            (await foundModel.beforeCreate({
+              record: params.args.data,
+              context: persimon.context,
+            })) || params.args.data;
         }
         break;
 
@@ -39,7 +40,10 @@ export default function registerPrismaMiddleware(persimon: Persimon) {
             map(
               params.args.data || [],
               async (item) =>
-                (await foundModel.beforeCreate(item, persimon.context)) || item
+                (await foundModel.beforeCreate({
+                  record: item,
+                  context,
+                })) || item
             )
           );
         }
@@ -72,11 +76,11 @@ export default function registerPrismaMiddleware(persimon: Persimon) {
 
         if (foundModel.hasBeforeUpdate && foundRecord) {
           params.args.data =
-            (await foundModel.beforeUpdate(
-              cloneDeep(foundRecord),
-              params.args.data,
-              persimon.context
-            )) || params.args?.data;
+            (await foundModel.beforeUpdate({
+              record: cloneDeep(foundRecord),
+              changes: params.args.data,
+              context,
+            })) || params.args?.data;
         }
 
         // Change update to updateMany, as update only allows a where criteria for PK
@@ -128,11 +132,11 @@ export default function registerPrismaMiddleware(persimon: Persimon) {
         }
 
         if (foundModel.hasBeforeDelete) {
-          await foundModel.beforeDelete(
-            cloneDeep(foundRecord),
-            params.args.where,
-            persimon.context
-          );
+          await foundModel.beforeDelete({
+            record: cloneDeep(foundRecord),
+            criteria: params.args.where,
+            context,
+          });
         }
 
         if (foundModel.softDelete) {
@@ -153,11 +157,11 @@ export default function registerPrismaMiddleware(persimon: Persimon) {
             map(
               foundRecord,
               async (record) =>
-                (await foundRecord.beforeDelete(
-                  cloneDeep(record),
-                  params.args.where,
-                  persimon.context
-                )) || record
+                (await foundRecord.beforeDelete({
+                  record: cloneDeep(record),
+                  criteria: params.args.where,
+                  context: persimon.context,
+                })) || record
             )
           );
         }
@@ -216,22 +220,32 @@ export default function registerPrismaMiddleware(persimon: Persimon) {
     // Execute afterCreate/afterUpdate/afterDelete callbacks
     switch (originalAction) {
       case "create":
-        await foundModel.afterCreate(result, persimon.context);
+        await foundModel.afterCreate({
+          record: result,
+          context,
+        });
         break;
 
       case "createMany":
         await Promise.all(
           each(
             result,
-            async (newRecord) =>
-              await foundModel.afterCreate(newRecord, persimon.context)
+            async (record) =>
+              await foundModel.afterCreate({
+                record,
+                context,
+              })
           )
         );
         break;
 
       case "update":
         result = isArray(result) ? result[0] : result;
-        await foundModel.afterUpdate(result, foundRecord, persimon.context);
+        await foundModel.afterUpdate({
+          newRecord: result,
+          oldRecord: foundRecord,
+          context,
+        });
         break;
 
       case "updateMany":
@@ -242,25 +256,31 @@ export default function registerPrismaMiddleware(persimon: Persimon) {
               (r) =>
                 r[foundModel.primaryKey] === newRecord[foundModel.primaryKey]
             );
-            await foundModel.afterUpdate(
+            await foundModel.afterUpdate({
               newRecord,
               oldRecord,
-              persimon.context
-            );
+              context,
+            });
           })
         );
         break;
 
       case "delete":
-        await foundModel.afterDelete(result, persimon.context);
+        await foundModel.afterDelete({
+          record: result,
+          context,
+        });
         break;
 
       case "deleteMany":
         result = await Promise.all(
           each(
             result,
-            async (deletedRecord) =>
-              await foundModel.afterDelete(deletedRecord, persimon.context)
+            async (record) =>
+              await foundModel.afterDelete({
+                record,
+                context,
+              })
           )
         );
         break;

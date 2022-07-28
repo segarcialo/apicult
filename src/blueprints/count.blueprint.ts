@@ -1,6 +1,8 @@
 import { arg, extendType } from "nexus";
 
-import { ModelBlueprint } from "../classes/ModelBlueprint";
+import { ModelBlueprint, ModelBlueprintType } from "../classes/ModelBlueprint";
+
+const action = "count" as ModelBlueprintType;
 
 export default (blueprint: ModelBlueprint) => {
   const { model } = blueprint;
@@ -18,7 +20,13 @@ export default (blueprint: ModelBlueprint) => {
           }),
         },
         async resolve(_, args, context) {
-          return {
+          const transformedArgs = await model.transformArgs({
+            context,
+            action,
+            args,
+          });
+
+          const output = {
             total: await context.db[model.singularName]
               .count()
               .catch((e: any) => {
@@ -26,12 +34,19 @@ export default (blueprint: ModelBlueprint) => {
               }),
             filtered: await context.db[model.singularName]
               .count({
-                where: model.parsePrismaWhere(args.filters),
+                where: model.parsePrismaWhere(transformedArgs?.filters),
               })
               .catch((e: any) => {
                 throw e;
               }),
           };
+
+          return await model.transformOutput({
+            context,
+            output,
+            action,
+            args: transformedArgs,
+          });
         },
       });
     },

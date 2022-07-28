@@ -1,6 +1,11 @@
 import { arg, extendType, nonNull } from "nexus";
 
-import type { ModelBlueprint } from "../classes/ModelBlueprint";
+import type {
+  ModelBlueprint,
+  ModelBlueprintType,
+} from "../classes/ModelBlueprint";
+
+const action = "findOne" as ModelBlueprintType;
 
 export default (blueprint: ModelBlueprint) => {
   const { model } = blueprint;
@@ -20,15 +25,29 @@ export default (blueprint: ModelBlueprint) => {
           }),
         },
         async resolve(_, args, context) {
-          return context.db[model.singularName]
+          const transformedArgs = await model.transformArgs({
+            context,
+            action,
+            args,
+          });
+
+          const output = await context.db[model.singularName]
             .findUnique({
               where: {
-                [primaryKeyAttribute.name]: args[primaryKeyAttribute.name],
+                [primaryKeyAttribute.name]:
+                  transformedArgs[primaryKeyAttribute.name],
               },
             })
             .catch((e: any) => {
               throw e;
             });
+
+          return model.transformOutput({
+            context,
+            output,
+            action,
+            args: transformedArgs,
+          });
         },
       });
     },

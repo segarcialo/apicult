@@ -1,11 +1,17 @@
-import { map } from "lodash";
+import { has, map } from "lodash";
 import { arg, extendType, list, nonNull } from "nexus";
 
-import type { ModelBlueprint } from "../classes/ModelBlueprint";
+import { ModelArgs } from "../classes/Model";
+
+import type {
+  ModelBlueprint,
+  ModelBlueprintType,
+} from "../classes/ModelBlueprint";
+
+const action = "createMany" as ModelBlueprintType;
 
 export default (blueprint: ModelBlueprint) => {
   const { model, inputTypeName } = blueprint;
-  const primaryKeyAttribute = model.attributes[model.primaryKey];
 
   const mutationTypeDef = extendType({
     type: blueprint.operation,
@@ -21,9 +27,16 @@ export default (blueprint: ModelBlueprint) => {
         },
 
         async resolve(_, args, context) {
-          const data = map(args.data, (item) => model.parsePrismaModel(item));
+          const transformedArgs: ModelArgs = await model.transformArgs({
+            context,
+            action,
+            args,
+          });
+          const data = map(transformedArgs.data, (item) =>
+            model.parsePrismaModel(item)
+          );
 
-          let createdRecords = [];
+          let output = [];
 
           // Use `create` because `createMany` does not return created rows
           for (let i = 0; i < data.length; i++) {
@@ -35,10 +48,15 @@ export default (blueprint: ModelBlueprint) => {
                 throw e;
               });
 
-            createdRecords.push(createdRecord);
+            output.push(createdRecord);
           }
 
-          return createdRecords;
+          return await model.transformOutput({
+            context,
+            action,
+            args: transformedArgs,
+            output,
+          });
         },
       });
     },

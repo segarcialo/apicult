@@ -1,6 +1,11 @@
 import { arg, extendType, list } from "nexus";
 
-import type { ModelBlueprint } from "../classes/ModelBlueprint";
+import type {
+  ModelBlueprint,
+  ModelBlueprintType,
+} from "../classes/ModelBlueprint";
+
+const action = "findMany" as ModelBlueprintType;
 
 export default (blueprint: ModelBlueprint) => {
   const { model } = blueprint;
@@ -31,16 +36,29 @@ export default (blueprint: ModelBlueprint) => {
         },
 
         async resolve(_, args, context) {
-          return context.db[model.singularName]
+          const transformedArgs = await model.transformArgs({
+            context,
+            action,
+            args,
+          });
+
+          const output = await context.db[model.singularName]
             .findMany({
-              skip: args.skip || 0,
-              take: args.take || 15,
-              orderBy: model.parsePrismaOrderBy(args.sort),
-              where: model.parsePrismaWhere(args.filters),
+              skip: transformedArgs.skip || 0,
+              take: transformedArgs.take || 15,
+              orderBy: model.parsePrismaOrderBy(transformedArgs.sort),
+              where: model.parsePrismaWhere(transformedArgs.filters),
             })
             .catch((e: any) => {
               throw e;
             });
+
+          return model.transformOutput({
+            context,
+            output,
+            action,
+            args: transformedArgs,
+          });
         },
       });
     },

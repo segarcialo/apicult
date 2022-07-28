@@ -1,7 +1,9 @@
 import { camelCase, map, reduce } from "lodash";
 import { arg, extendType, nullable } from "nexus";
 
-import { ModelBlueprint } from "../classes/ModelBlueprint";
+import { ModelBlueprint, ModelBlueprintType } from "../classes/ModelBlueprint";
+
+const action = "distinct" as ModelBlueprintType;
 
 export default (blueprint: ModelBlueprint) => {
   const { model } = blueprint;
@@ -38,13 +40,19 @@ export default (blueprint: ModelBlueprint) => {
               }),
             },
             async resolve(parent, args, context) {
+              const transformedArgs = await model.transformArgs({
+                context,
+                action,
+                args,
+              });
+
               const fetchedRecords = await context.db[model.singularName]
                 .findMany({
                   where: {
-                    ...model.parsePrismaWhere(args.filters),
+                    ...model.parsePrismaWhere(transformedArgs.filters),
                   },
                   orderBy: {
-                    [attribute.name]: args.sort || "asc",
+                    [attribute.name]: transformedArgs.sort || "asc",
                   },
                   distinct: [attribute.name],
                   select: {
@@ -56,7 +64,17 @@ export default (blueprint: ModelBlueprint) => {
                 });
 
               // Convert fetched records into an array of values
-              return map(fetchedRecords, (item) => item[attribute.name]);
+              const output = map(
+                fetchedRecords,
+                (item) => item[attribute.name]
+              );
+
+              return model.transformOutput({
+                context,
+                output,
+                action,
+                args: transformedArgs,
+              });
             },
           });
         },

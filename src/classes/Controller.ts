@@ -23,7 +23,6 @@ type ControllerOutput = Record<string, any>;
  * @export
  * @interface ControllerParams
  */
-
 interface ControllerParams {
   /**
    * Name of the query or mutation field in GraphQL.
@@ -82,9 +81,44 @@ interface ControllerParams {
    * @param {Context} context Context in which the controller is being called
    */
   resolve(args: ControllerArgs, context: Context): Promise<any>;
+
+  /**
+   * Function to transform inputs of blueprints to apply row-level permissions.
+   * Returned object will be forwarded to blueprint as `args`
+   *
+   * @async
+   * @param {params.ControllerArgs} args Object containing all args passed by the user
+   * @param {params.Context} context Persimon context with user data
+   */
+  transformArgs?(
+    params: ControllerTransformArgsParams
+  ): Promise<ControllerArgs>;
+
+  /**
+   * Function to transform output of blueprints to apply row-level permissions.
+   * Returned object will be forwarded to client
+   *
+   * @async
+   * @param {params.ControllerArgs} args Object containing all args passed by the user
+   * @param {params.Context} context Persimon context with user data
+   */
+  transformOutput?(
+    params: ControllerTransformOutputParams
+  ): Promise<ControllerArgs>;
 }
 
 type ControllerOperation = "Query" | "Mutation";
+
+export interface ControllerTransformArgsParams {
+  args: ControllerArgs;
+  context: Context;
+}
+
+export interface ControllerTransformOutputParams {
+  args: ControllerArgs;
+  output: any;
+  context: Context;
+}
 
 /**
  * Custom controller callable from the GraphQL API
@@ -179,6 +213,14 @@ export class Controller<
 
       return response;
     };
+
+    if (params.transformArgs) {
+      this.transformArgs = params.transformArgs;
+    }
+
+    if (params.transformOutput) {
+      this.transformOutput = params.transformOutput;
+    }
   }
 
   static getControllers(persimon: Persimon) {
@@ -215,6 +257,16 @@ export class Controller<
     | NexusExtendTypeDef<string>
   )[] {
     return getNexusControllerTypes(this);
+  }
+
+  async transformArgs(
+    params: ControllerTransformArgsParams
+  ): Promise<ControllerArgs> {
+    return params.args;
+  }
+
+  async transformOutput(params: ControllerTransformOutputParams): Promise<any> {
+    return params.output;
   }
 
   static getShieldRules(persimon: Persimon) {
