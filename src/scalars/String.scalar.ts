@@ -17,12 +17,6 @@ export default new Scalar({
       t.nullable.string("notContains", {
         description: "Checks if value does not contain a given string",
       });
-      t.nullable.list.string("in", {
-        description: "Checks if value is contained in a given string array",
-      });
-      t.nullable.list.string("notIn", {
-        description: "Checks if value is not contained in a given string array",
-      });
       t.nullable.string("equals", {
         description: "Checks if value equals a given string",
       });
@@ -41,6 +35,12 @@ export default new Scalar({
       t.nullable.string("notEndsWith", {
         description: "Checks if value does not end with a given string",
       });
+      t.nullable.list.string("in", {
+        description: "Checks if value is contained in a given array",
+      });
+      t.nullable.list.string("notIn", {
+        description: "Checks if value is not contained in a given array",
+      });
     },
   }),
 
@@ -49,14 +49,14 @@ export default new Scalar({
   prismaFilters: {
     equals: "equals",
     notEquals: "equals",
-    in: "in",
-    notIn: "in",
     contains: "contains",
     notContains: "contains",
     startsWith: "startsWith",
     notStartsWith: "startsWith",
     endsWith: "endsWith",
     notEndsWith: "endsWith",
+    in: "in",
+    notIn: "in",
   },
 
   sortable: true,

@@ -43,6 +43,16 @@ export default new Scalar({
         type: "BigInt",
         description: "Checks if value is lower than or equal a given number",
       });
+      t.nullable.list.field({
+        name: "in",
+        type: "BigInt",
+        description: "Checks if value is contained in a given array",
+      });
+      t.nullable.list.field({
+        name: "notIn",
+        type: "BigInt",
+        description: "Checks if value is not contained in a given array",
+      });
     },
   }),
 
@@ -55,6 +65,8 @@ export default new Scalar({
     greaterThanOrEqual: "gte",
     lowerThan: "lt",
     lowerThanOrEqual: "lte",
+    in: "in",
+    notIn: "in",
   },
 
   sortable: true,
