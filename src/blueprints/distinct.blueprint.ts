@@ -43,14 +43,15 @@ export default (blueprint: ModelBlueprint) => {
               const transformedArgs = await model.transformArgs({
                 context,
                 action,
-                args,
+                args: {
+                  ...args,
+                  filters: model.parsePrismaWhere(args?.filters),
+                },
               });
 
               const fetchedRecords = await context.db[model.singularName]
                 .findMany({
-                  where: {
-                    ...model.parsePrismaWhere(transformedArgs.filters),
-                  },
+                  where: transformedArgs.filters,
                   orderBy: {
                     [attribute.name]: transformedArgs.sort || "asc",
                   },

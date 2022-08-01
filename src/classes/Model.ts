@@ -443,7 +443,10 @@ export class Model {
     ]);
   }
 
-  parsePrismaWhere(filters: any, insensitive: boolean = true) {
+  parsePrismaWhere(
+    filters: Record<string, any> = {},
+    insensitive: boolean = true
+  ) {
     return parsePrismaWhere(this, filters, insensitive);
   }
 

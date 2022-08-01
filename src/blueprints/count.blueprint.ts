@@ -1,6 +1,7 @@
 import { arg, extendType } from "nexus";
 
 import { ModelBlueprint, ModelBlueprintType } from "../classes/ModelBlueprint";
+import parsePrismaWhere from "../lib/prisma/parsePrismaWhere";
 
 const action = "count" as ModelBlueprintType;
 
@@ -23,7 +24,10 @@ export default (blueprint: ModelBlueprint) => {
           const transformedArgs = await model.transformArgs({
             context,
             action,
-            args,
+            args: {
+              ...args,
+              filters: model.parsePrismaWhere(args?.filters),
+            },
           });
 
           const output = {
@@ -34,7 +38,7 @@ export default (blueprint: ModelBlueprint) => {
               }),
             filtered: await context.db[model.singularName]
               .count({
-                where: model.parsePrismaWhere(transformedArgs?.filters),
+                where: transformedArgs?.filters,
               })
               .catch((e: any) => {
                 throw e;

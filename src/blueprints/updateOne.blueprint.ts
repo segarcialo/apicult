@@ -70,7 +70,7 @@ export default (blueprint: ModelBlueprint) => {
 
           const output = await context.db[model.singularName]
             .update({
-              where: model.parsePrismaWhere(transformedArgs.filters),
+              where: transformedArgs.filters,
               data,
             })
             .catch((e: any) => {

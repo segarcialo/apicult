@@ -38,7 +38,7 @@ export default (blueprint: ModelBlueprint) => {
 
           const output = await context.db[model.singularName]
             .findFirst({
-              where: model.parsePrismaWhere(transformedArgs.filters),
+              where: transformedArgs.filters,
             })
             .catch((e: any) => {
               throw e;

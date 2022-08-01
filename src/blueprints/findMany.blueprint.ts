@@ -39,7 +39,10 @@ export default (blueprint: ModelBlueprint) => {
           const transformedArgs = await model.transformArgs({
             context,
             action,
-            args,
+            args: {
+              ...args,
+              filters: model.parsePrismaWhere(args?.filters),
+            },
           });
 
           const output = await context.db[model.singularName]
@@ -47,7 +50,7 @@ export default (blueprint: ModelBlueprint) => {
               skip: transformedArgs.skip || 0,
               take: transformedArgs.take || 15,
               orderBy: model.parsePrismaOrderBy(transformedArgs.sort),
-              where: model.parsePrismaWhere(transformedArgs.filters),
+              where: transformedArgs.filters,
             })
             .catch((e: any) => {
               throw e;

@@ -36,7 +36,7 @@ export default (blueprint: ModelBlueprint) => {
 
           const output = await context.db[model.singularName]
             .delete({
-              where: model.parsePrismaWhere(transformedArgs.filters),
+              where: transformedArgs.filters,
             })
             .catch((e: any) => {
               throw e;
