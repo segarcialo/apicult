@@ -67,6 +67,7 @@ export {
   EncodeJwtOptions,
   DecodeJwtOptions,
 } from "./lib/crypto/jwt";
+export { mergeFilters } from "./lib/utils/mergeFilters";
 
 // types
 export {
