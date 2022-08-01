@@ -23,18 +23,20 @@ export default (blueprint: ModelBlueprint) => {
           }),
         },
         async resolve(_, args, context) {
+          // Transform args to common filter format for `transformArgs`
+          const filters = {
+            [primaryKeyAttribute.name]: args[primaryKeyAttribute.name],
+          };
+
           const transformedArgs = await model.transformArgs({
             context,
             action,
-            args,
+            args: { filters },
           });
-          const pk = transformedArgs[primaryKeyAttribute.name];
 
           const output = await context.db[model.singularName]
             .delete({
-              where: {
-                [primaryKeyAttribute.name]: pk,
-              },
+              where: model.parsePrismaWhere(transformedArgs.filters),
             })
             .catch((e: any) => {
               throw e;

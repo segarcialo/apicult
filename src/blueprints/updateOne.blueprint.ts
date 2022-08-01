@@ -56,20 +56,21 @@ export default (blueprint: ModelBlueprint) => {
           }),
         },
         async resolve(_, args, context) {
+          const filters = {
+            [primaryKeyAttribute.name]: args[primaryKeyAttribute.name],
+          };
+
           const transformedArgs = await model.transformArgs({
             context,
             action,
-            args,
+            args: { filters },
           });
 
-          const pk = transformedArgs[primaryKeyAttribute.name];
           const data = model.parsePrismaModel(transformedArgs?.data);
 
           const output = await context.db[model.singularName]
             .update({
-              where: {
-                [primaryKeyAttribute.name]: pk,
-              },
+              where: model.parsePrismaWhere(transformedArgs.filters),
               data,
             })
             .catch((e: any) => {

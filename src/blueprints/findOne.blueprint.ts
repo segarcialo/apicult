@@ -25,18 +25,20 @@ export default (blueprint: ModelBlueprint) => {
           }),
         },
         async resolve(_, args, context) {
+          // Transform args to common filter format for `transformArgs`
+          const filters = {
+            [primaryKeyAttribute.name]: args[primaryKeyAttribute.name],
+          };
+
           const transformedArgs = await model.transformArgs({
             context,
             action,
-            args,
+            args: { filters },
           });
 
           const output = await context.db[model.singularName]
-            .findUnique({
-              where: {
-                [primaryKeyAttribute.name]:
-                  transformedArgs[primaryKeyAttribute.name],
-              },
+            .findFirst({
+              where: model.parsePrismaWhere(transformedArgs.filters),
             })
             .catch((e: any) => {
               throw e;

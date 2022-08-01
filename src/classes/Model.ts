@@ -31,7 +31,16 @@ import type { Persimon, Context } from "./Persimon";
 
 export type ModelRecord = Record<string, any>;
 export type ModelChanges = Record<string, any>;
-export type ModelArgs = Record<string, any>;
+
+// export type ModelArgs = Record<string, any>;
+
+export interface ModelArgs {
+  filters?: Record<string, any>;
+  data?: any;
+  skip?: number;
+  sort?: string;
+  take?: number;
+}
 
 /**
  * Parameters for Model constructor
