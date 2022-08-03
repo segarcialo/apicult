@@ -1,9 +1,10 @@
 import { arg, extendType } from "nexus";
 
 import { ModelBlueprint, ModelBlueprintType } from "../classes/ModelBlueprint";
-import parsePrismaWhere from "../lib/prisma/parsePrismaWhere";
+import { ModelCrudAction } from "../classes/ModelCrud";
 
-const action = "count" as ModelBlueprintType;
+const blueprintType = "count" as ModelBlueprintType;
+const action = "read" as ModelCrudAction;
 
 export default (blueprint: ModelBlueprint) => {
   const { model } = blueprint;
@@ -21,34 +22,95 @@ export default (blueprint: ModelBlueprint) => {
           }),
         },
         async resolve(_, args, context) {
-          const transformedArgs = await model.transformArgs({
-            context,
-            action,
-            args: {
-              ...args,
-              filters: model.parsePrismaWhere(args?.filters),
-            },
-          });
+          const transformedArgs = await model
+            .transformArgs({
+              context,
+              action,
+              blueprint: blueprintType,
+              args: {
+                ...args,
+                filters: model.parsePrismaWhere(args?.filters),
+              },
+            })
+            .catch();
 
-          const output = {
-            total: await context.db[model.singularName]
-              .count()
-              .catch((e: any) => {
-                throw e;
-              }),
-            filtered: await context.db[model.singularName]
-              .count({
-                where: transformedArgs?.filters,
+          /**
+           * There is 2 different scenarios:
+           * 1. No `allowRecord` is defined, so no row-level permissions are applied
+           *    In this case, no records are filtered and Prisma `.count()` is used
+           *    This is more performant
+           * 2. Row-level permissions are applied
+           *    In this case, it is mandatory to use a `.findMany()` and apply `allowRecord`
+           *    This is waaay less performant
+           */
+
+          let output = {
+            total: 0,
+            filtered: 0,
+          };
+
+          if (model.hasAllowRecord) {
+            const allowRecordSelectFilter = model.getAllowRecordSelectFilter();
+
+            // Case 1. Row-level permissions are applied
+            const allFetchedModels = await context.db[model.singularName]
+              .findMany({
+                select: allowRecordSelectFilter,
               })
               .catch((e: any) => {
                 throw e;
-              }),
-          };
+              });
+
+            const allowedRecords = await model.filterAllowedRecords({
+              context,
+              action,
+              blueprint: blueprintType,
+              records: allFetchedModels,
+            });
+
+            const filteredFetchedRecords = await context.db[model.singularName]
+              .findMany({
+                where: transformedArgs?.filters,
+                select: allowRecordSelectFilter,
+              })
+              .catch((e: any) => {
+                throw e;
+              });
+
+            const allowedFilteredRecords = await model.filterAllowedRecords({
+              context,
+              action,
+              blueprint: blueprintType,
+              records: filteredFetchedRecords,
+            });
+
+            output = {
+              total: allowedRecords.length,
+              filtered: allowedFilteredRecords.length,
+            };
+          } else {
+            // Case 2. No row-level permissions
+            output = {
+              total: await context.db[model.singularName]
+                .count()
+                .catch((e: any) => {
+                  throw e;
+                }),
+              filtered: await context.db[model.singularName]
+                .count({
+                  where: transformedArgs?.filters,
+                })
+                .catch((e: any) => {
+                  throw e;
+                }),
+            };
+          }
 
           return await model.transformOutput({
             context,
             output,
             action,
+            blueprint: blueprintType,
             args: transformedArgs,
           });
         },

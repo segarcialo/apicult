@@ -2,8 +2,10 @@ import { camelCase, map, reduce } from "lodash";
 import { arg, extendType, nullable } from "nexus";
 
 import { ModelBlueprint, ModelBlueprintType } from "../classes/ModelBlueprint";
+import { ModelCrudAction } from "../classes/ModelCrud";
 
-const action = "distinct" as ModelBlueprintType;
+const blueprintType = "distinct" as ModelBlueprintType;
+const action = "read" as ModelCrudAction;
 
 export default (blueprint: ModelBlueprint) => {
   const { model } = blueprint;
@@ -43,6 +45,7 @@ export default (blueprint: ModelBlueprint) => {
               const transformedArgs = await model.transformArgs({
                 context,
                 action,
+                blueprint: blueprintType,
                 args: {
                   ...args,
                   filters: model.parsePrismaWhere(args?.filters),
@@ -74,6 +77,7 @@ export default (blueprint: ModelBlueprint) => {
                 context,
                 output,
                 action,
+                blueprint: blueprintType,
                 args: transformedArgs,
               });
             },

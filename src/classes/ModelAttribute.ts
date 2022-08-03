@@ -550,4 +550,12 @@ export class ModelAttribute {
 
     return this.scalar.getPrismaDefaultDecorator(this.defaultValue);
   }
+
+  getPrismaAttributeName() {
+    if (this.type === "model") {
+      return this.foreignAttributeName;
+    }
+
+    return this.name;
+  }
 }

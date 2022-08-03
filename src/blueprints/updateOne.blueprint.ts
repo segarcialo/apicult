@@ -1,12 +1,15 @@
 import { each } from "lodash";
 import { arg, extendType, inputObjectType, list, nonNull } from "nexus";
 
+import { ModelCrudAction } from "../classes/ModelCrud";
+import { badRequestGraphQLResponse, unauthorizedGraphQLResponse } from "../classes/PersimonError";
+
 import type {
   ModelBlueprint,
   ModelBlueprintType,
 } from "../classes/ModelBlueprint";
-
-const action = "updateOne" as ModelBlueprintType;
+const blueprintType = "updateOne" as ModelBlueprintType;
+const action = "update" as ModelCrudAction;
 
 export default (blueprint: ModelBlueprint) => {
   const { model, inputTypeName } = blueprint;
@@ -63,12 +66,33 @@ export default (blueprint: ModelBlueprint) => {
           const transformedArgs = await model.transformArgs({
             context,
             action,
+            blueprint: blueprintType,
             args: { filters },
           });
 
           const data = model.parsePrismaModel(transformedArgs?.data);
 
-          const output = await context.db[model.singularName]
+          const fetchedRecord = await context.db[model.singularName].findFirst({
+            where: transformedArgs.filters,
+            select: model.getAllowRecordSelectFilter(),
+          });
+
+          if (!fetchedRecord) {
+            return badRequestGraphQLResponse();
+          }
+
+          const isAllowed = await model.allowRecord({
+            context,
+            action,
+            blueprint: blueprintType,
+            record: fetchedRecord,
+          });
+
+          if (!isAllowed) {
+            return unauthorizedGraphQLResponse();
+          }
+
+          const updatedRecord = await context.db[model.singularName]
             .update({
               where: transformedArgs.filters,
               data,
@@ -79,8 +103,9 @@ export default (blueprint: ModelBlueprint) => {
 
           return model.transformOutput({
             context,
-            output,
+            output: updatedRecord,
             action,
+            blueprint: blueprintType,
             args: transformedArgs,
           });
         },

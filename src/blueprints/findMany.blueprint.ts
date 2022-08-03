@@ -1,11 +1,14 @@
 import { arg, extendType, list } from "nexus";
 
+import { ModelCrudAction } from "../classes/ModelCrud";
+
 import type {
   ModelBlueprint,
   ModelBlueprintType,
 } from "../classes/ModelBlueprint";
 
-const action = "findMany" as ModelBlueprintType;
+const blueprintType = "findMany" as ModelBlueprintType;
+const action = "read" as ModelCrudAction;
 
 export default (blueprint: ModelBlueprint) => {
   const { model } = blueprint;
@@ -39,13 +42,14 @@ export default (blueprint: ModelBlueprint) => {
           const transformedArgs = await model.transformArgs({
             context,
             action,
+            blueprint: blueprintType,
             args: {
               ...args,
               filters: model.parsePrismaWhere(args?.filters),
             },
           });
 
-          const output = await context.db[model.singularName]
+          const fetchedRecords = await context.db[model.singularName]
             .findMany({
               skip: transformedArgs.skip || 0,
               take: transformedArgs.take || 15,
@@ -56,10 +60,18 @@ export default (blueprint: ModelBlueprint) => {
               throw e;
             });
 
+          const allowedRecords = await model.filterAllowedRecords({
+            context,
+            action,
+            blueprint: blueprintType,
+            records: fetchedRecords,
+          });
+
           return model.transformOutput({
             context,
-            output,
+            output: allowedRecords,
             action,
+            blueprint: blueprintType,
             args: transformedArgs,
           });
         },

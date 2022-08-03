@@ -1,11 +1,14 @@
 import { arg, extendType, nonNull } from "nexus";
 
+import { ModelCrudAction } from "../classes/ModelCrud";
+import { badRequestGraphQLResponse, unauthorizedGraphQLResponse } from "../classes/PersimonError";
+
 import type {
   ModelBlueprint,
   ModelBlueprintType,
 } from "../classes/ModelBlueprint";
-
-const action = "deleteOne" as ModelBlueprintType;
+const blueprintType = "deleteOne" as ModelBlueprintType;
+const action = "delete" as ModelCrudAction;
 
 export default (blueprint: ModelBlueprint) => {
   const { model } = blueprint;
@@ -31,8 +34,33 @@ export default (blueprint: ModelBlueprint) => {
           const transformedArgs = await model.transformArgs({
             context,
             action,
+            blueprint: blueprintType,
             args: { filters },
           });
+
+          const fetchedRecord = await context.db[model.singularName]
+            .findFirst({
+              where: transformedArgs.filters,
+              select: model.getAllowRecordSelectFilter(),
+            })
+            .catch((e: any) => {
+              throw e;
+            });
+
+          if (!fetchedRecord) {
+            return badRequestGraphQLResponse();
+          }
+
+          const isAllowed = await model.allowRecord({
+            context,
+            action,
+            blueprint: blueprintType,
+            record: fetchedRecord,
+          });
+
+          if (!isAllowed) {
+            return unauthorizedGraphQLResponse();
+          }
 
           const output = await context.db[model.singularName]
             .delete({
@@ -46,6 +74,7 @@ export default (blueprint: ModelBlueprint) => {
             context,
             output,
             action,
+            blueprint: blueprintType,
             args: transformedArgs,
           });
         },

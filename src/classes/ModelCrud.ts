@@ -9,7 +9,7 @@ import type { Persimon } from "./Persimon";
 export type ModelCrudAction = "create" | "read" | "update" | "delete";
 
 const blueprintMap: Record<ModelCrudAction, ModelBlueprintType[]> = {
-  create: ["createOne", "createMany"],
+  create: ["createOne"],
   read: ["findOne", "findMany", "count", "distinct", "findFirst"],
   update: ["updateOne"],
   delete: ["deleteOne"],

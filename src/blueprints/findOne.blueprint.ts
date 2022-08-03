@@ -1,11 +1,14 @@
 import { arg, extendType, nonNull } from "nexus";
 
+import { ModelCrudAction } from "../classes/ModelCrud";
+
 import type {
   ModelBlueprint,
   ModelBlueprintType,
 } from "../classes/ModelBlueprint";
 
-const action = "findOne" as ModelBlueprintType;
+const blueprintType = "findOne" as ModelBlueprintType;
+const action = "read" as ModelCrudAction;
 
 export default (blueprint: ModelBlueprint) => {
   const { model } = blueprint;
@@ -33,10 +36,11 @@ export default (blueprint: ModelBlueprint) => {
           const transformedArgs = await model.transformArgs({
             context,
             action,
+            blueprint: blueprintType,
             args: { filters },
           });
 
-          const output = await context.db[model.singularName]
+          const fetchedRecord = await context.db[model.singularName]
             .findFirst({
               where: transformedArgs.filters,
             })
@@ -44,10 +48,22 @@ export default (blueprint: ModelBlueprint) => {
               throw e;
             });
 
+          const isAllowed = await model.allowRecord({
+            context,
+            action,
+            blueprint: blueprintType,
+            record: fetchedRecord,
+          });
+
+          if (!isAllowed) {
+            return null;
+          }
+
           return model.transformOutput({
             context,
-            output,
+            output: fetchedRecord,
             action,
+            blueprint: blueprintType,
             args: transformedArgs,
           });
         },

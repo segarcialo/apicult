@@ -18,7 +18,7 @@ import type { NexusExtendTypeDef } from "nexus/dist/core";
  * * `findOne` returns a single model record given a primary key value
  */
 
-export type ModelBlueprintCreateType = "createOne" | "createMany";
+export type ModelBlueprintCreateType = "createOne";
 
 export type ModelBlueprintReadType =
   | "findOne"
@@ -71,7 +71,6 @@ export class ModelBlueprint {
 
     this.name = {
       createOne: camelCase(`create_${this.model.singularName}`),
-      createMany: camelCase(`create_${this.model.pluralName}`),
       count: camelCase(`${this.model.singularName}_count`),
       // Distinct name is used as base, as it generates one query per attribute
       distinct: "distinct",
@@ -84,7 +83,6 @@ export class ModelBlueprint {
 
     this.operation = {
       createOne: "Mutation",
-      createMany: "Mutation",
       count: "Query",
       distinct: "Query",
       findMany: "Query",
@@ -96,7 +94,6 @@ export class ModelBlueprint {
 
     this.inputTypeName = {
       createOne: pascalCase(`create_${this.model.singularName}_input`),
-      createMany: pascalCase(`create_${this.model.singularName}_input`),
       count: null,
       distinct: null,
       findMany: null,

@@ -1,12 +1,15 @@
 import { each } from "lodash";
 import { arg, extendType, inputObjectType, list, nonNull } from "nexus";
 
+import { ModelCrudAction } from "../classes/ModelCrud";
+import { unauthorizedGraphQLResponse } from "../classes/PersimonError";
+
 import type {
   ModelBlueprint,
   ModelBlueprintType,
 } from "../classes/ModelBlueprint";
-
-const action = "createOne" as ModelBlueprintType;
+const blueprintType = "createOne" as ModelBlueprintType;
+const action = "create" as ModelCrudAction;
 
 export default (blueprint: ModelBlueprint) => {
   const { model, inputTypeName } = blueprint;
@@ -59,12 +62,24 @@ export default (blueprint: ModelBlueprint) => {
           const transformedArgs = await model.transformArgs({
             context,
             action,
+            blueprint: blueprintType,
             args,
           });
 
           const data = model.parsePrismaModel(transformedArgs.data);
 
-          const output = await context.db[model.singularName]
+          let isAllowed = await model.allowRecord({
+            context,
+            action,
+            blueprint: blueprintType,
+            record: data,
+          });
+
+          if (!isAllowed) {
+            return unauthorizedGraphQLResponse();
+          }
+
+          const createdRecord = await context.db[model.singularName]
             .create({
               data,
             })
@@ -72,10 +87,34 @@ export default (blueprint: ModelBlueprint) => {
               throw e;
             });
 
+          // Check again if the created record is allowed
+          // Otherwise, delete it like if nothing happened
+          isAllowed = await model.allowRecord({
+            context,
+            action,
+            blueprint: blueprintType,
+            record: createdRecord,
+          });
+
+          if (!isAllowed) {
+            await context.db[model.singularName]
+              .delete({
+                where: {
+                  [model.primaryKey]: createdRecord[model.primaryKey],
+                },
+              })
+              .catch((e: any) => {
+                throw e;
+              });
+
+            return unauthorizedGraphQLResponse();
+          }
+
           return model.transformOutput({
             context,
-            output,
+            output: createdRecord,
             action,
+            blueprint: blueprintType,
             args: transformedArgs,
           });
         },

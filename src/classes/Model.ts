@@ -1,6 +1,6 @@
 import {
-    camelCase, compact, each, filter, isArray, isBoolean, isEmpty, map, mapValues, merge, reduce,
-    snakeCase, some, uniq
+    camelCase, compact, each, filter, includes, isArray, isBoolean, isEmpty, map, mapValues, merge,
+    omit, reduce, snakeCase, some, uniq
 } from "lodash";
 // dependencies
 import { plural, singular } from "pluralize";
@@ -172,26 +172,53 @@ export interface ModelParams {
   afterDelete?(params: ModelAfterDeleteParams): Promise<any>;
 
   /**
-   * Function to transform inputs of blueprints to apply row-level permissions.
+   * Function to transform inputs of blueprints.
+   * Useful for applying row-level permissions.
    * Returned object will be forwarded to blueprint as `args`
    *
    * @async
-   * @param {params.ModelArgs} args Object containing all args passed by the user
-   * @param {params.ModelBlueprintType} action Blueprint type
-   * @param {params.Context} context Persimon context with user data
+   * @param {ModelArgs} params.args Object containing all args passed by the user
+   * @param {ModelCrudAction} params.action CRUD action type
+   * @param {ModelBlueprintType} params.blueprint Blueprint type
+   * @param {Context} params.context Persimon context with user data
    */
   transformArgs?(params: ModelTransformArgsParams): Promise<ModelArgs>;
 
   /**
-   * Function to transform output of blueprints to apply row-level permissions.
+   * Function to transform output of blueprints.
+   * Useful for applying row-level permissions.
    * Returned object will be forwarded to client
    *
    * @async
-   * @param {params.ModelArgs} args Object containing all args passed by the user
-   * @param {params.ModelBlueprintType} action Blueprint type
-   * @param {params.Context} context Persimon context with user data
+   * @param {ModelArgs} params.args Object containing all args passed by the user
+   * @param {ModelCrudAction} params.action CRUD action type
+   * @param {ModelBlueprintType} params.blueprint Blueprint type
+   * @param {Context} params.context Persimon context with user data
+   * @param {any} params.output Output of the blueprint
    */
   transformOutput?(params: ModelTransformOutputParams): Promise<ModelArgs>;
+
+  /**
+   * Function to check if a record is allowed to be returned.
+   * `allowRecordAttributes` must be defined if `allowRecord` needs more than the record's primary key
+   * Called before any write blueprint (create, update, delete) is performed
+   * and after every read blueprint is performed
+   * Called after `transformArgs` and before `transformOutput`
+   *
+   * @async
+   * @param {ModelCrudAction} params.action CRUD action type
+   * @param {ModelBlueprintType} params.blueprint Blueprint type
+   * @param {Context} params.context Persimon context with user data
+   * @param {any} params.record Model record
+   */
+  allowRecord?(params: ModelAllowRecordParams): Promise<boolean>;
+
+  /**
+   * Attribute names required for `allowRecord` to work.
+   * Used to reduce database workload when fetching models to only execute `allowRecord`
+   * Defaults to only primary key
+   */
+  allowRecordAttributes?: string[];
 }
 
 export interface ModelBeforeCreateParams {
@@ -229,15 +256,31 @@ export interface ModelAfterDeleteParams {
 
 export interface ModelTransformArgsParams {
   args: ModelArgs;
-  action: ModelBlueprintType;
+  action: ModelCrudAction;
+  blueprint: ModelBlueprintType;
   context: Context;
 }
 
 export interface ModelTransformOutputParams {
   args: ModelArgs;
   output: any;
-  action: ModelBlueprintType;
+  action: ModelCrudAction;
+  blueprint: ModelBlueprintType;
   context: Context;
+}
+
+export interface ModelAllowRecordParams {
+  action: ModelCrudAction;
+  blueprint: ModelBlueprintType;
+  context: Context;
+  record: ModelRecord;
+}
+
+export interface ModelAllowRecordsParams {
+  action: ModelCrudAction;
+  blueprint: ModelBlueprintType;
+  context: Context;
+  records: ModelRecord[];
 }
 
 /**
@@ -268,6 +311,7 @@ export class Model {
   foreignReverseAttributes: ModelAttribute[] = [];
   seed: Seed;
   softDelete: boolean;
+  allowRecordAttributes: string[];
 
   hasBeforeCreate = false;
   hasAfterCreate = false;
@@ -275,6 +319,7 @@ export class Model {
   hasAfterUpdate = false;
   hasBeforeDelete = false;
   hasAfterDelete = false;
+  hasAllowRecord = false;
 
   constructor(params: ModelParams) {
     this.params = params;
@@ -378,11 +423,51 @@ export class Model {
     }
 
     if (params.transformArgs) {
-      this.transformArgs = params.transformArgs;
+      this.transformArgs = (parameters) => {
+        return params.transformArgs(parameters).catch((error: any) => {
+          console.error(error);
+          return parameters.args;
+        });
+      };
+      this.hasAllowRecord = true;
     }
 
     if (params.transformOutput) {
-      this.transformOutput = params.transformOutput;
+      this.transformOutput = (parameters) => {
+        return params.transformOutput(parameters).catch((error: any) => {
+          console.error(error);
+          return parameters.output;
+        });
+      };
+    }
+
+    if (params.allowRecord) {
+      this.allowRecord = (parameters) => {
+        return params.allowRecord(parameters).catch((error: any) => {
+          console.error(error);
+          return false;
+        });
+      };
+    }
+
+    const allAttributeNames = map(this.attributes, (a) =>
+      a.getPrismaAttributeName()
+    );
+
+    if (isEmpty(params.allowRecordAttributes)) {
+      this.allowRecordAttributes = [this.primaryKey];
+    } else {
+      this.allowRecordAttributes = reduce(
+        params.allowRecordAttributes,
+        (memo, name) => {
+          if (includes(allAttributeNames, name) && !includes(memo, name)) {
+            return [...memo, name];
+          }
+
+          return memo;
+        },
+        [this.primaryKey] as string[]
+      );
     }
   }
 
@@ -570,27 +655,75 @@ export class Model {
     return reduce(rules, (memo, rule) => merge(memo, rule), {});
   }
 
-  async beforeCreate(params: ModelBeforeCreateParams): Promise<ModelRecord> {
+  async beforeCreate(params: ModelBeforeCreateParams) {
     return params.record;
   }
 
-  async afterCreate(params: ModelAfterCreateParams): Promise<void> {}
-
-  async beforeUpdate(params: ModelBeforeUpdateParams): Promise<ModelRecord> {
+  async afterCreate(params: ModelAfterCreateParams) {
     return params.record;
   }
 
-  async afterUpdate(params: ModelAfterUpdateParams): Promise<void> {}
+  async beforeUpdate(params: ModelBeforeUpdateParams) {
+    return params.record;
+  }
 
-  async beforeDelete(params: ModelBeforeDeleteParams): Promise<void> {}
+  async afterUpdate(params: ModelAfterUpdateParams) {
+    return params.newRecord;
+  }
 
-  async afterDelete(params: ModelAfterDeleteParams): Promise<void> {}
+  async beforeDelete(params: ModelBeforeDeleteParams) {
+    return params.record;
+  }
 
-  async transformArgs(params: ModelTransformArgsParams): Promise<ModelArgs> {
+  async afterDelete(params: ModelAfterDeleteParams) {
+    return params.record;
+  }
+
+  async transformArgs(params: ModelTransformArgsParams) {
     return params.args;
   }
 
-  async transformOutput(params: ModelTransformOutputParams): Promise<any> {
+  async transformOutput(params: ModelTransformOutputParams) {
     return params.output;
+  }
+
+  async allowRecord(params: ModelAllowRecordParams) {
+    return true;
+  }
+
+  async filterAllowedRecords(params: ModelAllowRecordsParams) {
+    if (!this.hasAllowRecord) {
+      return params.records;
+    }
+
+    const allowedRecords = compact(
+      await Promise.all(
+        map(params.records, async (item) => {
+          const isAllowed = await this.allowRecord({
+            ...omit(params, "records"),
+            record: item,
+          });
+
+          if (!isAllowed) {
+            return undefined;
+          }
+
+          return item;
+        })
+      )
+    );
+
+    return allowedRecords;
+  }
+
+  getAllowRecordSelectFilter() {
+    return reduce(
+      this.allowRecordAttributes,
+      (memo, name) => ({
+        ...memo,
+        [name]: true,
+      }),
+      {} as Record<string, boolean>
+    );
   }
 }

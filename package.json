@@ -1,7 +1,7 @@
 {
   "name": "persimon",
   "description": "Framework bundled with Apollo Server, Prisma ORM and generated CRUD resolvers for easy API development",
-  "version": "1.4.12",
+  "version": "1.7.1",
   "author": {
     "name": "Baitic Soluciones",
     "url": "https://baitic.com"
@@ -87,6 +87,7 @@
     "esbuild",
     "backend",
     "api",
-    "seeds"
+    "seeds",
+    "blueprints"
   ]
 }
