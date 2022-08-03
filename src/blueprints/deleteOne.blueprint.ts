@@ -64,7 +64,10 @@ export default (blueprint: ModelBlueprint) => {
 
           const output = await context.db[model.singularName]
             .delete({
-              where: transformedArgs.filters,
+              where: {
+                [primaryKeyAttribute.name]:
+                  fetchedRecord[primaryKeyAttribute.name],
+              },
             })
             .catch((e: any) => {
               throw e;

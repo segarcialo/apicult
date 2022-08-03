@@ -67,7 +67,10 @@ export default (blueprint: ModelBlueprint) => {
             context,
             action,
             blueprint: blueprintType,
-            args: { filters },
+            args: {
+              filters,
+              data: args.data,
+            },
           });
 
           const data = model.parsePrismaModel(transformedArgs?.data);
@@ -94,7 +97,10 @@ export default (blueprint: ModelBlueprint) => {
 
           const updatedRecord = await context.db[model.singularName]
             .update({
-              where: transformedArgs.filters,
+              where: {
+                [primaryKeyAttribute.name]:
+                  fetchedRecord[primaryKeyAttribute.name],
+              },
               data,
             })
             .catch((e: any) => {

@@ -429,7 +429,6 @@ export class Model {
           return parameters.args;
         });
       };
-      this.hasAllowRecord = true;
     }
 
     if (params.transformOutput) {
@@ -448,6 +447,7 @@ export class Model {
           return false;
         });
       };
+      this.hasAllowRecord = true;
     }
 
     const allAttributeNames = map(this.attributes, (a) =>
