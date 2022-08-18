@@ -1,4 +1,4 @@
-import { each, filter, find, first, isEmpty, map, padEnd, reduce, sortBy } from "lodash";
+import { each, filter, find, first, isEmpty, map, padEnd, reduce, sortBy, uniq } from "lodash";
 
 import type { Persimon } from "../../classes/Persimon";
 import type { Seed } from "../../classes/Seed";
@@ -86,13 +86,14 @@ export default async function seedPrismaData(persimon: Persimon) {
  */
 function sortSeedsByDependencies(seeds: Seed[]) {
   // Put seeds without dependencies first
-  const withoutDependencies = sortBy(
+  const seedsWithoutDependencies = sortBy(
     filter(
       seeds,
       (s) => isEmpty(s.dependencies) && isEmpty(s.nullableDependencies)
-    )
+    ),
+    (s) => s.model.name
   );
-  const withDependencies = sortBy(
+  const seedsWithDependencies = sortBy(
     filter(
       seeds,
       (s) => !isEmpty(s.dependencies) || !isEmpty(s.nullableDependencies)
@@ -101,57 +102,131 @@ function sortSeedsByDependencies(seeds: Seed[]) {
   );
 
   // If no dependencies, return the seed array in ascending alphabetic order
-  if (isEmpty(withDependencies)) {
-    return sortBy(withoutDependencies, (s) => s.model.name);
+  if (isEmpty(seedsWithDependencies)) {
+    return seedsWithoutDependencies;
   }
 
-  const orderedSeeds = reduce(
-    [...withoutDependencies, ...withDependencies],
-    (memo, seed) => {
+  // Register seed model relation inconsistency errors if any
+  let totalErrors: string[] = [];
+
+  // Sort seeds depending on dependencies
+  // Seeds must be after their dependencies but before their dependants
+  // If a seed A is a dependency of B and B is a nullable dependency of A, A goes first
+
+  const allSortedSeeds = reduce(
+    seedsWithDependencies,
+    (sortedSeeds, nextSeed) => {
+      // Register current seed relation inconsistency errors if any
+      let errors: string[] = [];
+
       let lastDependencyPosition = 0;
+      // let lastNullableDependencyPosition = 0;
+      let lastDependantPosition = sortedSeeds.length;
+      let lastNullableDependantPosition = sortedSeeds.length;
 
-      const firstDependantPosition = reduce(
-        memo,
-        (memo2, item, i) => {
-          const isDependant = Boolean(
-            find(item.dependencies, (d) => d.name === seed.model.name)
+      // Find the position in which the next seed must go depending on the already sorted seeds
+      // At first iteration, position will be the end of the array
+      const computedPosition = reduce(
+        sortedSeeds,
+        (currentPosition, sortedSeed, i) => {
+          const sortedIsDependant = Boolean(
+            find(sortedSeed.dependencies, (d) => d.name === nextSeed.model.name)
           );
 
-          const isNullableDependant = Boolean(
-            find(item.nullableDependencies, (d) => d.name === seed.model.name)
+          const sortedIsNullableDependant = Boolean(
+            find(
+              sortedSeed.nullableDependencies,
+              (d) => d.name === nextSeed.model.name
+            )
           );
 
-          const isDependency = Boolean(
-            find(seed.dependencies, (d) => d.name === seed.model.name)
+          const sortedIsDependency = Boolean(
+            find(nextSeed.dependencies, (d) => d.name === sortedSeed.model.name)
           );
 
-          if (!isDependant && !isNullableDependant && !isDependency) {
-            return memo2;
+          const sortedIsNullableDependency = Boolean(
+            find(
+              nextSeed.nullableDependencies,
+              (d) => d.name === sortedSeed.model.name
+            )
+          );
+
+          // If no relation from one another, position is left as is
+          if (
+            !sortedIsDependant &&
+            !sortedIsNullableDependant &&
+            !sortedIsDependency
+          ) {
+            return currentPosition;
           }
 
-          // Current model must be BEFORE dependenants
-          if (!isDependency || isNullableDependant) {
-            return i < memo2 && i > lastDependencyPosition ? i : memo2;
-          }
-
+          // If sorted seed is a dependency of next seed, at least next must be after it
           lastDependencyPosition =
-            i > lastDependencyPosition ? i : lastDependencyPosition;
+            sortedIsDependency && lastDependencyPosition < i
+              ? i
+              : lastDependencyPosition;
 
-          return lastDependencyPosition + 1;
+          // lastNullableDependencyPosition =
+          //   sortedIsNullableDependency && lastNullableDependencyPosition < i
+          //     ? i
+          //     : lastNullableDependencyPosition;
+
+          // If sorted seed is dependant on next seed, at least next must be before it
+          lastDependantPosition =
+            sortedIsDependant && lastDependantPosition > i
+              ? i
+              : lastDependantPosition;
+
+          lastNullableDependantPosition =
+            sortedIsNullableDependant && lastNullableDependantPosition > i
+              ? i
+              : lastNullableDependantPosition;
+
+          // Check for inconsistencies
+          if (lastDependencyPosition > lastDependantPosition) {
+            const dependencyModel = sortedSeeds[lastDependencyPosition].model;
+            const dependantModel = sortedSeeds[lastDependantPosition].model;
+            errors.push(
+              `Seeds for model ${nextSeed.model.name} cannot be inserted before ${dependencyModel.name} and after ${dependantModel.name}`
+            );
+
+            return currentPosition;
+          }
+
+          if (
+            lastNullableDependantPosition <= lastDependantPosition &&
+            lastNullableDependantPosition > lastDependencyPosition
+          ) {
+            return lastNullableDependantPosition;
+          }
+
+          return lastDependantPosition;
         },
-        memo.length
+        lastDependantPosition
       );
+
+      if (!isEmpty(errors)) {
+        totalErrors = [...totalErrors, ...uniq(errors)];
+        return sortedSeeds;
+      }
 
       // Model must be BEFORE firstDependantPosition but AFTER lastDependencyPosition
 
       return [
-        ...memo.slice(0, firstDependantPosition),
-        seed,
-        ...memo.slice(firstDependantPosition),
+        ...sortedSeeds.slice(0, computedPosition),
+        nextSeed,
+        ...sortedSeeds.slice(computedPosition),
       ];
     },
-    [] as Seed[]
+    seedsWithoutDependencies as Seed[]
   );
 
-  return orderedSeeds;
+  if (!isEmpty(totalErrors)) {
+    each(totalErrors, (error) => {
+      console.log(`* ${error}`);
+    });
+    return process.exit(0);
+  }
+
+  return allSortedSeeds;
 }
