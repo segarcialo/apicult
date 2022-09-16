@@ -134,6 +134,8 @@ export class Seed {
   }
 
   static async seedData(persimon: Persimon) {
-    return seedPrismaData(persimon);
+    if (persimon.seed) {
+      return seedPrismaData(persimon);
+    }
   }
 }

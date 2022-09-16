@@ -35,7 +35,7 @@ export default (blueprint: ModelBlueprint) => {
             .catch();
 
           /**
-           * There is 2 different scenarios:
+           * There are two different scenarios:
            * 1. No `allowRecord` is defined, so no row-level permissions are applied
            *    In this case, no records are filtered and Prisma `.count()` is used
            *    This is more performant
@@ -49,7 +49,18 @@ export default (blueprint: ModelBlueprint) => {
             filtered: 0,
           };
 
-          if (model.hasAllowRecord) {
+          const isAllowRecordNeeded = await model
+            .isAllowRecordNeeded({
+              context,
+              action,
+              blueprint: blueprintType,
+            })
+            .catch((error: any) => {
+              console.error(error);
+              return true;
+            });
+
+          if (isAllowRecordNeeded) {
             const allowRecordSelectFilter = model.getAllowRecordSelectFilter();
 
             // Case 1. Row-level permissions are applied

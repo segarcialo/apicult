@@ -14,6 +14,7 @@ import { resolve } from "path";
 
 import { PrismaClient } from "@prisma/client";
 
+import { fixSequences } from "../lib/prisma/fixSequences";
 import generatePrismaSchema from "../lib/prisma/generatePrismaSchema";
 import registerPrismaMiddleware from "../lib/prisma/registerPrismaMiddleware";
 import { enhanceContext, enhanceReq } from "../lib/utils/reqUtils";
@@ -48,6 +49,7 @@ export interface PersimonParameters {
   verbose?: boolean;
   port: number;
   seed: boolean;
+  fixSequences: boolean;
   jwtSecret?: string;
   sslKey?: string;
   sslCert?: string;
@@ -120,6 +122,7 @@ export class Persimon {
 
   // Checks if seed files might be executed
   seed = false;
+  fixSequences = false;
 
   // Absolute path to Persimon dist files
   src = getAbsolutePath(".persimon/dist");
@@ -167,6 +170,8 @@ export class Persimon {
 
     this.debug = Boolean(params?.debug);
     this.verbose = Boolean(params?.verbose);
+    this.seed = Boolean(params?.seed);
+    this.fixSequences = Boolean(params?.fixSequences) || this.seed;
 
     if (this.debug && !existsSync(this.debugFolder)) {
       mkdirSync(this.debugFolder);
@@ -187,8 +192,6 @@ export class Persimon {
     }
 
     File.setPersimon(this);
-
-    this.seed = Boolean(params?.seed);
 
     // Order here is important:
     // 1. Scalars are loaded, as they don't need models or controllers
@@ -309,11 +312,9 @@ export class Persimon {
       this.httpServer.listen({ port }, resolve)
     );
 
-    if (this.seed) {
-      await Seed.seedData(this);
-    }
-
-    Cron.startJobs(this);
+    await Seed.seedData(this);
+    await Cron.startJobs(this);
+    await fixSequences(this);
 
     console.log(
       `\n🍊 Server ready at ${this.https ? "https" : "http"}://localhost:${

@@ -219,6 +219,16 @@ export interface ModelParams {
    * Defaults to only primary key
    */
   allowRecordAttributes?: string[];
+
+  /**
+   * Function to define if `allowRecord` needs to be applied for the current transaction.
+   * This can prevent slow queries where records have to be checked one by one for user
+   * which do not have row-level restrictions (ie. administrators)
+   * Defaults to `false` if no custom `allowRecord` function is defined or `true` if it is.
+   */
+  isAllowRecordNeeded?(
+    params: ModelIsAllowRecordNeededParams
+  ): Promise<boolean>;
 }
 
 export interface ModelBeforeCreateParams {
@@ -283,6 +293,12 @@ export interface ModelAllowRecordsParams {
   records: ModelRecord[];
 }
 
+export interface ModelIsAllowRecordNeededParams {
+  action: ModelCrudAction;
+  blueprint: ModelBlueprintType;
+  context: Context;
+}
+
 /**
  * Database and API model
  */
@@ -319,7 +335,6 @@ export class Model {
   hasAfterUpdate = false;
   hasBeforeDelete = false;
   hasAfterDelete = false;
-  hasAllowRecord = false;
 
   constructor(params: ModelParams) {
     this.params = params;
@@ -441,13 +456,31 @@ export class Model {
     }
 
     if (params.allowRecord) {
-      this.allowRecord = (parameters) => {
+      if (params.isAllowRecordNeeded) {
+        this.isAllowRecordNeeded = (parameters) => {
+          return params.isAllowRecordNeeded(parameters).catch((error: any) => {
+            console.error(error);
+            return true;
+          });
+        };
+      }
+
+      this.allowRecord = async (parameters) => {
+        const isAllowRecordNeeded = await this.isAllowRecordNeeded({
+          context: parameters.context,
+          action: parameters.action,
+          blueprint: parameters.blueprint,
+        });
+
+        if (!isAllowRecordNeeded) {
+          return true;
+        }
+
         return params.allowRecord(parameters).catch((error: any) => {
           console.error(error);
           return false;
         });
       };
-      this.hasAllowRecord = true;
     }
 
     const allAttributeNames = map(this.attributes, (a) =>
@@ -691,8 +724,18 @@ export class Model {
     return true;
   }
 
+  async isAllowRecordNeeded(params: ModelIsAllowRecordNeededParams) {
+    return false;
+  }
+
   async filterAllowedRecords(params: ModelAllowRecordsParams) {
-    if (!this.hasAllowRecord) {
+    const isAllowRecordNeeded = await this.isAllowRecordNeeded({
+      action: params.action,
+      blueprint: params.blueprint,
+      context: params.context,
+    });
+
+    if (!isAllowRecordNeeded) {
       return params.records;
     }
 

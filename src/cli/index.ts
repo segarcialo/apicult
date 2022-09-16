@@ -82,6 +82,12 @@ program
       "Path to SSL key for HTTPS. Use in conjunction with `-c | --ssl-cert`"
     )
   )
+  .addOption(
+    new Option(
+      "-q, --fix-sequences",
+      "Reset all serial sequences from database to the current number of rows in each table"
+    ).default(false)
+  )
   .action(async (options: Record<string, any>, { args }) =>
     executeCommand("start", options, args)
   );
@@ -145,6 +151,7 @@ async function executeCommand(
     sslKey: getConfig("sslKey"),
     debug: Boolean(getConfig("debug")),
     createOnly: getConfig("createOnly"),
+    fixSequences: getConfig("fixSequences"),
   };
 
   const persimon = await init(parameters);
