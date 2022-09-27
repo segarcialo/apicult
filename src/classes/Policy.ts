@@ -93,7 +93,7 @@ export class Policy {
   }
 
   static getPolicies(persimon: Persimon) {
-    return <Policy[]>getFilesOfType([persimon.src], ["policy"]);
+    return <Policy[]>getFilesOfType([persimon.distDir], ["policy"]);
   }
 
   static hydratePolicies(

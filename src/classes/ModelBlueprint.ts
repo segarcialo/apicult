@@ -1,7 +1,7 @@
 import { camelCase, isFunction, reduce } from "lodash";
 import { enumType, objectType } from "nexus";
 
-import { getBlueprintResolver } from "../lib/utils/getFilesOfType";
+import getFilesOfType from "../lib/utils/getFilesOfType";
 import pascalCase from "../lib/utils/pascalCase";
 import { Model } from "./Model";
 import { Persimon } from "./Persimon";
@@ -105,15 +105,16 @@ export class ModelBlueprint {
   }
 
   hydrate(persimon: Persimon) {
-    const nexusTypesFn = getBlueprintResolver(
-      [persimon.lib],
+    const resolverFn = getFilesOfType<(obj: any) => any>(
+      [persimon.distDir],
+      ["blueprint"],
       this.type.toString()
     );
 
-    if (isFunction(nexusTypesFn)) {
+    if (isFunction(resolverFn)) {
       this.getNexusTypeDefs = (): NexusExtendTypeDef<string> => {
         try {
-          return nexusTypesFn(this);
+          return resolverFn(this);
         } catch (e) {
           console.error(
             `Could not resolve blueprint ${this.type} for model ${this.model.name}`

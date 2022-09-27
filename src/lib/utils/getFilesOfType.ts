@@ -3,7 +3,11 @@ import klawSync from "klaw-sync";
 import { chain, endsWith, first, flatten, map, some } from "lodash";
 import { basename } from "path";
 
-export default function getFilesOfType(dirs: string[], types: string[]) {
+export default function getFilesOfType<T = any>(
+  dirs: string[],
+  types: string[],
+  filename?: string
+) {
   return chain(dirs)
     .map((dir) =>
       existsSync(dir)
@@ -11,7 +15,11 @@ export default function getFilesOfType(dirs: string[], types: string[]) {
             traverseAll: true,
             nodir: true,
             filter: ({ path }) =>
-              some(types, (t) => endsWith(path, `.${t}.js`)),
+              some(types, (t) =>
+                filename
+                  ? basename(path) === `${filename}.${t}.js`
+                  : endsWith(path, `.${t}.js`)
+              ),
           })
         : []
     )
@@ -27,35 +35,5 @@ export default function getFilesOfType(dirs: string[], types: string[]) {
       }
     })
     .compact()
-    .value();
-}
-
-export function getBlueprintResolver(dirs: string[], name: string) {
-  const files = flatten(
-    map(dirs, (dir) =>
-      existsSync(dir)
-        ? klawSync(dir, {
-            traverseAll: true,
-            nodir: true,
-            filter: ({ path }) => {
-              return basename(path) === `${name}.blueprint.js`;
-            },
-          })
-        : []
-    )
-  );
-
-  const file = first(files);
-
-  if (!file) {
-    return null;
-  }
-
-  try {
-    return require(file.path).default;
-  } catch (e) {
-    console.error(`Error trying to load ${file.path}`);
-    console.error(e);
-    return;
-  }
+    .value() as T[];
 }

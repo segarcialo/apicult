@@ -224,8 +224,9 @@ export class Controller<
   }
 
   static getControllers(persimon: Persimon) {
-    const controllers = <Controller[]>(
-      getFilesOfType([persimon.src], ["query", "mutation"])
+    const controllers = getFilesOfType<Controller>(
+      [persimon.distDir],
+      ["query", "mutation"]
     );
 
     each(controllers, (controller) => {

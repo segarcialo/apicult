@@ -14,10 +14,10 @@ import { resolve } from "path";
 
 import { enhanceContext, enhanceReq } from "../lib/utils/reqUtils";
 import { Controller } from "./Controller";
-import { HttpMessages } from "./HttpResponses";
 import { Model } from "./Model";
 import { ModelBlueprint } from "./ModelBlueprint";
 import { Persimon } from "./Persimon";
+import { HttpMessages } from "./Responses";
 import { RestEndpoint } from "./RestEndpoint";
 import { Scalar } from "./Scalar";
 import { Struct } from "./Struct";

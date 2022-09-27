@@ -93,7 +93,7 @@ export class Scalar {
   }
 
   static getScalars(persimon: Persimon) {
-    return <Scalar[]>getFilesOfType([persimon.lib], ["scalar"]);
+    return <Scalar[]>getFilesOfType([persimon.distDir], ["scalar"]);
   }
 
   getNexusTypeDefs() {

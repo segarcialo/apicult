@@ -1,12 +1,12 @@
 import { arg, extendType, nonNull } from "nexus";
 
 import { ModelCrudAction } from "../classes/ModelCrud";
+import { unauthorizedGraphQLResponse } from "../main";
 
 import type {
   ModelBlueprint,
   ModelBlueprintType,
 } from "../classes/ModelBlueprint";
-
 const blueprintType = "findOne" as ModelBlueprintType;
 const action = "read" as ModelCrudAction;
 
@@ -56,7 +56,7 @@ export default (blueprint: ModelBlueprint) => {
           });
 
           if (!isAllowed) {
-            return null;
+            return unauthorizedGraphQLResponse();
           }
 
           return model.transformOutput({

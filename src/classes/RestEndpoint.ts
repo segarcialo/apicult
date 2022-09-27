@@ -3,8 +3,8 @@ import { each } from "lodash";
 
 import getFilesOfType from "../lib/utils/getFilesOfType";
 import { enhanceContext, getArgsFromReq } from "../lib/utils/reqUtils";
-import { HttpMessages, HttpStatuses, RestResponse } from "./HttpResponses";
 import { Policy } from "./Policy";
+import { badRequestHttpResponse, HttpMessages, HttpStatuses, RestResponse } from "./Responses";
 
 import type { PolicyList, PolicyNamesList } from "./Policy";
 export type RestEndpointArgs = Record<string, any>;
@@ -62,9 +62,7 @@ export class RestEndpoint {
       });
 
       if (!isAllowed) {
-        res.status(HttpStatuses.UNAUTHORIZED);
-        res.send(HttpMessages.UNAUTHORIZED);
-        return;
+        return badRequestHttpResponse();
       }
 
       // Invoke resolver and return the returned value as 200 OK
@@ -101,7 +99,7 @@ export class RestEndpoint {
 
   static getRestEndpoints(persimon: Persimon) {
     const restEndpoints = <RestEndpoint[]>(
-      getFilesOfType([persimon.src], ["rest"])
+      getFilesOfType([persimon.distDir], ["rest"])
     );
 
     each(restEndpoints, (controller) => {

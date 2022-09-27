@@ -60,7 +60,7 @@ export class Struct {
   }
 
   static getStructs(persimon: Persimon) {
-    const structs = <Struct[]>getFilesOfType([persimon.src], ["struct"]);
+    const structs = <Struct[]>getFilesOfType([persimon.distDir], ["struct"]);
 
     each(structs, (struct) => {
       each(struct.attributes, (attribute) => {

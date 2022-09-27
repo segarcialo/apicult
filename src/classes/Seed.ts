@@ -126,7 +126,7 @@ export class Seed {
   }
 
   static getSeeds(persimon: Persimon) {
-    const seeds: Seed[] = getFilesOfType([persimon.src], ["seed", "seeds"]);
+    const seeds: Seed[] = getFilesOfType([persimon.distDir], ["seed", "seeds"]);
 
     each(seeds, (seed) => seed.hydrate(persimon));
 

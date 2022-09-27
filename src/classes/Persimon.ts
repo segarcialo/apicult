@@ -47,6 +47,8 @@ export interface PersimonParameters {
   sslCert?: string;
   depthLimit?: number;
   debug?: boolean;
+  distDir?: string;
+  uploadsDir?: string;
 }
 
 /**
@@ -82,12 +84,8 @@ export class Persimon {
   seed = false;
   fixSequences = false;
 
-  // Absolute path to Persimon dist files
-  src = resolve(".persimon/dist");
-  lib = resolve(__dirname, "../");
-  uploads = resolve("uploads");
-  debugFolder = resolve(".persimon/debug");
-  downloadSlug = "file";
+  distDir: string;
+  uploadsDir: string;
 
   // Loaded classes from Persimon and client
   models: Model[];
@@ -123,10 +121,6 @@ export class Persimon {
     this.seed = Boolean(params?.seed);
     this.fixSequences = Boolean(params?.fixSequences) || this.seed;
 
-    if (this.debug && !existsSync(this.debugFolder)) {
-      mkdirSync(this.debugFolder);
-    }
-
     if (params.jwtSecret) {
       Persimon.jwtSecret = params.jwtSecret;
     }
@@ -140,6 +134,11 @@ export class Persimon {
     if (params.depthLimit) {
       this.depthLimit = params.depthLimit;
     }
+
+    this.distDir = params.distDir
+      ? resolve(params.distDir)
+      : resolve(__dirname, "dist");
+    this.uploadsDir = resolve(params.uploadsDir || "uploads");
 
     File.setPersimon(this);
 

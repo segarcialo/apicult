@@ -2,7 +2,7 @@ import { each } from "lodash";
 import { arg, extendType, inputObjectType, list, nonNull } from "nexus";
 
 import { ModelCrudAction } from "../classes/ModelCrud";
-import { unauthorizedGraphQLResponse } from "../classes/PersimonError";
+import { unauthorizedGraphQLResponse } from "../classes/Responses";
 
 import type {
   ModelBlueprint,

@@ -507,7 +507,7 @@ export class Model {
   static getModels(persimon: Persimon) {
     const models = [
       // Client models
-      ...(getFilesOfType([persimon.src], ["model"]) as Model[]),
+      ...getFilesOfType<Model>([persimon.distDir], ["model"]),
       // Scalar models (i.e. __File)
       ...compact(map(persimon.scalars, (s) => s.model)),
     ];

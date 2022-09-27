@@ -126,7 +126,7 @@ export class File {
     // Hashed Directory Structured is used to optimize file readings
     // See https://medium.com/eonian-technologies/file-name-hashing-creating-a-hashed-directory-structure-eabb03aa4091
     const folder = resolve(
-      File.persimon.uploads,
+      File.persimon.uploadsDir,
       id.slice(0, 2),
       id.slice(2, 4),
       id

@@ -76,18 +76,7 @@ export {
   Context,
   PersimonAuthenticatedUser,
 } from "./classes/Persimon";
-export {
-  PersimonError,
-  PersimonErrorParams,
-  badRequestGraphQLResponse,
-  unauthorizedGraphQLResponse,
-  forbiddenGraphQLResponse,
-  notFoundGraphQLResponse,
-  methodNotAllowedGraphQLResponse,
-  serverErrorGraphQLResponse,
-  notImplementedGraphQLResponse,
-  badGatewayGraphQLResponse,
-} from "./classes/PersimonError";
+export { PersimonError, PersimonErrorParams } from "./classes/PersimonError";
 
 export {
   RestEndpoint,
@@ -109,7 +98,15 @@ export {
   serverErrorHttpResponse,
   unauthorizedHttpResponse,
   fileDownloadHttpResponse,
-} from "./classes/HttpResponses";
+  badRequestGraphQLResponse,
+  unauthorizedGraphQLResponse,
+  forbiddenGraphQLResponse,
+  notFoundGraphQLResponse,
+  methodNotAllowedGraphQLResponse,
+  serverErrorGraphQLResponse,
+  notImplementedGraphQLResponse,
+  badGatewayGraphQLResponse,
+} from "./classes/Responses";
 
 import { File } from "./classes/File";
 

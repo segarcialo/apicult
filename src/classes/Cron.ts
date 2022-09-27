@@ -79,7 +79,7 @@ export class Cron {
   }
 
   static getCronJobs(persimon: Persimon) {
-    const cronJobs = <Cron[]>getFilesOfType([persimon.src], ["cron"]);
+    const cronJobs = getFilesOfType<Cron>([persimon.distDir], ["cron"]);
 
     each(cronJobs, (cronJob) => {
       cronJob.hydrate(persimon);
