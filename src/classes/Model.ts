@@ -658,17 +658,6 @@ export class Model {
         ...map(foreignRefControllers, (c) => c.policies),
       ]);
 
-      if (persimon.debug) {
-        console.log();
-        console.log(`===> Policies for model ${model.name}`);
-        console.log(`Found foreignRefModels=${foreignRefModels.length}`);
-        console.log(
-          `Found foreignRefControllers=${foreignRefControllers.length}`
-        );
-        console.log(`AdditionalOrPolicies: ${additionalOrPolicies.length}`);
-        console.log(additionalOrPolicies);
-      }
-
       const modelRules = reduce(
         model.attributes,
         (memo, attribute) =>

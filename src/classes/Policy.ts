@@ -1,4 +1,4 @@
-import { GraphQLError } from "graphql";
+import { GraphQLError, GraphQLResolveInfo } from "graphql";
 import { allow, and, deny, IRule as GraphQLShieldRule, rule } from "graphql-shield";
 import { compact, find, first, isEmpty, map, reduce } from "lodash";
 
@@ -10,6 +10,8 @@ import type { Persimon, Context } from "./Persimon";
 export type PolicyList = Policy[] | boolean;
 
 export type PolicyNamesList = string[] | boolean;
+
+export type PolicyArgs = Record<string, any>;
 
 export type PolicyCache =
   /* `no_cache`: Prevents rules from being cached */
@@ -58,9 +60,9 @@ export interface PolicyParams {
    */
   resolve(
     parent: any,
-    args: any,
+    args: PolicyArgs,
     context: Context,
-    info: any
+    info: GraphQLResolveInfo
   ): Promise<boolean>;
 }
 
@@ -80,14 +82,16 @@ export class Policy {
     this.cache = params.cache || "no_cache";
     this.resolve = params.resolve;
 
-    this.rule = rule({ cache: this.cache })(this.resolve);
+    this.rule = rule(this.name, {
+      cache: this.cache,
+    })(this.resolve);
   }
 
   async resolve(
     parent: any,
-    args: any,
+    args: PolicyArgs,
     context: Context,
-    info: any
+    info: GraphQLResolveInfo
   ): Promise<boolean> {
     // Overridden
     return false;
