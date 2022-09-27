@@ -47,7 +47,7 @@ export class RestEndpoint {
   }
 
   registerMiddleware(persimon: Persimon) {
-    persimon.app[this.method](this.url, async (req: any, res: any) => {
+    persimon.server.app[this.method](this.url, async (req: any, res: any) => {
       const context = enhanceContext(persimon.context, req);
 
       const args: RestEndpointArgs = getArgsFromReq(req);

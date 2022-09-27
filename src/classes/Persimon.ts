@@ -1,43 +1,35 @@
-import { ApolloServer, ExpressContext } from "apollo-server-express";
-import { json, raw, urlencoded } from "body-parser";
-import express from "express";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
-import depthLimit from "graphql-depth-limit";
-import { applyMiddleware } from "graphql-middleware";
-import { deny, shield } from "graphql-shield";
-import { graphqlUploadExpress } from "graphql-upload";
-import { createServer as createHTTPServer } from "http";
-import { createServer as createHTTPSServer } from "https";
-import { each, flatten, map, merge, reduce } from "lodash";
-import { makeSchema, nullabilityGuardPlugin } from "nexus";
+import { existsSync, mkdirSync, readFileSync } from "fs";
 import { resolve } from "path";
 
 import { PrismaClient } from "@prisma/client";
 
 import { fixSequences } from "../lib/prisma/fixSequences";
 import generatePrismaSchema from "../lib/prisma/generatePrismaSchema";
-import registerPrismaMiddleware from "../lib/prisma/registerPrismaMiddleware";
-import { enhanceContext, enhanceReq } from "../lib/utils/reqUtils";
 import { Controller } from "./Controller";
 import { Cron } from "./Cron";
 import { File } from "./File";
-import { HttpMessages } from "./HttpResponses";
 import { Model } from "./Model";
-import { ModelBlueprint } from "./ModelBlueprint";
 import { Policy } from "./Policy";
 import { RestEndpoint } from "./RestEndpoint";
 import { Scalar } from "./Scalar";
 import { Seed } from "./Seed";
+import { Server } from "./Server";
 import { Struct } from "./Struct";
 
-import type { Express } from "express";
-import type { Server } from "http";
-const { ApolloServerPluginDrainHttpServer } = require("apollo-server-core");
-
-// Require `json-bigint-patch` to support bigint serialization
-// https://github.com/ardatan/json-bigint-patch
-// https://www.graphql-scalars.dev/docs/scalars/big-int
-require("json-bigint-patch");
+/**
+ * Context passed to every GraphQL and Persimon resolver
+ *
+ * @export
+ * @interface Context
+ */
+export interface Context {
+  db: PrismaClient;
+  req?: any;
+  user?: any;
+  jwt?: PersimonAuthenticatedUser;
+  verbose?: boolean;
+  debug?: boolean;
+}
 
 /**
  * Configuration options for the Persimon App constructor
@@ -70,42 +62,6 @@ export interface PersimonAuthenticatedUser {
 }
 
 /**
- * Context passed to every GraphQL and Persimon resolver
- *
- * @export
- * @interface Context
- */
-export interface Context {
-  db: PrismaClient;
-  req?: any;
-  user?: any;
-  jwt?: PersimonAuthenticatedUser;
-  verbose?: boolean;
-  debug?: boolean;
-}
-
-/**
- * Interface for Express.Request.user
- */
-declare global {
-  namespace Express {
-    interface Request {
-      jwt?: PersimonAuthenticatedUser;
-    }
-  }
-}
-
-/**
- * Returns the absolute path for the client directory project
- * Do not confuse with path for _Persimon_ module
- * The later should be accessed resolving from `__dirname`
- *
- * @param {...string[]} relativePaths
- */
-const getAbsolutePath = (...relativePaths: string[]) =>
-  resolve(...relativePaths);
-
-/**
  * Class for the global Persimon App
  * Starts an Express server on `port` with an Apollo Server
  * Also generates a Prisma schema
@@ -114,6 +70,8 @@ const getAbsolutePath = (...relativePaths: string[]) =>
  * @class Persimon
  */
 export class Persimon {
+  server: Server;
+  context: Context;
   port = 2000;
   hasErrors = false;
   depthLimit = 10;
@@ -125,10 +83,10 @@ export class Persimon {
   fixSequences = false;
 
   // Absolute path to Persimon dist files
-  src = getAbsolutePath(".persimon/dist");
-  lib = getAbsolutePath(__dirname, "../");
-  uploads = getAbsolutePath("uploads");
-  debugFolder = getAbsolutePath(".persimon/debug");
+  src = resolve(".persimon/dist");
+  lib = resolve(__dirname, "../");
+  uploads = resolve("uploads");
+  debugFolder = resolve(".persimon/debug");
   downloadSlug = "file";
 
   // Loaded classes from Persimon and client
@@ -142,18 +100,10 @@ export class Persimon {
   structs: Struct[];
   cronJobs: Cron[];
 
-  // Server classes
-  app: Express = express();
-  httpServer: Server;
-  graphQLServer: ApolloServer<ExpressContext>;
-
   // Certs
   https: boolean = false;
   sslCert: string;
   sslKey: string;
-
-  // Initial context passed to resolvers
-  context: Context;
 
   // Global JWT secret
   static jwtSecret = "persimon";
@@ -183,8 +133,8 @@ export class Persimon {
 
     if (params.sslCert && params.sslKey) {
       this.https = true;
-      this.sslCert = readFileSync(getAbsolutePath(params.sslCert)).toString();
-      this.sslKey = readFileSync(getAbsolutePath(params.sslKey)).toString();
+      this.sslCert = readFileSync(resolve(params.sslCert)).toString();
+      this.sslKey = readFileSync(resolve(params.sslKey)).toString();
     }
 
     if (params.depthLimit) {
@@ -212,28 +162,16 @@ export class Persimon {
     if (this.getErrors()) {
       return;
     }
-
-    this.registerExpressMiddleware();
   }
 
   /**
-   * Starts both Express and Apollo Server
+   * Starts all the good stuff!
    *
    * @return {*}  {Promise<void>}
    * @memberof Persimon
    * @async
    */
   async start(): Promise<void> {
-    this.httpServer = this.https
-      ? createHTTPSServer(
-          {
-            key: this.sslKey,
-            cert: this.sslCert,
-          },
-          this.app
-        )
-      : createHTTPServer(this.app);
-
     this.context = {
       db: new PrismaClient(),
       verbose: this.verbose,
@@ -246,82 +184,16 @@ export class Persimon {
       this.context.db.$disconnect();
     });
 
-    registerPrismaMiddleware(this);
+    this.server = new Server({ persimon: this });
 
-    const schema = this.generateGraphQLSchema();
-    const shieldRules = this.getShieldRules();
-
-    this.graphQLServer = new ApolloServer({
-      cache: "bounded",
-      schema: applyMiddleware(
-        schema,
-        shield(shieldRules, {
-          fallbackRule: deny,
-          fallbackError: HttpMessages.UNAUTHORIZED,
-          debug: this.debug,
-        })
-      ),
-
-      // schema,
-
-      formatError: (error) => {
-        if (process.env.NODE_ENV !== "production") {
-          console.error(error);
-          console.error(error?.extensions);
-        }
-
-        return error;
-      },
-
-      context: ({ req, res }) => {
-        return enhanceContext(this.context, req);
-      },
-
-      plugins: [
-        ApolloServerPluginDrainHttpServer({ httpServer: this.httpServer }),
-
-        nullabilityGuardPlugin({
-          fallbackValues: reduce(
-            this.scalars,
-            (memo, scalar) => ({
-              ...memo,
-              [scalar.nexusTypeName]: () => scalar.fallback,
-            }),
-            {}
-          ),
-        }),
-      ],
-
-      validationRules: [depthLimit(this.depthLimit)],
-
-      // introspection: isDevelopment,
-
-      // playground: isDevelopment,
-    });
-
-    await this.graphQLServer.start();
-
-    this.graphQLServer.applyMiddleware({
-      app: this.app,
-      // cors: corsConfiguration,
-      // path: "/path/to/graphql/api"
-    });
-
-    const port = this.port;
-
-    await new Promise<void>((resolve) =>
-      this.httpServer.listen({ port }, resolve)
-    );
+    // Starts the actual HTTP(s) server
+    await this.server.start();
 
     await Seed.seedData(this);
     await Cron.startJobs(this);
     await fixSequences(this);
 
-    console.log(
-      `\n🍊 Server ready at ${this.https ? "https" : "http"}://localhost:${
-        this.port
-      }${this.graphQLServer.graphqlPath}. Enjoy!`
-    );
+    this.server.printWelcomeMessage();
   }
 
   /**
@@ -336,77 +208,11 @@ export class Persimon {
     generatePrismaSchema(this);
   }
 
-  generateGraphQLSchema() {
-    // Try to get .prettierrc.json from root if it exists. Otherwise, ignore it
-    const prettierConfig = resolve(__dirname, "../../.prettierrc.json");
-
-    return makeSchema({
-      ...(existsSync(prettierConfig) ? { prettierConfig } : {}),
-      types: [
-        // Order is important!
-        ...ModelBlueprint.getStaticNexusTypeDefs(),
-        ...flatten(map(this.scalars, (s) => s.getNexusTypeDefs())),
-        ...flatten(map(this.models, (m) => m.getNexusTypeDefs())),
-        ...flatten(map(this.structs, (s) => s.getNexusTypeDefs())),
-        ...flatten(map(this.controllers, (c) => c.getNexusTypeDefs())),
-      ],
-
-      outputs: {
-        schema: getAbsolutePath(".persimon/schema.graphql"),
-      },
-    });
-  }
-
   getErrors(silent = false) {
     const modelErrors = Model.getErrors(this.models, silent);
 
     this.hasErrors = modelErrors;
 
     return this.hasErrors;
-  }
-
-  getShieldRules() {
-    const rules = [
-      Controller.getShieldRules(this),
-      Model.getShieldRules(this),
-      Scalar.getShieldRules(this),
-      Struct.getShieldRules(this),
-    ];
-
-    const computedRules = reduce(rules, (memo, rule) => merge(memo, rule), {});
-
-    if (this.debug) {
-      writeFileSync(
-        getAbsolutePath(".persimon/debug/rules.json"),
-        JSON.stringify(computedRules)
-      );
-
-      console.log("SHIELD RULES:");
-      console.log(computedRules);
-    }
-
-    return computedRules;
-  }
-
-  registerExpressMiddleware() {
-    // JWT decoding middleware
-    this.app.use((req: any, res, next) => {
-      req = enhanceReq(req);
-      return next();
-    });
-
-    // File Upload middleware via GraphQL
-    // TODO Config for maxFileSize and maxFiles
-    this.app.use(graphqlUploadExpress());
-
-    // Body parsers
-    this.app.use(urlencoded({ extended: true }));
-    this.app.use(json());
-    this.app.use(raw());
-
-    // REST Controllers
-    each(this.restEndpoints, (controller) => {
-      controller.registerMiddleware(this);
-    });
   }
 }
