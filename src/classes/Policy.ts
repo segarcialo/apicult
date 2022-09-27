@@ -3,14 +3,21 @@ import { allow, and, deny, IRule as GraphQLShieldRule, rule } from "graphql-shie
 import { compact, find, first, isEmpty, map, reduce } from "lodash";
 
 import getFilesOfType from "../lib/utils/getFilesOfType";
-import { PersimonError, unauthorizedGraphQLResponse } from "./PersimonError";
+import { unauthorizedGraphQLResponse } from "./Responses";
 
 import type { Persimon, Context } from "./Persimon";
+
 export type PolicyList = Policy[] | boolean;
 
 export type PolicyNamesList = string[] | boolean;
 
-export type PolicyCache = "no_cache" | "strict" | "contextual";
+export type PolicyCache =
+  /* `no_cache`: Prevents rules from being cached */
+  | "no_cache"
+  /* `strict`: Use when rule relies on parent or args parameter as well (field specific modifications) */
+  | "strict"
+  /* `contextual`: Use when rule only relies on context parameter (useful for authentication) */
+  | "contextual";
 
 /**
  * Parameters for Policy constructor
@@ -40,11 +47,7 @@ export interface PolicyParams {
    *
    * GraphQL Shield uses a caching mechanism to evaluate rules more efficiently.
    * Since rules are evaluated on *per-field basis, this is a crucial component
-   * that makes graphql-shield fast. You can choose from three different caching options:
-   *
-   * * `no_cache` - prevents rules from being cached.
-   * * `contextual` - use when rule only relies on context parameter (useful for authentication).
-   * * `strict` - use when rule relies on parent or args parameter as well (field specific modifications).
+   * that makes graphql-shield fast.
    */
   cache?: PolicyCache;
 
@@ -52,8 +55,6 @@ export interface PolicyParams {
    * Function to execute whenever the policy needs to be checked.
    * It must return `true` to allow, `false` to deny with a default Unauthorized error
    * or throw an error to return a custom error
-   *
-   * @param context Context
    */
   resolve(
     parent: any,
