@@ -57,6 +57,7 @@ export default async function transpile(
   return new Promise((resolve, reject) => {
     build({
       entryPoints,
+      outbase: source,
       outdir: dest,
       platform: "node",
       format: "cjs",

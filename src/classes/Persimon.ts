@@ -252,6 +252,7 @@ export class Persimon {
     const shieldRules = this.getShieldRules();
 
     this.graphQLServer = new ApolloServer({
+      cache: "bounded",
       schema: applyMiddleware(
         schema,
         shield(shieldRules, {
