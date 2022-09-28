@@ -84,7 +84,15 @@ export class Policy {
 
     this.rule = rule(this.name, {
       cache: this.cache,
-    })(this.resolve);
+    })(async (...args) => {
+      const isAllowed = await this.resolve(...args);
+
+      if (isAllowed) {
+        return true;
+      }
+
+      throw this.error;
+    });
   }
 
   async resolve(

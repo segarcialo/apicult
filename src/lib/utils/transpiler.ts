@@ -14,11 +14,10 @@ const extensions = ["js", "cjs", "mjs", "ts", "cts", "mts"];
 const extensionsRegExp = new RegExp(`^.(${extensions.join("|")})$`);
 
 export default async function transpile(persimon: Persimon): Promise<void> {
-  const { srcDir: source, distDir: destination, verbose } = persimon;
+  const { srcDir: source, distDir: destination, verbose, tsConfig } = persimon;
 
   // check for aliases in the source code to pass them as build options to esbuild
   // for now, only aliases from tsconfig.json are supported
-  const tsConfigFilePath = resolve("tsconfig.json");
   const aliases = getAliasesFromTsConfig(persimon);
 
   if (verbose) {
@@ -54,9 +53,9 @@ export default async function transpile(persimon: Persimon): Promise<void> {
       bundle: false,
       allowOverwrite: true,
       color: true,
-      ...(existsSync(tsConfigFilePath)
+      ...(existsSync(tsConfig)
         ? {
-            tsconfig: tsConfigFilePath,
+            tsconfig: tsConfig,
           }
         : {}),
     })

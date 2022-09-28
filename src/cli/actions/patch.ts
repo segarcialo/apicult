@@ -1,5 +1,4 @@
-import { existsSync } from "fs";
-import { moveSync } from "fs-extra";
+import { copySync, existsSync } from "fs-extra";
 import { resolve } from "path";
 
 import { PersimonCliParameters } from "../";
@@ -11,6 +10,17 @@ export default async function patch(
   params: PersimonCliParameters,
   args: string[]
 ) {
+  /**
+   * Copy migration files from migrationsDir to schemaDir,
+   * since schemaDir is in node_modules by default and it is volatile,
+   * but migration files reside on migrationsDir
+   */
+  const migrationsSchemaDir = resolve(persimon.schemaDir, "migrations");
+  copySync(persimon.migrationsDir, migrationsSchemaDir, {
+    overwrite: true,
+    recursive: true,
+  });
+
   const commandParams = params?.createOnly ? "--create-only" : "";
   try {
     executePrismaCommand({
@@ -20,13 +30,12 @@ export default async function patch(
     });
 
     /**
-     * Move migrated files from schemaDir to migrationsDir,
-     * since schemaDir is in node_modules by default and it is volatile
+     * Copy migration files from schemaDir back to migrationsDir
      */
-    const source = resolve(persimon.schemaDir, "migrations");
-    if (existsSync(source)) {
-      moveSync(source, persimon.migrationsDir);
-    }
+    copySync(migrationsSchemaDir, persimon.migrationsDir, {
+      overwrite: true,
+      recursive: true,
+    });
   } catch (e) {
     console.error(e);
   }

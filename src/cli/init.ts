@@ -1,12 +1,13 @@
 // dependencies
 import { existsSync, readFileSync, writeFileSync } from "fs";
-import { copySync } from "fs-extra";
 import { resolve } from "path";
 
 // classes
 import { Persimon } from "../classes/Persimon";
+import copyPrismaModulesFolder from "../lib/prisma/copyPrismaModulesFolder";
 // utils
 import executePrismaCommand from "../lib/prisma/executePrismaCommand";
+import generatePrismaSchema from "../lib/prisma/generatePrismaSchema";
 import initDefaultPrismaSchema from "../lib/prisma/initDefaultPrismaSchema";
 import { hashFile } from "../lib/utils/hash";
 import transpile from "../lib/utils/transpiler";
@@ -34,11 +35,14 @@ export default async (params: PersimonCliParameters) => {
 
   await transpile(persimon);
 
-  // Ensure a Prisma schema exists
+  /**
+   * Ensure a Prisma schema exists
+   * Only creates the schema if none exists
+   */
   initDefaultPrismaSchema(persimon);
 
-  persimon.generatePrismaSchema();
-  executePrismaCommand({ persimon, verbose, command: "format" });
+  // Generate the Prisma Schema with
+  generatePrismaSchema(persimon, verbose);
 
   const hashFilePath = resolve(persimon.distDir, ".md5");
   let oldPrismaSchema: string = undefined;
@@ -58,16 +62,7 @@ export default async (params: PersimonCliParameters) => {
     oldPrismaSchema !== newPrismaSchema
   ) {
     executePrismaCommand({ persimon, verbose, command: "generate" });
-
-    /**
-     * Copy prisma generated files from main node modules folder
-     * into persimon's node modules prisma folder
-     */
-    copySync(
-      "./node_modules/.prisma",
-      "./node_modules/persimon/node_modules/.prisma",
-      { overwrite: true }
-    );
+    copyPrismaModulesFolder(persimon);
 
     writeFileSync(hashFilePath, newPrismaSchema);
   }

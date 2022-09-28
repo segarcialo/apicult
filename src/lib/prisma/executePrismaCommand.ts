@@ -25,10 +25,9 @@ export default function executePrismaCommand(
     ? resolve(prismaSecondaryPath)
     : resolve(prismaPrimaryPath);
 
-  executeCommand(
-    `node ${prismaPath} ${params.command} --schema ${resolve(
-      params.persimon.prismaSchemaFile
-    )}`,
-    verbose
-  );
+  const command = `node ${prismaPath} ${params.command} --schema ${resolve(
+    params.persimon.prismaSchemaFile
+  )}`;
+
+  executeCommand(command, verbose);
 }

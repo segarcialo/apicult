@@ -1,11 +1,11 @@
 // dependencies
 import { writeFileSync } from "fs";
 import { compact, find, flattenDeep, groupBy, map, snakeCase, times } from "lodash";
-import { resolve } from "path";
+
+import executePrismaCommand from "./executePrismaCommand";
 
 // types
 import type { Persimon } from "../../classes/Persimon";
-
 interface PrismaAttributeConfig {
   model: string;
   name: string;
@@ -27,7 +27,7 @@ generator client {
 }
 `;
 
-export default (persimon: Persimon) => {
+export default (persimon: Persimon, verbose = false) => {
   const enumDefs: string[] = [];
 
   const scalarPrismaSchema = compact(
@@ -170,8 +170,9 @@ export default (persimon: Persimon) => {
     ...typeDefs,
   ]);
 
-  writeFileSync(
-    resolve(persimon.schemaDir, "schema.prisma"),
-    prismaSchemaContent.join("\n")
-  );
+  // Creates prismaSchemaFile
+  writeFileSync(persimon.prismaSchemaFile, prismaSchemaContent.join("\n"));
+
+  // Formats this prismaSchemaFile
+  executePrismaCommand({ persimon, verbose, command: "format" });
 };

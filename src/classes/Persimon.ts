@@ -4,7 +4,6 @@ import { resolve } from "path";
 import { PrismaClient } from "@prisma/client";
 
 import { fixSequences } from "../lib/prisma/fixSequences";
-import generatePrismaSchema from "../lib/prisma/generatePrismaSchema";
 import { Controller } from "./Controller";
 import { Cron } from "./Cron";
 import { File } from "./File";
@@ -24,6 +23,7 @@ import { Struct } from "./Struct";
  */
 export interface Context {
   db: PrismaClient;
+  environment: string;
   req?: any;
   user?: any;
   jwt?: PersimonAuthenticatedUser;
@@ -53,6 +53,7 @@ export interface PersimonParameters {
   uploadsDir?: string;
   migrationsDir?: string;
   tsConfig?: string;
+  environment?: string;
 }
 
 /**
@@ -79,6 +80,7 @@ export class Persimon {
   server: Server;
   context: Context;
   port: number;
+  environment: string;
   depthLimit: number;
 
   hasErrors = false;
@@ -95,8 +97,10 @@ export class Persimon {
   schemaDir: string;
   uploadsDir: string;
   migrationsDir: string;
-  moduleDir: string;
+  persimonDir: string;
   tsConfig: string;
+  nodeModulesDir: string;
+  persimonNodeModulesDir: string;
   graphqlSchemaFile: string;
   prismaSchemaFile: string;
 
@@ -118,6 +122,7 @@ export class Persimon {
 
   // Global JWT secret
   static jwtSecret: string;
+  static environment: string;
 
   /**
    * @name constructor
@@ -126,6 +131,9 @@ export class Persimon {
    */
   constructor(params?: PersimonParameters) {
     this.port = params?.port || 2000;
+
+    this.environment = params?.environment || "development";
+    Persimon.environment = this.environment;
 
     this.debug = Boolean(params?.debug);
     this.verbose = Boolean(params?.verbose);
@@ -152,34 +160,18 @@ export class Persimon {
       params.schemaDir || "node_modules/.persimon/schemas"
     );
 
-    if (!existsSync(this.schemaDir)) {
-      mkdirSync(this.schemaDir, { recursive: true });
-    }
-
     this.graphqlSchemaFile = resolve(this.schemaDir, "schema.graphql");
     this.prismaSchemaFile = resolve(this.schemaDir, "schema.prisma");
 
     this.distDir = resolve(params.distDir || "node_modules/.persimon/dist");
-
-    if (!existsSync(this.distDir)) {
-      mkdirSync(this.distDir, { recursive: true });
-    }
-
     this.uploadsDir = resolve(params.uploadsDir || "uploads");
-
-    if (!existsSync(this.uploadsDir)) {
-      mkdirSync(this.uploadsDir, { recursive: true });
-    }
-
     this.migrationsDir = resolve(params.migrationsDir || "migrations");
-
-    if (!existsSync(this.migrationsDir)) {
-      mkdirSync(this.migrationsDir, { recursive: true });
-    }
 
     this.tsConfig = resolve(params.tsConfig || "tsconfig.json");
 
-    this.moduleDir = resolve(__dirname, "../");
+    this.persimonDir = resolve(__dirname, "../");
+    this.nodeModulesDir = resolve("node_modules");
+    this.persimonNodeModulesDir = resolve(__dirname, "../../node_modules");
 
     File.setPersimon(this);
 
@@ -202,6 +194,26 @@ export class Persimon {
     if (this.getErrors()) {
       return;
     }
+
+    this.initDirectories();
+  }
+
+  initDirectories() {
+    if (!existsSync(this.schemaDir)) {
+      mkdirSync(this.schemaDir, { recursive: true });
+    }
+
+    if (!existsSync(this.distDir)) {
+      mkdirSync(this.distDir, { recursive: true });
+    }
+
+    if (!existsSync(this.uploadsDir)) {
+      mkdirSync(this.uploadsDir, { recursive: true });
+    }
+
+    if (!existsSync(this.migrationsDir)) {
+      mkdirSync(this.migrationsDir, { recursive: true });
+    }
   }
 
   /**
@@ -212,12 +224,9 @@ export class Persimon {
    * @async
    */
   async start(): Promise<void> {
-    if (!existsSync(this.prismaSchemaFile)) {
-      this.generatePrismaSchema();
-    }
-
     this.context = {
       db: new PrismaClient(),
+      environment: this.environment,
       verbose: this.verbose,
       debug: this.debug,
     };
@@ -238,18 +247,6 @@ export class Persimon {
     await fixSequences(this);
 
     this.server.printWelcomeMessage();
-  }
-
-  /**
-   * Generates the Prisma Schema into `node_modules/.persimon/schema.prisma` (or custom prisma.schemaDir)
-   * This function needs to be called prior to starting the server, since a Prisma Schema needs
-   * to be generated to `prisma generate` the schema and typedefs into `@prisma/client`.
-   *
-   * @memberof Persimon
-   * @async
-   */
-  generatePrismaSchema() {
-    generatePrismaSchema(this);
   }
 
   getErrors(silent = false) {

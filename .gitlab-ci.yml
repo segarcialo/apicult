@@ -14,9 +14,7 @@ cache:
 node_modules:
   stage: install
   script:
-    # No se utiliza --production porque `yarn build` utiliza rimraf en el proceso siguiente
-    # Rimraf está instalado como dev dependency
-    - yarn install --frozen-lockfile
+    - yarn install --production --frozen-lockfile
 
 build:
   stage: build

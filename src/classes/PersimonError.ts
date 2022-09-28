@@ -5,12 +5,14 @@ export interface PersimonErrorParams {
   status?: number | string;
 }
 
-export class PersimonError {
+export class PersimonError extends Error {
   graphQLError: GraphQLError;
   message: string;
   status: number;
 
   constructor(params: PersimonErrorParams | GraphQLError | Error) {
+    super();
+
     if (params instanceof GraphQLError) {
       this.graphQLError = params;
       return;
@@ -26,10 +28,8 @@ export class PersimonError {
         params.stack
           ? {
               extensions: {
-                exception: {
-                  code: this.status.toString(),
-                  stacktrace: [params.stack],
-                },
+                status: this.status.toString(),
+                exception: { stacktrace: [params.stack] },
               },
             }
           : undefined
@@ -44,9 +44,7 @@ export class PersimonError {
       params.status
         ? {
             extensions: {
-              exception: {
-                code: params.status.toString(),
-              },
+              status: params.status.toString(),
             },
           }
         : undefined

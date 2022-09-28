@@ -46,6 +46,12 @@ program
 program
   .command("start")
   .description("🍊 Starts a Persimon server")
+  .addOption(
+    new Option(
+      "-e, --environment",
+      "Environment in which the application may run"
+    ).default("development")
+  )
   .addOption(new Option("-v, --verbose", "Verbose mode").default(false))
   .addOption(
     new Option(
@@ -91,44 +97,44 @@ program
   .addOption(
     new Option(
       "--schema-dir </path/to/schema/dir>",
-      "Directory where GraphQL and Prisma schemas will be generated. Defaults to `node_modules/.persimon/schemas`"
-    )
+      "Directory where GraphQL and Prisma schemas will be generated"
+    ).default("node_modules/.persimon/schemas")
   )
   .addOption(
     new Option(
       "--dist-dir </path/to/dist/dir>",
-      "Directory where transpiled code will be generated. Defaults to `node_modules/.persimon/dist"
-    )
+      "Directory where transpiled code will be generated"
+    ).default("node_modules/.persimon/dist")
   )
   .addOption(
     new Option(
       "--src-dir </path/to/src/dir>",
-      "Directory where source code is. Defaults to `src`"
-    )
+      "Directory where source code is"
+    ).default("src")
   )
   .addOption(
     new Option(
       "--uploads-dir </path/to/uploads/dir>",
-      "Directory where uploaded files will be stored. Defaults to `uploads`"
-    )
+      "Directory where uploaded files will be stored"
+    ).default("uploads")
   )
   .addOption(
     new Option(
       "--migrations-dir </path/to/migrations/dir>",
-      "Directory where Prisma migration files will be generated. Defaults to `migrations`"
-    )
+      "Directory where Prisma migration files will be generated"
+    ).default("migrations")
   )
   .addOption(
     new Option(
       "--ts-config </path/to/config/dir>",
-      "Path to tsconfig.json. Defaults to `tsconfig.json`"
-    )
+      "Path to tsconfig.json"
+    ).default("tsconfig.json")
   )
   .addOption(
     new Option(
       "--depth-limit </path/to/config/dir>",
-      "Depth limit for nested GraphQL queries. Defaults to 10"
-    )
+      "Depth limit for nested GraphQL queries"
+    ).default(10)
   )
   .action(async (options: Record<string, any>, { args }) =>
     executeCommand("start", options, args)
@@ -222,6 +228,8 @@ async function executeCommand(
   };
 
   const parameters: PersimonCliParameters = {
+    environment:
+      getConfig<string>("environment") || getConfig<string>("nodeEnv"),
     verbose: getConfig<boolean>("verbose", "boolean"),
     seed: getConfig<boolean>("seed", "boolean"),
     port: getConfig<number>("port", "number"),
@@ -236,7 +244,7 @@ async function executeCommand(
     srcDir: getConfig<string>("srcDir"),
     uploadsDir: getConfig<string>("srcDir"),
     migrationsDir: getConfig<string>("migrationsDir"),
-    tsConfig: getConfig<string>("srcDir"),
+    tsConfig: getConfig<string>("tsConfig"),
     depthLimit: getConfig<number>("depthLimit", "number"),
   };
 

@@ -12,19 +12,19 @@ import { each, flatten, map, merge, reduce } from "lodash";
 import { makeSchema, nullabilityGuardPlugin } from "nexus";
 import { resolve } from "path";
 
+import registerPrismaMiddleware from "../lib/prisma/registerPrismaMiddleware";
 import { enhanceContext, enhanceReq } from "../lib/utils/reqUtils";
 import { Controller } from "./Controller";
 import { Model } from "./Model";
 import { ModelBlueprint } from "./ModelBlueprint";
 import { Persimon } from "./Persimon";
-import { HttpMessages } from "./Responses";
+import { serverErrorGraphQLResponse, unauthorizedGraphQLResponse } from "./Responses";
 import { RestEndpoint } from "./RestEndpoint";
 import { Scalar } from "./Scalar";
 import { Struct } from "./Struct";
 
 import type { Server as HttpServer } from "http";
 import type { Express } from "express";
-
 // Require `json-bigint-patch` to support bigint serialization
 // https://github.com/ardatan/json-bigint-patch
 // https://www.graphql-scalars.dev/docs/scalars/big-int
@@ -145,6 +145,9 @@ export class Server {
       : // HTTP server
         createHTTPServer(this.app);
 
+    // Register Prisma middleware for soft deletes and returning records
+    registerPrismaMiddleware(this.persimon);
+
     // Register all routes from RestEndpoints
     this.registerRestEndpoints();
 
@@ -161,20 +164,23 @@ export class Server {
       schema: applyMiddleware(
         schema,
         shield(shieldRules, {
+          allowExternalErrors: Persimon.environment === "development",
           fallbackRule: deny,
-          fallbackError: HttpMessages.UNAUTHORIZED,
+          fallbackError: unauthorizedGraphQLResponse(),
           debug: this.persimon.debug,
         })
       ),
 
       formatError: (error) => {
-        // Print errors in stderr when not in production
-        if (process.env.NODE_ENV !== "production") {
-          console.error(error);
-          console.error(error?.extensions);
+        console.error(error);
+
+        if (error.extensions?.stacktrace) {
+          console.error(error.extensions.stacktrace);
         }
 
-        return error;
+        return process.env.NODE_ENV === "production"
+          ? serverErrorGraphQLResponse()
+          : error;
       },
 
       context: ({ req, res }) => {
