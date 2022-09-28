@@ -8,7 +8,11 @@ export default async function deploy(
   args: string[]
 ) {
   try {
-    executePrismaCommand("migrate deploy", true);
+    executePrismaCommand({
+      command: "migrate deploy",
+      persimon,
+      verbose: true,
+    });
   } catch (e) {
     console.error(e);
   }

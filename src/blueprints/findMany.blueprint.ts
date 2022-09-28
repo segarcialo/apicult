@@ -10,7 +10,7 @@ import type {
 const blueprintType = "findMany" as ModelBlueprintType;
 const action = "read" as ModelCrudAction;
 
-export default (blueprint: ModelBlueprint) => {
+export default function findMany(blueprint: ModelBlueprint) {
   const { model } = blueprint;
 
   const queryDef = extendType({
@@ -80,4 +80,4 @@ export default (blueprint: ModelBlueprint) => {
   });
 
   return [queryDef];
-};
+}

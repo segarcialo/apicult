@@ -42,6 +42,8 @@ export type ModelBlueprintType =
 
 type ModelBlueprintOperation = "Query" | "Mutation";
 
+type BlueprintResolverFnType = (blueprint: ModelBlueprint) => any[];
+
 /**
  * Options for the ModelBlueprint constructor
  */
@@ -105,14 +107,15 @@ export class ModelBlueprint {
   }
 
   hydrate(persimon: Persimon) {
-    const resolverFn = getFilesOfType<(obj: any) => any>(
-      [persimon.distDir],
-      ["blueprint"],
-      this.type.toString()
-    );
+    const [resolverFn] =
+      getFilesOfType<BlueprintResolverFnType>(
+        [persimon.moduleDir],
+        ["blueprint"],
+        this.type.toString()
+      ) || [];
 
     if (isFunction(resolverFn)) {
-      this.getNexusTypeDefs = (): NexusExtendTypeDef<string> => {
+      this.getNexusTypeDefs = (): any[] => {
         try {
           return resolverFn(this);
         } catch (e) {
@@ -126,7 +129,7 @@ export class ModelBlueprint {
     }
   }
 
-  getNexusTypeDefs(): NexusExtendTypeDef<string> {
+  getNexusTypeDefs(): any[] {
     // May be overriden if this.enabled = true
     return null;
   }

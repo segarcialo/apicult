@@ -1,15 +1,15 @@
-import { copyFileSync, existsSync, mkdirSync } from "fs";
+import { copyFileSync, existsSync } from "fs";
 import { resolve } from "path";
+
+import { Persimon } from "../../classes/Persimon";
 
 const prismaSchemaFile = resolve(
   __dirname,
   "../../../boilerplates/prisma/postgresql.prisma"
 );
 
-export default function initDefaultPrismaSchema() {
-  if (!existsSync(".persimon")) {
-    mkdirSync(".persimon");
+export default function initDefaultPrismaSchema(persimon: Persimon) {
+  if (!existsSync(persimon.prismaSchemaFile)) {
+    copyFileSync(prismaSchemaFile, persimon.prismaSchemaFile);
   }
-
-  copyFileSync(prismaSchemaFile, resolve(".persimon/schema.prisma"));
 }

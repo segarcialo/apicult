@@ -7,7 +7,7 @@ import { ModelCrudAction } from "../classes/ModelCrud";
 const blueprintType = "distinct" as ModelBlueprintType;
 const action = "read" as ModelCrudAction;
 
-export default (blueprint: ModelBlueprint) => {
+export default function distinct(blueprint: ModelBlueprint) {
   const { model } = blueprint;
 
   const typeDefs = reduce(
@@ -91,4 +91,4 @@ export default (blueprint: ModelBlueprint) => {
   );
 
   return typeDefs;
-};
+}

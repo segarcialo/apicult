@@ -1,6 +1,6 @@
 import { existsSync } from "fs";
 import klawSync from "klaw-sync";
-import { chain, endsWith, first, flatten, map, some } from "lodash";
+import { chain, endsWith, some } from "lodash";
 import { basename } from "path";
 
 export default function getFilesOfType<T = any>(

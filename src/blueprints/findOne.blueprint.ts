@@ -10,7 +10,7 @@ import type {
 const blueprintType = "findOne" as ModelBlueprintType;
 const action = "read" as ModelCrudAction;
 
-export default (blueprint: ModelBlueprint) => {
+export default function findOne(blueprint: ModelBlueprint) {
   const { model } = blueprint;
 
   const primaryKeyAttribute = model.attributes[model.primaryKey];
@@ -72,4 +72,4 @@ export default (blueprint: ModelBlueprint) => {
   });
 
   return [queryTypeDef];
-};
+}

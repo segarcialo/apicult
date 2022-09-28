@@ -10,7 +10,7 @@ import type {
 const blueprintType = "deleteOne" as ModelBlueprintType;
 const action = "delete" as ModelCrudAction;
 
-export default (blueprint: ModelBlueprint) => {
+export default function deleteOne(blueprint: ModelBlueprint) {
   const { model } = blueprint;
   const primaryKeyAttribute = model.attributes[model.primaryKey];
 
@@ -86,4 +86,4 @@ export default (blueprint: ModelBlueprint) => {
   });
 
   return [mutationTypeDef];
-};
+}

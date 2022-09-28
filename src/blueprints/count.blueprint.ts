@@ -6,7 +6,7 @@ import { ModelCrudAction } from "../classes/ModelCrud";
 const blueprintType = "count" as ModelBlueprintType;
 const action = "read" as ModelCrudAction;
 
-export default (blueprint: ModelBlueprint) => {
+export default function createOne(blueprint: ModelBlueprint) {
   const { model } = blueprint;
 
   const queryDef = extendType({
@@ -130,4 +130,4 @@ export default (blueprint: ModelBlueprint) => {
   });
 
   return [queryDef];
-};
+}

@@ -11,7 +11,7 @@ import type {
 const blueprintType = "createOne" as ModelBlueprintType;
 const action = "create" as ModelCrudAction;
 
-export default (blueprint: ModelBlueprint) => {
+export default function createOne(blueprint: ModelBlueprint) {
   const { model, inputTypeName } = blueprint;
 
   const inputTypeDef = inputObjectType({
@@ -123,4 +123,4 @@ export default (blueprint: ModelBlueprint) => {
   });
 
   return [inputTypeDef, mutationTypeDef];
-};
+}

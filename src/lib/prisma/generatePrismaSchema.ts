@@ -171,7 +171,7 @@ export default (persimon: Persimon) => {
   ]);
 
   writeFileSync(
-    resolve(".persimon/schema.prisma"),
+    resolve(persimon.schemaDir, "schema.prisma"),
     prismaSchemaContent.join("\n")
   );
 };

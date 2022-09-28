@@ -124,7 +124,7 @@ export class Server {
       ],
 
       outputs: {
-        schema: resolve(".persimon/schema.graphql"),
+        schema: this.persimon.graphqlSchemaFile,
       },
     });
   }

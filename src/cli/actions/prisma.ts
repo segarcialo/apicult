@@ -8,7 +8,11 @@ export default async function prisma(
   args: string[]
 ) {
   try {
-    executePrismaCommand(args.join(" "), true);
+    executePrismaCommand({
+      persimon,
+      command: args.join(" "),
+      verbose: true,
+    });
   } catch (e) {
     console.error(e);
   }

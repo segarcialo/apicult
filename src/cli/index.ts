@@ -66,7 +66,7 @@ program
   )
   .addOption(
     new Option(
-      "-j, --jwt-secret <secret>",
+      "--jwt-secret <secret>",
       "JWT Secret for encrypting JWT tokens. Changing this will invalidate previous JWT tokens"
     ).default("persimon")
   )
@@ -84,9 +84,51 @@ program
   )
   .addOption(
     new Option(
-      "-q, --fix-sequences",
+      "--fix-sequences",
       "Reset all serial sequences from database to the current number of rows in each table"
     ).default(false)
+  )
+  .addOption(
+    new Option(
+      "--schema-dir </path/to/schema/dir>",
+      "Directory where GraphQL and Prisma schemas will be generated. Defaults to `node_modules/.persimon/schemas`"
+    )
+  )
+  .addOption(
+    new Option(
+      "--dist-dir </path/to/dist/dir>",
+      "Directory where transpiled code will be generated. Defaults to `node_modules/.persimon/dist"
+    )
+  )
+  .addOption(
+    new Option(
+      "--src-dir </path/to/src/dir>",
+      "Directory where source code is. Defaults to `src`"
+    )
+  )
+  .addOption(
+    new Option(
+      "--uploads-dir </path/to/uploads/dir>",
+      "Directory where uploaded files will be stored. Defaults to `uploads`"
+    )
+  )
+  .addOption(
+    new Option(
+      "--migrations-dir </path/to/migrations/dir>",
+      "Directory where Prisma migration files will be generated. Defaults to `migrations`"
+    )
+  )
+  .addOption(
+    new Option(
+      "--ts-config </path/to/config/dir>",
+      "Path to tsconfig.json. Defaults to `tsconfig.json`"
+    )
+  )
+  .addOption(
+    new Option(
+      "--depth-limit </path/to/config/dir>",
+      "Depth limit for nested GraphQL queries. Defaults to 10"
+    )
   )
   .action(async (options: Record<string, any>, { args }) =>
     executeCommand("start", options, args)
@@ -96,11 +138,7 @@ program
 program
   .command("prisma")
   .description("🔼 Uses underlying Prisma client (use at your own risk!)")
-  .option(
-    "-s, --schema </path/to/prisma.schema>",
-    "Path to schema.prisma file",
-    ".persimon/schema.prisma"
-  )
+  .option("-s, --schema </path/to/prisma.schema>", "Path to schema.prisma file")
   .action(async (options: Record<string, any>, { args }) =>
     executeCommand("prisma", options, args)
   );
@@ -132,26 +170,74 @@ async function executeCommand(
   args: string[] = []
 ): Promise<void> {
   if (!existsSync("./src")) {
-    console.error("⚠ Please, make sure all your code is in a `./src` folder.");
+    console.error("⚠ Please, make sure all your code is in your `src` folder.");
     return process.exit(0);
   }
 
-  const getConfig = (key: string): any =>
-    (has(options, key) && options[key]) ||
-    (has(process.env, snakeCase(key).toUpperCase()) &&
-      process.env[snakeCase(key).toUpperCase()]);
-  null;
+  /**
+   * Function to get config parameters. Priority order (higher to lower) is:
+   * 1. Command line arguments
+   * 2. Environment variables in CONSTANT_CASE (aka upper snake_case)
+   * 3. Config file in camelCase
+   *
+   * Switch/case is repeated as booleans are parsed in a different way
+   */
+  const getConfig = function <T = string>(
+    key: string,
+    returnType: "string" | "number" | "boolean" = "string"
+  ): T | undefined {
+    //1. Command line arguments
+    if (has(options, [key])) {
+      const raw = (options[key] || "").toString().trim();
+
+      switch (returnType) {
+        case "string":
+          return raw as T;
+        case "number":
+          return parseInt(`${raw}`, 10) as T;
+        case "boolean":
+          return Boolean(raw) as T;
+      }
+    }
+
+    // 2. Environment variables in CONSTANT_CASE (aka upper snake_case)
+    const constantCaseKey = snakeCase(key).toUpperCase();
+
+    if (has(process.env, constantCaseKey)) {
+      const raw = (process.env.constantCaseKey || "").toString().trim();
+
+      switch (returnType) {
+        case "string":
+          return raw.toString().trim() as T;
+        case "number":
+          return parseInt(`${raw}`, 10) as T;
+        case "boolean":
+          return (raw.toUpperCase() === "TRUE") as T;
+      }
+    }
+
+    // 3. Config file in camelCase
+
+    return undefined;
+  };
 
   const parameters: PersimonCliParameters = {
-    verbose: Boolean(getConfig("verbose")) || Boolean(getConfig("debug")),
-    seed: Boolean(getConfig("seed")),
-    port: parseInt(getConfig("port"), 10),
-    jwtSecret: getConfig("jwtSecret"),
-    sslCert: getConfig("sslCert"),
-    sslKey: getConfig("sslKey"),
-    debug: Boolean(getConfig("debug")),
-    createOnly: getConfig("createOnly"),
-    fixSequences: getConfig("fixSequences"),
+    verbose: getConfig<boolean>("verbose", "boolean"),
+    seed: getConfig<boolean>("seed", "boolean"),
+    port: getConfig<number>("port", "number"),
+    jwtSecret: getConfig<string>("jwtSecret"),
+    sslCert: getConfig<string>("sslCert"),
+    sslKey: getConfig<string>("sslKey"),
+    debug: getConfig<boolean>("debug", "boolean"),
+    createOnly: getConfig<boolean>("createOnly", "boolean"),
+    fixSequences: getConfig<boolean>("fixSequences", "boolean"),
+    schemaDir: getConfig<string>("schemaDir"),
+    distDir: getConfig<string>("distDir"),
+    srcDir: getConfig<string>("srcDir"),
+    uploadsDir: getConfig<string>("srcDir"),
+    migrationsDir: getConfig<string>("migrationsDir"),
+    tsConfig: getConfig<string>("srcDir"),
+    depthLimit: getConfig<number>("depthLimit", "number"),
   };
 
   const persimon = await init(parameters);

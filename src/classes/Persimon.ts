@@ -47,8 +47,12 @@ export interface PersimonParameters {
   sslCert?: string;
   depthLimit?: number;
   debug?: boolean;
+  srcDir?: string;
   distDir?: string;
+  schemaDir?: string;
   uploadsDir?: string;
+  migrationsDir?: string;
+  tsConfig?: string;
 }
 
 /**
@@ -74,9 +78,10 @@ export interface PersimonAuthenticatedUser {
 export class Persimon {
   server: Server;
   context: Context;
-  port = 2000;
+  port: number;
+  depthLimit: number;
+
   hasErrors = false;
-  depthLimit = 10;
   debug = false;
   verbose = false;
 
@@ -84,8 +89,16 @@ export class Persimon {
   seed = false;
   fixSequences = false;
 
+  // Folder and file paths
+  srcDir: string;
   distDir: string;
+  schemaDir: string;
   uploadsDir: string;
+  migrationsDir: string;
+  moduleDir: string;
+  tsConfig: string;
+  graphqlSchemaFile: string;
+  prismaSchemaFile: string;
 
   // Loaded classes from Persimon and client
   models: Model[];
@@ -99,12 +112,12 @@ export class Persimon {
   cronJobs: Cron[];
 
   // Certs
-  https: boolean = false;
+  https = false;
   sslCert: string;
   sslKey: string;
 
   // Global JWT secret
-  static jwtSecret = "persimon";
+  static jwtSecret: string;
 
   /**
    * @name constructor
@@ -112,18 +125,14 @@ export class Persimon {
    * Initializes a new Persimon instance
    */
   constructor(params?: PersimonParameters) {
-    if (params?.port) {
-      this.port = params.port;
-    }
+    this.port = params?.port || 2000;
 
     this.debug = Boolean(params?.debug);
     this.verbose = Boolean(params?.verbose);
     this.seed = Boolean(params?.seed);
     this.fixSequences = Boolean(params?.fixSequences) || this.seed;
 
-    if (params.jwtSecret) {
-      Persimon.jwtSecret = params.jwtSecret;
-    }
+    Persimon.jwtSecret = params.jwtSecret || "persimon";
 
     if (params.sslCert && params.sslKey) {
       this.https = true;
@@ -131,14 +140,46 @@ export class Persimon {
       this.sslKey = readFileSync(resolve(params.sslKey)).toString();
     }
 
-    if (params.depthLimit) {
-      this.depthLimit = params.depthLimit;
+    this.depthLimit = params.depthLimit || 10;
+
+    this.srcDir = params.srcDir ? resolve(params.srcDir) : resolve("src");
+
+    if (!existsSync(this.srcDir)) {
+      mkdirSync(this.srcDir, { recursive: true });
     }
 
-    this.distDir = params.distDir
-      ? resolve(params.distDir)
-      : resolve(__dirname, "dist");
+    this.schemaDir = resolve(
+      params.schemaDir || "node_modules/.persimon/schemas"
+    );
+
+    if (!existsSync(this.schemaDir)) {
+      mkdirSync(this.schemaDir, { recursive: true });
+    }
+
+    this.graphqlSchemaFile = resolve(this.schemaDir, "schema.graphql");
+    this.prismaSchemaFile = resolve(this.schemaDir, "schema.prisma");
+
+    this.distDir = resolve(params.distDir || "node_modules/.persimon/dist");
+
+    if (!existsSync(this.distDir)) {
+      mkdirSync(this.distDir, { recursive: true });
+    }
+
     this.uploadsDir = resolve(params.uploadsDir || "uploads");
+
+    if (!existsSync(this.uploadsDir)) {
+      mkdirSync(this.uploadsDir, { recursive: true });
+    }
+
+    this.migrationsDir = resolve(params.migrationsDir || "migrations");
+
+    if (!existsSync(this.migrationsDir)) {
+      mkdirSync(this.migrationsDir, { recursive: true });
+    }
+
+    this.tsConfig = resolve(params.tsConfig || "tsconfig.json");
+
+    this.moduleDir = resolve(__dirname, "../");
 
     File.setPersimon(this);
 
@@ -171,6 +212,10 @@ export class Persimon {
    * @async
    */
   async start(): Promise<void> {
+    if (!existsSync(this.prismaSchemaFile)) {
+      this.generatePrismaSchema();
+    }
+
     this.context = {
       db: new PrismaClient(),
       verbose: this.verbose,
@@ -196,7 +241,7 @@ export class Persimon {
   }
 
   /**
-   * Generates the Prisma Schema into `.persimon/schema.prisma`
+   * Generates the Prisma Schema into `node_modules/.persimon/schema.prisma` (or custom prisma.schemaDir)
    * This function needs to be called prior to starting the server, since a Prisma Schema needs
    * to be generated to `prisma generate` the schema and typedefs into `@prisma/client`.
    *

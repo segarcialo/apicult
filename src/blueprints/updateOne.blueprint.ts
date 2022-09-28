@@ -11,7 +11,7 @@ import type {
 const blueprintType = "updateOne" as ModelBlueprintType;
 const action = "update" as ModelCrudAction;
 
-export default (blueprint: ModelBlueprint) => {
+export default function updateOne(blueprint: ModelBlueprint) {
   const { model, inputTypeName } = blueprint;
 
   const inputTypeDef = inputObjectType({
@@ -120,4 +120,4 @@ export default (blueprint: ModelBlueprint) => {
   });
 
   return [inputTypeDef, mutationTypeDef];
-};
+}

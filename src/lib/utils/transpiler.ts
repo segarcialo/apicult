@@ -4,6 +4,8 @@ import klawSync from "klaw-sync";
 import { each, endsWith, first, flattenDeep, map, reduce } from "lodash";
 import { extname, resolve } from "path";
 
+import { Persimon } from "../../classes/Persimon";
+
 const requireJSON = require("json-easy-strip");
 
 const { commonjs } = require("@hyrious/esbuild-plugin-commonjs");
@@ -11,31 +13,17 @@ const { commonjs } = require("@hyrious/esbuild-plugin-commonjs");
 const extensions = ["js", "cjs", "mjs", "ts", "cts", "mts"];
 const extensionsRegExp = new RegExp(`^.(${extensions.join("|")})$`);
 
-export interface TranspileParams {
-  source?: string;
-  dest?: string;
-  verbose?: boolean;
-}
-
-export default async function transpile(
-  params: TranspileParams = {}
-): Promise<void> {
-  const source = resolve(params?.source || "src");
-  const dest = resolve(params?.dest || ".persimon/dist");
-  const verbose = Boolean(params?.verbose);
+export default async function transpile(persimon: Persimon): Promise<void> {
+  const { srcDir: source, distDir: destination, verbose } = persimon;
 
   // check for aliases in the source code to pass them as build options to esbuild
   // for now, only aliases from tsconfig.json are supported
   const tsConfigFilePath = resolve("tsconfig.json");
-  const aliases = getAliasesFromTsConfig({
-    source,
-    dest,
-    verbose,
-  });
+  const aliases = getAliasesFromTsConfig(persimon);
 
   if (verbose) {
     console.debug(`Transpilation source: ${source}`);
-    console.debug(`Transpilation destination: ${dest}`);
+    console.debug(`Transpilation destination: ${destination}`);
     console.debug(`Transpilation aliases:`);
     console.debug(aliases);
   }
@@ -49,8 +37,8 @@ export default async function transpile(
   const entryPoints = map(entryPointFiles, "path");
 
   // delete previous dest folder
-  if (existsSync(dest)) {
-    removeSync(dest);
+  if (existsSync(destination)) {
+    removeSync(destination);
   }
 
   // esbuild is not called with buildSync but build because it does not allow plugins on sync mode
@@ -58,7 +46,7 @@ export default async function transpile(
     build({
       entryPoints,
       outbase: source,
-      outdir: dest,
+      outdir: destination,
       platform: "node",
       format: "cjs",
       plugins: [commonjs()],
@@ -76,10 +64,10 @@ export default async function transpile(
         // Once transpilation is done, transpiled files' aliases aliases are rewritten
         // This is done first after transpilation because all dest folder is walked recursively
         // After copying static files, it would be more files to walk
-        rewriteAliases({ source, dest, verbose, aliases, entryPoints });
+        rewriteAliases({ persimon, aliases, entryPoints });
 
         // After rewritting aliases, copy static files (non *.js or *.ts)
-        copy(source, dest, {
+        copy(source, destination, {
           overwrite: true,
           // filter: () => extensionsRegExp.test(extname(path)),
           filter: (path) => !extensionsRegExp.test(extname(path)),
@@ -93,20 +81,14 @@ export default async function transpile(
   });
 }
 
-export interface TranspileUtilsParams {
-  source: string;
-  dest: string;
-  verbose: boolean;
-}
-
-export function getAliasesFromTsConfig(params: TranspileUtilsParams) {
-  const tsConfigFilePath = resolve("tsconfig.json");
+export function getAliasesFromTsConfig(persimon: Persimon) {
+  const tsConfigFilePath = persimon.tsConfig;
 
   let aliases: Record<string, string> = {};
 
   if (existsSync(tsConfigFilePath)) {
     try {
-      if (params.verbose) {
+      if (persimon.verbose) {
         console.debug(`Transpilation tsconfig.json: ${tsConfigFilePath}`);
       }
       const tsConfigContent = requireJSON(tsConfigFilePath);
@@ -119,7 +101,7 @@ export function getAliasesFromTsConfig(params: TranspileUtilsParams) {
           );
 
           const resolvedDestPath = resolvedSourcePath
-            .replace(params.source, params.dest)
+            .replace(persimon.srcDir, persimon.distDir)
             .replace(new RegExp("\\\\", "g"), "/");
 
           const sanitizedDestPath = endsWith(resolvedDestPath, "*")
@@ -149,7 +131,8 @@ export function getAliasesFromTsConfig(params: TranspileUtilsParams) {
   return aliases;
 }
 
-export interface RewriteAliasesParams extends TranspileUtilsParams {
+export interface RewriteAliasesParams {
+  persimon: Persimon;
   aliases: Record<string, string>;
   entryPoints: string[];
 }
@@ -158,7 +141,7 @@ export function rewriteAliases(params: RewriteAliasesParams) {
   each(params.entryPoints, (entryPoint) => {
     const path =
       resolve(entryPoint)
-        .replace(params.source, params.dest)
+        .replace(params.persimon.srcDir, params.persimon.distDir)
         .replace(new RegExp("\\\\", "g"), "/")
         .slice(0, -1 * extname(entryPoint).length) + ".js";
 
