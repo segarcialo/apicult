@@ -127,7 +127,7 @@ export class ControllerAttribute {
   required: boolean;
   type: ControllerAttributeType;
   scalar: Scalar;
-  controller: Controller;
+  controller: Controller<any, any>;
   policies: PolicyList;
   model: Model;
   struct: Struct;
@@ -139,7 +139,10 @@ export class ControllerAttribute {
   allowedMimeTypes: string[];
   ignoredMimeTypes: string[];
 
-  constructor(params: ControllerAttributeParams, controller: Controller) {
+  constructor(
+    params: ControllerAttributeParams,
+    controller: Controller<any, any>
+  ) {
     this.params = params;
     this.controller = controller;
 

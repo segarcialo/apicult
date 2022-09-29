@@ -60,7 +60,6 @@ export class Server {
   app: Express;
   httpServer: HttpServer;
   graphQLServer: ApolloServer<ExpressContext>;
-  restEndpoints: RestEndpoint[];
   persimon: Persimon;
 
   constructor(params: ServerParams) {
@@ -84,7 +83,7 @@ export class Server {
     this.app.use(raw());
 
     // REST Controllers
-    each(this.restEndpoints, (endpoint) => {
+    each(this.persimon.restEndpoints, (endpoint) => {
       endpoint.registerMiddleware(this.persimon);
     });
   }

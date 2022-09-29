@@ -4,6 +4,9 @@ import { resolve } from "path";
 import { PrismaClient } from "@prisma/client";
 
 import { fixSequences } from "../lib/prisma/fixSequences";
+import generatePrismaSchema from "../lib/prisma/generatePrismaSchema";
+import initDefaultPrismaSchema from "../lib/prisma/initDefaultPrismaSchema";
+import transpile from "../lib/utils/transpiler";
 import { Controller } from "./Controller";
 import { Cron } from "./Cron";
 import { File } from "./File";
@@ -106,11 +109,11 @@ export class Persimon {
 
   // Loaded classes from Persimon and client
   models: Model[];
-  controllers: Controller[];
+  controllers: Controller<any, any>[];
   scalars: Scalar[];
   policies: Policy[];
   seeds: Seed[];
-  restEndpoints: RestEndpoint[];
+  restEndpoints: RestEndpoint<any, any>[];
   blueprintResolvers: any[];
   structs: Struct[];
   cronJobs: Cron[];
@@ -174,6 +177,20 @@ export class Persimon {
     this.persimonNodeModulesDir = resolve(__dirname, "../../node_modules");
 
     File.setPersimon(this);
+  }
+
+  /**
+   * File reading must happen AFTER transpilation
+   * Otherwise, it gets the version from last run
+   * Transpilation cannot be called in constructor,
+   * as it is asynchronous
+   */
+  async initialize() {
+    // Transpile user code first
+    await transpile(this);
+
+    // Create missing directories
+    this.initDirectories();
 
     // Order here is important:
     // 1. Scalars are loaded, as they don't need models or controllers
@@ -189,13 +206,13 @@ export class Persimon {
     this.restEndpoints = RestEndpoint.getRestEndpoints(this);
     this.cronJobs = Cron.getCronJobs(this);
 
-    // Checks for errors in any definition
-    // If there is at least one error, Persimon is stopped
-    if (this.getErrors()) {
-      return;
-    }
+    /**
+     * Ensure a Prisma schema exists
+     * Only creates the schema if none exists
+     */
+    initDefaultPrismaSchema(this);
 
-    this.initDirectories();
+    generatePrismaSchema(this);
   }
 
   initDirectories() {
@@ -224,6 +241,12 @@ export class Persimon {
    * @async
    */
   async start(): Promise<void> {
+    // Checks for errors in any definition
+    // If there is at least one error, app is stopped
+    if (this.getErrors()) {
+      return;
+    }
+
     this.context = {
       db: new PrismaClient(),
       environment: this.environment,

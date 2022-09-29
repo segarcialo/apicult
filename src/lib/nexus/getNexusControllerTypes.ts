@@ -4,7 +4,7 @@ import { arg, extendType, list, nonNull, nullable, objectType } from "nexus";
 import { sanitizeArgs } from "./sanitizeNexusArgs";
 
 import type { Controller } from "../../classes/Controller";
-export default (controller: Controller) => {
+export default (controller: Controller<any, any>) => {
   const controllerType = extendType({
     type: controller.operation,
     definition(t) {

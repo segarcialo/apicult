@@ -1,4 +1,3 @@
-import { GraphQLError } from "graphql";
 import { camelCase, each, first, map, merge, reduce } from "lodash";
 
 import getNexusControllerTypes from "../lib/nexus/getNexusControllerTypes";
@@ -11,11 +10,6 @@ import { Policy, PolicyList, PolicyNamesList } from "./Policy";
 import type { NexusExtendTypeDef, NexusObjectTypeDef } from "nexus/dist/core";
 
 import type { Persimon, Context } from "./Persimon";
-/**
- * Key/value pairs as defined in `Controller.args`.
- */
-type ControllerArgs = Record<string, any>;
-type ControllerOutput = Record<string, any>;
 
 /**
  * Accepted parameters for creating a new Controller instance
@@ -23,7 +17,7 @@ type ControllerOutput = Record<string, any>;
  * @export
  * @interface ControllerParams
  */
-interface ControllerParams {
+interface ControllerParams<Args, Output> {
   /**
    * Name of the query or mutation field in GraphQL.
    *
@@ -50,7 +44,7 @@ interface ControllerParams {
   /**
    * Accepted parameters the controlled can be called with.
    */
-  args?: Record<string, ControllerAttributeParams>;
+  args?: Record<keyof Args, ControllerAttributeParams>;
 
   /**
    * Structure definition for returned object on successful API calls.
@@ -62,8 +56,8 @@ interface ControllerParams {
    * with an object/collection following this structure.
    */
   output:
-    | Record<string, ControllerAttributeParams>
-    | Record<string, ControllerAttributeParams>[];
+    | Record<keyof Output, ControllerAttributeParams>
+    | Record<keyof Output, ControllerAttributeParams>[];
 
   /**
    * Optional name for the GraphQL type given to controller output.
@@ -72,15 +66,13 @@ interface ControllerParams {
   outputName?: string;
 
   /**
-   * Resolver function for the controller. Business logic is executed here.
-   *
-   * Has to return either `response.success(payload)` or `output.error.myCustomError()`
+   * Resolver function for the controller. Business logic is executed here
    *
    * @async
    * @param {ControllerAttributes} args Input parameters defined in controller's `args` key
    * @param {Context} context Context in which the controller is being called
    */
-  resolve(args: ControllerArgs, context: Context): Promise<any>;
+  resolve(args: Args, context: Context): Promise<Output>;
 
   /**
    * Function to transform inputs of blueprints to apply row-level permissions.
@@ -90,9 +82,7 @@ interface ControllerParams {
    * @param {params.ControllerArgs} args Object containing all args passed by the user
    * @param {params.Context} context Persimon context with user data
    */
-  transformArgs?(
-    params: ControllerTransformArgsParams
-  ): Promise<ControllerArgs>;
+  transformArgs?(params: ControllerTransformArgsParams<Args>): Promise<Args>;
 
   /**
    * Function to transform output of blueprints to apply row-level permissions.
@@ -103,20 +93,20 @@ interface ControllerParams {
    * @param {params.Context} context Persimon context with user data
    */
   transformOutput?(
-    params: ControllerTransformOutputParams
-  ): Promise<ControllerArgs>;
+    params: ControllerTransformOutputParams<Args, Output>
+  ): Promise<Args>;
 }
 
 type ControllerOperation = "Query" | "Mutation";
 
-export interface ControllerTransformArgsParams {
-  args: ControllerArgs;
+export interface ControllerTransformArgsParams<Args> {
+  args: Args;
   context: Context;
 }
 
-export interface ControllerTransformOutputParams {
-  args: ControllerArgs;
-  output: any;
+export interface ControllerTransformOutputParams<Args, Output> {
+  args: Args;
+  output: Output;
   context: Context;
 }
 
@@ -126,11 +116,8 @@ export interface ControllerTransformOutputParams {
  * @export
  * @class Controller
  */
-export class Controller<
-  ArgsType = ControllerArgs,
-  OutputType = ControllerOutput
-> {
-  params: ControllerParams;
+export class Controller<Args, Output> {
+  params: ControllerParams<Args, Output>;
   name: string;
   description: string;
   operation: ControllerOperation;
@@ -144,7 +131,10 @@ export class Controller<
 
   nexusOutputTypeName: string;
 
-  constructor(operation: ControllerOperation, params: ControllerParams) {
+  constructor(
+    operation: ControllerOperation,
+    params: ControllerParams<Args, Output>
+  ) {
     this.params = params;
     this.name = camelCase(params.name);
     this.description = params.description || params.name;
@@ -161,7 +151,7 @@ export class Controller<
       : params.output;
 
     this.args = reduce(
-      params.args || {},
+      params.args,
       (memo, input, inputName) => {
         const controllerInput = new ControllerAttribute(
           {
@@ -198,22 +188,6 @@ export class Controller<
       {}
     );
 
-    this.resolve = async (
-      args: ArgsType,
-      context: Context
-    ): Promise<OutputType | GraphQLError> => {
-      let error: GraphQLError | Error = undefined;
-      const response = await params.resolve(args, context).catch((e: Error) => {
-        return;
-      });
-
-      if (error) {
-        return new PersimonError(error).graphQLError;
-      }
-
-      return response;
-    };
-
     if (params.transformArgs) {
       this.transformArgs = params.transformArgs;
     }
@@ -224,7 +198,7 @@ export class Controller<
   }
 
   static getControllers(persimon: Persimon) {
-    const controllers = getFilesOfType<Controller>(
+    const controllers = getFilesOfType<Controller<any, any>>(
       [persimon.distDir],
       ["query", "mutation"]
     );
@@ -244,9 +218,12 @@ export class Controller<
     return controllers;
   }
 
-  async resolve(args: ControllerArgs, context: Context): Promise<any> {
-    // Overridden
-    return {};
+  async resolve(args: Args, context: Context): Promise<Output> {
+    try {
+      return this.params.resolve(args, context);
+    } catch (e: any) {
+      throw new PersimonError(e).graphQLError;
+    }
   }
 
   hydrate(persimon: Persimon) {
@@ -261,12 +238,14 @@ export class Controller<
   }
 
   async transformArgs(
-    params: ControllerTransformArgsParams
-  ): Promise<ControllerArgs> {
+    params: ControllerTransformArgsParams<Args>
+  ): Promise<Args> {
     return params.args;
   }
 
-  async transformOutput(params: ControllerTransformOutputParams): Promise<any> {
+  async transformOutput(
+    params: ControllerTransformOutputParams<Args, Output>
+  ): Promise<any> {
     return params.output;
   }
 
@@ -290,28 +269,14 @@ export class Controller<
   }
 }
 
-export type QueryArgs = ControllerArgs;
-export type QueryOutput = ControllerOutput;
-export type QueryParams = ControllerParams;
-
-export class Query<
-  ArgsType = QueryArgs,
-  OutputType = QueryOutput
-> extends Controller<ArgsType, OutputType> {
-  constructor(params: QueryParams) {
+export class Query<Args, Output> extends Controller<Args, Output> {
+  constructor(params: ControllerParams<Args, Output>) {
     super("Query", params);
   }
 }
 
-export type MutationArgs = ControllerArgs;
-export type MutationOutput = ControllerOutput;
-export type MutationParams = ControllerParams;
-
-export class Mutation<
-  ArgsType = MutationArgs,
-  OutputType = MutationOutput
-> extends Controller<ArgsType, OutputType> {
-  constructor(params: MutationParams) {
+export class Mutation<Args, Output> extends Controller<Args, Output> {
+  constructor(params: ControllerParams<Args, Output>) {
     super("Mutation", params);
   }
 }

@@ -7,12 +7,16 @@ import type {
   Context,
 } from "../../classes/Persimon";
 
+export interface JwtRequest {
+  __jwt: string;
+}
+
 export function enhanceReq(req: any) {
   // Look for __jwt in parameters or body
   // Also check for Authorization Header
-  const { __jwt: jwtArg } = getArgsFromReq(req);
+  const { __jwt: jwtArg } = getArgsFromReq<JwtRequest>(req);
   // If it does not exist, look for the authorization header
-  const authorizationHeader = req.headers.authorization;
+  const authorizationHeader = req.headers.authorization as string;
   const jwtHeader = last((authorizationHeader || "").split(" "));
 
   const jwt = jwtHeader || jwtArg;
@@ -55,7 +59,7 @@ export function enhanceContext(context: Context, req: any): Context {
   };
 }
 
-export function getArgsFromReq(req: any): Record<string, any> {
+export function getArgsFromReq<T extends Record<string, any>>(req: any): T {
   return {
     ...(req.body || {}),
     ...(req.params || {}),

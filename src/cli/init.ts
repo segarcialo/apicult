@@ -7,8 +7,6 @@ import { Persimon } from "../classes/Persimon";
 import copyPrismaModulesFolder from "../lib/prisma/copyPrismaModulesFolder";
 // utils
 import executePrismaCommand from "../lib/prisma/executePrismaCommand";
-import generatePrismaSchema from "../lib/prisma/generatePrismaSchema";
-import initDefaultPrismaSchema from "../lib/prisma/initDefaultPrismaSchema";
 import { hashFile } from "../lib/utils/hash";
 import transpile from "../lib/utils/transpiler";
 import { PersimonCliParameters } from "./";
@@ -22,6 +20,8 @@ export default async (params: PersimonCliParameters) => {
   // and to get folder directories to transpilate user's code
   const persimon = new Persimon(params);
 
+  await persimon.initialize();
+
   if (verbose) {
     console.log(`# of models = ${persimon.models.length}`);
     console.log(`# of controllers = ${persimon.controllers.length}`);
@@ -32,17 +32,6 @@ export default async (params: PersimonCliParameters) => {
     console.log(`# of structs = ${persimon.structs.length}`);
     console.log(`# of scalars = ${persimon.scalars.length}`);
   }
-
-  await transpile(persimon);
-
-  /**
-   * Ensure a Prisma schema exists
-   * Only creates the schema if none exists
-   */
-  initDefaultPrismaSchema(persimon);
-
-  // Generate the Prisma Schema with
-  generatePrismaSchema(persimon, verbose);
 
   const hashFilePath = resolve(persimon.distDir, ".md5");
   let oldPrismaSchema: string = undefined;

@@ -34,6 +34,7 @@ export default function getFilesOfType<T = any>(
         return;
       }
     })
+    .flatten()
     .compact()
     .value() as T[];
 }

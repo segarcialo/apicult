@@ -22,12 +22,6 @@ export {
 export {
   Query,
   Mutation,
-  QueryArgs,
-  QueryOutput,
-  QueryParams,
-  MutationArgs,
-  MutationOutput,
-  MutationParams,
   ControllerTransformArgsParams,
   ControllerTransformOutputParams,
 } from "./classes/Controller";
