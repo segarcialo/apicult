@@ -3,6 +3,8 @@ import { inputObjectType, scalarType } from "nexus";
 
 import { Scalar } from "../classes/Scalar";
 
+const ISO_STRING_REGEX = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z/;
+
 export default new Scalar({
   persimonType: "datetime",
 
@@ -85,4 +87,31 @@ export default new Scalar({
   sortable: true,
 
   fallback: "",
+
+  validate(value) {
+    // Value can be a Date
+    if (value instanceof Date) {
+      return value.toString() !== "Invalid Date";
+    }
+
+    // If not a Date, value has to be an ISOString too
+    if (typeof value !== "string" || !ISO_STRING_REGEX.test(value)) {
+      return false;
+    }
+
+    // If an ISOString, create a Date from it and check if valid
+    return new Date(value).toString() !== "Invalid Date";
+  },
+
+  parse(value: any) {
+    if (value instanceof Date) {
+      try {
+        return value.toISOString();
+      } catch {
+        return this.fallback;
+      }
+    }
+
+    return value;
+  },
 });

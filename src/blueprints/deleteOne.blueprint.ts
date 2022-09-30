@@ -1,7 +1,7 @@
 import { arg, extendType, nonNull } from "nexus";
 
 import { ModelCrudAction } from "../classes/ModelCrud";
-import { badRequestGraphQLResponse, unauthorizedGraphQLResponse } from "../classes/Responses";
+import { badRequestGraphQLResponse, forbiddenGraphQLResponse } from "../classes/Responses";
 
 import type {
   ModelBlueprint,
@@ -59,7 +59,7 @@ export default function deleteOne(blueprint: ModelBlueprint) {
           });
 
           if (!isAllowed) {
-            return unauthorizedGraphQLResponse();
+            throw forbiddenGraphQLResponse();
           }
 
           const output = await context.db[model.singularName]

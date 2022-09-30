@@ -3,6 +3,8 @@ import { inputObjectType } from "nexus";
 
 import { Scalar } from "../classes/Scalar";
 
+const BIG_INT_REGEXP = /^[+-]?([0-9]*[.])?[0-9]+$/;
+
 export default new Scalar({
   persimonType: "bigint",
 
@@ -71,5 +73,17 @@ export default new Scalar({
 
   sortable: true,
 
-  fallback: 0,
+  fallback: BigInt(0),
+
+  validate(value) {
+    return typeof value === "bigint" || typeof value === "number";
+  },
+
+  parse(value) {
+    if (!BIG_INT_REGEXP.test(value)) {
+      return undefined;
+    }
+
+    return BigInt(value) || undefined;
+  },
 });

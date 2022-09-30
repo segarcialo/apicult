@@ -1,5 +1,6 @@
 import { createWriteStream, existsSync, mkdirSync, statSync } from "fs";
 import { includes, isArray } from "lodash";
+import { ReadableStream } from "node:stream/web";
 import { resolve } from "path";
 import { finished } from "stream/promises";
 

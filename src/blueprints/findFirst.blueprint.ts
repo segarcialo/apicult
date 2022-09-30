@@ -1,7 +1,7 @@
 import { arg, extendType, list } from "nexus";
 
 import { ModelCrudAction } from "../classes/ModelCrud";
-import { unauthorizedGraphQLResponse } from "../main";
+import { forbiddenGraphQLResponse } from "../main";
 
 import type {
   ModelBlueprint,
@@ -63,7 +63,7 @@ export default function findFirst(blueprint: ModelBlueprint) {
           });
 
           if (!isAllowed) {
-            return unauthorizedGraphQLResponse();
+            throw forbiddenGraphQLResponse();
           }
 
           return model.transformOutput({

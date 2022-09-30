@@ -2,7 +2,7 @@ import { each } from "lodash";
 import { arg, extendType, inputObjectType, list, nonNull } from "nexus";
 
 import { ModelCrudAction } from "../classes/ModelCrud";
-import { badRequestGraphQLResponse, unauthorizedGraphQLResponse } from "../classes/Responses";
+import { badRequestGraphQLResponse, forbiddenGraphQLResponse } from "../classes/Responses";
 
 import type {
   ModelBlueprint,
@@ -92,7 +92,7 @@ export default function updateOne(blueprint: ModelBlueprint) {
           });
 
           if (!isAllowed) {
-            return unauthorizedGraphQLResponse();
+            throw forbiddenGraphQLResponse();
           }
 
           const updatedRecord = await context.db[model.singularName]

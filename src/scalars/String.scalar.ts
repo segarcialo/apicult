@@ -66,4 +66,8 @@ export default new Scalar({
   prismaDefaultDecorator: (value: string) => {
     return `@default("${value}")`;
   },
+
+  validate(value) {
+    return typeof value === "string";
+  },
 });

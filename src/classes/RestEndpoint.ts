@@ -1,22 +1,38 @@
 import type { Persimon, Context } from "./Persimon";
-import { each } from "lodash";
+import { capitalize, each, every, has, isEmpty, reduce } from "lodash";
 
 import getFilesOfType from "../lib/utils/getFilesOfType";
 import { enhanceContext, getArgsFromReq } from "../lib/utils/reqUtils";
 import { PersimonError } from "./PersimonError";
 import { Policy } from "./Policy";
-import { badRequestHttpResponse, HttpMessages, HttpStatuses, RestResponse } from "./Responses";
+import {
+    badRequestHttpResponse, forbiddenHttpResponse, HttpMessages, HttpStatuses, RestResponse,
+    successHttpResponse
+} from "./Responses";
+import {
+    RestEndpointAttribute, RestEndpointAttributeKeyType, RestEndpointAttributeParams
+} from "./RestEndpointAttribute";
 
 import type { PolicyList, PolicyNamesList } from "./Policy";
 export type RestEndpointArgs = Record<string, any>;
 
+export type RestEndpointMethod = "get" | "post" | "patch" | "put" | "delete";
+
+export interface RestEndpointValidation<T> {
+  valid: boolean;
+  errors: string[];
+  parsed: T;
+}
+
 export interface RestEndpointParams<Args, Output> {
   name: string;
   description?: string;
-  method: "get" | "post";
+  method: RestEndpointMethod;
   url: string;
   policies: PolicyNamesList;
   resolve(args: Args, context: Context): Output;
+  args?: Record<string, RestEndpointAttributeParams>;
+  output?: Record<string, RestEndpointAttributeParams>;
 }
 
 export class RestEndpoint<
@@ -26,9 +42,11 @@ export class RestEndpoint<
   params: RestEndpointParams<Args, Output>;
   name: string;
   description: string;
-  method: "get" | "post";
+  method: RestEndpointMethod;
   policies: PolicyList;
   url: string;
+  args: Record<string, RestEndpointAttribute>;
+  output: Record<string, RestEndpointAttribute>;
 
   constructor(params: RestEndpointParams<Args, Output>) {
     this.params = params;
@@ -38,10 +56,56 @@ export class RestEndpoint<
       params.description ||
       `REST ${this.method.toUpperCase()} ${this.name} controller`;
     this.url = params.url;
+
+    this.args = reduce(
+      params.args,
+      (memo, arg, argName) => {
+        const endpointArg = new RestEndpointAttribute(
+          {
+            ...arg,
+            name: argName,
+          },
+          this
+        );
+
+        return {
+          ...memo,
+          [endpointArg.name]: endpointArg,
+        };
+      },
+      {}
+    );
+
+    this.output = reduce(
+      params.output,
+      (memo, output, outputName) => {
+        const endpointOutput = new RestEndpointAttribute(
+          {
+            ...output,
+            name: outputName,
+          },
+          this
+        );
+
+        return {
+          ...memo,
+          [endpointOutput.name]: endpointOutput,
+        };
+      },
+      {}
+    );
   }
 
   hydrate(persimon: Persimon) {
     this.policies = Policy.hydratePolicies(persimon, this.params.policies);
+
+    each(this.args, (arg) => {
+      arg.hydrate(persimon);
+    });
+
+    each(this.output, (arg) => {
+      arg.hydrate(persimon);
+    });
   }
 
   async resolve(args: Args, context: Context) {
@@ -51,14 +115,25 @@ export class RestEndpoint<
   registerMiddleware(persimon: Persimon) {
     persimon.server.app[this.method](this.url, async (req: any, res: any) => {
       const context = enhanceContext(persimon.context, req);
-
-      // TODO arg check
       try {
         const args: Args = getArgsFromReq<Args>(req);
 
+        /**
+         * Check if all args are valid and parse them if so
+         * There is a paradox now, because parsed args are needed to check
+         * if policies are allowed (as `args` is passed as parameter)
+         * but user cannot be notified of bad request before a forbidden
+         *
+         */
+        const {
+          valid,
+          errors,
+          parsed: parsedArgs,
+        } = this.validateAttributes<Args>("arg", args);
+
         const isAllowed = await Policy.isAllowed(
           this.policies,
-          args,
+          parsedArgs || args,
           context
         ).catch((e) => {
           console.error(e);
@@ -66,38 +141,45 @@ export class RestEndpoint<
         });
 
         if (!isAllowed) {
-          return badRequestHttpResponse();
+          return forbiddenHttpResponse().send(res);
         }
 
-        // Invoke resolver and return the returned value as 200 OK
-        // If it throws an error, return a 500 Server Error
-        // If it returns a RestError instance, return it as an error
+        if (!valid) {
+          return badRequestHttpResponse({ errors }).send(res);
+        }
 
+        /**
+         * Invoke resolver and return the resolved value as 200 OK
+         * If it throws an error, return a 500 Server Error
+         * If it returns a RestError instance, return it as an error
+         */
         let done = false;
-        const output = await this.resolve(args, context).catch((e) => {
-          console.error(e);
-          res.status(HttpStatuses.SERVER_ERROR);
-          res.send(HttpMessages.SERVER_ERROR);
-          done = true;
-          return undefined;
-        });
+        const output = await this.resolve(parsedArgs, context).catch(
+          (e: any) => {
+            // If resolver throws a RestResponse, worry about it later on
+            if (e instanceof RestResponse) {
+              return e;
+            }
+
+            // If not a RestResponse, just return a 500 Server Error
+            console.error(e);
+
+            res.status(HttpStatuses.SERVER_ERROR);
+            res.send(HttpMessages.SERVER_ERROR);
+            done = true;
+            return undefined;
+          }
+        );
 
         if (done) {
           return;
         }
 
         if (output instanceof RestResponse) {
-          if (output.download) {
-            res.status(output.status);
-            return res.download(output.download, output.downloadFilename);
-          }
-
-          res.status(output.status);
-          return res.send(output.message);
+          output.send(res);
         }
 
-        res.status(HttpStatuses.OK);
-        return res.send(output ?? HttpMessages.OK);
+        return successHttpResponse(output).send(res);
       } catch (e) {
         throw new PersimonError(e).graphQLError;
       }
@@ -114,5 +196,67 @@ export class RestEndpoint<
     });
 
     return restEndpoints;
+  }
+
+  /**
+   * Check if all arguments are valid
+   */
+  validateAttributes<T>(
+    type: RestEndpointAttributeKeyType,
+    values: Record<string, any>
+  ): RestEndpointValidation<T> {
+    const attributeList = type === "arg" ? this.args : this.output;
+
+    let valid = true;
+    let errors: string[] = [];
+
+    // Check if a particular attribute is missing
+    if (type === "arg") {
+      each(this.args, (arg) => {
+        if (arg.required && !has(values, arg.name)) {
+          valid = false;
+          errors.push(
+            `${capitalize(type)} ${arg.name} is required but was not provided`
+          );
+        }
+      });
+    }
+
+    return reduce(
+      values,
+      (memo, val, key) => {
+        // Error parsed attribute is not declared in RestEndpoint definition
+        if (!has(attributeList, key)) {
+          memo.errors.push(
+            `Endpoint ${this.name} received an unknown parameter ${key}`
+          );
+
+          memo.valid = false;
+
+          return memo;
+        }
+
+        // Validate each attribute and return error if one of them has errors
+        const result = attributeList[key].validate(type, val);
+
+        if (!result.valid) {
+          memo.valid = false;
+          memo.errors = [...memo.errors, ...result.errors];
+          memo.parsed = undefined;
+          return memo;
+        }
+
+        if (memo.valid) {
+          memo.parsed[key] = result.parsed;
+        }
+
+        return memo;
+      },
+      {
+        valid: valid as boolean,
+        errors,
+        parsed: {} as any,
+      }
+    );
   }
 }

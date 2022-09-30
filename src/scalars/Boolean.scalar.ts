@@ -26,4 +26,20 @@ export default new Scalar({
   sortable: true,
 
   fallback: false,
+
+  validate(value) {
+    return typeof value === "boolean";
+  },
+
+  parse(value) {
+    if (value === "true") {
+      return true;
+    }
+
+    if (value === "false") {
+      return false;
+    }
+
+    return undefined;
+  },
 });

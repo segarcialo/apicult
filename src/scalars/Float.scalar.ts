@@ -2,6 +2,8 @@ import { inputObjectType } from "nexus";
 
 import { Scalar } from "../classes/Scalar";
 
+const FLOAT_REGEXP = /^[+-]?([0-9]*[.])?[0-9]+$/;
+
 export default new Scalar({
   persimonType: "float",
 
@@ -54,4 +56,16 @@ export default new Scalar({
   sortable: true,
 
   fallback: 0,
+
+  validate(value) {
+    return typeof value === "number";
+  },
+
+  parse(value) {
+    if (!FLOAT_REGEXP.test(value)) {
+      return undefined;
+    }
+
+    return parseFloat(value) || undefined;
+  },
 });

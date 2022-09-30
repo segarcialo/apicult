@@ -2,7 +2,7 @@ import { each } from "lodash";
 import { arg, extendType, inputObjectType, list, nonNull } from "nexus";
 
 import { ModelCrudAction } from "../classes/ModelCrud";
-import { unauthorizedGraphQLResponse } from "../classes/Responses";
+import { forbiddenGraphQLResponse } from "../classes/Responses";
 
 import type {
   ModelBlueprint,
@@ -76,7 +76,7 @@ export default function createOne(blueprint: ModelBlueprint) {
           });
 
           if (!isAllowed) {
-            return unauthorizedGraphQLResponse();
+            throw forbiddenGraphQLResponse();
           }
 
           const createdRecord = await context.db[model.singularName]
@@ -107,7 +107,7 @@ export default function createOne(blueprint: ModelBlueprint) {
                 throw e;
               });
 
-            return unauthorizedGraphQLResponse();
+            throw forbiddenGraphQLResponse();
           }
 
           return model.transformOutput({

@@ -19,9 +19,13 @@ export interface ScalarParams {
   sortable: boolean;
   fallback: any;
   prismaDefaultDecorator?(value: any): string;
+  validate?(value: any): boolean;
+  parse?(value: string): any;
+  serialize?(value: any): string;
 }
 
 export class Scalar {
+  params: ScalarParams;
   persimonType: string;
   model: Model;
 
@@ -48,6 +52,8 @@ export class Scalar {
   fallback: any;
 
   constructor(params: ScalarParams) {
+    this.params = params;
+
     this.persimonType = params.persimonType;
     this.prismaType = params.prismaType;
     this.prismaSchema = params.prismaSchema;
@@ -126,5 +132,38 @@ export class Scalar {
     });
 
     return reduce(rules, (memo, rule) => merge(memo, rule), {});
+  }
+
+  validate(value: any) {
+    if (typeof this.params.validate === "function") {
+      try {
+        return this.params.validate(this.parse(value));
+      } catch {
+        return undefined;
+      }
+    }
+    return value;
+  }
+
+  parse(value: any) {
+    if (typeof this.params.parse === "function") {
+      try {
+        return this.params.parse(value);
+      } catch {
+        return undefined;
+      }
+    }
+    return value;
+  }
+
+  serialize(value: any) {
+    if (typeof this.params.serialize === "function") {
+      try {
+        return this.params.serialize(value);
+      } catch {
+        return undefined;
+      }
+    }
+    return value;
   }
 }

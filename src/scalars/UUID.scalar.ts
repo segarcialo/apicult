@@ -3,6 +3,9 @@ import { inputObjectType } from "nexus";
 
 import { Scalar } from "../classes/Scalar";
 
+const UUID_REGEXP =
+  /^[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}$/;
+
 export default new Scalar({
   persimonType: "uuid",
 
@@ -64,4 +67,8 @@ export default new Scalar({
   sortable: true,
 
   fallback: 0,
+
+  validate(value) {
+    return typeof value === "string" && UUID_REGEXP.test(value);
+  },
 });

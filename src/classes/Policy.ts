@@ -13,13 +13,7 @@ export type PolicyNamesList = string[] | boolean;
 
 export type PolicyArgs = Record<string, any>;
 
-export type PolicyCache =
-  /* `no_cache`: Prevents rules from being cached */
-  | "no_cache"
-  /* `strict`: Use when rule relies on parent or args parameter as well (field specific modifications) */
-  | "strict"
-  /* `contextual`: Use when rule only relies on context parameter (useful for authentication) */
-  | "contextual";
+export type PolicyCache = "no_cache" | "strict" | "contextual";
 
 /**
  * Parameters for Policy constructor
@@ -40,7 +34,7 @@ export interface PolicyParams {
   /**
    * Custom error to return when the policy is denied.
    *
-   * If none is provided, a default `UNAUTHORIZED` error is returned.
+   * If none is provided, a default `FORBIDDEN` error is returned.
    */
   error?: GraphQLError;
 
@@ -50,13 +44,16 @@ export interface PolicyParams {
    * GraphQL Shield uses a caching mechanism to evaluate rules more efficiently.
    * Since rules are evaluated on *per-field basis, this is a crucial component
    * that makes graphql-shield fast.
+   *
+   * * `no_cache`: Prevents rules from being cached
+   * * `strict`: Use when rule relies on parent or args parameter as well (field specific modifications)
+   * * `contextual`: Use when rule only relies on context parameter (useful for authentication)
    */
   cache?: PolicyCache;
 
   /**
    * Function to execute whenever the policy needs to be checked.
-   * It must return `true` to allow, `false` to deny with a default Unauthorized error
-   * or throw an error to return a custom error
+   * It must return `true` to allow or `false` to deny with a default FORBIDDEN error
    */
   resolve(
     parent: any,

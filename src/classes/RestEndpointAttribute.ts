@@ -1,0 +1,357 @@
+import { camelCase, endsWith, find, isArray, reduce } from "lodash";
+
+import { Policy, PolicyList, PolicyNamesList } from "./Policy";
+
+import type { Persimon } from "./Persimon";
+import type { RestEndpoint } from "./RestEndpoint";
+import type { Scalar } from "./Scalar";
+import type { Model } from "./Model";
+
+export type RestEndpointAttributeValidation = {
+  valid: boolean;
+  errors: string[];
+  parsed: any;
+};
+
+export type RestEndpointAttributeKeyType = "arg" | "output";
+
+export type RestEndpointAttributeType =
+  | "string"
+  | "string[]"
+  | "integer"
+  | "integer[]"
+  | "float"
+  | "float[]"
+  | "boolean"
+  | "boolean[]"
+  | "datetime"
+  | "datetime[]"
+  // | "json"
+  // | "file"
+  | "bigint"
+  | "bigint[]"
+  | "jwt";
+
+/**
+ * Input or output for a single RestEndpoint
+ */
+export interface RestEndpointAttributeParams {
+  /**
+   * Custom name for the RestEndpoint input or output.
+   */
+  name?: string;
+
+  /**
+   * Optional description of the field
+   */
+  description?: string;
+
+  /**
+   * Is it required to call the RestEndpoint or to return it inside the success response?
+   */
+  required?: boolean;
+
+  type: RestEndpointAttributeType;
+
+  /**
+   * If set to `true`, attribute will be accessible via API
+   * If set to `false`, it will not (same behavior as `private: true`)
+   * If set to an array of policies, they will be applied before returning the value
+   *
+   * Defaults to `true`.
+   */
+  policies?: PolicyNamesList;
+
+  // /**
+  //  * If set to `true`, the uploaded file will be saved into the filesystem
+  //  *
+  //  * Enable with caution, as it can be a security risk.
+  //  *
+  //  * Ignored if `type` is not set to `file`.
+  //  */
+  // saveOnUpload?: boolean;
+
+  // /**
+  //  * List of MIME types allowed for uploads.
+  //  *
+  //  * Ignored if `type` is not set to `file`.
+  //  */
+  // allowedMimeTypes?: string[];
+
+  // /**
+  //  * List of MIME types ignored for uploads.
+  //  *
+  //  * Ignored if `type` is not set to `file` or if `allowedMimeTypes` is set.
+  //  */
+  // ignoredMimeTypes?: string[];
+
+  /**
+   * Name of the associated Model
+   *
+   * Ignored if `type` is not set to `model`
+   */
+  model?: string;
+
+  /**
+   * Format of the associated JSON attribute
+   *
+   * Ignored if `type` is not set to `json`
+   *
+   * It has the same format of RestEndpoint.args or RestEndpoint.output,
+   * where keys are the JSON key names and their values are of type
+   * `{type: "string"}`, etc.
+   */
+  json?: Record<string, RestEndpointAttributeParams>;
+
+  /**
+   * Depth of the array. Defaults to `1`
+   * Ignored if `type` does not end with `[]`.
+   * Only valid for scalar types
+   *
+   * Ie. An attribute with type `string[]` and `arrayDepth = 3`
+   * will be converted to `string[][][]`.
+   */
+  arrayDepth?: number;
+
+  /**
+   * Checks if this attribute can be found as part of the URL
+   */
+  url?: boolean;
+}
+
+/**
+ * Input or output for a single RestEndpoint
+ *
+ * @export
+ * @class RestEndpointAttribute
+ */
+export class RestEndpointAttribute {
+  params: RestEndpointAttributeParams;
+  name: string;
+  description: string;
+  required: boolean;
+  type: RestEndpointAttributeType;
+  scalar: Scalar;
+  restEndpoint: RestEndpoint<any, any>;
+  policies: PolicyList;
+  model: Model;
+  json: RestEndpointAttribute[];
+  isArray: boolean;
+  arrayDepth: number;
+  url: boolean;
+
+  // uploads
+  // saveOnUpload: boolean;
+  // allowedMimeTypes: string[];
+  // ignoredMimeTypes: string[];
+
+  constructor(
+    params: RestEndpointAttributeParams,
+    RestEndpoint: RestEndpoint<any, any>
+  ) {
+    this.params = params;
+    this.restEndpoint = RestEndpoint;
+
+    this.name = camelCase(params.name);
+    this.description = params.description || params.name;
+    this.required = params.required ?? true;
+
+    this.isArray = endsWith(params.type, "[]");
+    this.arrayDepth = this.isArray ? params?.arrayDepth || 1 : 0;
+
+    this.type = (
+      this.isArray ? params.type.slice(0, -2) : params.type
+    ).toLowerCase() as RestEndpointAttributeType;
+
+    // if (this.type === "file") {
+    //   this.ignoredMimeTypes = params.ignoredMimeTypes;
+    //   this.allowedMimeTypes = params.allowedMimeTypes;
+    //   this.saveOnUpload = Boolean(params.saveOnUpload);
+    // }
+
+    // if (this.type === "json") {
+    //   this.json = map(
+    //     params.json,
+    //     (val, key) =>
+    //       new RestEndpointAttribute(
+    //         {
+    //           ...val,
+    //           name: key,
+    //         },
+    //         this.restEndpoint
+    //       )
+    //   );
+    // }
+
+    this.url =
+      params.url &&
+      !this.isArray &&
+      (params.type === "string" || params.type === "integer");
+  }
+
+  hydrate(persimon: Persimon) {
+    this.scalar = find(persimon.scalars, (s) => s.persimonType === this.type);
+    this.policies = Policy.hydratePolicies(
+      persimon,
+      this.params.policies || this.restEndpoint.params.policies || true
+    );
+  }
+
+  /**
+   * Validates and parses the attribute for a given value
+   *
+   * - Check if a value is null when it can not be null
+   * - Check if a value is an array when it must not be and viceversa
+   * - Check if a value is of a given type
+   */
+  validate(
+    type: RestEndpointAttributeKeyType,
+    value: any,
+    parents?: string[]
+  ): RestEndpointAttributeValidation {
+    // `parents` is used as a key name when printing names for nested json attributes
+    const name = [...(parents || []), this.name].join(".");
+
+    if (this.required && (value === null || value === undefined)) {
+      return {
+        valid: false,
+        errors: [`\`${name}\` is required but has no defined value`],
+        parsed: this.scalar.fallback,
+      };
+    }
+
+    // Json is a special type, since it has nested attributes
+    // if (this.type === "json") {
+    //   if (isEmpty(value) || isEmpty(this.json)) {
+    //     return {
+    //       valid: false,
+    //       errors: [
+    //         `\`${name}\` has an invalid JSON value: ${value}`,
+    //       ],
+    //       parsed: this.scalar.fallback,
+    //     };
+    //   }
+
+    //   return reduce(
+    //     this.json,
+    //     (memo, val, key) => {
+    //       const result = val.validate(type, value[key], [
+    //         ...parents,
+    //         this.name,
+    //       ]);
+
+    //       if (!result.valid) {
+    //         memo.valid = false;
+    //         memo.errors = [...memo.errors, ...result.errors];
+    //         memo.parsed = this.scalar.fallback;
+
+    //         return memo;
+    //       }
+
+    //       if (memo.valid) {
+    //         memo.parsed[this.name] = {
+    //           ...(memo.parsed[this.name] || {}),
+    //           [key]: result.parsed,
+    //         };
+    //       }
+
+    //       return memo;
+    //     },
+    //     {
+    //       valid: true as boolean,
+    //       errors: [] as string[],
+    //       parsed: {} as Record<string, any>,
+    //     }
+    //   );
+    // }
+
+    if (this.isArray) {
+      // All values come as string from Express
+      // Try to JSON.parse values to check if it is an array
+      let parsedValue: any;
+
+      try {
+        parsedValue = JSON.parse(value);
+      } catch {
+        parsedValue = value;
+      }
+
+      // If not an array, don't check
+      if (!isArray(parsedValue)) {
+        return {
+          valid: false,
+          errors: [`\`${name}\` has an invalid ${this.type}[] value: ${value}`],
+          parsed: this.scalar.fallback,
+        };
+      }
+
+      return reduce(
+        parsedValue,
+        (memo, item, index) => {
+          const validItem = this.scalar.validate(item);
+
+          if (!validItem) {
+            memo.valid = false;
+            memo.errors.push(
+              `\`${name}\` has an invalid ${this.type}[${index}] value: ${item}`
+            );
+            memo.parsed = this.scalar.fallback;
+            return memo;
+          }
+
+          if (memo.valid) {
+            memo.parsed[index] = this.scalar.parse(item);
+          }
+
+          return memo;
+        },
+        {
+          valid: true as boolean,
+          errors: [] as string[],
+          parsed: [] as Record<string, any>,
+        }
+      );
+    }
+
+    // If not an array type but value is an array
+    if (isArray(value)) {
+      return {
+        valid: false,
+        errors: [`\`${name}\` has an invalid ${this.type} value: ${value}`],
+        parsed: this.scalar.fallback,
+      };
+    }
+
+    const isValid = this.scalar.validate(value);
+
+    if (!isValid) {
+      return {
+        valid: false,
+        errors: [`\`${name}\` has an invalid ${this.type} value: ${value}`],
+        parsed: this.scalar.fallback,
+      };
+    }
+
+    /**
+     * As parameters can come from URL params (getting serialized into string)
+     * and from req body as json or form-data,
+     * try to parse value casting to string first and then parsing it from string
+     */
+    try {
+      const serialized = this.scalar.serialize(value);
+      const parsed = this.scalar.parse(serialized);
+
+      return {
+        valid: true,
+        errors: [],
+        parsed,
+      };
+    } catch {
+      return {
+        valid: false,
+        errors: [`\`${name}\` has an invalid ${this.type} value: ${value}`],
+        parsed: this.scalar.fallback,
+      };
+    }
+  }
+}

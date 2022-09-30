@@ -79,10 +79,16 @@ export {
 } from "./classes/RestEndpoint";
 
 export {
+  RestEndpointAttribute,
+  RestEndpointAttributeParams,
+} from "./classes/RestEndpointAttribute";
+
+export {
   HttpMessages,
   HttpStatuses,
   RestResponse,
   RestResponseParams,
+  successHttpResponse,
   badGatewayHttpResponse,
   badRequestHttpResponse,
   forbiddenHttpResponse,

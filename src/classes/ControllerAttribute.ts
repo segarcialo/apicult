@@ -16,10 +16,13 @@ export type ControllerAttributeType =
   | "float"
   | "float[]"
   | "boolean"
+  | "boolean[]"
   | "datetime"
+  | "datetime[]"
   | "json"
   | "file"
   | "bigint"
+  | "bigint[]"
   | "jwt"
   | "model"
   | "model[]"
@@ -45,16 +48,6 @@ export interface ControllerAttributeParams {
    */
   required?: boolean;
 
-  /**
-   * Value type. Options are:
-   *
-   * * `string`
-   * * `integer`
-   * * `float`
-   * * `boolean`
-   * * `datetime`: `Date` instance serialized into [ISOString format](https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Date/toISOString)
-   * * `json`: plain JSON object serialized into string
-   */
   type: ControllerAttributeType;
 
   /**

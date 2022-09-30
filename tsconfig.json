@@ -5,7 +5,7 @@
     "preserveConstEnums": true,
     "sourceMap": false,
     "esModuleInterop": true,
-    "target": "es3",
+    "target": "ESNext",
     "types": ["node"],
     "moduleResolution": "Node",
     "declaration": true,
@@ -14,7 +14,8 @@
     "outDir": "./dist",
     "newLine": "lf",
     "resolveJsonModule": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "lib": ["es6", "ESNext.BigInt"]
   },
 
   "include": ["src"],

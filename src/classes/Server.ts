@@ -18,13 +18,13 @@ import { Controller } from "./Controller";
 import { Model } from "./Model";
 import { ModelBlueprint } from "./ModelBlueprint";
 import { Persimon } from "./Persimon";
-import { serverErrorGraphQLResponse, unauthorizedGraphQLResponse } from "./Responses";
-import { RestEndpoint } from "./RestEndpoint";
+import { forbiddenGraphQLResponse, serverErrorGraphQLResponse } from "./Responses";
 import { Scalar } from "./Scalar";
 import { Struct } from "./Struct";
 
 import type { Server as HttpServer } from "http";
 import type { Express } from "express";
+
 // Require `json-bigint-patch` to support bigint serialization
 // https://github.com/ardatan/json-bigint-patch
 // https://www.graphql-scalars.dev/docs/scalars/big-int
@@ -165,7 +165,7 @@ export class Server {
         shield(shieldRules, {
           allowExternalErrors: Persimon.environment === "development",
           fallbackRule: deny,
-          fallbackError: unauthorizedGraphQLResponse(),
+          fallbackError: forbiddenGraphQLResponse(),
           debug: this.persimon.debug,
         })
       ),

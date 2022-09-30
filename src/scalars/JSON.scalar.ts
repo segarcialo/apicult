@@ -1,4 +1,5 @@
 import { Kind } from "graphql/language";
+import { isObject } from "lodash";
 import { scalarType } from "nexus";
 
 import { Scalar } from "../classes/Scalar";
@@ -35,4 +36,28 @@ export default new Scalar({
   sortable: false,
 
   fallback: {},
+
+  validate(value) {
+    return isObject(value);
+  },
+
+  parse(value) {
+    if (isObject(value)) {
+      return value;
+    }
+
+    try {
+      return JSON.parse(value);
+    } catch {
+      return undefined;
+    }
+  },
+
+  serialize(value) {
+    try {
+      return JSON.stringify(value);
+    } catch {
+      return undefined;
+    }
+  },
 });

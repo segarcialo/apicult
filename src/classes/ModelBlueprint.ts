@@ -1,4 +1,4 @@
-import { camelCase, isFunction, reduce } from "lodash";
+import { camelCase, reduce } from "lodash";
 import { enumType, objectType } from "nexus";
 
 import getFilesOfType from "../lib/utils/getFilesOfType";
@@ -69,6 +69,7 @@ export class ModelBlueprint {
 
   constructor(params: ModelBlueprintConstructorParams) {
     this.params = params;
+
     this.type = params.type;
     this.model = params.model;
     this.policies = params.policies;
@@ -116,7 +117,7 @@ export class ModelBlueprint {
         this.type.toString()
       ) || [];
 
-    if (isFunction(resolverFn)) {
+    if (typeof resolverFn === "function") {
       this.getNexusTypeDefs = (): NexusExtendTypeDef<string>[] => {
         try {
           return resolverFn(this);

@@ -1,3 +1,5 @@
+import { Response } from "express";
+
 import { PersimonError } from "./PersimonError";
 
 export enum HttpStatuses {
@@ -26,14 +28,14 @@ export enum HttpMessages {
 
 export interface RestResponseParams {
   status?: number;
-  message?: string;
+  message?: any;
   download?: string;
   downloadFilename?: string;
 }
 
 export class RestResponse {
   status: number;
-  message: string;
+  message: any;
   download?: string;
   downloadFilename?: string;
 
@@ -55,51 +57,67 @@ export class RestResponse {
       this.message = `${this.status}`;
     }
   }
+
+  send(res: Response) {
+    if (this.download) {
+      res.status(this.status);
+      return res.download(this.download, this.downloadFilename);
+    }
+
+    res.status(this.status);
+    return res.send(this.message);
+  }
 }
 
-export const badRequestHttpResponse = (message?: string) =>
+export const successHttpResponse = (message?: any) =>
+  new RestResponse({
+    status: HttpStatuses.OK,
+    message: message ?? HttpMessages.OK,
+  });
+
+export const badRequestHttpResponse = (message?: any) =>
   new RestResponse({
     status: HttpStatuses.BAD_REQUEST,
     message: message ?? HttpMessages.BAD_REQUEST,
   });
 
-export const unauthorizedHttpResponse = (message?: string) =>
+export const unauthorizedHttpResponse = (message?: any) =>
   new RestResponse({
     status: HttpStatuses.UNAUTHORIZED,
     message: message ?? HttpMessages.UNAUTHORIZED,
   });
 
-export const forbiddenHttpResponse = (message?: string) =>
+export const forbiddenHttpResponse = (message?: any) =>
   new RestResponse({
     status: HttpStatuses.FORBIDDEN,
     message: message ?? HttpMessages.FORBIDDEN,
   });
 
-export const notFoundHttpResponse = (message?: string) =>
+export const notFoundHttpResponse = (message?: any) =>
   new RestResponse({
     status: HttpStatuses.NOT_FOUND,
     message: message ?? HttpMessages.NOT_FOUND,
   });
 
-export const methodNotAllowedHttpResponse = (message?: string) =>
+export const methodNotAllowedHttpResponse = (message?: any) =>
   new RestResponse({
     status: HttpStatuses.METHOD_NOT_ALLOWED,
     message: message ?? HttpMessages.METHOD_NOT_ALLOWED,
   });
 
-export const serverErrorHttpResponse = (message?: string) =>
+export const serverErrorHttpResponse = (message?: any) =>
   new RestResponse({
     status: HttpStatuses.SERVER_ERROR,
     message: message ?? HttpMessages.SERVER_ERROR,
   });
 
-export const notImplementedHttpResponse = (message?: string) =>
+export const notImplementedHttpResponse = (message?: any) =>
   new RestResponse({
     status: HttpStatuses.NOT_IMPLEMENTED,
     message: message ?? HttpMessages.NOT_IMPLEMENTED,
   });
 
-export const badGatewayHttpResponse = (message?: string) =>
+export const badGatewayHttpResponse = (message?: any) =>
   new RestResponse({
     status: HttpStatuses.BAD_GATEWAY,
     message: message ?? HttpMessages.BAD_GATEWAY,

@@ -152,18 +152,18 @@ export class Controller<Args, Output> {
 
     this.args = reduce(
       params.args,
-      (memo, input, inputName) => {
-        const controllerInput = new ControllerAttribute(
+      (memo, arg, argName) => {
+        const controllerArg = new ControllerAttribute(
           {
-            ...input,
-            name: inputName,
+            ...arg,
+            name: argName,
           },
           this
         );
 
         return {
           ...memo,
-          [controllerInput.name]: controllerInput,
+          [controllerArg.name]: controllerArg,
         };
       },
       {}

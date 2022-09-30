@@ -34,6 +34,7 @@ export type ModelAttributeType =
   | "uuid"
   | "cuid"
   | "bigint"
+  | "bigint[]"
   | "jwt"
   | "serial";
 
