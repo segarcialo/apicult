@@ -14,7 +14,7 @@ cache:
 node_modules:
   stage: install
   script:
-    - yarn install --production --frozen-lockfile
+    - yarn install --frozen-lockfile
 
 build:
   stage: build
