@@ -345,7 +345,7 @@ export class ModelAttribute {
     if (includes(["model", "file"], this.type) && this.arrayDepth > 1) {
       this.arrayDepth = 1;
       console.log(
-        `⚠️ Model attribute ${this.model.name}.${this.name} arrayDepth set to 1 as arrayDepth > 1 is not supported for type \`${this.type}\`.`
+        `⚠️ Model attribute ${this.model.name}.${this.name} arrayDepth set to 1 as arrayDepth > 1 is not supported for type \`${this.type}\``
       );
     }
 

@@ -52,7 +52,7 @@ export class Cron {
       async () => {
         if (this.blocked) {
           console.debug(
-            `🔴 Cronjob ${this.name} did not start because a previous execution is still running.`
+            `🔴 Cronjob ${this.name} did not start because a previous execution is still running`
           );
           return;
         }
@@ -67,7 +67,7 @@ export class Cron {
           this.blocked = false;
 
           if (persimon.verbose || persimon.debug) {
-            console.debug(`🟢 Cronjob ${this.name} ended.`);
+            console.debug(`🟢 Cronjob ${this.name} ended`);
           }
         });
       },
@@ -92,7 +92,7 @@ export class Cron {
     const enabledCronJobs = filter(persimon.cronJobs, (c) => !c.disabled);
 
     if (isEmpty(enabledCronJobs)) {
-      console.info(`\n🕑 No cron jobs detected.`);
+      console.info(`\n🕑 No cron jobs detected`);
       return;
     }
 

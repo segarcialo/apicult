@@ -123,7 +123,7 @@ export class Policy {
         );
 
         if (!foundPolicy) {
-          console.error(`Policy ${policyName} does not exist.`);
+          console.error(`Policy ${policyName} does not exist`);
           return memo;
         }
 

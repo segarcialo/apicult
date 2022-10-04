@@ -8,13 +8,13 @@ export function getModelErrors(model: Model, models: Model[]) {
 
   if (model.singularName === model.pluralName) {
     errors.push(
-      `Singular name cannot be the same as plural name (\`${model.singularName}\`).`
+      `Singular name cannot be the same as plural name (\`${model.singularName}\`)`
     );
   }
 
   if (!has(model.attributes, model.primaryKey)) {
     errors.push(
-      `Attribute \`${model.primaryKey}\` not found in model attributes but defined as \`primaryKey\`.`
+      `Attribute \`${model.primaryKey}\` not found in model attributes but defined as \`primaryKey\``
     );
   }
 
@@ -33,13 +33,13 @@ export function getModelAttributeErrors(
 
   if (attribute.isPrimaryKey && attribute.isArray) {
     errors.push(
-      `Attribute \`${attribute.name}\` cannot be an array (\`${attribute.params.type}\`) and a primary key.`
+      `Attribute \`${attribute.name}\` cannot be an array (\`${attribute.params.type}\`) and a primary key`
     );
   }
 
   if (attribute.params.required && attribute.hasDefaultValue) {
     errors.push(
-      `Attribute \`${attribute.name}\` cannot be \`required\` and have a \`defaultValue\` value (\`${attribute.hasDefaultValue}\`) at the same time.`
+      `Attribute \`${attribute.name}\` cannot be \`required\` and have a \`defaultValue\` value (\`${attribute.hasDefaultValue}\`) at the same time`
     );
   }
 
@@ -57,13 +57,13 @@ export function getModelAttributeErrors(
 
     if (!hasDefaultOption) {
       errors.push(
-        `Attribute \`${attribute.name}\` has a \`defaultValue\` of \`${attribute.defaultValue}\` not in \`options\`.`
+        `Attribute \`${attribute.name}\` has a \`defaultValue\` of \`${attribute.defaultValue}\` not in \`options\``
       );
     }
   }
 
   if (attribute.type === "model" && !attribute.params.model) {
-    errors.push(`Attribute \`${attribute.name}\` has no defined \`model\`.`);
+    errors.push(`Attribute \`${attribute.name}\` has no defined \`model\``);
   }
 
   if (attribute.type === "model") {
@@ -75,11 +75,11 @@ export function getModelAttributeErrors(
 
       if (!foundModel) {
         errors.push(
-          `Attribute \`${attribute.name}\` refers to a model (\`${attribute.foreignModelName}\`) that does not exist.`
+          `Attribute \`${attribute.name}\` refers to a model (\`${attribute.foreignModelName}\`) that does not exist`
         );
       }
     } else {
-      errors.push(`Attribute \`${attribute.name}\` has no defined \`model\`.`);
+      errors.push(`Attribute \`${attribute.name}\` has no defined \`model\``);
     }
   }
 

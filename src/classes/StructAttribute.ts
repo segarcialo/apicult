@@ -112,7 +112,7 @@ export class StructAttribute {
       );
 
       if (!this.struct) {
-        throw new Error(`Struct ${this.params.struct} does not exist.`);
+        throw new Error(`Struct ${this.params.struct} does not exist`);
       }
     }
   }

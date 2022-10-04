@@ -6,7 +6,7 @@ import { config as loadEnv } from "dotenv";
 import { existsSync } from "fs";
 import { has, snakeCase } from "lodash";
 
-import { PersimonParameters } from "../classes/Persimon";
+import { DEFAULT_PERSIMON_PARAMETERS, PersimonParameters } from "../classes/Persimon";
 import { intParser } from "../lib/utils/commander";
 import deploy from "./actions/deploy";
 import patch from "./actions/patch";
@@ -48,93 +48,117 @@ program
   .description("🍊 Starts a Persimon server")
   .addOption(
     new Option(
-      "-e, --environment",
+      "-e, --environment <environment>",
       "Environment in which the application may run"
-    ).default("development")
+    )
+      .env("NODE_ENV")
+      .default(DEFAULT_PERSIMON_PARAMETERS.environment)
   )
-  .addOption(new Option("-v, --verbose", "Verbose mode").default(false))
+  .addOption(
+    new Option("-v, --verbose", "Verbose mode")
+      .env("VERBOSE")
+      .default(DEFAULT_PERSIMON_PARAMETERS.verbose)
+  )
   .addOption(
     new Option(
       "-d, --debug",
       "Debug mode. Includes verbose output and further configuration data"
-    ).default(false)
+    )
+      .env("DEBUG")
+      .default(DEFAULT_PERSIMON_PARAMETERS.debug)
   )
   .addOption(
-    new Option(
-      "-s, --seed",
-      "Seed database on start with *.seed.{js|ts} files"
-    ).default(false)
+    new Option("-s, --seed", "Seed database on start with *.seed.{js|ts} files")
+      .env("SEED")
+      .default(DEFAULT_PERSIMON_PARAMETERS.seed)
   )
   .addOption(
     new Option("-p, --port <port>", "Port to listen for HTTP(s) requests")
-      .default(2000)
       .argParser(intParser)
+      .env("PORT")
+      .default(DEFAULT_PERSIMON_PARAMETERS.port)
   )
   .addOption(
     new Option(
       "--jwt-secret <secret>",
       "JWT Secret for encrypting JWT tokens. Changing this will invalidate previous JWT tokens"
-    ).default("persimon")
+    )
+      .env("JWT_SECRET")
+      .default(DEFAULT_PERSIMON_PARAMETERS.jwtSecret)
   )
   .addOption(
     new Option(
       "-c, --ssl-cert </path/to/cert>",
       "Path to SSL certificate for HTTPS. Use in conjunction with `-k | --ssl-key`"
-    )
+    ).env("SSL_KEY")
   )
   .addOption(
     new Option(
       "-k, --ssl-key </path/to/key>",
       "Path to SSL key for HTTPS. Use in conjunction with `-c | --ssl-cert`"
-    )
+    ).env("SSL_CERT")
   )
   .addOption(
     new Option(
       "--fix-sequences",
       "Reset all serial sequences from database to the current number of rows in each table"
-    ).default(false)
+    )
+      .env("FIX_SEQUENCES")
+      .default(DEFAULT_PERSIMON_PARAMETERS.fixSequences)
   )
   .addOption(
     new Option(
       "--schema-dir </path/to/schema/dir>",
       "Directory where GraphQL and Prisma schemas will be generated"
-    ).default("node_modules/.persimon/schemas")
+    )
+      .env("SCHEMA_DIR")
+      .default(DEFAULT_PERSIMON_PARAMETERS.schemaDir)
   )
   .addOption(
     new Option(
       "--dist-dir </path/to/dist/dir>",
       "Directory where transpiled code will be generated"
-    ).default("node_modules/.persimon/dist")
+    )
+      .env("DIST_DIR")
+      .default(DEFAULT_PERSIMON_PARAMETERS.distDir)
   )
   .addOption(
     new Option(
       "--src-dir </path/to/src/dir>",
-      "Directory where source code is"
-    ).default("src")
+      'Directory where source code is (default: "src")'
+    )
+      .env("SRC_DIR")
+      .default(DEFAULT_PERSIMON_PARAMETERS.srcDir)
   )
   .addOption(
     new Option(
       "--uploads-dir </path/to/uploads/dir>",
       "Directory where uploaded files will be stored"
-    ).default("uploads")
+    )
+      .env("UPLOADS_DIR")
+      .default(DEFAULT_PERSIMON_PARAMETERS.uploadsDir)
   )
   .addOption(
     new Option(
       "--migrations-dir </path/to/migrations/dir>",
       "Directory where Prisma migration files will be generated"
-    ).default("migrations")
+    )
+      .env("MIGRATIONS_DIR")
+      .default(DEFAULT_PERSIMON_PARAMETERS.migrationsDir)
   )
   .addOption(
-    new Option(
-      "--ts-config </path/to/config/dir>",
-      "Path to tsconfig.json"
-    ).default("tsconfig.json")
+    new Option("--ts-config </path/to/config/dir>", "Path to tsconfig.json")
+      .env("TS_CONFIG")
+      .default(DEFAULT_PERSIMON_PARAMETERS.tsConfig)
   )
   .addOption(
     new Option(
       "--depth-limit </path/to/config/dir>",
       "Depth limit for nested GraphQL queries"
-    ).default(10)
+    )
+      .argParser(intParser)
+      .env("DEPTH_LIMIT")
+      .default(DEFAULT_PERSIMON_PARAMETERS.depthLimit)
   )
   .action(async (options: Record<string, any>, { args }) =>
     executeCommand("start", options, args)
@@ -154,7 +178,11 @@ program
   .description(
     "💻 Converts code changes into SQL statements and applies them to current database (use for development)"
   )
-  .option("--create-only", "Do not apply changes to database", false)
+  .addOption(
+    new Option("--create-only", "Do not apply changes to database").default(
+      false
+    )
+  )
   .action(async (options: Record<string, any>, { args }) =>
     executeCommand("patch", options, args)
   );
@@ -180,73 +208,16 @@ async function executeCommand(
     return process.exit(0);
   }
 
-  /**
-   * Function to get config parameters. Priority order (higher to lower) is:
-   * 1. Command line arguments
-   * 2. Environment variables in CONSTANT_CASE (aka upper snake_case)
-   * 3. Config file in camelCase
-   *
-   * Switch/case is repeated as booleans are parsed in a different way
-   */
-  const getConfig = function <T = string>(
-    key: string,
-    returnType: "string" | "number" | "boolean" = "string"
-  ): T | undefined {
-    //1. Command line arguments
-    if (has(options, [key])) {
-      const raw = (options[key] || "").toString().trim();
-
-      switch (returnType) {
-        case "string":
-          return raw as T;
-        case "number":
-          return parseInt(`${raw}`, 10) as T;
-        case "boolean":
-          return Boolean(raw) as T;
-      }
-    }
-
-    // 2. Environment variables in CONSTANT_CASE (aka upper snake_case)
-    const constantCaseKey = snakeCase(key).toUpperCase();
-
-    if (has(process.env, constantCaseKey)) {
-      const raw = (process.env.constantCaseKey || "").toString().trim();
-
-      switch (returnType) {
-        case "string":
-          return raw.toString().trim() as T;
-        case "number":
-          return parseInt(`${raw}`, 10) as T;
-        case "boolean":
-          return (raw.toUpperCase() === "TRUE") as T;
-      }
-    }
-
-    // 3. Config file in camelCase
-
-    return undefined;
+  const extendedOptions = {
+    ...DEFAULT_PERSIMON_PARAMETERS,
+    ...options,
   };
 
-  const parameters: PersimonCliParameters = {
-    environment:
-      getConfig<string>("environment") || getConfig<string>("nodeEnv"),
-    verbose: getConfig<boolean>("verbose", "boolean"),
-    seed: getConfig<boolean>("seed", "boolean"),
-    port: getConfig<number>("port", "number"),
-    jwtSecret: getConfig<string>("jwtSecret"),
-    sslCert: getConfig<string>("sslCert"),
-    sslKey: getConfig<string>("sslKey"),
-    debug: getConfig<boolean>("debug", "boolean"),
-    createOnly: getConfig<boolean>("createOnly", "boolean"),
-    fixSequences: getConfig<boolean>("fixSequences", "boolean"),
-    schemaDir: getConfig<string>("schemaDir"),
-    distDir: getConfig<string>("distDir"),
-    srcDir: getConfig<string>("srcDir"),
-    uploadsDir: getConfig<string>("srcDir"),
-    migrationsDir: getConfig<string>("migrationsDir"),
-    tsConfig: getConfig<string>("tsConfig"),
-    depthLimit: getConfig<number>("depthLimit", "number"),
-  };
+  const parameters = {
+    ...extendedOptions,
+    port: safeNumber(extendedOptions.port),
+    depthLimit: safeNumber(extendedOptions.depthLimit),
+  } as PersimonParameters;
 
   const persimon = await init(parameters);
 
@@ -263,4 +234,8 @@ async function executeCommand(
     case "prisma":
       return prisma(persimon, parameters, args);
   }
+}
+
+function safeNumber(value: number | string) {
+  return typeof value === "number" ? value : parseInt(value, 10) || 0;
 }

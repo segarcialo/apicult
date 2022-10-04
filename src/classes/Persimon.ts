@@ -41,22 +41,22 @@ export interface Context {
  * @interface PersimonParameters
  */
 export interface PersimonParameters {
-  verbose?: boolean;
+  verbose: boolean;
   port: number;
   seed: boolean;
   fixSequences: boolean;
-  jwtSecret?: string;
+  jwtSecret: string;
   sslKey?: string;
   sslCert?: string;
-  depthLimit?: number;
-  debug?: boolean;
-  srcDir?: string;
-  distDir?: string;
-  schemaDir?: string;
-  uploadsDir?: string;
-  migrationsDir?: string;
-  tsConfig?: string;
-  environment?: string;
+  depthLimit: number;
+  debug: boolean;
+  srcDir: string;
+  distDir: string;
+  schemaDir: string;
+  uploadsDir: string;
+  migrationsDir: string;
+  tsConfig: string;
+  environment: string;
 }
 
 /**
@@ -70,6 +70,26 @@ export interface PersimonAuthenticatedUser {
   iat: Date;
   exp: Date;
 }
+
+export const DEFAULT_PERSIMON_PARAMETERS: PersimonParameters & {
+  createOnly: boolean;
+} = {
+  environment: "development",
+  verbose: false,
+  debug: false,
+  seed: false,
+  port: 2000,
+  jwtSecret: "persimon",
+  fixSequences: false,
+  schemaDir: "node_modules/.persimon/schemas",
+  distDir: "node_modules/.persimon/dist",
+  srcDir: "src",
+  uploadsDir: "uploads",
+  migrationsDir: "migrations",
+  tsConfig: "tsconfig.json",
+  depthLimit: 10,
+  createOnly: false,
+};
 
 /**
  * Class for the global Persimon App
@@ -85,6 +105,7 @@ export class Persimon {
   port: number;
   environment: string;
   depthLimit: number;
+  isProduction: boolean;
 
   hasErrors = false;
   debug = false;
@@ -125,7 +146,6 @@ export class Persimon {
 
   // Global JWT secret
   static jwtSecret: string;
-  static environment: string;
 
   /**
    * @name constructor
@@ -133,17 +153,18 @@ export class Persimon {
    * Initializes a new Persimon instance
    */
   constructor(params?: PersimonParameters) {
-    this.port = params?.port || 2000;
+    this.port = params.port;
+    this.environment = params.environment;
+    this.isProduction = this.environment === "production";
+    process.env.NODE_ENV = this.environment;
 
-    this.environment = params?.environment || "development";
-    Persimon.environment = this.environment;
-
-    this.debug = Boolean(params?.debug);
-    this.verbose = Boolean(params?.verbose);
-    this.seed = Boolean(params?.seed);
-    this.fixSequences = Boolean(params?.fixSequences) || this.seed;
-
-    Persimon.jwtSecret = params.jwtSecret || "persimon";
+    this.debug = params.debug;
+    this.verbose = params.verbose;
+    this.seed = params.seed;
+    this.fixSequences = params.fixSequences;
+    this.depthLimit = params.depthLimit;
+    this.tsConfig = resolve(params.tsConfig);
+    Persimon.jwtSecret = params.jwtSecret;
 
     if (params.sslCert && params.sslKey) {
       this.https = true;
@@ -151,29 +172,17 @@ export class Persimon {
       this.sslKey = readFileSync(resolve(params.sslKey)).toString();
     }
 
-    this.depthLimit = params.depthLimit || 10;
-
-    this.srcDir = params.srcDir ? resolve(params.srcDir) : resolve("src");
-
-    if (!existsSync(this.srcDir)) {
-      mkdirSync(this.srcDir, { recursive: true });
-    }
-
-    this.schemaDir = resolve(
-      params.schemaDir || "node_modules/.persimon/schemas"
-    );
+    this.srcDir = resolve(params.srcDir);
+    this.schemaDir = resolve(params.schemaDir);
+    this.distDir = resolve(params.distDir);
+    this.uploadsDir = resolve(params.uploadsDir);
+    this.migrationsDir = resolve(params.migrationsDir);
 
     this.graphqlSchemaFile = resolve(this.schemaDir, "schema.graphql");
     this.prismaSchemaFile = resolve(this.schemaDir, "schema.prisma");
 
-    this.distDir = resolve(params.distDir || "node_modules/.persimon/dist");
-    this.uploadsDir = resolve(params.uploadsDir || "uploads");
-    this.migrationsDir = resolve(params.migrationsDir || "migrations");
-
-    this.tsConfig = resolve(params.tsConfig || "tsconfig.json");
-
-    this.persimonDir = resolve(__dirname, "../");
     this.nodeModulesDir = resolve("node_modules");
+    this.persimonDir = resolve(__dirname, "../");
     this.persimonNodeModulesDir = resolve(__dirname, "../../node_modules");
 
     File.setPersimon(this);
@@ -216,6 +225,10 @@ export class Persimon {
   }
 
   initDirectories() {
+    if (!existsSync(this.srcDir)) {
+      mkdirSync(this.srcDir, { recursive: true });
+    }
+
     if (!existsSync(this.schemaDir)) {
       mkdirSync(this.schemaDir, { recursive: true });
     }

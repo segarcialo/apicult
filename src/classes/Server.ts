@@ -1,4 +1,7 @@
-import { ApolloServerPluginDrainHttpServer } from "apollo-server-core";
+import {
+    ApolloServerPluginDrainHttpServer, ApolloServerPluginLandingPageDisabled,
+    ApolloServerPluginLandingPageGraphQLPlayground
+} from "apollo-server-core";
 import { ApolloServer, ExpressContext } from "apollo-server-express";
 import express, { json, raw, urlencoded } from "express";
 import { existsSync } from "fs";
@@ -8,7 +11,7 @@ import { deny, shield } from "graphql-shield";
 import { graphqlUploadExpress } from "graphql-upload";
 import { createServer as createHTTPServer } from "http";
 import { createServer as createHTTPSServer } from "https";
-import { each, flatten, map, merge, reduce } from "lodash";
+import { compact, each, flatten, map, merge, reduce } from "lodash";
 import { makeSchema, nullabilityGuardPlugin } from "nexus";
 import { resolve } from "path";
 
@@ -163,7 +166,7 @@ export class Server {
       schema: applyMiddleware(
         schema,
         shield(shieldRules, {
-          allowExternalErrors: Persimon.environment === "development",
+          allowExternalErrors: this.persimon.environment === "development",
           fallbackRule: deny,
           fallbackError: forbiddenGraphQLResponse(),
           debug: this.persimon.debug,
@@ -177,7 +180,7 @@ export class Server {
           console.error(error.extensions.stacktrace);
         }
 
-        return process.env.NODE_ENV === "production"
+        return this.persimon.isProduction
           ? serverErrorGraphQLResponse()
           : error;
       },
@@ -186,7 +189,7 @@ export class Server {
         return enhanceContext(this.persimon.context, req);
       },
 
-      plugins: [
+      plugins: compact([
         ApolloServerPluginDrainHttpServer({ httpServer: this.httpServer }),
 
         nullabilityGuardPlugin({
@@ -199,13 +202,15 @@ export class Server {
             {}
           ),
         }) as any,
-      ],
+
+        this.persimon.isProduction
+          ? ApolloServerPluginLandingPageDisabled()
+          : null,
+      ]),
 
       validationRules: [depthLimit(this.persimon.depthLimit)],
 
-      // introspection: isDevelopment,
-
-      // playground: isDevelopment,
+      introspection: !this.persimon.isProduction,
     });
 
     await this.graphQLServer.start();
@@ -227,6 +232,17 @@ export class Server {
     const url = `${this.persimon.https ? "https" : "http"}://localhost:${
       this.persimon.port
     }${this.graphQLServer.graphqlPath}`;
+
+    console.log(`\n🔨 Environment: ${this.persimon.environment}`);
+    if (this.persimon.isProduction) {
+    } else {
+      console.log(
+        `\n⚠️  Please, make sure you set environment to \`production\` when deploying to production,`
+      );
+      console.log(
+        "   as non-production mode is potentially insecure and will expose sensitive API data."
+      );
+    }
 
     console.log(`\n🍊 Server ready at ${url}. Enjoy!`);
   }

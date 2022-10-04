@@ -50,7 +50,7 @@ export default async function seedPrismaData(persimon: Persimon) {
 
     if (seed.options.truncate) {
       console.debug(
-        `\t${displayName} — Table \`${seed.model.tableName}\` was truncated before inserting records.`
+        `\t${displayName} — Table \`${seed.model.tableName}\` truncated before inserting records`
       );
 
       await db[seed.model.singularName].deleteMany();
@@ -61,9 +61,7 @@ export default async function seedPrismaData(persimon: Persimon) {
       skipDuplicates: seed.options.skipDuplicates,
     });
 
-    console.info(
-      `\t${displayName} — ${seed.data.length} records were created.`
-    );
+    console.info(`\t${displayName} — Created ${seed.data.length} records`);
 
     const primaryKey = seed.model.attributes[seed.model.primaryKey];
 
@@ -76,7 +74,7 @@ export default async function seedPrismaData(persimon: Persimon) {
     }
   }
 
-  console.info(`\n🌻 Database seeded with a total of ${totalRecords} records.`);
+  console.info(`\n🌻 Database seeded with a total of ${totalRecords} records`);
 }
 
 /**
