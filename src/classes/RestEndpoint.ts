@@ -173,7 +173,7 @@ export class RestEndpoint<
         }
 
         if (output instanceof RestResponse) {
-          output.send(res);
+          return output.send(res);
         }
 
         return successHttpResponse(output).send(res);
@@ -183,7 +183,6 @@ export class RestEndpoint<
     };
 
     each(this.methods, (method) => {
-      console.log(method, this.url);
       persimon.server.app[method](this.url, middlewareResolver);
     });
   }
