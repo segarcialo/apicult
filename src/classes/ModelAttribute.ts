@@ -352,6 +352,8 @@ export class ModelAttribute {
     this.private =
       Boolean(params.private) ||
       this.type === "password" ||
+      this.type === "jwt" ||
+      this.type === "file" ||
       (typeof params.policies === "boolean" && !params.policies);
 
     this.unique = Boolean(this.unique);
@@ -522,7 +524,16 @@ export class ModelAttribute {
         ...(this.type === "model" &&
         !this.privateReverseAttribute &&
         this.foreignModel.name === this.model.name
-          ? { [this.foreignReverseAttributeName]: rules }
+          ? {
+              [this.foreignReverseAttributeName]: rules,
+            }
+          : {}),
+
+        // Foreign attribute name `${attribute_name}_${foreignAttribute_pkName}`
+        ...(this.type === "model"
+          ? {
+              [this.foreignAttributeName]: rules,
+            }
           : {}),
       },
       // If type === 'model' pointing to another model

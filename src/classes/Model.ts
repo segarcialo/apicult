@@ -779,4 +779,30 @@ export class Model {
       [] as RestEndpoint<any, any>[]
     );
   }
+
+  /**
+   * Filters private model attributes
+   */
+  toPublicJson(record: Record<string, any>) {
+    return reduce(
+      this.attributes,
+      (memo, attribute) => {
+        if (attribute.private) {
+          return memo;
+        }
+
+        if (attribute.type !== "model") {
+          memo[attribute.name] = record[attribute.name];
+          return memo;
+        }
+
+        memo[attribute.name] = record[attribute.name];
+        memo[attribute.foreignAttributeName] =
+          record[attribute.foreignAttributeName];
+
+        return memo;
+      },
+      {} as typeof record
+    );
+  }
 }

@@ -217,7 +217,6 @@ export class Persimon {
       ...Model.getRestEndpoints(this),
       ...RestEndpoint.getRestEndpoints(this),
     ];
-    console.log(this.restEndpoints);
     this.cronJobs = Cron.getCronJobs(this);
 
     /**

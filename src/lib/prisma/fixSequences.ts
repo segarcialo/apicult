@@ -50,10 +50,6 @@ export async function fixSequences(persimon: Persimon) {
   for (let i = 0; i < queries.length; i++) {
     const query = queries[i];
 
-    if (persimon.debug) {
-      console.log(query);
-    }
-
     await context.db.$queryRawUnsafe(query).catch();
   }
 }

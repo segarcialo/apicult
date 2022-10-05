@@ -64,6 +64,11 @@ export default (model: Model) => {
             },
           });
 
+          tAttribute.field(attribute.foreignAttributeName, {
+            ...attributeOptions,
+            type: attribute.foreignModelPrimaryKey.scalar.nexusOutputTypeName,
+          });
+
           return;
         }
 

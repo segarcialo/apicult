@@ -1,29 +1,23 @@
-import { reduce } from "lodash";
 import { arg, extendType, nonNull } from "nexus";
 
 import { ModelCrudAction } from "../classes/ModelCrud";
-import { Context } from "../classes/Persimon";
-import { PersimonError } from "../classes/PersimonError";
-import { forbiddenGraphQLResponse, forbiddenHttpResponse } from "../classes/Responses";
+import {
+    forbiddenGraphQLResponse, forbiddenHttpResponse, notFoundGraphQLResponse, notFoundHttpResponse
+} from "../classes/Responses";
 import { RestEndpoint } from "../classes/RestEndpoint";
 import { RestEndpointAttributeType } from "../classes/RestEndpointAttribute";
 
 import type {
   ModelBlueprint,
+  ModelBlueprintResolveFnParams,
   ModelBlueprintType,
 } from "../classes/ModelBlueprint";
+
 const blueprintType = "findOne" as ModelBlueprintType;
 const action = "read" as ModelCrudAction;
 
-export interface ResolveFindOneParams {
-  args: Record<string, any>;
-  context: Context;
-  blueprint: ModelBlueprint;
-  throwError(): any;
-}
-
-export async function resolveFindOne(params: ResolveFindOneParams) {
-  const { args, context, blueprint, throwError } = params;
+export async function resolve(params: ModelBlueprintResolveFnParams) {
+  const { args, context, blueprint, notFoundError } = params;
   const { model } = blueprint;
 
   const primaryKeyAttribute = model.attributes[model.primaryKey];
@@ -48,6 +42,10 @@ export async function resolveFindOne(params: ResolveFindOneParams) {
       throw e;
     });
 
+  if (!fetchedRecord) {
+    return notFoundError();
+  }
+
   const isAllowed = await model.allowRecord({
     context,
     action,
@@ -56,12 +54,15 @@ export async function resolveFindOne(params: ResolveFindOneParams) {
   });
 
   if (!isAllowed) {
-    throw throwError();
+    throw notFoundError();
   }
+
+  console.log(fetchedRecord);
+  const safeRecord = model.toPublicJson(fetchedRecord);
 
   return model.transformOutput({
     context,
-    output: fetchedRecord,
+    output: safeRecord,
     action,
     blueprint: blueprintType,
     args: transformedArgs,
@@ -86,12 +87,15 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
           }),
         },
         async resolve(_, args, context) {
-          return resolveFindOne({
+          return resolve({
             args,
             context,
             blueprint,
-            throwError() {
+            forbiddenError() {
               return forbiddenGraphQLResponse();
+            },
+            notFoundError() {
+              return null;
             },
           });
         },
@@ -124,12 +128,15 @@ export function getRestEndpoints(blueprint: ModelBlueprint) {
     },
 
     async resolve(args, context) {
-      return resolveFindOne({
+      return resolve({
         args,
         context,
         blueprint,
-        throwError() {
+        forbiddenError() {
           return forbiddenHttpResponse();
+        },
+        notFoundError() {
+          return notFoundHttpResponse();
         },
       });
     },

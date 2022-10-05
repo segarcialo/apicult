@@ -1,4 +1,4 @@
-import { camelCase, endsWith, find, isArray, reduce } from "lodash";
+import { camelCase, endsWith, find, isArray, isEmpty, map, reduce } from "lodash";
 
 import { Policy, PolicyList, PolicyNamesList } from "./Policy";
 
@@ -31,6 +31,20 @@ export type RestEndpointAttributeType =
   | "bigint"
   | "bigint[]"
   | "jwt";
+
+/**
+ * Possible values a string with restricted values can have
+ */
+export interface RestEndpointAttributeOption {
+  /**
+   * Actual value of the field
+   */
+  value: string;
+  /**
+   * Description for the value
+   */
+  description?: string;
+}
 
 /**
  * Input or output for a single RestEndpoint
@@ -108,6 +122,18 @@ export interface RestEndpointAttributeParams {
    * Checks if this attribute can be found as part of the URL
    */
   url?: boolean;
+
+  /**
+   * Possible value options the attribute can have.
+   *
+   * Ignored if `type` is not set to `string`.
+   */
+  options?: RestEndpointAttributeOption[];
+
+  /**
+   * Default value for the attribute when none is defined
+   */
+  defaultValue?: any;
 }
 
 /**
@@ -129,6 +155,8 @@ export class RestEndpointAttribute {
   isArray: boolean;
   arrayDepth: number;
   url: boolean;
+  defaultValue: any;
+  options: RestEndpointAttributeOption[];
 
   // uploads
   // saveOnUpload: boolean;
@@ -177,6 +205,14 @@ export class RestEndpointAttribute {
       params.url &&
       !this.isArray &&
       (params.type === "string" || params.type === "integer");
+
+    this.options =
+      this.type !== "string" || isEmpty(params.options)
+        ? null
+        : map(params.options, (option) => ({
+            value: option.value,
+            description: option.description || option.value,
+          }));
   }
 
   hydrate(persimon: Persimon) {

@@ -4,7 +4,7 @@ import { enumType, objectType } from "nexus";
 import getFilesOfType from "../lib/utils/getFilesOfType";
 import pascalCase from "../lib/utils/pascalCase";
 import { Model } from "./Model";
-import { Persimon } from "./Persimon";
+import { Context, Persimon } from "./Persimon";
 import { Policy, PolicyList } from "./Policy";
 import { RestEndpoint } from "./RestEndpoint";
 
@@ -43,6 +43,13 @@ export type ModelBlueprintType =
 
 export type ModelBlueprintOperation = "Query" | "Mutation";
 
+export interface ModelBlueprintResolveFnParams {
+  args: Record<string, any>;
+  context: Context;
+  blueprint: ModelBlueprint;
+  forbiddenError(): any;
+  notFoundError(): any;
+}
 interface ModelBlueprintResolverType {
   getNexusTypeDefs(blueprint: ModelBlueprint): NexusExtendTypeDef<string>[];
   getRestEndpoints(blueprint: ModelBlueprint): RestEndpoint<any, any>[];
