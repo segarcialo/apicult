@@ -70,8 +70,7 @@
   },
   "bin": "dist/cli/index.js",
   "files": [
-    "dist",
-    "boilerplates"
+    "dist"
   ],
   "main": "dist/main.js",
   "types": "dist/main.d.ts",
