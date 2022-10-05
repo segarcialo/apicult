@@ -1,5 +1,11 @@
 import { build } from "esbuild";
-import { copy, existsSync, readFileSync, removeSync, writeFileSync } from "fs-extra";
+import {
+  copy,
+  existsSync,
+  readFileSync,
+  removeSync,
+  writeFileSync,
+} from "fs-extra";
 import klawSync from "klaw-sync";
 import { each, endsWith, first, flattenDeep, map, reduce } from "lodash";
 import { extname, resolve } from "path";

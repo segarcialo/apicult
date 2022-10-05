@@ -2,7 +2,10 @@ import { arg, extendType, nonNull } from "nexus";
 
 import { ModelCrudAction } from "@/classes/ModelCrud";
 import {
-    forbiddenGraphQLResponse, forbiddenHttpResponse, notFoundGraphQLResponse, notFoundHttpResponse
+  forbiddenGraphQLResponse,
+  forbiddenHttpResponse,
+  notFoundGraphQLResponse,
+  notFoundHttpResponse,
 } from "@/classes/Responses";
 import { RestEndpoint } from "@/classes/RestEndpoint";
 import { RestEndpointAttributeType } from "@/classes/RestEndpointAttribute";

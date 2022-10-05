@@ -1,4 +1,12 @@
-import { camelCase, endsWith, find, isArray, isEmpty, map, reduce } from "lodash";
+import {
+  camelCase,
+  endsWith,
+  find,
+  isArray,
+  isEmpty,
+  map,
+  reduce,
+} from "lodash";
 
 import { Policy, PolicyList, PolicyNamesList } from "./Policy";
 

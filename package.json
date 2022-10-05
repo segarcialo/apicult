@@ -55,6 +55,7 @@
     "@types/md5": "^2.3.2",
     "@types/node": "^18.6.1",
     "@types/pluralize": "^0.0.29",
+    "prettier": "^2.7.1",
     "typescript": "^4.4.4"
   },
   "prisma": {
@@ -70,7 +71,8 @@
   "scripts": {
     "prebuild": "node ./scripts/prebuild.js",
     "build": "tsc --project tsconfig.json",
-    "postbuild": "node ./scripts/postbuild.js"
+    "postbuild": "node ./scripts/postbuild.js",
+    "prettier": "prettier */**/*.ts --write"
   },
   "keywords": [
     "persimon",
@@ -87,6 +89,7 @@
     "backend",
     "api",
     "seeds",
-    "blueprints"
+    "blueprints",
+    "security"
   ]
 }

@@ -1,7 +1,10 @@
 import { arg, extendType, nonNull } from "nexus";
 
 import { ModelCrudAction } from "@/classes/ModelCrud";
-import { badRequestGraphQLResponse, forbiddenGraphQLResponse } from "@/classes/Responses";
+import {
+  badRequestGraphQLResponse,
+  forbiddenGraphQLResponse,
+} from "@/classes/Responses";
 import { RestEndpoint } from "@/classes/RestEndpoint";
 
 import type {

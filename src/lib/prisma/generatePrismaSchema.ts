@@ -1,6 +1,14 @@
 // dependencies
 import { writeFileSync } from "fs";
-import { compact, find, flattenDeep, groupBy, map, snakeCase, times } from "lodash";
+import {
+  compact,
+  find,
+  flattenDeep,
+  groupBy,
+  map,
+  snakeCase,
+  times,
+} from "lodash";
 
 import executePrismaCommand from "./executePrismaCommand";
 

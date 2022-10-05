@@ -1,7 +1,15 @@
 import { and, or } from "graphql-shield";
 // dependencies
 import {
-    camelCase, compact, endsWith, find, includes, isEmpty, isUndefined, map, snakeCase
+  camelCase,
+  compact,
+  endsWith,
+  find,
+  includes,
+  isEmpty,
+  isUndefined,
+  map,
+  snakeCase,
 } from "lodash";
 
 import { hashPassword } from "@/lib/crypto/password";

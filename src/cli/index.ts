@@ -6,7 +6,10 @@ import { config as loadEnv } from "dotenv";
 import { existsSync } from "fs";
 import { has, snakeCase } from "lodash";
 
-import { DEFAULT_PERSIMON_PARAMETERS, PersimonParameters } from "@/classes/Persimon";
+import {
+  DEFAULT_PERSIMON_PARAMETERS,
+  PersimonParameters,
+} from "@/classes/Persimon";
 import { intParser } from "@/lib/utils/commander";
 
 import deploy from "./actions/deploy";

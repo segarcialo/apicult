@@ -1,6 +1,7 @@
 import {
-    ApolloServerPluginDrainHttpServer, ApolloServerPluginLandingPageDisabled,
-    ApolloServerPluginLandingPageGraphQLPlayground
+  ApolloServerPluginDrainHttpServer,
+  ApolloServerPluginLandingPageDisabled,
+  ApolloServerPluginLandingPageGraphQLPlayground,
 } from "apollo-server-core";
 import { ApolloServer, ExpressContext } from "apollo-server-express";
 import express, { json, raw, urlencoded } from "express";
@@ -22,7 +23,10 @@ import { Controller } from "./Controller";
 import { Model } from "./Model";
 import { ModelBlueprint } from "./ModelBlueprint";
 import { Persimon } from "./Persimon";
-import { forbiddenGraphQLResponse, serverErrorGraphQLResponse } from "./Responses";
+import {
+  forbiddenGraphQLResponse,
+  serverErrorGraphQLResponse,
+} from "./Responses";
 import { Scalar } from "./Scalar";
 import { Struct } from "./Struct";
 

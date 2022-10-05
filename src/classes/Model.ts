@@ -1,6 +1,20 @@
 import {
-    camelCase, compact, each, filter, includes, isArray, isBoolean, isEmpty, map, mapValues, merge,
-    omit, reduce, snakeCase, some, uniq
+  camelCase,
+  compact,
+  each,
+  filter,
+  includes,
+  isArray,
+  isBoolean,
+  isEmpty,
+  map,
+  mapValues,
+  merge,
+  omit,
+  reduce,
+  snakeCase,
+  some,
+  uniq,
 } from "lodash";
 // dependencies
 import { plural, singular } from "pluralize";

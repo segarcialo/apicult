@@ -7,11 +7,18 @@ import { enhanceContext, getArgsFromReq } from "@/lib/utils/reqUtils";
 import { PersimonError } from "./PersimonError";
 import { Policy } from "./Policy";
 import {
-    badRequestHttpResponse, forbiddenHttpResponse, HttpMessages, HttpStatuses, RestResponse,
-    serverErrorHttpResponse, successHttpResponse
+  badRequestHttpResponse,
+  forbiddenHttpResponse,
+  HttpMessages,
+  HttpStatuses,
+  RestResponse,
+  serverErrorHttpResponse,
+  successHttpResponse,
 } from "./Responses";
 import {
-    RestEndpointAttribute, RestEndpointAttributeKeyType, RestEndpointAttributeParams
+  RestEndpointAttribute,
+  RestEndpointAttributeKeyType,
+  RestEndpointAttributeParams,
 } from "./RestEndpointAttribute";
 
 import type { PolicyList, PolicyNamesList } from "./Policy";

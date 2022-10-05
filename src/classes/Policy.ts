@@ -1,5 +1,11 @@
 import { GraphQLError, GraphQLResolveInfo } from "graphql";
-import { allow, and, deny, IRule as GraphQLShieldRule, rule } from "graphql-shield";
+import {
+  allow,
+  and,
+  deny,
+  IRule as GraphQLShieldRule,
+  rule,
+} from "graphql-shield";
 import { compact, find, first, isEmpty, map, reduce } from "lodash";
 
 import getFilesOfType from "@/lib/utils/getFilesOfType";

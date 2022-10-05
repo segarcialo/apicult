@@ -1,6 +1,10 @@
 import { allow } from "graphql-shield";
 import { compact, map, merge, reduce } from "lodash";
-import { NexusInputObjectTypeDef, NexusObjectTypeDef, NexusScalarTypeDef } from "nexus/dist/core";
+import {
+  NexusInputObjectTypeDef,
+  NexusObjectTypeDef,
+  NexusScalarTypeDef,
+} from "nexus/dist/core";
 
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 
