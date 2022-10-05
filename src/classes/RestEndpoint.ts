@@ -1,5 +1,5 @@
 import type { Persimon, Context } from "./Persimon";
-import { capitalize, each, every, has, isEmpty, reduce } from "lodash";
+import { capitalize, each, every, flatten, has, isEmpty, reduce } from "lodash";
 
 import getFilesOfType from "../lib/utils/getFilesOfType";
 import { enhanceContext, getArgsFromReq } from "../lib/utils/reqUtils";
@@ -7,7 +7,7 @@ import { PersimonError } from "./PersimonError";
 import { Policy } from "./Policy";
 import {
     badRequestHttpResponse, forbiddenHttpResponse, HttpMessages, HttpStatuses, RestResponse,
-    successHttpResponse
+    serverErrorHttpResponse, successHttpResponse
 } from "./Responses";
 import {
     RestEndpointAttribute, RestEndpointAttributeKeyType, RestEndpointAttributeParams
@@ -27,7 +27,7 @@ export interface RestEndpointValidation<T> {
 export interface RestEndpointParams<Args, Output> {
   name: string;
   description?: string;
-  method: RestEndpointMethod;
+  method: RestEndpointMethod | RestEndpointMethod[];
   url: string;
   policies: PolicyNamesList;
   resolve(args: Args, context: Context): Output;
@@ -42,7 +42,7 @@ export class RestEndpoint<
   params: RestEndpointParams<Args, Output>;
   name: string;
   description: string;
-  method: RestEndpointMethod;
+  methods: RestEndpointMethod[];
   policies: PolicyList;
   url: string;
   args: Record<string, RestEndpointAttribute>;
@@ -51,10 +51,10 @@ export class RestEndpoint<
   constructor(params: RestEndpointParams<Args, Output>) {
     this.params = params;
     this.name = params.name;
-    this.method = params.method;
+    this.methods = flatten([params.method]);
     this.description =
       params.description ||
-      `REST ${this.method.toUpperCase()} ${this.name} controller`;
+      `REST ${this.methods.join("/").toUpperCase()} ${this.name} controller`;
     this.url = params.url;
 
     this.args = reduce(
@@ -113,7 +113,7 @@ export class RestEndpoint<
   }
 
   registerMiddleware(persimon: Persimon) {
-    persimon.server.app[this.method](this.url, async (req: any, res: any) => {
+    const middlewareResolver = async (req: any, res: any) => {
       const context = enhanceContext(persimon.context, req);
       try {
         const args: Args = getArgsFromReq<Args>(req);
@@ -164,10 +164,7 @@ export class RestEndpoint<
             // If not a RestResponse, just return a 500 Server Error
             console.error(e);
 
-            res.status(HttpStatuses.SERVER_ERROR);
-            res.send(HttpMessages.SERVER_ERROR);
-            done = true;
-            return undefined;
+            return serverErrorHttpResponse();
           }
         );
 
@@ -183,6 +180,11 @@ export class RestEndpoint<
       } catch (e) {
         throw new PersimonError(e).graphQLError;
       }
+    };
+
+    each(this.methods, (method) => {
+      console.log(method, this.url);
+      persimon.server.app[method](this.url, middlewareResolver);
     });
   }
 
@@ -191,8 +193,8 @@ export class RestEndpoint<
       getFilesOfType([persimon.distDir], ["rest"])
     );
 
-    each(restEndpoints, (controller) => {
-      controller.hydrate(persimon);
+    each(restEndpoints, (endpoint) => {
+      endpoint.hydrate(persimon);
     });
 
     return restEndpoints;

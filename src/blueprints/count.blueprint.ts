@@ -2,11 +2,12 @@ import { arg, extendType } from "nexus";
 
 import { ModelBlueprint, ModelBlueprintType } from "../classes/ModelBlueprint";
 import { ModelCrudAction } from "../classes/ModelCrud";
+import { RestEndpoint } from "../classes/RestEndpoint";
 
 const blueprintType = "count" as ModelBlueprintType;
 const action = "read" as ModelCrudAction;
 
-export default function createOne(blueprint: ModelBlueprint) {
+export function getNexusTypeDefs(blueprint: ModelBlueprint) {
   const { model } = blueprint;
 
   const queryDef = extendType({
@@ -130,4 +131,8 @@ export default function createOne(blueprint: ModelBlueprint) {
   });
 
   return [queryDef];
+}
+
+export function getRestEndpoints(blueprint: ModelBlueprint) {
+  return [] as RestEndpoint<any, any>[];
 }

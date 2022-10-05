@@ -1,6 +1,7 @@
 import { arg, extendType, list } from "nexus";
 
 import { ModelCrudAction } from "../classes/ModelCrud";
+import { RestEndpoint } from "../classes/RestEndpoint";
 
 import type {
   ModelBlueprint,
@@ -10,7 +11,7 @@ import type {
 const blueprintType = "findMany" as ModelBlueprintType;
 const action = "read" as ModelCrudAction;
 
-export default function findMany(blueprint: ModelBlueprint) {
+export function getNexusTypeDefs(blueprint: ModelBlueprint) {
   const { model } = blueprint;
 
   const queryDef = extendType({
@@ -80,4 +81,8 @@ export default function findMany(blueprint: ModelBlueprint) {
   });
 
   return [queryDef];
+}
+
+export function getRestEndpoints(blueprint: ModelBlueprint) {
+  return [] as RestEndpoint<any, any>[];
 }

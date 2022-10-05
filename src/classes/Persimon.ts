@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, readFileSync } from "fs";
+import { flatten, map } from "lodash";
 import { resolve } from "path";
 
 import { PrismaClient } from "@prisma/client";
@@ -212,7 +213,11 @@ export class Persimon {
     this.structs = Struct.getStructs(this);
     this.controllers = Controller.getControllers(this);
     this.seeds = this.seed ? Seed.getSeeds(this) : [];
-    this.restEndpoints = RestEndpoint.getRestEndpoints(this);
+    this.restEndpoints = [
+      ...Model.getRestEndpoints(this),
+      ...RestEndpoint.getRestEndpoints(this),
+    ];
+    console.log(this.restEndpoints);
     this.cronJobs = Cron.getCronJobs(this);
 
     /**

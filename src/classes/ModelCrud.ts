@@ -66,4 +66,8 @@ export class ModelCrud {
       }
     );
   }
+
+  getRestEndpoints() {
+    return flatten(map(this.blueprints, (b) => b.getRestEndpoints()));
+  }
 }

@@ -19,6 +19,7 @@ import { ModelAttribute, ModelAttributeParams } from "./ModelAttribute";
 import { ModelBlueprintType } from "./ModelBlueprint";
 import { ModelCrud, ModelCrudAction } from "./ModelCrud";
 import { PolicyNamesList } from "./Policy";
+import { RestEndpoint } from "./RestEndpoint";
 import { Seed } from "./Seed";
 
 import type {
@@ -28,7 +29,6 @@ import type {
 } from "nexus/dist/core";
 
 import type { Persimon, Context } from "./Persimon";
-
 export type ModelRecord = Record<string, any>;
 export type ModelChanges = Record<string, any>;
 
@@ -756,6 +756,27 @@ export class Model {
         [name]: true,
       }),
       {} as Record<string, boolean>
+    );
+  }
+
+  static getRestEndpoints(persimon: Persimon) {
+    return reduce(
+      persimon.models,
+      (memo, model) => {
+        const restEndpoints = [
+          ...(model.crud.create?.getRestEndpoints() || []),
+          ...(model.crud.read?.getRestEndpoints() || []),
+          ...(model.crud.update?.getRestEndpoints() || []),
+          ...(model.crud.delete?.getRestEndpoints() || []),
+        ];
+
+        each(restEndpoints, (endpoint) => {
+          endpoint.hydrate(persimon);
+        });
+
+        return [...memo, ...restEndpoints];
+      },
+      [] as RestEndpoint<any, any>[]
     );
   }
 }

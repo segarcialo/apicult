@@ -6,6 +6,7 @@ import pascalCase from "../lib/utils/pascalCase";
 import { Model } from "./Model";
 import { Persimon } from "./Persimon";
 import { Policy, PolicyList } from "./Policy";
+import { RestEndpoint } from "./RestEndpoint";
 
 import type { NexusExtendTypeDef } from "nexus/dist/core";
 /**
@@ -40,11 +41,12 @@ export type ModelBlueprintType =
  * Options for blueprints
  */
 
-type ModelBlueprintOperation = "Query" | "Mutation";
+export type ModelBlueprintOperation = "Query" | "Mutation";
 
-type BlueprintResolverFnType = (
-  blueprint: ModelBlueprint
-) => NexusExtendTypeDef<string>[];
+interface ModelBlueprintResolverType {
+  getNexusTypeDefs(blueprint: ModelBlueprint): NexusExtendTypeDef<string>[];
+  getRestEndpoints(blueprint: ModelBlueprint): RestEndpoint<any, any>[];
+}
 
 /**
  * Options for the ModelBlueprint constructor
@@ -63,6 +65,7 @@ export class ModelBlueprint {
   policies: PolicyList;
   inputTypeName: string;
   operation: ModelBlueprintOperation;
+  endpointUrl: string;
 
   static countOutputTypeName = "Count";
   static sortDirectionEnumTypeName = "SortDirectionEnum";
@@ -107,23 +110,48 @@ export class ModelBlueprint {
       updateOne: pascalCase(`update_${this.model.singularName}_input`),
       deleteOne: pascalCase(`delete_${this.model.singularName}_input`),
     }[this.type];
+
+    this.endpointUrl = {
+      createOne: `/${this.model.pluralName}`,
+      count: `/${this.model.pluralName}/-/count`,
+      distinct: `/${this.model.pluralName}/-/distinct`,
+      findMany: `/${this.model.pluralName}`,
+      findOne: `/${this.model.pluralName}/:${this.model.primaryKey}`,
+      findFirst: `/${this.model.pluralName}`,
+      updateOne: `/${this.model.pluralName}/:${this.model.primaryKey}`,
+      deleteOne: `/${this.model.pluralName}/:${this.model.primaryKey}`,
+    }[this.type];
   }
 
   hydrate(persimon: Persimon) {
-    const [resolverFn] =
-      getFilesOfType<BlueprintResolverFnType>(
+    const [importedBlueprint] =
+      getFilesOfType<ModelBlueprintResolverType>(
         [persimon.persimonDir],
         ["blueprint"],
         this.type.toString()
       ) || [];
 
-    if (typeof resolverFn === "function") {
-      this.getNexusTypeDefs = (): NexusExtendTypeDef<string>[] => {
+    if (typeof importedBlueprint.getNexusTypeDefs === "function") {
+      this.getNexusTypeDefs = () => {
         try {
-          return resolverFn(this);
+          return importedBlueprint.getNexusTypeDefs(this);
         } catch (e) {
           console.error(
-            `Could not resolve blueprint ${this.type} for model ${this.model.name}`
+            `Could not resolve GraphQL blueprint ${this.type} for model ${this.model.name}`
+          );
+          console.error(e);
+          return null;
+        }
+      };
+    }
+
+    if (typeof importedBlueprint.getRestEndpoints === "function") {
+      this.getRestEndpoints = () => {
+        try {
+          return importedBlueprint.getRestEndpoints(this);
+        } catch (e) {
+          console.error(
+            `Could not resolve Rest Endpoint blueprint ${this.type} for model ${this.model.name}`
           );
           console.error(e);
           return null;
@@ -134,7 +162,12 @@ export class ModelBlueprint {
 
   getNexusTypeDefs(): NexusExtendTypeDef<string>[] {
     // May be overriden if this.enabled = true
-    return null;
+    return [];
+  }
+
+  getRestEndpoints(): RestEndpoint<any, any>[] {
+    // May be overriden if this.enabled = true
+    return [];
   }
 
   static getStaticNexusTypeDefs() {

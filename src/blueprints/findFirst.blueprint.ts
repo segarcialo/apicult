@@ -1,6 +1,7 @@
 import { arg, extendType, list } from "nexus";
 
 import { ModelCrudAction } from "../classes/ModelCrud";
+import { RestEndpoint } from "../classes/RestEndpoint";
 import { forbiddenGraphQLResponse } from "../main";
 
 import type {
@@ -10,7 +11,7 @@ import type {
 const blueprintType = "findFirst" as ModelBlueprintType;
 const action = "read" as ModelCrudAction;
 
-export default function findFirst(blueprint: ModelBlueprint) {
+export function getNexusTypeDefs(blueprint: ModelBlueprint) {
   const { model } = blueprint;
 
   const queryDef = extendType({
@@ -79,4 +80,8 @@ export default function findFirst(blueprint: ModelBlueprint) {
   });
 
   return [queryDef];
+}
+
+export function getRestEndpoints(blueprint: ModelBlueprint) {
+  return [] as RestEndpoint<any, any>[];
 }

@@ -53,15 +53,6 @@ export interface RestEndpointAttributeParams {
 
   type: RestEndpointAttributeType;
 
-  /**
-   * If set to `true`, attribute will be accessible via API
-   * If set to `false`, it will not (same behavior as `private: true`)
-   * If set to an array of policies, they will be applied before returning the value
-   *
-   * Defaults to `true`.
-   */
-  policies?: PolicyNamesList;
-
   // /**
   //  * If set to `true`, the uploaded file will be saved into the filesystem
   //  *
@@ -133,7 +124,6 @@ export class RestEndpointAttribute {
   type: RestEndpointAttributeType;
   scalar: Scalar;
   restEndpoint: RestEndpoint<any, any>;
-  policies: PolicyList;
   model: Model;
   json: RestEndpointAttribute[];
   isArray: boolean;
@@ -191,10 +181,6 @@ export class RestEndpointAttribute {
 
   hydrate(persimon: Persimon) {
     this.scalar = find(persimon.scalars, (s) => s.persimonType === this.type);
-    this.policies = Policy.hydratePolicies(
-      persimon,
-      this.params.policies || this.restEndpoint.params.policies || true
-    );
   }
 
   /**

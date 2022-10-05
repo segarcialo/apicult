@@ -3,11 +3,12 @@ import { arg, extendType, nullable } from "nexus";
 
 import { ModelBlueprint, ModelBlueprintType } from "../classes/ModelBlueprint";
 import { ModelCrudAction } from "../classes/ModelCrud";
+import { RestEndpoint } from "../classes/RestEndpoint";
 
 const blueprintType = "distinct" as ModelBlueprintType;
 const action = "read" as ModelCrudAction;
 
-export default function distinct(blueprint: ModelBlueprint) {
+export function getNexusTypeDefs(blueprint: ModelBlueprint) {
   const { model } = blueprint;
 
   const typeDefs = reduce(
@@ -91,4 +92,8 @@ export default function distinct(blueprint: ModelBlueprint) {
   );
 
   return typeDefs;
+}
+
+export function getRestEndpoints(blueprint: ModelBlueprint) {
+  return [] as RestEndpoint<any, any>[];
 }

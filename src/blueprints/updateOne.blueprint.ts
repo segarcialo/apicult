@@ -3,6 +3,7 @@ import { arg, extendType, inputObjectType, list, nonNull } from "nexus";
 
 import { ModelCrudAction } from "../classes/ModelCrud";
 import { badRequestGraphQLResponse, forbiddenGraphQLResponse } from "../classes/Responses";
+import { RestEndpoint } from "../classes/RestEndpoint";
 
 import type {
   ModelBlueprint,
@@ -11,7 +12,7 @@ import type {
 const blueprintType = "updateOne" as ModelBlueprintType;
 const action = "update" as ModelCrudAction;
 
-export default function updateOne(blueprint: ModelBlueprint) {
+export function getNexusTypeDefs(blueprint: ModelBlueprint) {
   const { model, inputTypeName } = blueprint;
 
   const inputTypeDef = inputObjectType({
@@ -120,4 +121,8 @@ export default function updateOne(blueprint: ModelBlueprint) {
   });
 
   return [inputTypeDef, mutationTypeDef];
+}
+
+export function getRestEndpoints(blueprint: ModelBlueprint) {
+  return [] as RestEndpoint<any, any>[];
 }
