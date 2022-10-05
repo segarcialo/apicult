@@ -1,7 +1,6 @@
 import {
   ApolloServerPluginDrainHttpServer,
   ApolloServerPluginLandingPageDisabled,
-  ApolloServerPluginLandingPageGraphQLPlayground,
 } from "apollo-server-core";
 import { ApolloServer, ExpressContext } from "apollo-server-express";
 import express, { json, raw, urlencoded } from "express";
@@ -53,6 +52,7 @@ export interface PersimonAuthenticatedUser {
  * Interface for Express.Request.user
  */
 declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace Express {
     interface Request {
       jwt?: PersimonAuthenticatedUser;
@@ -239,8 +239,8 @@ export class Server {
     }${this.graphQLServer.graphqlPath}`;
 
     console.log(`\n🔨 Environment: ${this.persimon.environment}`);
-    if (this.persimon.isProduction) {
-    } else {
+
+    if (!this.persimon.isProduction) {
       console.log(
         `\n⚠️  Please, make sure you set environment to \`production\` when deploying to production,`
       );

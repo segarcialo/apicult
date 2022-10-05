@@ -2,7 +2,6 @@ import {
   each,
   filter,
   find,
-  first,
   isEmpty,
   map,
   padEnd,
@@ -126,7 +125,7 @@ function sortSeedsByDependencies(seeds: Seed[]) {
     seedsWithDependencies,
     (sortedSeeds, nextSeed) => {
       // Register current seed relation inconsistency errors if any
-      let errors: string[] = [];
+      const errors: string[] = [];
 
       let lastDependencyPosition = 0;
       // let lastNullableDependencyPosition = 0;

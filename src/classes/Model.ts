@@ -400,7 +400,7 @@ export class Model {
       };
     }
 
-    let sanitizedCrudParam: Record<ModelCrudAction, PolicyNamesList> =
+    const sanitizedCrudParam: Record<ModelCrudAction, PolicyNamesList> =
       isArray(params.policies) || isBoolean(params.policies)
         ? {
             create: params.policies as PolicyNamesList,
@@ -576,10 +576,7 @@ export class Model {
     ]);
   }
 
-  parsePrismaWhere(
-    filters: Record<string, any> = {},
-    insensitive: boolean = true
-  ) {
+  parsePrismaWhere(filters: Record<string, any> = {}, insensitive = true) {
     return parsePrismaWhere(this, filters, insensitive);
   }
 

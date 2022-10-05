@@ -161,7 +161,6 @@ export class RestEndpoint<
          * If it throws an error, return a 500 Server Error
          * If it returns a RestError instance, return it as an error
          */
-        let done = false;
         const output = await this.resolve(parsedArgs, context).catch(
           (e: any) => {
             // If resolver throws a RestResponse, worry about it later on
@@ -175,10 +174,6 @@ export class RestEndpoint<
             return serverErrorHttpResponse();
           }
         );
-
-        if (done) {
-          return;
-        }
 
         if (output instanceof RestResponse) {
           return output.send(res);
@@ -217,7 +212,7 @@ export class RestEndpoint<
     const attributeList = type === "arg" ? this.args : this.output;
 
     let valid = true;
-    let errors: string[] = [];
+    const errors: string[] = [];
 
     // Check if a particular attribute is missing
     if (type === "arg") {

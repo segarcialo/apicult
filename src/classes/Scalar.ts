@@ -14,10 +14,10 @@ import type { Persimon } from "./Persimon";
 import type { GraphQLScalarType } from "graphql";
 export interface ScalarParams {
   persimonType: string;
-  nexusType: String | NexusScalarTypeDef<string> | GraphQLScalarType;
+  nexusType: string | NexusScalarTypeDef<string> | GraphQLScalarType;
   nexusInputType?: NexusInputObjectTypeDef<string>;
   nexusFilterType?: NexusInputObjectTypeDef<string>;
-  nexusOutputType?: String | NexusObjectTypeDef<string> | Model;
+  nexusOutputType?: string | NexusObjectTypeDef<string> | Model;
   prismaType: string;
   prismaSchema?: string;
   prismaFilters?: Record<string, string>;
