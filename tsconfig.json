@@ -15,7 +15,11 @@
     "newLine": "lf",
     "resolveJsonModule": true,
     "skipLibCheck": true,
-    "lib": ["es6", "ESNext.BigInt"]
+    "lib": ["es6", "ESNext.BigInt"],
+    "baseUrl": "./",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
   },
 
   "include": ["src"],

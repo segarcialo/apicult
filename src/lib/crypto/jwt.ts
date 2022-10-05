@@ -1,6 +1,6 @@
 import { sign, verify } from "jsonwebtoken";
 
-import { Persimon } from "../../classes/Persimon";
+import { Persimon } from "@/classes/Persimon";
 
 export interface EncodeJwtOptions {
   minutes?: number;

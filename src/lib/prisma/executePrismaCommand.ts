@@ -5,8 +5,8 @@
 import { existsSync } from "fs-extra";
 import { resolve } from "path";
 
-import { Persimon } from "../../classes/Persimon";
-import executeCommand from "../utils/executeCommand";
+import { Persimon } from "@/classes/Persimon";
+import executeCommand from "@/lib/utils/executeCommand";
 
 const prismaPrimaryPath = "./node_modules/prisma/build";
 const prismaSecondaryPath = "./node_modules/persimon/node_modules/prisma/build";

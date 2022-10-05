@@ -1,17 +1,17 @@
 import { arg, extendType, nonNull } from "nexus";
 
-import { ModelCrudAction } from "../classes/ModelCrud";
+import { ModelCrudAction } from "@/classes/ModelCrud";
 import {
     forbiddenGraphQLResponse, forbiddenHttpResponse, notFoundGraphQLResponse, notFoundHttpResponse
-} from "../classes/Responses";
-import { RestEndpoint } from "../classes/RestEndpoint";
-import { RestEndpointAttributeType } from "../classes/RestEndpointAttribute";
+} from "@/classes/Responses";
+import { RestEndpoint } from "@/classes/RestEndpoint";
+import { RestEndpointAttributeType } from "@/classes/RestEndpointAttribute";
 
 import type {
   ModelBlueprint,
   ModelBlueprintResolveFnParams,
   ModelBlueprintType,
-} from "../classes/ModelBlueprint";
+} from "@/classes/ModelBlueprint";
 
 const blueprintType = "findOne" as ModelBlueprintType;
 const action = "read" as ModelCrudAction;

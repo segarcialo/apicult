@@ -1,6 +1,7 @@
 import { camelCase, endsWith, find } from "lodash";
 
-import pascalCase from "../lib/utils/pascalCase";
+import pascalCase from "@/lib/utils/pascalCase";
+
 import { Policy, PolicyList, PolicyNamesList } from "./Policy";
 import { Struct } from "./Struct";
 

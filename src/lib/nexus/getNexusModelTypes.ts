@@ -6,7 +6,7 @@ import getNexusFilterInputType from "./getNexusFilterInputType";
 import getNexusSortEnumType from "./getNexusSortEnumType";
 
 // types
-import type { Model } from "../../classes/Model";
+import type { Model } from "@/classes/Model";
 import type {
   NexusInputObjectTypeDef,
   NexusEnumTypeDef,

@@ -1,9 +1,10 @@
 import { allow } from "graphql-shield";
 import { camelCase, each, map, merge, reduce } from "lodash";
 
-import getNexusStructTypes from "../lib/nexus/getNexusStructTypes";
-import getFilesOfType from "../lib/utils/getFilesOfType";
-import pascalCase from "../lib/utils/pascalCase";
+import getNexusStructTypes from "@/lib/nexus/getNexusStructTypes";
+import getFilesOfType from "@/lib/utils/getFilesOfType";
+import pascalCase from "@/lib/utils/pascalCase";
+
 import { Persimon } from "./Persimon";
 import { StructAttribute } from "./StructAttribute";
 

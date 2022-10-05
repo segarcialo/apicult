@@ -1,7 +1,7 @@
 import { BigIntResolver } from "graphql-scalars";
 import { inputObjectType } from "nexus";
 
-import { Scalar } from "../classes/Scalar";
+import { Scalar } from "@/classes/Scalar";
 
 const BIG_INT_REGEXP = /^[+-]?([0-9]*[.])?[0-9]+$/;
 

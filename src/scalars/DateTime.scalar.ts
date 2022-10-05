@@ -1,7 +1,7 @@
 import { Kind } from "graphql/language";
 import { inputObjectType, scalarType } from "nexus";
 
-import { Scalar } from "../classes/Scalar";
+import { Scalar } from "@/classes/Scalar";
 
 const ISO_STRING_REGEX = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z/;
 

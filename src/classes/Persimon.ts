@@ -2,12 +2,12 @@ import { existsSync, mkdirSync, readFileSync } from "fs";
 import { flatten, map } from "lodash";
 import { resolve } from "path";
 
+import { fixSequences } from "@/lib/prisma/fixSequences";
+import generatePrismaSchema from "@/lib/prisma/generatePrismaSchema";
+import initDefaultPrismaSchema from "@/lib/prisma/initDefaultPrismaSchema";
+import transpile from "@/lib/utils/transpiler";
 import { PrismaClient } from "@prisma/client";
 
-import { fixSequences } from "../lib/prisma/fixSequences";
-import generatePrismaSchema from "../lib/prisma/generatePrismaSchema";
-import initDefaultPrismaSchema from "../lib/prisma/initDefaultPrismaSchema";
-import transpile from "../lib/utils/transpiler";
 import { Controller } from "./Controller";
 import { Cron } from "./Cron";
 import { File } from "./File";

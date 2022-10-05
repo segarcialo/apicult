@@ -4,7 +4,7 @@ import klawSync from "klaw-sync";
 import { each, endsWith, first, flattenDeep, map, reduce } from "lodash";
 import { extname, resolve } from "path";
 
-import { Persimon } from "../../classes/Persimon";
+import { Persimon } from "@/classes/Persimon";
 
 const requireJSON = require("json-easy-strip");
 

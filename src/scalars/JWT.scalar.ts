@@ -1,6 +1,6 @@
 import { JWTResolver } from "graphql-scalars";
 
-import { Scalar } from "../classes/Scalar";
+import { Scalar } from "@/classes/Scalar";
 
 const JWT_REGEX = /^(?:[\w-]*\.){2}[\w-]*$/;
 

@@ -1,13 +1,13 @@
 import { arg, extendType, nonNull } from "nexus";
 
-import { ModelCrudAction } from "../classes/ModelCrud";
-import { badRequestGraphQLResponse, forbiddenGraphQLResponse } from "../classes/Responses";
-import { RestEndpoint } from "../classes/RestEndpoint";
+import { ModelCrudAction } from "@/classes/ModelCrud";
+import { badRequestGraphQLResponse, forbiddenGraphQLResponse } from "@/classes/Responses";
+import { RestEndpoint } from "@/classes/RestEndpoint";
 
 import type {
   ModelBlueprint,
   ModelBlueprintType,
-} from "../classes/ModelBlueprint";
+} from "@/classes/ModelBlueprint";
 const blueprintType = "deleteOne" as ModelBlueprintType;
 const action = "delete" as ModelCrudAction;
 

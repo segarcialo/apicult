@@ -2,7 +2,8 @@ import { CronJob } from "cron";
 import cronstrue from "cronstrue";
 import { each, filter, isEmpty } from "lodash";
 
-import getFilesOfType from "../lib/utils/getFilesOfType";
+import getFilesOfType from "@/lib/utils/getFilesOfType";
+
 import { Context, Persimon } from "./Persimon";
 
 export interface CronParams {

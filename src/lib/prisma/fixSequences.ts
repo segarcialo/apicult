@@ -7,7 +7,7 @@
 
 import { isEmpty, map } from "lodash";
 
-import { Persimon } from "../../classes/Persimon";
+import { Persimon } from "@/classes/Persimon";
 
 const QUERY = `
 SELECT 'SELECT SETVAL(' ||

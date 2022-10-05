@@ -2,7 +2,7 @@ import {
     camelCase, cloneDeep, each, find, includes, isArray, isObject, map, merge, reduce
 } from "lodash";
 
-import type { Persimon } from "../../classes/Persimon";
+import type { Persimon } from "@/classes/Persimon";
 
 /**
  * Creates a new Prisma Client for `context.db` and sets soft delete and lifecycle middlewares for models

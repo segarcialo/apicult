@@ -1,6 +1,6 @@
 import { inputObjectType } from "nexus";
 
-import { Scalar } from "../classes/Scalar";
+import { Scalar } from "@/classes/Scalar";
 
 export default new Scalar({
   persimonType: "string",

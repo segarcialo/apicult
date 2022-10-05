@@ -5,7 +5,7 @@ import { compact, find, flattenDeep, groupBy, map, snakeCase, times } from "loda
 import executePrismaCommand from "./executePrismaCommand";
 
 // types
-import type { Persimon } from "../../classes/Persimon";
+import type { Persimon } from "@/classes/Persimon";
 interface PrismaAttributeConfig {
   model: string;
   name: string;

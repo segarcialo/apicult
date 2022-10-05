@@ -1,6 +1,6 @@
 import { includes, initial, isEmpty, last, map } from "lodash";
 
-import type { Model } from "../../classes/Model";
+import type { Model } from "@/classes/Model";
 
 export default (model: Model, sort: string) => {
   if (isEmpty(sort)) {

@@ -1,7 +1,7 @@
 import { each, filter, find, first, isEmpty, map, padEnd, reduce, sortBy, uniq } from "lodash";
 
-import type { Persimon } from "../../classes/Persimon";
-import type { Seed } from "../../classes/Seed";
+import type { Persimon } from "@/classes/Persimon";
+import type { Seed } from "@/classes/Seed";
 
 export default async function seedPrismaData(persimon: Persimon) {
   let longestModelNameLength = 15;

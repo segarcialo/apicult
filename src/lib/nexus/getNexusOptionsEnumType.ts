@@ -2,10 +2,10 @@ import { map } from "lodash";
 import { enumType } from "nexus";
 
 // lib
-import pascalCase from "../utils/pascalCase";
+import pascalCase from "@/lib/utils/pascalCase";
 
 // types
-import type { ModelAttribute } from "../../classes/ModelAttribute";
+import type { ModelAttribute } from "@/classes/ModelAttribute";
 
 export default (attribute: ModelAttribute) =>
   enumType({

@@ -1,8 +1,9 @@
 import type { Persimon, Context } from "./Persimon";
 import { capitalize, each, every, flatten, has, isEmpty, reduce } from "lodash";
 
-import getFilesOfType from "../lib/utils/getFilesOfType";
-import { enhanceContext, getArgsFromReq } from "../lib/utils/reqUtils";
+import getFilesOfType from "@/lib/utils/getFilesOfType";
+import { enhanceContext, getArgsFromReq } from "@/lib/utils/reqUtils";
+
 import { PersimonError } from "./PersimonError";
 import { Policy } from "./Policy";
 import {

@@ -2,10 +2,7 @@ import { last } from "lodash";
 
 import { decodeJWT } from "../crypto/jwt";
 
-import type {
-  PersimonAuthenticatedUser,
-  Context,
-} from "../../classes/Persimon";
+import type { PersimonAuthenticatedUser, Context } from "@/classes/Persimon";
 
 export interface JwtRequest {
   __jwt: string;

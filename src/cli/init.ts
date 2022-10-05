@@ -3,12 +3,13 @@ import { existsSync, readFileSync, writeFileSync } from "fs";
 import { resolve } from "path";
 
 // classes
-import { Persimon } from "../classes/Persimon";
-import copyPrismaModulesFolder from "../lib/prisma/copyPrismaModulesFolder";
+import { Persimon } from "@/classes/Persimon";
+import copyPrismaModulesFolder from "@/lib/prisma/copyPrismaModulesFolder";
 // utils
-import executePrismaCommand from "../lib/prisma/executePrismaCommand";
-import { hashFile } from "../lib/utils/hash";
-import transpile from "../lib/utils/transpiler";
+import executePrismaCommand from "@/lib/prisma/executePrismaCommand";
+import { hashFile } from "@/lib/utils/hash";
+import transpile from "@/lib/utils/transpiler";
+
 import { PersimonCliParameters } from "./";
 
 const nodeModulesPrismaSchema = "node_modules/.prisma/client/schema.prisma";

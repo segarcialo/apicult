@@ -1,8 +1,9 @@
 import { camelCase, each, first, map, merge, reduce } from "lodash";
 
-import getNexusControllerTypes from "../lib/nexus/getNexusControllerTypes";
-import getFilesOfType from "../lib/utils/getFilesOfType";
-import pascalCase from "../lib/utils/pascalCase";
+import getNexusControllerTypes from "@/lib/nexus/getNexusControllerTypes";
+import getFilesOfType from "@/lib/utils/getFilesOfType";
+import pascalCase from "@/lib/utils/pascalCase";
+
 import { ControllerAttribute, ControllerAttributeParams } from "./ControllerAttribute";
 import { PersimonError } from "./PersimonError";
 import { Policy, PolicyList, PolicyNamesList } from "./Policy";

@@ -1,9 +1,9 @@
 import { camelCase, map, reduce } from "lodash";
 import { arg, extendType, nullable } from "nexus";
 
-import { ModelBlueprint, ModelBlueprintType } from "../classes/ModelBlueprint";
-import { ModelCrudAction } from "../classes/ModelCrud";
-import { RestEndpoint } from "../classes/RestEndpoint";
+import { ModelBlueprint, ModelBlueprintType } from "@/classes/ModelBlueprint";
+import { ModelCrudAction } from "@/classes/ModelCrud";
+import { RestEndpoint } from "@/classes/RestEndpoint";
 
 const blueprintType = "distinct" as ModelBlueprintType;
 const action = "read" as ModelCrudAction;

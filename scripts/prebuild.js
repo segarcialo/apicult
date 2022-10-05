@@ -15,7 +15,7 @@ const rimraf = require("rimraf");
 const ROOT_DIR = resolve(__dirname, "../");
 const DIST_DIR = resolve(ROOT_DIR, "dist");
 
-const PRISMA_BOILERPLATES_DIR = resolve(ROOT_DIR, "boilerplates/.prisma");
+const PRISMA_BOILERPLATES_DIR = resolve(ROOT_DIR, "src/boilerplates/.prisma");
 const PRISMA_NODE_MODULES_DIR = resolve(ROOT_DIR, "node_modules/.prisma");
 
 if (existsSync(DIST_DIR)) {

@@ -1,9 +1,9 @@
 import { each, isEmpty } from "lodash";
 import { inputObjectType } from "nexus";
 
-import pascalCase from "../utils/pascalCase";
+import pascalCase from "@/lib/utils/pascalCase";
 
-import type { Model } from "../../classes/Model";
+import type { Model } from "@/classes/Model";
 
 export default (model: Model, ignoredAttribute?: string) =>
   inputObjectType({

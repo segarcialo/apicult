@@ -1,8 +1,9 @@
 import { camelCase, reduce } from "lodash";
 import { enumType, objectType } from "nexus";
 
-import getFilesOfType from "../lib/utils/getFilesOfType";
-import pascalCase from "../lib/utils/pascalCase";
+import getFilesOfType from "@/lib/utils/getFilesOfType";
+import pascalCase from "@/lib/utils/pascalCase";
+
 import { Model } from "./Model";
 import { Context, Persimon } from "./Persimon";
 import { Policy, PolicyList } from "./Policy";

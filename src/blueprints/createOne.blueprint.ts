@@ -1,14 +1,14 @@
 import { each } from "lodash";
 import { arg, extendType, inputObjectType, list, nonNull } from "nexus";
 
-import { ModelCrudAction } from "../classes/ModelCrud";
-import { forbiddenGraphQLResponse } from "../classes/Responses";
-import { RestEndpoint } from "../classes/RestEndpoint";
+import { ModelCrudAction } from "@/classes/ModelCrud";
+import { forbiddenGraphQLResponse } from "@/classes/Responses";
+import { RestEndpoint } from "@/classes/RestEndpoint";
 
 import type {
   ModelBlueprint,
   ModelBlueprintType,
-} from "../classes/ModelBlueprint";
+} from "@/classes/ModelBlueprint";
 const blueprintType = "createOne" as ModelBlueprintType;
 const action = "create" as ModelCrudAction;
 

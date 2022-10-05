@@ -1,7 +1,7 @@
 import { GraphQLUpload } from "graphql-upload";
 
-import { Model } from "../classes/Model";
-import { Scalar } from "../classes/Scalar";
+import { Model } from "@/classes/Model";
+import { Scalar } from "@/classes/Scalar";
 
 export default new Scalar({
   persimonType: "file",

@@ -15,8 +15,9 @@ import { compact, each, flatten, map, merge, reduce } from "lodash";
 import { makeSchema, nullabilityGuardPlugin } from "nexus";
 import { resolve } from "path";
 
-import registerPrismaMiddleware from "../lib/prisma/registerPrismaMiddleware";
-import { enhanceContext, enhanceReq } from "../lib/utils/reqUtils";
+import registerPrismaMiddleware from "@/lib/prisma/registerPrismaMiddleware";
+import { enhanceContext, enhanceReq } from "@/lib/utils/reqUtils";
+
 import { Controller } from "./Controller";
 import { Model } from "./Model";
 import { ModelBlueprint } from "./ModelBlueprint";

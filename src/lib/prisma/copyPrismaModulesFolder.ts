@@ -8,7 +8,7 @@
 import { copySync } from "fs-extra";
 import { resolve } from "path";
 
-import { Persimon } from "../../classes/Persimon";
+import { Persimon } from "@/classes/Persimon";
 
 export default function copyPrismaModulesFolder(persimon: Persimon) {
   copySync(

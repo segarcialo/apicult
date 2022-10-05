@@ -1,13 +1,14 @@
 import { and, or } from "graphql-shield";
 // dependencies
 import {
-    camelCase, compact, endsWith, find, has, includes, isEmpty, isUndefined, map, snakeCase
+    camelCase, compact, endsWith, find, includes, isEmpty, isUndefined, map, snakeCase
 } from "lodash";
 
-import { hashPassword } from "../lib/crypto/password";
+import { hashPassword } from "@/lib/crypto/password";
 // lib
-import getNexusOptionsEnumType from "../lib/nexus/getNexusOptionsEnumType";
-import pascalCase from "../lib/utils/pascalCase";
+import getNexusOptionsEnumType from "@/lib/nexus/getNexusOptionsEnumType";
+import pascalCase from "@/lib/utils/pascalCase";
+
 import { Policy, PolicyList, PolicyNamesList } from "./Policy";
 
 // types

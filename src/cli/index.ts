@@ -6,8 +6,9 @@ import { config as loadEnv } from "dotenv";
 import { existsSync } from "fs";
 import { has, snakeCase } from "lodash";
 
-import { DEFAULT_PERSIMON_PARAMETERS, PersimonParameters } from "../classes/Persimon";
-import { intParser } from "../lib/utils/commander";
+import { DEFAULT_PERSIMON_PARAMETERS, PersimonParameters } from "@/classes/Persimon";
+import { intParser } from "@/lib/utils/commander";
+
 import deploy from "./actions/deploy";
 import patch from "./actions/patch";
 import prisma from "./actions/prisma.js";

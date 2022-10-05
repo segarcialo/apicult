@@ -69,7 +69,8 @@
   "types": "dist/main.d.ts",
   "scripts": {
     "prebuild": "node ./scripts/prebuild.js",
-    "build": "tsc --project tsconfig.json"
+    "build": "tsc --project tsconfig.json",
+    "postbuild": "node ./scripts/postbuild.js"
   },
   "keywords": [
     "persimon",

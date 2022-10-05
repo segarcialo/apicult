@@ -1,7 +1,7 @@
 import { each, find, has } from "lodash";
 
-import type { Model } from "../../classes/Model";
-import type { ModelAttribute } from "../../classes/ModelAttribute";
+import type { Model } from "@/classes/Model";
+import type { ModelAttribute } from "@/classes/ModelAttribute";
 
 export function getModelErrors(model: Model, models: Model[]) {
   let errors: string[] = [];

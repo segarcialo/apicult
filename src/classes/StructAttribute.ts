@@ -1,6 +1,7 @@
 import { camelCase, endsWith, find, includes } from "lodash";
 
-import pascalCase from "../lib/utils/pascalCase";
+import pascalCase from "@/lib/utils/pascalCase";
+
 import { Model } from "./Model";
 import { Persimon } from "./Persimon";
 import { Scalar } from "./Scalar";

@@ -1,5 +1,5 @@
-import { PersimonCliParameters } from "../";
-import { Persimon } from "../../classes/Persimon";
+import { Persimon } from "@/classes/Persimon";
+import { PersimonCliParameters } from "@/cli";
 
 export default async function start(
   persimon: Persimon,

@@ -1,7 +1,7 @@
 import { UUIDResolver } from "graphql-scalars";
 import { inputObjectType } from "nexus";
 
-import { Scalar } from "../classes/Scalar";
+import { Scalar } from "@/classes/Scalar";
 
 const UUID_REGEXP =
   /^[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}$/;

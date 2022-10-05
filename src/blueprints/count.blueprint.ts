@@ -1,8 +1,8 @@
 import { arg, extendType } from "nexus";
 
-import { ModelBlueprint, ModelBlueprintType } from "../classes/ModelBlueprint";
-import { ModelCrudAction } from "../classes/ModelCrud";
-import { RestEndpoint } from "../classes/RestEndpoint";
+import { ModelBlueprint, ModelBlueprintType } from "@/classes/ModelBlueprint";
+import { ModelCrudAction } from "@/classes/ModelCrud";
+import { RestEndpoint } from "@/classes/RestEndpoint";
 
 const blueprintType = "count" as ModelBlueprintType;
 const action = "read" as ModelCrudAction;

@@ -1,6 +1,6 @@
-import { PersimonCliParameters } from "../";
-import { Persimon } from "../../classes/Persimon";
-import executePrismaCommand from "../../lib/prisma/executePrismaCommand";
+import { Persimon } from "@/classes/Persimon";
+import { PersimonCliParameters } from "@/cli";
+import executePrismaCommand from "@/lib/prisma/executePrismaCommand";
 
 export default async function prisma(
   persimon: Persimon,

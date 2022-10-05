@@ -1,12 +1,12 @@
 import { arg, extendType, list } from "nexus";
 
-import { ModelCrudAction } from "../classes/ModelCrud";
-import { RestEndpoint } from "../classes/RestEndpoint";
+import { ModelCrudAction } from "@/classes/ModelCrud";
+import { RestEndpoint } from "@/classes/RestEndpoint";
 
 import type {
   ModelBlueprint,
   ModelBlueprintType,
-} from "../classes/ModelBlueprint";
+} from "@/classes/ModelBlueprint";
 
 const blueprintType = "findMany" as ModelBlueprintType;
 const action = "read" as ModelCrudAction;

@@ -2,7 +2,7 @@ import { Kind } from "graphql/language";
 import { isObject } from "lodash";
 import { scalarType } from "nexus";
 
-import { Scalar } from "../classes/Scalar";
+import { Scalar } from "@/classes/Scalar";
 
 export default new Scalar({
   persimonType: "json",

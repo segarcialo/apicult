@@ -1,6 +1,6 @@
 import { inputObjectType } from "nexus";
 
-import { Scalar } from "../classes/Scalar";
+import { Scalar } from "@/classes/Scalar";
 
 const NUMBER_REGEXP = /^[0-9]+$/;
 

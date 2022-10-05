@@ -1,8 +1,8 @@
 import { find, keys } from "lodash";
 
-import { Controller } from "../../classes/Controller";
-import { File } from "../../classes/File";
-import { Model } from "../../classes/Model";
+import { Controller } from "@/classes/Controller";
+import { File } from "@/classes/File";
+import { Model } from "@/classes/Model";
 
 export async function sanitizeArgs(
   model: Model | Controller<any, any>,
