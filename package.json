@@ -15,6 +15,7 @@
     "apollo-server-core": "^3.10.2",
     "apollo-server-express": "^3.10.2",
     "bcryptjs": "^2.4.3",
+    "chalk": "4",
     "cjs-module-lexer": "^1.2.2",
     "commander": "^9.2.0",
     "cron": "^2.0.0",

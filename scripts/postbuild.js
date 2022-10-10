@@ -11,22 +11,14 @@
 const { resolve, extname, dirname, relative } = require("path");
 
 const klawSync = require("klaw-sync");
-const { map, each, isEmpty } = require("lodash");
-const { reduce } = require("lodash");
-const { endsWith } = require("lodash");
+const { each, isEmpty, startsWith } = require("lodash");
 const { writeFileSync, readFileSync } = require("fs");
+const { copyFile } = require("fs-extra");
 
 const extensions = ["js", "cjs", "mjs", "ts", "cts", "mts"];
 const extensionsRegExp = new RegExp(`^.(${extensions.join("|")})$`);
 
 const distFolder = resolve(__dirname, "../dist");
-
-const aliases = {
-  "@/": "persimon/dist/",
-};
-
-const alias = "@/";
-const resolvedAlias = "persimon/dist/";
 
 const entryPointFiles = klawSync(distFolder, {
   traverseAll: true,
@@ -39,9 +31,6 @@ const regexp = /(@\/)([\w\_\-\/]+)/g;
 each(entryPointFiles, (entryPointFile) => {
   const { path } = entryPointFile;
 
-  // console.log(relative(distFolder, path));
-  // console.log(relative(path, distFolder));
-
   const fileContent = readFileSync(path).toString();
   const aliasMatches = fileContent.match(regexp);
 
@@ -53,10 +42,11 @@ each(entryPointFiles, (entryPointFile) => {
 
   each(aliasMatches, (match) => {
     const targetPath = resolve(distFolder, match.slice(2));
-    const relativePath = relative(dirname(path), targetPath).replace(
-      /\\/g,
-      "/"
-    );
+    let relativePath = relative(dirname(path), targetPath).replace(/\\/g, "/");
+
+    if (!startsWith(relativePath, ".")) {
+      relativePath = `./${relativePath}`;
+    }
 
     replacedContent = replacedContent.replace(
       new RegExp(match, "g"),
@@ -66,3 +56,9 @@ each(entryPointFiles, (entryPointFile) => {
 
   writeFileSync(path, replacedContent);
 });
+
+/**
+ * Also copy tsconfig.json to dist
+ */
+const TS_CONFIG_FILE = resolve(__dirname, "../tsconfig.json");
+copyFile(TS_CONFIG_FILE, resolve(distFolder, "tsconfig.json"));

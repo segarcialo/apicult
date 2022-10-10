@@ -144,10 +144,10 @@ export class ModelBlueprint {
         try {
           return importedBlueprint.getNexusTypeDefs(this);
         } catch (e) {
-          console.error(
+          Persimon.log.error(
             `Could not resolve GraphQL blueprint ${this.type} for model ${this.model.name}`
           );
-          console.error(e);
+          Persimon.log.error(e);
           return null;
         }
       };
@@ -158,10 +158,10 @@ export class ModelBlueprint {
         try {
           return importedBlueprint.getRestEndpoints(this);
         } catch (e) {
-          console.error(
+          Persimon.log.error(
             `Could not resolve Rest Endpoint blueprint ${this.type} for model ${this.model.name}`
           );
-          console.error(e);
+          Persimon.log.error(e);
           return null;
         }
       };

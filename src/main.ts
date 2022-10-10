@@ -18,70 +18,92 @@ export {
   ModelAfterDeleteParams,
   ModelTransformArgsParams,
   ModelTransformOutputParams,
-} from "./classes/Model";
+  ModelAllowRecordParams,
+  ModelAllowRecordsParams,
+  ModelIsAllowRecordNeededParams,
+} from "@/classes/Model";
 export {
   Query,
   Mutation,
   ControllerTransformArgsParams,
   ControllerTransformOutputParams,
-} from "./classes/Controller";
+  Controller,
+} from "@/classes/Controller";
 export {
   ControllerAttribute,
   ControllerAttributeParams,
   ControllerAttributeType,
-} from "./classes/ControllerAttribute";
+} from "@/classes/ControllerAttribute";
 export {
   Policy,
   PolicyParams,
   PolicyCache,
   PolicyList,
   PolicyNamesList,
-} from "./classes/Policy";
+  PolicyArgs,
+} from "@/classes/Policy";
 export {
   ModelBlueprintType,
   ModelBlueprintCreateType,
   ModelBlueprintReadType,
   ModelBlueprintUpdateType,
   ModelBlueprintDeleteType,
-} from "./classes/ModelBlueprint";
-export { Seed, SeedParams, SeedOptions } from "./classes/Seed";
-export { Cron, CronParams } from "./classes/Cron";
-export { Struct, StructParams } from "./classes/Struct";
+  ModelBlueprintOperation,
+} from "@/classes/ModelBlueprint";
+export { Seed, SeedParams, SeedOptions } from "@/classes/Seed";
+export { Cron, CronParams } from "@/classes/Cron";
+export { Struct, StructParams } from "@/classes/Struct";
 export {
   StructAttribute,
   StructAttributeParams,
   StructAttributeType,
-} from "./classes/StructAttribute";
+} from "@/classes/StructAttribute";
 
 // utils
-export { hashPassword, comparePassword } from "./lib/crypto/password";
+export { hashPassword, comparePassword } from "@/lib/crypto/password";
 export {
   encodeJWT,
   decodeJWT,
   EncodeJwtOptions,
   DecodeJwtOptions,
-} from "./lib/crypto/jwt";
-export { mergeFilters } from "./lib/utils/mergeFilters";
+} from "@/lib/crypto/jwt";
+export { mergeFilters } from "@/lib/utils/mergeFilters";
+
+import { File } from "@/classes/File";
 
 // types
+
 export {
   Persimon,
   PersimonParameters,
   Context,
   PersimonAuthenticatedUser,
-} from "./classes/Persimon";
-export { PersimonError, PersimonErrorParams } from "./classes/PersimonError";
+  DEFAULT_PERSIMON_PARAMETERS,
+  log,
+} from "@/classes/Persimon";
+
+// const log = Persimon.log;
+
+// export { Persimon, log };
+
+export { PersimonError, PersimonErrorParams } from "@/classes/PersimonError";
 
 export {
   RestEndpoint,
   RestEndpointParams,
   RestEndpointArgs,
-} from "./classes/RestEndpoint";
+  RestEndpointMethod,
+  RestEndpointValidation,
+} from "@/classes/RestEndpoint";
 
 export {
   RestEndpointAttribute,
   RestEndpointAttributeParams,
-} from "./classes/RestEndpointAttribute";
+  RestEndpointAttributeKeyType,
+  RestEndpointAttributeOption,
+  RestEndpointAttributeType,
+  RestEndpointAttributeValidation,
+} from "@/classes/RestEndpointAttribute";
 
 export {
   HttpMessages,
@@ -106,9 +128,26 @@ export {
   serverErrorGraphQLResponse,
   notImplementedGraphQLResponse,
   badGatewayGraphQLResponse,
-} from "./classes/Responses";
+} from "@/classes/Responses";
 
-import { File } from "./classes/File";
+export { FileConfig, FileParams } from "@/classes/File";
 
 const { getFilePath } = File;
 export { getFilePath, File };
+
+export {
+  Log,
+  LogFormat,
+  LogLevel,
+  LogLevelSeverity,
+  LogParams,
+} from "@/classes/Log";
+
+export {
+  LogFilenameFn,
+  LogLevelConsoleMethod,
+  LogOptions,
+  LogTransport,
+  LogTransportParams,
+  LogTransportType,
+} from "@/classes/LogTransport";

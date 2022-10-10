@@ -4,10 +4,10 @@
 import { Command, Option } from "commander";
 import { config as loadEnv } from "dotenv";
 import { existsSync } from "fs";
-import { has, snakeCase } from "lodash";
 
 import {
   DEFAULT_PERSIMON_PARAMETERS,
+  Persimon,
   PersimonParameters,
 } from "@/classes/Persimon";
 import { intParser } from "@/lib/utils/commander";
@@ -57,19 +57,6 @@ program
     )
       .env("NODE_ENV")
       .default(DEFAULT_PERSIMON_PARAMETERS.environment)
-  )
-  .addOption(
-    new Option("-v, --verbose", "Verbose mode")
-      .env("VERBOSE")
-      .default(DEFAULT_PERSIMON_PARAMETERS.verbose)
-  )
-  .addOption(
-    new Option(
-      "-d, --debug",
-      "Debug mode. Includes verbose output and further configuration data"
-    )
-      .env("DEBUG")
-      .default(DEFAULT_PERSIMON_PARAMETERS.debug)
   )
   .addOption(
     new Option("-s, --seed", "Seed database on start with *.seed.{js|ts} files")
@@ -151,6 +138,14 @@ program
       .default(DEFAULT_PERSIMON_PARAMETERS.migrationsDir)
   )
   .addOption(
+    new Option(
+      "--logs-dir </path/to/logs/dir>",
+      "Directory where application logs will be stored"
+    )
+      .env("LOGS_DIR")
+      .default(DEFAULT_PERSIMON_PARAMETERS.logsDir)
+  )
+  .addOption(
     new Option("--ts-config </path/to/config/dir>", "Path to tsconfig.json")
       .env("TS_CONFIG")
       .default(DEFAULT_PERSIMON_PARAMETERS.tsConfig)
@@ -208,7 +203,9 @@ async function executeCommand(
   args: string[] = []
 ): Promise<void> {
   if (!existsSync("./src")) {
-    console.error("⚠ Please, make sure all your code is in your `src` folder.");
+    Persimon.log.error(
+      "⚠ Please, make sure all your code is in your `src` folder."
+    );
     return process.exit(0);
   }
 

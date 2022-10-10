@@ -27,10 +27,10 @@ export default async function transpile(persimon: Persimon): Promise<void> {
   const aliases = getAliasesFromTsConfig(persimon);
 
   if (verbose) {
-    console.debug(`Transpilation source: ${source}`);
-    console.debug(`Transpilation destination: ${destination}`);
-    console.debug(`Transpilation aliases:`);
-    console.debug(aliases);
+    Persimon.log.debug(`Transpilation source: ${source}`);
+    Persimon.log.debug(`Transpilation destination: ${destination}`);
+    Persimon.log.debug(`Transpilation aliases:`);
+    Persimon.log.debug(aliases);
   }
 
   const entryPointFiles = klawSync(source, {
@@ -79,8 +79,8 @@ export default async function transpile(persimon: Persimon): Promise<void> {
         }).then(() => resolve());
       })
       .catch((e: any) => {
-        console.error("There was an error transpiling the source code.");
-        console.error(e);
+        Persimon.log.error("There was an error transpiling the source code.");
+        Persimon.log.error(e);
         return reject(e);
       });
   });
@@ -94,7 +94,7 @@ export function getAliasesFromTsConfig(persimon: Persimon) {
   if (existsSync(tsConfigFilePath)) {
     try {
       if (persimon.verbose) {
-        console.debug(`Transpilation tsconfig.json: ${tsConfigFilePath}`);
+        Persimon.log.debug(`Transpilation tsconfig.json: ${tsConfigFilePath}`);
       }
       const tsConfigContent = requireJSON(tsConfigFilePath);
 
@@ -125,10 +125,10 @@ export function getAliasesFromTsConfig(persimon: Persimon) {
         {} as Record<string, string>
       );
     } catch (e: any) {
-      console.error(
+      Persimon.log.error(
         "Error parsing tsConfig aliases. No aliases will be used during transpilation."
       );
-      console.error(e);
+      Persimon.log.error(e);
       aliases = {};
     }
   }

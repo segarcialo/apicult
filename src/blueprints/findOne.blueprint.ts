@@ -4,7 +4,6 @@ import { ModelCrudAction } from "@/classes/ModelCrud";
 import {
   forbiddenGraphQLResponse,
   forbiddenHttpResponse,
-  notFoundGraphQLResponse,
   notFoundHttpResponse,
 } from "@/classes/Responses";
 import { RestEndpoint } from "@/classes/RestEndpoint";
@@ -60,7 +59,6 @@ export async function resolve(params: ModelBlueprintResolveFnParams) {
     throw notFoundError();
   }
 
-  console.log(fetchedRecord);
   const safeRecord = model.toPublicJson(fetchedRecord);
 
   return model.transformOutput({

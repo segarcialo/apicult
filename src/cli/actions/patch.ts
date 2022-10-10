@@ -37,6 +37,6 @@ export default async function patch(
       recursive: true,
     });
   } catch (e) {
-    console.error(e);
+    Persimon.log.error(e);
   }
 }

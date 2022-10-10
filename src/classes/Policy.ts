@@ -10,9 +10,8 @@ import { compact, find, first, isEmpty, map, reduce } from "lodash";
 
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 
+import { Context, Persimon } from "./Persimon";
 import { unauthorizedGraphQLResponse } from "./Responses";
-
-import type { Persimon, Context } from "./Persimon";
 
 export type PolicyList = Policy[] | boolean;
 
@@ -130,7 +129,7 @@ export class Policy {
         );
 
         if (!foundPolicy) {
-          console.error(`Policy ${policyName} does not exist`);
+          Persimon.log.error(`Policy ${policyName} does not exist`);
           return memo;
         }
 
@@ -183,8 +182,8 @@ export class Policy {
       const isAllowed = await policies[i]
         .resolve(null, args, context, null)
         .catch((e) => {
-          console.error(`Policy ${policies[i].name} threw an error:`);
-          console.error(e);
+          Persimon.log.error(`Policy ${policies[i].name} threw an error:`);
+          Persimon.log.error(e);
           return false;
         });
 

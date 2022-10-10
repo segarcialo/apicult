@@ -8,9 +8,9 @@ export default async function start(
 ) {
   try {
     await persimon.start().catch((e) => {
-      console.error(e);
+      Persimon.log.error(e);
     });
   } catch (e) {
-    console.error(e);
+    Persimon.log.error(e);
   }
 }

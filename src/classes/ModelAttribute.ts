@@ -17,11 +17,11 @@ import { hashPassword } from "@/lib/crypto/password";
 import getNexusOptionsEnumType from "@/lib/nexus/getNexusOptionsEnumType";
 import pascalCase from "@/lib/utils/pascalCase";
 
+import { Persimon } from "./Persimon";
 import { Policy, PolicyList, PolicyNamesList } from "./Policy";
 
 // types
 import type { NexusEnumTypeDef } from "nexus/dist/core";
-import type { Persimon } from "./Persimon";
 import type { Model } from "./Model";
 import type { Scalar } from "./Scalar";
 
@@ -353,7 +353,7 @@ export class ModelAttribute {
 
     if (includes(["model", "file"], this.type) && this.arrayDepth > 1) {
       this.arrayDepth = 1;
-      console.log(
+      Persimon.log.warn(
         `⚠️ Model attribute ${this.model.name}.${this.name} arrayDepth set to 1 as arrayDepth > 1 is not supported for type \`${this.type}\``
       );
     }

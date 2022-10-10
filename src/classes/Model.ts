@@ -33,6 +33,7 @@ import pascalCase from "@/lib/utils/pascalCase";
 import { ModelAttribute, ModelAttributeParams } from "./ModelAttribute";
 import { ModelBlueprintType } from "./ModelBlueprint";
 import { ModelCrud, ModelCrudAction } from "./ModelCrud";
+import { Context, Persimon } from "./Persimon";
 import { PolicyNamesList } from "./Policy";
 import { RestEndpoint } from "./RestEndpoint";
 import { Seed } from "./Seed";
@@ -43,7 +44,6 @@ import type {
   NexusObjectTypeDef,
 } from "nexus/dist/core";
 
-import type { Persimon, Context } from "./Persimon";
 export type ModelRecord = Record<string, any>;
 export type ModelChanges = Record<string, any>;
 
@@ -455,7 +455,7 @@ export class Model {
     if (params.transformArgs) {
       this.transformArgs = (parameters) => {
         return params.transformArgs(parameters).catch((error: any) => {
-          console.error(error);
+          Persimon.log.error(error);
           return parameters.args;
         });
       };
@@ -464,7 +464,7 @@ export class Model {
     if (params.transformOutput) {
       this.transformOutput = (parameters) => {
         return params.transformOutput(parameters).catch((error: any) => {
-          console.error(error);
+          Persimon.log.error(error);
           return parameters.output;
         });
       };
@@ -474,7 +474,7 @@ export class Model {
       if (params.isAllowRecordNeeded) {
         this.isAllowRecordNeeded = (parameters) => {
           return params.isAllowRecordNeeded(parameters).catch((error: any) => {
-            console.error(error);
+            Persimon.log.error(error);
             return true;
           });
         };
@@ -492,7 +492,7 @@ export class Model {
         }
 
         return params.allowRecord(parameters).catch((error: any) => {
-          console.error(error);
+          Persimon.log.error(error);
           return false;
         });
       };
@@ -623,18 +623,20 @@ export class Model {
         }
 
         if (!hasErrors) {
-          console.log();
-          console.log(
+          Persimon.log.warn();
+          Persimon.log.warn(
             "⚠ Oops! It looks like some Models might have inconsistencies."
           );
         }
 
         hasErrors = true;
 
-        console.log();
-        console.log(`Errors in model \`${model.name}\`:`);
-        console.log(map(model.errors, (error) => `\t* ${error}`).join("\n"));
-        console.log();
+        Persimon.log.error();
+        Persimon.log.error(`Errors in model \`${model.name}\`:`);
+
+        each(model.errors, (error) => Persimon.log.error(`\t ${error}`));
+
+        Persimon.log.error();
       }
     });
 

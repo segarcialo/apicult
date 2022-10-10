@@ -14,6 +14,6 @@ export default async function prisma(
       verbose: true,
     });
   } catch (e) {
-    console.error(e);
+    Persimon.log.error(e);
   }
 }

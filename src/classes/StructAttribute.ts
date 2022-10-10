@@ -85,7 +85,7 @@ export class StructAttribute {
     ).toLowerCase() as StructAttributeType;
 
     if (params.required && this.type === "struct") {
-      console.log(
+      Persimon.log.warn(
         `💫 Struct attribute ${this._struct.name}.${this.name} set to required = false to prevent infinite loops!`
       );
       this.required = false;

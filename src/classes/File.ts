@@ -4,9 +4,9 @@ import { ReadableStream } from "node:stream/web";
 import { resolve } from "path";
 import { finished } from "stream/promises";
 
+import { Persimon } from "./Persimon";
 import { PersimonError } from "./PersimonError";
 
-import type { Persimon } from "./Persimon";
 export interface FileParams {
   filename: string;
   mimetype: string;
@@ -104,7 +104,7 @@ export class File {
 
       return updatedRow;
     } catch (e) {
-      console.error(e);
+      Persimon.log.error(e);
     }
   }
 
@@ -118,7 +118,7 @@ export class File {
       stream.pipe(output);
       await finished(output);
     } catch (e) {
-      console.error(e);
+      Persimon.log.error(e);
     }
   }
 
@@ -149,7 +149,7 @@ export class File {
       this.size = stats.size;
     } catch (e) {
       this.size = 0;
-      console.error(e);
+      Persimon.log.error(e);
     }
   }
 

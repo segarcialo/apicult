@@ -2,6 +2,8 @@ import { each, times } from "lodash";
 // dependencies
 import { arg, list, objectType } from "nexus";
 
+import { Persimon } from "@/main";
+
 import getNexusFilterInputType from "./getNexusFilterInputType";
 import getNexusSortEnumType from "./getNexusSortEnumType";
 
@@ -125,7 +127,7 @@ export default (model: Model) => {
                 },
               })
               .catch((e: any): any[] => {
-                console.error(e);
+                Persimon.log.error(e);
                 return [];
               });
           },

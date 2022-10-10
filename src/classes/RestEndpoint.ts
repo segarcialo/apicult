@@ -1,9 +1,9 @@
-import type { Persimon, Context } from "./Persimon";
 import { capitalize, each, every, flatten, has, isEmpty, reduce } from "lodash";
 
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 import { enhanceContext, getArgsFromReq } from "@/lib/utils/reqUtils";
 
+import { Context, Persimon } from "./Persimon";
 import { PersimonError } from "./PersimonError";
 import { Policy } from "./Policy";
 import {
@@ -144,7 +144,7 @@ export class RestEndpoint<
           parsedArgs || args,
           context
         ).catch((e) => {
-          console.error(e);
+          Persimon.log.error(e);
           return false;
         });
 
@@ -169,7 +169,7 @@ export class RestEndpoint<
             }
 
             // If not a RestResponse, just return a 500 Server Error
-            console.error(e);
+            Persimon.log.error(e);
 
             return serverErrorHttpResponse();
           }

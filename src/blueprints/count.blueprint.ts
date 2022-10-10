@@ -3,6 +3,7 @@ import { arg, extendType } from "nexus";
 import { ModelBlueprint, ModelBlueprintType } from "@/classes/ModelBlueprint";
 import { ModelCrudAction } from "@/classes/ModelCrud";
 import { RestEndpoint } from "@/classes/RestEndpoint";
+import { Persimon } from "@/main";
 
 const blueprintType = "count" as ModelBlueprintType;
 const action = "read" as ModelCrudAction;
@@ -57,7 +58,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
               blueprint: blueprintType,
             })
             .catch((error: any) => {
-              console.error(error);
+              Persimon.log.error(error);
               return true;
             });
 

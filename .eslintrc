@@ -27,5 +27,13 @@
     "@typescript-eslint/no-empty-interface": "off",
     "no-async-promise-executor": "off"
   },
-  "ignorePatterns": ["node_modules", "node_modules/**/*"]
+  "ignorePatterns": ["node_modules", "node_modules/**/*"],
+
+  "overrides": [
+    {
+      "files": ["*.js"],
+      "parser": "eslint",
+      "plugins": ["eslint:recommended", "prettier"]
+    }
+  ]
 }

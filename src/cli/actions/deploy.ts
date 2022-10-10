@@ -25,6 +25,6 @@ export default async function deploy(
       verbose: true,
     });
   } catch (e) {
-    console.error(e);
+    Persimon.log.error(e);
   }
 }

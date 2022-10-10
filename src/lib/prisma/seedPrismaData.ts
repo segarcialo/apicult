@@ -10,7 +10,8 @@ import {
   uniq,
 } from "lodash";
 
-import type { Persimon } from "@/classes/Persimon";
+import { Persimon } from "@/classes/Persimon";
+
 import type { Seed } from "@/classes/Seed";
 
 export default async function seedPrismaData(persimon: Persimon) {
@@ -35,20 +36,21 @@ export default async function seedPrismaData(persimon: Persimon) {
   seeds = sortSeedsByDependencies(seeds);
 
   if (persimon.debug) {
-    console.log(
-      `Seed order:`,
-      map(seeds, (s) => s.model.name)
+    Persimon.log.debug(
+      `Seed order: ${map(seeds, (s) => s.model.name).join(", ")}`
     );
   }
 
   const db = persimon.context.db as any;
 
   if (isEmpty(seeds)) {
-    console.debug("\n🌱 No seeds detected.");
+    Persimon.log.debug();
+    Persimon.log.debug("🌱 No seeds detected.");
     return;
   }
 
-  console.info(`\n🌱 ${seeds.length} models with seeds detected:`);
+  Persimon.log.info();
+  Persimon.log.info(`🌱 ${seeds.length} models with seeds detected:`);
 
   let totalRecords = 0;
 
@@ -59,7 +61,7 @@ export default async function seedPrismaData(persimon: Persimon) {
     const displayName = padEnd(seed.model.name, longestModelNameLength);
 
     if (seed.options.truncate) {
-      console.debug(
+      Persimon.log.debug(
         `\t${displayName} — Table \`${seed.model.tableName}\` truncated before inserting records`
       );
 
@@ -71,7 +73,7 @@ export default async function seedPrismaData(persimon: Persimon) {
       skipDuplicates: seed.options.skipDuplicates,
     });
 
-    console.info(`\t${displayName} — Created ${seed.data.length} records`);
+    Persimon.log.info(`\t${displayName} — Created ${seed.data.length} records`);
 
     const primaryKey = seed.model.attributes[seed.model.primaryKey];
 
@@ -84,7 +86,10 @@ export default async function seedPrismaData(persimon: Persimon) {
     }
   }
 
-  console.info(`\n🌻 Database seeded with a total of ${totalRecords} records`);
+  Persimon.log.info();
+  Persimon.log.info(
+    `🌻 Database seeded with a total of ${totalRecords} records`
+  );
 }
 
 /**
@@ -231,7 +236,7 @@ function sortSeedsByDependencies(seeds: Seed[]) {
 
   if (!isEmpty(totalErrors)) {
     each(totalErrors, (error) => {
-      console.log(`* ${error}`);
+      Persimon.log.error(`* ${error}`);
     });
     return process.exit(0);
   }

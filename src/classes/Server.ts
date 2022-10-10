@@ -179,10 +179,10 @@ export class Server {
       ),
 
       formatError: (error) => {
-        console.error(error);
+        Persimon.log.error(error);
 
         if (error.extensions?.stacktrace) {
-          console.error(error.extensions.stacktrace);
+          Persimon.log.error(error.extensions.stacktrace);
         }
 
         return this.persimon.isProduction
@@ -238,17 +238,20 @@ export class Server {
       this.persimon.port
     }${this.graphQLServer.graphqlPath}`;
 
-    console.log(`\n🔨 Environment: ${this.persimon.environment}`);
+    Persimon.log.info();
+    Persimon.log.info(`🔨 Environment: ${this.persimon.environment}`);
+    Persimon.log.info();
 
     if (!this.persimon.isProduction) {
-      console.log(
-        `\n⚠️  Please, make sure you set environment to \`production\` when deploying to production,`
+      Persimon.log.warn(
+        "⚠️  Please, make sure you set environment to `production` when deploying to production,"
       );
-      console.log(
-        "   as non-production mode is potentially insecure and will expose sensitive API data."
+      Persimon.log.warn(
+        "as non-production mode is potentially insecure and will expose sensitive API data."
       );
     }
 
-    console.log(`\n🍊 Server ready at ${url}. Enjoy!`);
+    Persimon.log.info();
+    Persimon.log.info(`🍊 Server ready at ${url}. Enjoy!`);
   }
 }

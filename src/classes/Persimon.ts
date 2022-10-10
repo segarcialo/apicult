@@ -1,5 +1,4 @@
 import { existsSync, mkdirSync, readFileSync } from "fs";
-import { flatten, map } from "lodash";
 import { resolve } from "path";
 
 import { fixSequences } from "@/lib/prisma/fixSequences";
@@ -11,6 +10,7 @@ import { PrismaClient } from "@prisma/client";
 import { Controller } from "./Controller";
 import { Cron } from "./Cron";
 import { File } from "./File";
+import { Log } from "./Log";
 import { Model } from "./Model";
 import { Policy } from "./Policy";
 import { RestEndpoint } from "./RestEndpoint";
@@ -56,6 +56,7 @@ export interface PersimonParameters {
   schemaDir: string;
   uploadsDir: string;
   migrationsDir: string;
+  logsDir: string;
   tsConfig: string;
   environment: string;
 }
@@ -87,6 +88,7 @@ export const DEFAULT_PERSIMON_PARAMETERS: PersimonParameters & {
   srcDir: "src",
   uploadsDir: "uploads",
   migrationsDir: "migrations",
+  logsDir: "log",
   tsConfig: "tsconfig.json",
   depthLimit: 10,
   createOnly: false,
@@ -122,6 +124,7 @@ export class Persimon {
   schemaDir: string;
   uploadsDir: string;
   migrationsDir: string;
+  logsDir: string;
   persimonDir: string;
   tsConfig: string;
   nodeModulesDir: string;
@@ -139,6 +142,8 @@ export class Persimon {
   blueprintResolvers: any[];
   structs: Struct[];
   cronJobs: Cron[];
+
+  static log = new Log(undefined, undefined);
 
   // Certs
   https = false;
@@ -178,6 +183,7 @@ export class Persimon {
     this.distDir = resolve(params.distDir);
     this.uploadsDir = resolve(params.uploadsDir);
     this.migrationsDir = resolve(params.migrationsDir);
+    this.logsDir = resolve(params.logsDir);
 
     this.graphqlSchemaFile = resolve(this.schemaDir, "schema.graphql");
     this.prismaSchemaFile = resolve(this.schemaDir, "schema.prisma");
@@ -198,6 +204,15 @@ export class Persimon {
   async initialize() {
     // Transpile user code first
     await transpile(this);
+
+    // Initialize log to output start up info
+    Persimon.log = Log.getLog(this);
+
+    Persimon.log.debug("Esto es debug");
+    Persimon.log.verbose("Esto es verbose");
+    Persimon.log.info("Esto es info");
+    Persimon.log.warn("Esto es warn");
+    Persimon.log.error("Esto es error");
 
     // Create missing directories
     this.initDirectories();
@@ -248,6 +263,10 @@ export class Persimon {
     if (!existsSync(this.migrationsDir)) {
       mkdirSync(this.migrationsDir, { recursive: true });
     }
+
+    if (!existsSync(this.logsDir)) {
+      mkdirSync(this.logsDir, { recursive: true });
+    }
   }
 
   /**
@@ -297,3 +316,5 @@ export class Persimon {
     return this.hasErrors;
   }
 }
+
+export const log = Persimon.log;

@@ -8,7 +8,6 @@ import copyPrismaModulesFolder from "@/lib/prisma/copyPrismaModulesFolder";
 // utils
 import executePrismaCommand from "@/lib/prisma/executePrismaCommand";
 import { hashFile } from "@/lib/utils/hash";
-import transpile from "@/lib/utils/transpiler";
 
 import { PersimonCliParameters } from "./";
 
@@ -24,14 +23,16 @@ export default async (params: PersimonCliParameters) => {
   await persimon.initialize();
 
   if (verbose) {
-    console.log(`# of models = ${persimon.models.length}`);
-    console.log(`# of controllers = ${persimon.controllers.length}`);
-    console.log(`# of cron jobs = ${persimon.cronJobs.length}`);
-    console.log(`# of rest endpoints = ${persimon.restEndpoints.length}`);
-    console.log(`# of policies = ${persimon.policies.length}`);
-    console.log(`# of seeds = ${persimon.seeds.length}`);
-    console.log(`# of structs = ${persimon.structs.length}`);
-    console.log(`# of scalars = ${persimon.scalars.length}`);
+    Persimon.log.debug(`# of models = ${persimon.models.length}`);
+    Persimon.log.debug(`# of controllers = ${persimon.controllers.length}`);
+    Persimon.log.debug(`# of cron jobs = ${persimon.cronJobs.length}`);
+    Persimon.log.debug(
+      `# of rest endpoints = ${persimon.restEndpoints.length}`
+    );
+    Persimon.log.debug(`# of policies = ${persimon.policies.length}`);
+    Persimon.log.debug(`# of seeds = ${persimon.seeds.length}`);
+    Persimon.log.debug(`# of structs = ${persimon.structs.length}`);
+    Persimon.log.debug(`# of scalars = ${persimon.scalars.length}`);
   }
 
   const hashFilePath = resolve(persimon.distDir, ".md5");
