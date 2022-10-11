@@ -8,12 +8,11 @@ import {
   ControllerAttribute,
   ControllerAttributeParams,
 } from "./ControllerAttribute";
+import { Context, Persimon } from "./Persimon";
 import { PersimonError } from "./PersimonError";
 import { Policy, PolicyList, PolicyNamesList } from "./Policy";
 
 import type { NexusExtendTypeDef, NexusObjectTypeDef } from "nexus/dist/core";
-
-import type { Persimon, Context } from "./Persimon";
 
 /**
  * Accepted parameters for creating a new Controller instance
@@ -162,7 +161,8 @@ export class Controller<Args, Output> {
             ...arg,
             name: argName,
           },
-          this
+          this,
+          "arg"
         );
 
         return {
@@ -181,7 +181,8 @@ export class Controller<Args, Output> {
             ...output,
             name: outputName,
           },
-          this
+          this,
+          "output"
         );
 
         return {
@@ -208,8 +209,8 @@ export class Controller<Args, Output> {
     );
 
     each(controllers, (controller) => {
-      each(controller.args, (input) => {
-        input.hydrate(persimon);
+      each(controller.args, (arg) => {
+        arg.hydrate(persimon);
       });
 
       each(controller.output, (output) => {

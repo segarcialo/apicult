@@ -20,18 +20,14 @@ const extensions = ["js", "cjs", "mjs", "ts", "cts", "mts"];
 const extensionsRegExp = new RegExp(`^.(${extensions.join("|")})$`);
 
 export default async function transpile(persimon: Persimon): Promise<void> {
-  const { srcDir: source, distDir: destination, verbose, tsConfig } = persimon;
+  const { srcDir: source, distDir: destination, tsConfig } = persimon;
 
   // check for aliases in the source code to pass them as build options to esbuild
   // for now, only aliases from tsconfig.json are supported
-  const aliases = getAliasesFromTsConfig(persimon);
+  log.debug(`Transpilation source: ${source}`);
+  log.debug(`Transpilation destination: ${destination}`);
 
-  if (verbose) {
-    log.debug(`Transpilation source: ${source}`);
-    log.debug(`Transpilation destination: ${destination}`);
-    log.debug(`Transpilation aliases:`);
-    log.debug(aliases);
-  }
+  const aliases = getAliasesFromTsConfig(persimon);
 
   const entryPointFiles = klawSync(source, {
     traverseAll: true,
@@ -93,9 +89,8 @@ export function getAliasesFromTsConfig(persimon: Persimon) {
 
   if (existsSync(tsConfigFilePath)) {
     try {
-      if (persimon.verbose) {
-        log.debug(`Transpilation tsconfig.json: ${tsConfigFilePath}`);
-      }
+      log.debug(`Transpilation tsconfig.json: ${tsConfigFilePath}`);
+
       const tsConfigContent = requireJSON(tsConfigFilePath);
 
       aliases = reduce(
@@ -116,6 +111,8 @@ export function getAliasesFromTsConfig(persimon: Persimon) {
           const sanitizedAliasName = endsWith(aliasName, "*")
             ? aliasName.slice(0, -1)
             : aliasName;
+
+          log.debug(`Alias ${sanitizedAliasName} -> ${sanitizedDestPath}`);
 
           return {
             ...memo,

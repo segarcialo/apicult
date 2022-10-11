@@ -19,8 +19,6 @@ export interface ExecutePrismaCommandParams {
 export default function executePrismaCommand(
   params: ExecutePrismaCommandParams
 ) {
-  const verbose = params.verbose || params.persimon.verbose;
-
   const prismaPath = existsSync(resolve(prismaSecondaryPath))
     ? resolve(prismaSecondaryPath)
     : resolve(prismaPrimaryPath);
@@ -29,5 +27,5 @@ export default function executePrismaCommand(
     params.persimon.prismaSchemaFile
   )}`;
 
-  executeCommand(command, verbose);
+  executeCommand(command, params.verbose);
 }

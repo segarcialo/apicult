@@ -31,8 +31,6 @@ export interface Context {
   req?: any;
   user?: any;
   jwt?: PersimonAuthenticatedUser;
-  verbose?: boolean;
-  debug?: boolean;
 }
 
 /**
@@ -42,7 +40,6 @@ export interface Context {
  * @interface PersimonParameters
  */
 export interface PersimonParameters {
-  verbose: boolean;
   port: number;
   seed: boolean;
   fixSequences: boolean;
@@ -50,7 +47,6 @@ export interface PersimonParameters {
   sslKey?: string;
   sslCert?: string;
   depthLimit: number;
-  debug: boolean;
   srcDir: string;
   distDir: string;
   schemaDir: string;
@@ -77,8 +73,6 @@ export const DEFAULT_PERSIMON_PARAMETERS: PersimonParameters & {
   createOnly: boolean;
 } = {
   environment: "development",
-  verbose: false,
-  debug: false,
   seed: false,
   port: 2000,
   jwtSecret: "persimon",
@@ -111,8 +105,6 @@ export class Persimon {
   isProduction: boolean;
 
   hasErrors = false;
-  debug = false;
-  verbose = false;
 
   // Checks if seed files might be executed
   seed = false;
@@ -164,8 +156,6 @@ export class Persimon {
     this.isProduction = this.environment === "production";
     process.env.NODE_ENV = this.environment;
 
-    this.debug = params.debug;
-    this.verbose = params.verbose;
     this.seed = params.seed;
     this.fixSequences = params.fixSequences;
     this.depthLimit = params.depthLimit;
@@ -202,17 +192,13 @@ export class Persimon {
    * as it is asynchronous
    */
   async initialize() {
+    log.debug("Initializing app...");
     // Transpile user code first
+
     await transpile(this);
 
     // Initialize log to output start up info
     Persimon.log = Log.getLog(this);
-
-    log.debug("Esto es debug");
-    log.verbose("Esto es verbose");
-    log.info("Esto es info");
-    log.warn("Esto es warn");
-    log.error("Esto es error");
 
     // Create missing directories
     this.initDirectories();
@@ -244,28 +230,48 @@ export class Persimon {
   }
 
   initDirectories() {
-    if (!existsSync(this.srcDir)) {
-      mkdirSync(this.srcDir, { recursive: true });
-    }
-
-    if (!existsSync(this.schemaDir)) {
-      mkdirSync(this.schemaDir, { recursive: true });
-    }
-
-    if (!existsSync(this.distDir)) {
-      mkdirSync(this.distDir, { recursive: true });
-    }
-
-    if (!existsSync(this.uploadsDir)) {
-      mkdirSync(this.uploadsDir, { recursive: true });
-    }
-
-    if (!existsSync(this.migrationsDir)) {
-      mkdirSync(this.migrationsDir, { recursive: true });
-    }
-
-    if (!existsSync(this.logsDir)) {
+    if (existsSync(this.logsDir)) {
+      log.debug(`Logs directory ${this.logsDir} already exists`);
+    } else {
       mkdirSync(this.logsDir, { recursive: true });
+      log.debug(`Logs directory ${this.logsDir} created succesfully`);
+    }
+
+    if (existsSync(this.srcDir)) {
+      log.debug(`Source directory ${this.srcDir} already exists`);
+    } else {
+      mkdirSync(this.srcDir, { recursive: true });
+      log.debug(`Source directory ${this.srcDir} created succesfully`);
+    }
+
+    if (existsSync(this.schemaDir)) {
+      log.debug(`Schema directory ${this.schemaDir} already exists`);
+    } else {
+      mkdirSync(this.schemaDir, { recursive: true });
+      log.debug(`Schema directory ${this.schemaDir} created succesfully`);
+    }
+
+    if (existsSync(this.distDir)) {
+      log.debug(`Dist directory ${this.distDir} already exists`);
+    } else {
+      mkdirSync(this.distDir, { recursive: true });
+      log.debug(`Dist directory ${this.distDir} created succesfully`);
+    }
+
+    if (existsSync(this.uploadsDir)) {
+      log.debug(`Uploads directory ${this.uploadsDir} already exists`);
+    } else {
+      mkdirSync(this.uploadsDir, { recursive: true });
+      log.debug(`Uploads directory ${this.uploadsDir} created succesfully`);
+    }
+
+    if (existsSync(this.migrationsDir)) {
+      log.debug(`Migrations directory ${this.migrationsDir} already exists`);
+    } else {
+      mkdirSync(this.migrationsDir, { recursive: true });
+      log.debug(
+        `Migrations directory ${this.migrationsDir} created succesfully`
+      );
     }
   }
 
@@ -286,14 +292,13 @@ export class Persimon {
     this.context = {
       db: new PrismaClient(),
       environment: this.environment,
-      verbose: this.verbose,
-      debug: this.debug,
     };
 
     // Explicitly close PrismaClient when process exits
     // https://www.prisma.io/docs/concepts/components/prisma-client/working-with-prismaclient/connection-management
     process.on("exit", () => {
       this.context.db.$disconnect();
+      log.info("Database connector disconnected.");
     });
 
     this.server = new Server({ persimon: this });

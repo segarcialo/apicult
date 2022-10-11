@@ -35,9 +35,7 @@ export default async function seedPrismaData(persimon: Persimon) {
 
   seeds = sortSeedsByDependencies(seeds);
 
-  if (persimon.debug) {
-    log.debug(`Seed order: ${map(seeds, (s) => s.model.name).join(", ")}`);
-  }
+  log.debug(`Seed order: ${map(seeds, (s) => s.model.name).join(", ")}`);
 
   const db = persimon.context.db as any;
 

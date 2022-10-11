@@ -26,6 +26,7 @@ type PersimonCommand = "start" | "prisma" | "patch" | "deploy";
 
 export interface PersimonCliParameters extends PersimonParameters {
   createOnly?: boolean;
+  verbose?: boolean;
 }
 
 loadEnv();

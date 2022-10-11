@@ -2,13 +2,14 @@ import { camelCase, endsWith, find } from "lodash";
 
 import pascalCase from "@/lib/utils/pascalCase";
 
+import { Persimon } from "./Persimon";
 import { Policy, PolicyList, PolicyNamesList } from "./Policy";
 import { Struct } from "./Struct";
 
-import type { Persimon } from "./Persimon";
 import type { Controller } from "./Controller";
 import type { Scalar } from "./Scalar";
 import type { Model } from "./Model";
+
 export type ControllerAttributeType =
   | "string"
   | "string[]"
@@ -30,6 +31,7 @@ export type ControllerAttributeType =
   | "struct"
   | "struct[]";
 
+export type ControllerAttributeMetaType = "arg" | "output";
 /**
  * Input or output for a single Controller
  */
@@ -127,6 +129,7 @@ export class ControllerAttribute {
   struct: Struct;
   isArray: boolean;
   arrayDepth: number;
+  metaType: ControllerAttributeMetaType;
 
   // uploads
   saveOnUpload: boolean;
@@ -135,10 +138,12 @@ export class ControllerAttribute {
 
   constructor(
     params: ControllerAttributeParams,
-    controller: Controller<any, any>
+    controller: Controller<any, any>,
+    metaType: ControllerAttributeMetaType
   ) {
     this.params = params;
     this.controller = controller;
+    this.metaType = metaType;
 
     this.name = camelCase(params.name);
     this.description = params.description || params.name;

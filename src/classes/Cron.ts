@@ -52,24 +52,20 @@ export class Cron {
       this.schedule,
       async () => {
         if (this.blocked) {
-          log.debug(
+          log.verbose(
             `🔴 Cronjob ${this.name} did not start because a previous execution is still running`
           );
           return;
         }
 
-        if (persimon.verbose || persimon.debug) {
-          log.debug(`🔵 Cronjob ${this.name} starting now...`);
-        }
+        log.verbose(`🔵 Cronjob ${this.name} starting now...`);
 
         this.blocked = true;
 
         this.resolve(persimon.context).then(() => {
           this.blocked = false;
 
-          if (persimon.verbose || persimon.debug) {
-            log.debug(`🟢 Cronjob ${this.name} ended`);
-          }
+          log.verbose(`🟢 Cronjob ${this.name} ended`);
         });
       },
       null,

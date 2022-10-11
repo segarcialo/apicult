@@ -174,7 +174,7 @@ export class Server {
           allowExternalErrors: this.persimon.environment === "development",
           fallbackRule: deny,
           fallbackError: forbiddenGraphQLResponse(),
-          debug: this.persimon.debug,
+          debug: false,
         })
       ),
 

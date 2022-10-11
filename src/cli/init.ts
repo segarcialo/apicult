@@ -22,16 +22,14 @@ export default async (params: PersimonCliParameters) => {
 
   await persimon.initialize();
 
-  if (verbose) {
-    log.debug(`# of models = ${persimon.models.length}`);
-    log.debug(`# of controllers = ${persimon.controllers.length}`);
-    log.debug(`# of cron jobs = ${persimon.cronJobs.length}`);
-    log.debug(`# of rest endpoints = ${persimon.restEndpoints.length}`);
-    log.debug(`# of policies = ${persimon.policies.length}`);
-    log.debug(`# of seeds = ${persimon.seeds.length}`);
-    log.debug(`# of structs = ${persimon.structs.length}`);
-    log.debug(`# of scalars = ${persimon.scalars.length}`);
-  }
+  log.verbose(`# of models = ${persimon.models.length}`);
+  log.verbose(`# of controllers = ${persimon.controllers.length}`);
+  log.verbose(`# of cron jobs = ${persimon.cronJobs.length}`);
+  log.verbose(`# of rest endpoints = ${persimon.restEndpoints.length}`);
+  log.verbose(`# of policies = ${persimon.policies.length}`);
+  log.verbose(`# of seeds = ${persimon.seeds.length}`);
+  log.verbose(`# of structs = ${persimon.structs.length}`);
+  log.verbose(`# of scalars = ${persimon.scalars.length}`);
 
   const hashFilePath = resolve(persimon.distDir, ".md5");
   let oldPrismaSchema: string = undefined;

@@ -29,8 +29,8 @@ export interface LogParams {
 }
 
 const defaultTransport = {
-  level: "debug",
-  colors: "level",
+  level: "verbose",
+  colors: "line",
   format: "plain",
   separator: ":",
   type: "console",
