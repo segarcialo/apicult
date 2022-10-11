@@ -21,7 +21,7 @@ import { enhanceContext, enhanceReq } from "@/lib/utils/reqUtils";
 import { Controller } from "./Controller";
 import { Model } from "./Model";
 import { ModelBlueprint } from "./ModelBlueprint";
-import { Persimon } from "./Persimon";
+import { log, Persimon } from "./Persimon";
 import {
   forbiddenGraphQLResponse,
   serverErrorGraphQLResponse,
@@ -179,10 +179,10 @@ export class Server {
       ),
 
       formatError: (error) => {
-        Persimon.log.error(error);
+        log.error(error);
 
         if (error.extensions?.stacktrace) {
-          Persimon.log.error(error.extensions.stacktrace);
+          log.error(error.extensions.stacktrace);
         }
 
         return this.persimon.isProduction
@@ -238,20 +238,20 @@ export class Server {
       this.persimon.port
     }${this.graphQLServer.graphqlPath}`;
 
-    Persimon.log.info();
-    Persimon.log.info(`🔨 Environment: ${this.persimon.environment}`);
-    Persimon.log.info();
+    log.info();
+    log.info(`🔨 Environment: ${this.persimon.environment}`);
+    log.info();
 
     if (!this.persimon.isProduction) {
-      Persimon.log.warn(
+      log.warn(
         "⚠️  Please, make sure you set environment to `production` when deploying to production,"
       );
-      Persimon.log.warn(
+      log.warn(
         "as non-production mode is potentially insecure and will expose sensitive API data."
       );
     }
 
-    Persimon.log.info();
-    Persimon.log.info(`🍊 Server ready at ${url}. Enjoy!`);
+    log.info();
+    log.info(`🍊 Server ready at ${url}. Enjoy!`);
   }
 }

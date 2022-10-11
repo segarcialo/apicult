@@ -3,7 +3,7 @@ import klawSync from "klaw-sync";
 import { chain, endsWith, some } from "lodash";
 import { basename } from "path";
 
-import { Persimon } from "@/main";
+import { log } from "@/classes/Persimon";
 
 export default function getFilesOfType<T = any>(
   dirs: string[],
@@ -31,8 +31,8 @@ export default function getFilesOfType<T = any>(
         const requiredFile = require(file.path);
         return requiredFile?.default || requiredFile;
       } catch (e) {
-        Persimon.log.error(`Error trying to load ${file.path}`);
-        Persimon.log.error(e);
+        log.error(`Error trying to load ${file.path}`);
+        log.error(e);
         return;
       }
     })

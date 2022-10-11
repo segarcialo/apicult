@@ -1,7 +1,7 @@
-import { copySync, existsSync } from "fs-extra";
+import { copySync } from "fs-extra";
 import { resolve } from "path";
 
-import { Persimon } from "@/classes/Persimon";
+import { log, Persimon } from "@/classes/Persimon";
 import { PersimonCliParameters } from "@/cli";
 import executePrismaCommand from "@/lib/prisma/executePrismaCommand";
 
@@ -37,6 +37,6 @@ export default async function patch(
       recursive: true,
     });
   } catch (e) {
-    Persimon.log.error(e);
+    log.error(e);
   }
 }

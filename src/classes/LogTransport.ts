@@ -35,6 +35,7 @@ export interface LogTransportParams {
   transformLevel?(level: LogLevel): string;
   format?: LogFormat;
   separator?: string;
+  intlLocale?: string;
 }
 
 export interface LogOptions {
@@ -51,6 +52,7 @@ export class LogTransport {
   params: LogTransportParams;
   type: LogTransportType;
   dir: string;
+  intlLocale: string;
 
   constructor(params: LogTransportParams, dir: string) {
     this.params = params;
@@ -61,6 +63,7 @@ export class LogTransport {
     this.format = params.format;
     this.separator = params.separator;
     this.type = params.type;
+    this.intlLocale = params.intlLocale;
   }
 
   getFilePath(options: LogOptions) {
@@ -72,7 +75,7 @@ export class LogTransport {
       return resolve(this.dir, this.params.filename);
     }
 
-    return resolve(this.dir, "persimon.log");
+    return resolve(this.dir, "log");
   }
 
   transform(payload: any, options: LogOptions) {
@@ -122,7 +125,7 @@ export class LogTransport {
       return this.params.transformDate(date);
     }
 
-    return Intl.DateTimeFormat("en-EN", {
+    return Intl.DateTimeFormat(this.intlLocale, {
       year: "numeric",
       month: "numeric",
       day: "numeric",

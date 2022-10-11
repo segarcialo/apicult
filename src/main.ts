@@ -82,7 +82,7 @@ export {
   log,
 } from "@/classes/Persimon";
 
-// const log = Persimon.log;
+// const log = log;
 
 // export { Persimon, log };
 

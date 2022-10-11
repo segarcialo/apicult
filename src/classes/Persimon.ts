@@ -208,11 +208,11 @@ export class Persimon {
     // Initialize log to output start up info
     Persimon.log = Log.getLog(this);
 
-    Persimon.log.debug("Esto es debug");
-    Persimon.log.verbose("Esto es verbose");
-    Persimon.log.info("Esto es info");
-    Persimon.log.warn("Esto es warn");
-    Persimon.log.error("Esto es error");
+    log.debug("Esto es debug");
+    log.verbose("Esto es verbose");
+    log.info("Esto es info");
+    log.warn("Esto es warn");
+    log.error("Esto es error");
 
     // Create missing directories
     this.initDirectories();

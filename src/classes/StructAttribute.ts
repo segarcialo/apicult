@@ -1,9 +1,9 @@
-import { camelCase, endsWith, find, includes } from "lodash";
+import { camelCase, endsWith, find } from "lodash";
 
 import pascalCase from "@/lib/utils/pascalCase";
 
 import { Model } from "./Model";
-import { Persimon } from "./Persimon";
+import { log, Persimon } from "./Persimon";
 import { Scalar } from "./Scalar";
 import { Struct } from "./Struct";
 
@@ -85,7 +85,7 @@ export class StructAttribute {
     ).toLowerCase() as StructAttributeType;
 
     if (params.required && this.type === "struct") {
-      Persimon.log.warn(
+      log.warn(
         `💫 Struct attribute ${this._struct.name}.${this.name} set to required = false to prevent infinite loops!`
       );
       this.required = false;

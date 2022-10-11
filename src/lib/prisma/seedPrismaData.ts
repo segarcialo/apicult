@@ -10,7 +10,7 @@ import {
   uniq,
 } from "lodash";
 
-import { Persimon } from "@/classes/Persimon";
+import { log, Persimon } from "@/classes/Persimon";
 
 import type { Seed } from "@/classes/Seed";
 
@@ -36,21 +36,19 @@ export default async function seedPrismaData(persimon: Persimon) {
   seeds = sortSeedsByDependencies(seeds);
 
   if (persimon.debug) {
-    Persimon.log.debug(
-      `Seed order: ${map(seeds, (s) => s.model.name).join(", ")}`
-    );
+    log.debug(`Seed order: ${map(seeds, (s) => s.model.name).join(", ")}`);
   }
 
   const db = persimon.context.db as any;
 
   if (isEmpty(seeds)) {
-    Persimon.log.debug();
-    Persimon.log.debug("🌱 No seeds detected.");
+    log.debug();
+    log.debug("🌱 No seeds detected.");
     return;
   }
 
-  Persimon.log.info();
-  Persimon.log.info(`🌱 ${seeds.length} models with seeds detected:`);
+  log.info();
+  log.info(`🌱 ${seeds.length} models with seeds detected:`);
 
   let totalRecords = 0;
 
@@ -61,7 +59,7 @@ export default async function seedPrismaData(persimon: Persimon) {
     const displayName = padEnd(seed.model.name, longestModelNameLength);
 
     if (seed.options.truncate) {
-      Persimon.log.debug(
+      log.debug(
         `\t${displayName} — Table \`${seed.model.tableName}\` truncated before inserting records`
       );
 
@@ -73,7 +71,7 @@ export default async function seedPrismaData(persimon: Persimon) {
       skipDuplicates: seed.options.skipDuplicates,
     });
 
-    Persimon.log.info(`\t${displayName} — Created ${seed.data.length} records`);
+    log.info(`\t${displayName} — Created ${seed.data.length} records`);
 
     const primaryKey = seed.model.attributes[seed.model.primaryKey];
 
@@ -86,10 +84,8 @@ export default async function seedPrismaData(persimon: Persimon) {
     }
   }
 
-  Persimon.log.info();
-  Persimon.log.info(
-    `🌻 Database seeded with a total of ${totalRecords} records`
-  );
+  log.info();
+  log.info(`🌻 Database seeded with a total of ${totalRecords} records`);
 }
 
 /**
@@ -236,7 +232,7 @@ function sortSeedsByDependencies(seeds: Seed[]) {
 
   if (!isEmpty(totalErrors)) {
     each(totalErrors, (error) => {
-      Persimon.log.error(`* ${error}`);
+      log.error(`* ${error}`);
     });
     return process.exit(0);
   }

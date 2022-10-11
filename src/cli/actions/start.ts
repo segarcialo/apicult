@@ -1,4 +1,4 @@
-import { Persimon } from "@/classes/Persimon";
+import { log, Persimon } from "@/classes/Persimon";
 import { PersimonCliParameters } from "@/cli";
 
 export default async function start(
@@ -8,9 +8,9 @@ export default async function start(
 ) {
   try {
     await persimon.start().catch((e) => {
-      Persimon.log.error(e);
+      log.error(e);
     });
   } catch (e) {
-    Persimon.log.error(e);
+    log.error(e);
   }
 }

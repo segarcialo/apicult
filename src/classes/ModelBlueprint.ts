@@ -5,7 +5,7 @@ import getFilesOfType from "@/lib/utils/getFilesOfType";
 import pascalCase from "@/lib/utils/pascalCase";
 
 import { Model } from "./Model";
-import { Context, Persimon } from "./Persimon";
+import { Context, log, Persimon } from "./Persimon";
 import { Policy, PolicyList } from "./Policy";
 import { RestEndpoint } from "./RestEndpoint";
 
@@ -144,10 +144,10 @@ export class ModelBlueprint {
         try {
           return importedBlueprint.getNexusTypeDefs(this);
         } catch (e) {
-          Persimon.log.error(
+          log.error(
             `Could not resolve GraphQL blueprint ${this.type} for model ${this.model.name}`
           );
-          Persimon.log.error(e);
+          log.error(e);
           return null;
         }
       };
@@ -158,10 +158,10 @@ export class ModelBlueprint {
         try {
           return importedBlueprint.getRestEndpoints(this);
         } catch (e) {
-          Persimon.log.error(
+          log.error(
             `Could not resolve Rest Endpoint blueprint ${this.type} for model ${this.model.name}`
           );
-          Persimon.log.error(e);
+          log.error(e);
           return null;
         }
       };

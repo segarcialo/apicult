@@ -7,7 +7,7 @@ import { existsSync } from "fs";
 
 import {
   DEFAULT_PERSIMON_PARAMETERS,
-  Persimon,
+  log,
   PersimonParameters,
 } from "@/classes/Persimon";
 import { intParser } from "@/lib/utils/commander";
@@ -203,9 +203,7 @@ async function executeCommand(
   args: string[] = []
 ): Promise<void> {
   if (!existsSync("./src")) {
-    Persimon.log.error(
-      "⚠ Please, make sure all your code is in your `src` folder."
-    );
+    log.error("⚠ Please, make sure all your code is in your `src` folder.");
     return process.exit(0);
   }
 

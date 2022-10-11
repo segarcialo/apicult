@@ -1,16 +1,14 @@
-import { capitalize, each, every, flatten, has, isEmpty, reduce } from "lodash";
+import { capitalize, each, flatten, has, reduce } from "lodash";
 
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 import { enhanceContext, getArgsFromReq } from "@/lib/utils/reqUtils";
 
-import { Context, Persimon } from "./Persimon";
+import { Context, log, Persimon } from "./Persimon";
 import { PersimonError } from "./PersimonError";
 import { Policy } from "./Policy";
 import {
   badRequestHttpResponse,
   forbiddenHttpResponse,
-  HttpMessages,
-  HttpStatuses,
   RestResponse,
   serverErrorHttpResponse,
   successHttpResponse,
@@ -144,7 +142,7 @@ export class RestEndpoint<
           parsedArgs || args,
           context
         ).catch((e) => {
-          Persimon.log.error(e);
+          log.error(e);
           return false;
         });
 
@@ -169,7 +167,7 @@ export class RestEndpoint<
             }
 
             // If not a RestResponse, just return a 500 Server Error
-            Persimon.log.error(e);
+            log.error(e);
 
             return serverErrorHttpResponse();
           }

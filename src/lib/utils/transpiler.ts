@@ -10,7 +10,7 @@ import klawSync from "klaw-sync";
 import { each, endsWith, first, flattenDeep, map, reduce } from "lodash";
 import { extname, resolve } from "path";
 
-import { Persimon } from "@/classes/Persimon";
+import { log, Persimon } from "@/classes/Persimon";
 
 const requireJSON = require("json-easy-strip");
 
@@ -27,10 +27,10 @@ export default async function transpile(persimon: Persimon): Promise<void> {
   const aliases = getAliasesFromTsConfig(persimon);
 
   if (verbose) {
-    Persimon.log.debug(`Transpilation source: ${source}`);
-    Persimon.log.debug(`Transpilation destination: ${destination}`);
-    Persimon.log.debug(`Transpilation aliases:`);
-    Persimon.log.debug(aliases);
+    log.debug(`Transpilation source: ${source}`);
+    log.debug(`Transpilation destination: ${destination}`);
+    log.debug(`Transpilation aliases:`);
+    log.debug(aliases);
   }
 
   const entryPointFiles = klawSync(source, {
@@ -79,8 +79,8 @@ export default async function transpile(persimon: Persimon): Promise<void> {
         }).then(() => resolve());
       })
       .catch((e: any) => {
-        Persimon.log.error("There was an error transpiling the source code.");
-        Persimon.log.error(e);
+        log.error("There was an error transpiling the source code.");
+        log.error(e);
         return reject(e);
       });
   });
@@ -94,7 +94,7 @@ export function getAliasesFromTsConfig(persimon: Persimon) {
   if (existsSync(tsConfigFilePath)) {
     try {
       if (persimon.verbose) {
-        Persimon.log.debug(`Transpilation tsconfig.json: ${tsConfigFilePath}`);
+        log.debug(`Transpilation tsconfig.json: ${tsConfigFilePath}`);
       }
       const tsConfigContent = requireJSON(tsConfigFilePath);
 
@@ -125,10 +125,10 @@ export function getAliasesFromTsConfig(persimon: Persimon) {
         {} as Record<string, string>
       );
     } catch (e: any) {
-      Persimon.log.error(
+      log.error(
         "Error parsing tsConfig aliases. No aliases will be used during transpilation."
       );
-      Persimon.log.error(e);
+      log.error(e);
       aliases = {};
     }
   }

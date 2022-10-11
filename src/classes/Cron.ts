@@ -4,7 +4,7 @@ import { each, filter, isEmpty } from "lodash";
 
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 
-import { Context, Persimon } from "./Persimon";
+import { Context, log, Persimon } from "./Persimon";
 
 export interface CronParams {
   name: string;
@@ -52,14 +52,14 @@ export class Cron {
       this.schedule,
       async () => {
         if (this.blocked) {
-          Persimon.log.debug(
+          log.debug(
             `🔴 Cronjob ${this.name} did not start because a previous execution is still running`
           );
           return;
         }
 
         if (persimon.verbose || persimon.debug) {
-          Persimon.log.debug(`🔵 Cronjob ${this.name} starting now...`);
+          log.debug(`🔵 Cronjob ${this.name} starting now...`);
         }
 
         this.blocked = true;
@@ -68,7 +68,7 @@ export class Cron {
           this.blocked = false;
 
           if (persimon.verbose || persimon.debug) {
-            Persimon.log.debug(`🟢 Cronjob ${this.name} ended`);
+            log.debug(`🟢 Cronjob ${this.name} ended`);
           }
         });
       },
@@ -93,13 +93,13 @@ export class Cron {
     const enabledCronJobs = filter(persimon.cronJobs, (c) => !c.disabled);
 
     if (isEmpty(enabledCronJobs)) {
-      Persimon.log.info();
-      Persimon.log.info(`🕑 No cron jobs detected`);
+      log.info();
+      log.info(`🕑 No cron jobs detected`);
       return;
     }
 
-    Persimon.log.info();
-    Persimon.log.info(`🕑 ${persimon.cronJobs.length} cron jobs detected:`);
+    log.info();
+    log.info(`🕑 ${persimon.cronJobs.length} cron jobs detected:`);
 
     each(enabledCronJobs, (c) => {
       c.cronJob.start();
@@ -109,7 +109,7 @@ export class Cron {
         verbose: true,
       });
 
-      Persimon.log.info(`\t${c.name} — ${translation}`);
+      log.info(`\t${c.name} — ${translation}`);
     });
   }
 }

@@ -3,7 +3,7 @@ import { each, isEmpty, map } from "lodash";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 
 import { LogTransport, LogTransportParams } from "./LogTransport";
-import { DEFAULT_PERSIMON_PARAMETERS, Persimon } from "./Persimon";
+import { DEFAULT_PERSIMON_PARAMETERS, log, Persimon } from "./Persimon";
 
 export type LogLevel = keyof typeof LogLevelSeverity;
 
@@ -25,6 +25,7 @@ export interface LogParams {
   colors?: LogColorMode;
   format?: LogFormat;
   separator?: string;
+  intlLocale?: string;
 }
 
 const defaultTransport = {
@@ -33,6 +34,7 @@ const defaultTransport = {
   format: "plain",
   separator: ":",
   type: "console",
+  intlLocale: "en-EN",
 } as LogTransportParams;
 
 export class Log {
@@ -56,6 +58,10 @@ export class Log {
             params.separator ||
             defaultTransport.separator,
           type: transport.type || defaultTransport.type,
+          intlLocale:
+            transport.intlLocale ||
+            params.intlLocale ||
+            defaultTransport.intlLocale,
         },
         persimon?.logsDir || DEFAULT_PERSIMON_PARAMETERS.logsDir
       );
@@ -70,6 +76,7 @@ export class Log {
             level: params.level || defaultTransport.level,
             separator: params.separator || defaultTransport.separator,
             type: defaultTransport.type,
+            intlLocale: params.intlLocale || defaultTransport.intlLocale,
           },
           DEFAULT_PERSIMON_PARAMETERS.logsDir
         ),
@@ -110,10 +117,8 @@ export class Log {
     }
 
     if (logs.length > 1) {
-      Persimon.log.error(
-        ":warning: More than one `log.config.(js|ts)` files detected!"
-      );
-      Persimon.log.error(
+      log.error(":warning: More than one `log.config.(js|ts)` files detected!");
+      log.error(
         "Log behaviour might be inconsistent. Please, make sure there is only one single `log.config.ts` file."
       );
     }
