@@ -24,8 +24,8 @@ export default async function transpile(persimon: Persimon): Promise<void> {
 
   // check for aliases in the source code to pass them as build options to esbuild
   // for now, only aliases from tsconfig.json are supported
-  log.debug(`Transpilation source: ${source}`);
-  log.debug(`Transpilation destination: ${destination}`);
+  log.trace(`Transpilation source: ${source}`);
+  log.trace(`Transpilation destination: ${destination}`);
 
   const aliases = getAliasesFromTsConfig(persimon);
 
@@ -89,7 +89,7 @@ export function getAliasesFromTsConfig(persimon: Persimon) {
 
   if (existsSync(tsConfigFilePath)) {
     try {
-      log.debug(`Transpilation tsconfig.json: ${tsConfigFilePath}`);
+      log.trace(`Transpilation tsconfig.json: ${tsConfigFilePath}`);
 
       const tsConfigContent = requireJSON(tsConfigFilePath);
 
@@ -112,7 +112,7 @@ export function getAliasesFromTsConfig(persimon: Persimon) {
             ? aliasName.slice(0, -1)
             : aliasName;
 
-          log.debug(`Alias ${sanitizedAliasName} -> ${sanitizedDestPath}`);
+          log.trace(`Alias ${sanitizedAliasName} -> ${sanitizedDestPath}`);
 
           return {
             ...memo,

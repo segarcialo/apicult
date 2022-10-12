@@ -1,33 +1,38 @@
 import chalk from "chalk";
 import { appendFileSync, existsSync } from "fs";
 import { mkdirSync } from "fs-extra";
+import { includes, indexOf, isArray } from "lodash";
 import { dirname, resolve } from "path";
 
-import { LogColorMode, LogFormat, LogLevel, LogLevelSeverity } from "./Log";
+import { LOG_LEVELS, LogColorMode, LogFormat, LogLevel } from "./Log";
 
 export type LogTransportType = "console" | "file";
 
 export type LogFilenameFn = (options: LogOptions) => string;
 
 export enum LogLevelConsoleMethod {
+  trace = "debug",
   debug = "debug",
-  verbose = "debug",
+  verbose = "info",
   info = "info",
   warn = "warn",
   error = "error",
+  silent = "error", // Needed for type checking but never used
 }
 
 export enum LogLevelColors {
+  trace = "gray",
   debug = "gray",
   verbose = "green",
   info = "cyan",
   warn = "yellow",
   error = "magenta",
+  silent = "magenta", // Needed for type checking but never used
 }
 
 export interface LogTransportParams {
   type?: LogTransportType;
-  level?: LogLevel;
+  level?: LogLevel | LogLevel[];
   colors?: LogColorMode;
   filename?: string | LogFilenameFn;
   transform?(payload: any, options: LogOptions): string;
@@ -45,7 +50,7 @@ export interface LogOptions {
 }
 
 export class LogTransport {
-  level: LogLevel;
+  level: LogLevel[];
   colors: LogColorMode;
   format: LogFormat;
   separator: string;
@@ -58,12 +63,13 @@ export class LogTransport {
     this.params = params;
 
     this.dir = dir;
-    this.level = params.level;
     this.colors = params.colors;
     this.format = params.format;
     this.separator = params.separator;
     this.type = params.type;
     this.intlLocale = params.intlLocale;
+
+    this.setLevel(params.level);
   }
 
   getFilePath(options: LogOptions) {
@@ -149,10 +155,7 @@ export class LogTransport {
   }
 
   write(payload: any, level: LogLevel) {
-    const minLevel = LogLevelSeverity[this.level];
-    const currentLevel = LogLevelSeverity[level];
-
-    if (currentLevel < minLevel) {
+    if (!includes(this.level, level)) {
       return;
     }
 
@@ -176,5 +179,13 @@ export class LogTransport {
     }
 
     appendFileSync(file, transformedText);
+  }
+
+  setLevel(level: LogLevel | LogLevel[]) {
+    // If level is a string, get all levels from this level up
+    // If levels are specified, get only specific levels
+    this.level = isArray(level)
+      ? level
+      : LOG_LEVELS.slice(indexOf(LOG_LEVELS, level));
   }
 }

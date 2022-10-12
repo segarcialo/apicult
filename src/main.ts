@@ -10,7 +10,8 @@ export {
   Log,
   LogFormat,
   LogLevel,
-  LogLevelSeverity,
+  LOG_LEVELS,
+  LogColorMode,
   LogParams,
 } from "@/classes/Log";
 

@@ -51,7 +51,7 @@ export default function getFilesOfType<T = any>(
     )
   ) as T[];
 
-  safeLog.debug(
+  safeLog.trace(
     `Found ${
       requiredFiles.length
     } files with the pattern ${pattern} in ${dirs.join(", ")}`

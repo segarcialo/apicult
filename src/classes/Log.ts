@@ -8,19 +8,23 @@ import { DEFAULT_PERSIMON_PARAMETERS, Persimon } from "./Persimon";
 export type LogLevel = keyof typeof LogLevelSeverity;
 
 export const LOG_LEVELS: LogLevel[] = [
+  "trace",
   "debug",
   "verbose",
   "info",
   "warn",
   "error",
+  "silent",
 ];
 
 export enum LogLevelSeverity {
-  debug = 1,
-  verbose = 2,
+  silent = 0,
+  error = 1,
+  warn = 2,
   info = 3,
-  warn = 4,
-  error = 5,
+  verbose = 4,
+  debug = 5,
+  trace = 6,
 }
 
 export type LogFormat = "json" | "plain";
@@ -28,7 +32,7 @@ export type LogFormat = "json" | "plain";
 export type LogColorMode = "line" | "level" | false;
 
 export interface LogParams {
-  level?: LogLevel;
+  level?: LogLevel | LogLevel[];
   transports?: LogTransportParams[];
   colors?: LogColorMode;
   format?: LogFormat;
@@ -92,6 +96,10 @@ export class Log {
     }
   }
 
+  trace(payload?: any) {
+    each(this.logTransports, (transport) => transport.write(payload, "trace"));
+  }
+
   debug(payload?: any) {
     each(this.logTransports, (transport) => transport.write(payload, "debug"));
   }
@@ -137,7 +145,7 @@ export class Log {
 
     if (defaultLevel) {
       each(logInstance.logTransports, (transport) => {
-        transport.level = defaultLevel;
+        transport.setLevel(defaultLevel);
       });
     }
 

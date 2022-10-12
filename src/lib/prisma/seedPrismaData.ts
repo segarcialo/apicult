@@ -35,13 +35,13 @@ export default async function seedPrismaData(persimon: Persimon) {
 
   seeds = sortSeedsByDependencies(seeds);
 
-  log.debug(`Seed order: ${map(seeds, (s) => s.model.name).join(", ")}`);
+  log.trace(`Seed order: ${map(seeds, (s) => s.model.name).join(", ")}`);
 
   const db = persimon.context.db as any;
 
   if (isEmpty(seeds)) {
-    log.debug();
-    log.debug("🌱 No seeds detected.");
+    log.info();
+    log.info("🌱 No seeds detected.");
     return;
   }
 
