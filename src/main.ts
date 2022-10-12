@@ -150,3 +150,5 @@ export {
   LogTransportParams,
   LogTransportType,
 } from "@/classes/LogTransport";
+
+export { Trigger, TriggerParams, TriggerResolveFn } from "@/classeS/Trigger";

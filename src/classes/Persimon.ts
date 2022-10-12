@@ -18,6 +18,7 @@ import { Scalar } from "./Scalar";
 import { Seed } from "./Seed";
 import { Server } from "./Server";
 import { Struct } from "./Struct";
+import { Trigger } from "./Trigger";
 
 /**
  * Context passed to every GraphQL and Persimon resolver
@@ -55,7 +56,7 @@ export interface PersimonParameters {
   logsDir: string;
   tsConfig: string;
   environment: string;
-  logLevel: LogLevel;
+  logLevel?: LogLevel;
 }
 
 /**
@@ -87,7 +88,6 @@ export const DEFAULT_PERSIMON_PARAMETERS: PersimonParameters & {
   tsConfig: "tsconfig.json",
   depthLimit: 10,
   createOnly: false,
-  logLevel: "info",
 };
 
 /**
@@ -136,6 +136,7 @@ export class Persimon {
   blueprintResolvers: any[];
   structs: Struct[];
   cronJobs: Cron[];
+  triggers: Trigger;
 
   // Certs
   https = false;
@@ -223,7 +224,7 @@ export class Persimon {
       ...RestEndpoint.getRestEndpoints(this),
     ];
     this.cronJobs = Cron.getCronJobs(this);
-
+    this.triggers = Trigger.getTrigger(this);
     /**
      * Ensure a Prisma schema exists
      * Only creates the schema if none exists
@@ -298,21 +299,38 @@ export class Persimon {
       environment: this.environment,
     };
 
-    // Explicitly close PrismaClient when process exits
-    // https://www.prisma.io/docs/concepts/components/prisma-client/working-with-prismaclient/connection-management
-    process.on("exit", () => {
+    const onExitFn = async () => {
+      log.debug("Executing `onStop` trigger...");
+      await this.triggers.onStop(this.context);
+
+      // Explicitly close PrismaClient when process exits
+      // https://www.prisma.io/docs/concepts/components/prisma-client/working-with-prismaclient/connection-management
       this.context.db.$disconnect();
       log.info("Database connector disconnected.");
-    });
+    };
+
+    process.on("exit", onExitFn);
+    process.on("SIGINT", onExitFn);
+    process.on("SIGUSR1", onExitFn);
+    process.on("SIGUSR2", onExitFn);
+    process.on("uncaughtException", onExitFn);
 
     this.server = new Server({ persimon: this });
 
+    log.debug("Executing `onBeforeStart` trigger...");
+    await this.triggers.onBeforeStart(this.context);
+
     // Starts the actual HTTP(s) server
+    log.debug("Starting servers...");
+
     await this.server.start();
 
     await Seed.seedData(this);
     await Cron.startJobs(this);
     await fixSequences(this);
+
+    log.debug("Executing `onStart` trigger...");
+    await this.triggers.onStart(this.context);
 
     this.server.printWelcomeMessage();
   }

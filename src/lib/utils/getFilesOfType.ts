@@ -1,6 +1,6 @@
 import { existsSync } from "fs";
 import klawSync from "klaw-sync";
-import { compact, each, endsWith, flatten, map, some } from "lodash";
+import { compact, endsWith, flatten, isEmpty, map, some } from "lodash";
 import { basename } from "path";
 
 import { Log } from "@/classes/Log";
@@ -9,11 +9,18 @@ import { log } from "@/classes/Persimon";
 export default function getFilesOfType<T = any>(
   dirs: string[],
   types: string[],
-  filename?: string
+  filenames: string[] = []
 ) {
-  const patternTypes = types.length > 1 ? `(${types.join("|")})` : types[0];
+  const typesPattern = types.length > 1 ? `(${types.join("|")})` : types[0];
+  let filenamesPattern = "*";
 
-  const pattern = `${filename || "*"}.${patternTypes}.js`;
+  if (filenames.length === 1) {
+    filenamesPattern = filenames[0];
+  } else if (filenames.length > 1) {
+    filenamesPattern = `(${filenames.join("|")})`;
+  }
+
+  const pattern = `${filenamesPattern}.${typesPattern}.js`;
 
   // Dirty thing to do here, I know
   // If log is not initialized yet, create a new one to log the first execution
@@ -26,11 +33,16 @@ export default function getFilesOfType<T = any>(
             traverseAll: true,
             nodir: true,
             filter: ({ path }) =>
-              some(types, (t) =>
-                filename
-                  ? basename(path) === `${filename}.${t}.js`
-                  : endsWith(path, `.${t}.js`)
-              ),
+              some(types, (t) => {
+                if (!isEmpty(filenames)) {
+                  return some(
+                    filenames,
+                    (filename) => basename(path) === `${filename}.${t}.js`
+                  );
+                }
+
+                return endsWith(path, `.${t}.js`);
+              }),
           })
         : []
     )

@@ -32,7 +32,7 @@ export type LogFormat = "json" | "plain";
 export type LogColorMode = "line" | "level" | false;
 
 export interface LogParams {
-  level?: LogLevel | LogLevel[];
+  level?: LogLevel;
   transports?: LogTransportParams[];
   colors?: LogColorMode;
   format?: LogFormat;
@@ -41,7 +41,7 @@ export interface LogParams {
 }
 
 const defaultTransport = {
-  level: DEFAULT_PERSIMON_PARAMETERS.logLevel,
+  level: "info",
   colors: "line",
   format: "plain",
   separator: ":",
@@ -125,28 +125,28 @@ export class Log {
   static init(persimon: Persimon, defaultLevel: LogLevel) {
     const logs = [
       // Check for 'log.config.ts'
-      ...getFilesOfType<Log>([persimon.distDir], ["config"], "log"),
+      ...getFilesOfType<Log>([persimon.distDir], ["config"], ["log"]),
     ];
 
     if (logs.length === 0) {
       return new Log({ level: defaultLevel }, persimon);
     }
 
-    if (logs.length > 1) {
-      console.error(
-        ":warning: More than one `log.config.(js|ts)` files detected!"
-      );
-      console.error(
-        "Log behaviour might be inconsistent. Please, make sure there is only one single `log.config.ts` file."
-      );
-    }
-
     const [logInstance] = logs;
 
     if (defaultLevel) {
       each(logInstance.logTransports, (transport) => {
-        transport.setLevel(defaultLevel);
+        transport.level = defaultLevel;
       });
+    }
+
+    if (logs.length > 1) {
+      logInstance.warn(
+        "⚠️  More than one `(log|logs).config.(js|ts)` files detected!"
+      );
+      logInstance.warn(
+        "Log behaviour might be inconsistent. Please, make sure there is only one single `(log|logs).config.(js|ts)` file."
+      );
     }
 
     return logInstance;

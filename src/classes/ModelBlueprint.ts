@@ -136,7 +136,7 @@ export class ModelBlueprint {
       getFilesOfType<ModelBlueprintResolverType>(
         [persimon.persimonDir],
         ["blueprint"],
-        this.type.toString()
+        [this.type.toString()]
       ) || [];
 
     if (typeof importedBlueprint.getNexusTypeDefs === "function") {

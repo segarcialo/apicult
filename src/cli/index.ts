@@ -63,7 +63,7 @@ program
   .addOption(
     new Option(
       "-l, --log-level <logLevel>",
-      "Default log level if none is defined in log.config.{js|ts}"
+      "Default log level if none is defined in {log|logs}.config.{js|ts}"
     )
       .env("LOG_LEVEL")
       .choices(LOG_LEVELS)
