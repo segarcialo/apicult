@@ -10,7 +10,7 @@ import { PrismaClient } from "@prisma/client";
 import { Controller } from "./Controller";
 import { Cron } from "./Cron";
 import { File } from "./File";
-import { Log } from "./Log";
+import { Log, LogLevel } from "./Log";
 import { Model } from "./Model";
 import { Policy } from "./Policy";
 import { RestEndpoint } from "./RestEndpoint";
@@ -55,6 +55,7 @@ export interface PersimonParameters {
   logsDir: string;
   tsConfig: string;
   environment: string;
+  logLevel: LogLevel;
 }
 
 /**
@@ -86,6 +87,7 @@ export const DEFAULT_PERSIMON_PARAMETERS: PersimonParameters & {
   tsConfig: "tsconfig.json",
   depthLimit: 10,
   createOnly: false,
+  logLevel: "info",
 };
 
 /**
@@ -135,8 +137,6 @@ export class Persimon {
   structs: Struct[];
   cronJobs: Cron[];
 
-  static log = new Log(undefined, undefined);
-
   // Certs
   https = false;
   sslCert: string;
@@ -145,12 +145,17 @@ export class Persimon {
   // Global JWT secret
   static jwtSecret: string;
 
+  // // Log
+  // static log: Log;
+
   /**
    * @name constructor
    *
    * Initializes a new Persimon instance
    */
   constructor(params?: PersimonParameters) {
+    // Initialize log to output start up info
+
     this.port = params.port;
     this.environment = params.environment;
     this.isProduction = this.environment === "production";
@@ -182,6 +187,8 @@ export class Persimon {
     this.persimonDir = resolve(__dirname, "../");
     this.persimonNodeModulesDir = resolve(__dirname, "../../node_modules");
 
+    log = Log.init(this, params.logLevel);
+
     File.setPersimon(this);
   }
 
@@ -196,9 +203,6 @@ export class Persimon {
     // Transpile user code first
 
     await transpile(this);
-
-    // Initialize log to output start up info
-    Persimon.log = Log.getLog(this);
 
     // Create missing directories
     this.initDirectories();
@@ -322,4 +326,4 @@ export class Persimon {
   }
 }
 
-export const log = Persimon.log;
+export let log: Log;

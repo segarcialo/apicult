@@ -5,6 +5,7 @@ import { Command, Option } from "commander";
 import { config as loadEnv } from "dotenv";
 import { existsSync } from "fs";
 
+import { LOG_LEVELS } from "@/classes/Log";
 import {
   DEFAULT_PERSIMON_PARAMETERS,
   log,
@@ -58,6 +59,14 @@ program
     )
       .env("NODE_ENV")
       .default(DEFAULT_PERSIMON_PARAMETERS.environment)
+  )
+  .addOption(
+    new Option(
+      "-l, --log-level <logLevel>",
+      "Default log level if none is defined in log.config.{js|ts}"
+    )
+      .env("LOG_LEVEL")
+      .choices(LOG_LEVELS)
   )
   .addOption(
     new Option("-s, --seed", "Seed database on start with *.seed.{js|ts} files")

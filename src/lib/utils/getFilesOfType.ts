@@ -3,6 +3,7 @@ import klawSync from "klaw-sync";
 import { compact, each, endsWith, flatten, map, some } from "lodash";
 import { basename } from "path";
 
+import { Log } from "@/classes/Log";
 import { log } from "@/classes/Persimon";
 
 export default function getFilesOfType<T = any>(
@@ -14,11 +15,9 @@ export default function getFilesOfType<T = any>(
 
   const pattern = `${filename || "*"}.${patternTypes}.js`;
 
-  log.debug(
-    `Getting user files with pattern ${pattern} in the following directories:`
-  );
-
-  each(dirs, (dir) => log.debug(dir));
+  // Dirty thing to do here, I know
+  // If log is not initialized yet, create a new one to log the first execution
+  const safeLog = log || new Log();
 
   const foundFiles = flatten(
     map(dirs, (dir) =>
@@ -52,7 +51,11 @@ export default function getFilesOfType<T = any>(
     )
   ) as T[];
 
-  log.debug(`Found ${requiredFiles.length} files with the pattern ${pattern}`);
+  safeLog.debug(
+    `Found ${
+      requiredFiles.length
+    } files with the pattern ${pattern} in ${dirs.join(", ")}`
+  );
 
   return requiredFiles;
 }

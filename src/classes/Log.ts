@@ -3,9 +3,17 @@ import { each, isEmpty, map } from "lodash";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 
 import { LogTransport, LogTransportParams } from "./LogTransport";
-import { DEFAULT_PERSIMON_PARAMETERS, log, Persimon } from "./Persimon";
+import { DEFAULT_PERSIMON_PARAMETERS, Persimon } from "./Persimon";
 
 export type LogLevel = keyof typeof LogLevelSeverity;
+
+export const LOG_LEVELS: LogLevel[] = [
+  "debug",
+  "verbose",
+  "info",
+  "warn",
+  "error",
+];
 
 export enum LogLevelSeverity {
   debug = 1,
@@ -29,7 +37,7 @@ export interface LogParams {
 }
 
 const defaultTransport = {
-  level: "verbose",
+  level: DEFAULT_PERSIMON_PARAMETERS.logLevel,
   colors: "line",
   format: "plain",
   separator: ":",
@@ -78,7 +86,7 @@ export class Log {
             type: defaultTransport.type,
             intlLocale: params.intlLocale || defaultTransport.intlLocale,
           },
-          DEFAULT_PERSIMON_PARAMETERS.logsDir
+          persimon?.logsDir || DEFAULT_PERSIMON_PARAMETERS.logsDir
         ),
       ];
     }
@@ -106,23 +114,33 @@ export class Log {
     each(this.logTransports, (transport) => transport.write(payload, "error"));
   }
 
-  static getLog(persimon: Persimon) {
+  static init(persimon: Persimon, defaultLevel: LogLevel) {
     const logs = [
-      // Check for 'log.config.ts',
+      // Check for 'log.config.ts'
       ...getFilesOfType<Log>([persimon.distDir], ["config"], "log"),
     ];
 
     if (logs.length === 0) {
-      return new Log(undefined, persimon);
+      return new Log({ level: defaultLevel }, persimon);
     }
 
     if (logs.length > 1) {
-      log.error(":warning: More than one `log.config.(js|ts)` files detected!");
-      log.error(
+      console.error(
+        ":warning: More than one `log.config.(js|ts)` files detected!"
+      );
+      console.error(
         "Log behaviour might be inconsistent. Please, make sure there is only one single `log.config.ts` file."
       );
     }
 
-    return logs[0];
+    const [logInstance] = logs;
+
+    if (defaultLevel) {
+      each(logInstance.logTransports, (transport) => {
+        transport.level = defaultLevel;
+      });
+    }
+
+    return logInstance;
   }
 }

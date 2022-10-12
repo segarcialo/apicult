@@ -103,7 +103,7 @@ export class LogTransport {
         : level;
 
     const safePayload =
-      typeof payload === "object" ? payload.toString() : payload;
+      typeof payload === "object" ? JSON.stringify(payload) : payload;
 
     let text = [coloredDate, coloredLevel, safePayload].join(
       ` ${this.separator} `

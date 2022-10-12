@@ -4,6 +4,16 @@
  * import { whatever } from 'persimon'
  */
 
+// Order is important for ESBuild
+// Log must be first!
+export {
+  Log,
+  LogFormat,
+  LogLevel,
+  LogLevelSeverity,
+  LogParams,
+} from "@/classes/Log";
+
 export {
   Model,
   ModelParams,
@@ -82,10 +92,6 @@ export {
   log,
 } from "@/classes/Persimon";
 
-// const log = log;
-
-// export { Persimon, log };
-
 export { PersimonError, PersimonErrorParams } from "@/classes/PersimonError";
 
 export {
@@ -134,14 +140,6 @@ export { FileConfig, FileParams } from "@/classes/File";
 
 const { getFilePath } = File;
 export { getFilePath, File };
-
-export {
-  Log,
-  LogFormat,
-  LogLevel,
-  LogLevelSeverity,
-  LogParams,
-} from "@/classes/Log";
 
 export {
   LogFilenameFn,
