@@ -162,6 +162,22 @@ program
   )
   .addOption(
     new Option(
+      "--graphql-endpoint </graphql-endpoint>",
+      "URL for GraphQL without preceding slash"
+    )
+      .env("GRAPHQL_ENDPOINT")
+      .default(DEFAULT_PERSIMON_PARAMETERS.graphqlEndpoint)
+  )
+  .addOption(
+    new Option(
+      "--swagger-endpoint </swagger-endpoint>",
+      "Url for Swagger without preceding slash"
+    )
+      .env("SWAGGER_ENDPOINT")
+      .default(DEFAULT_PERSIMON_PARAMETERS.swaggerEndpoint)
+  )
+  .addOption(
+    new Option(
       "--depth-limit </path/to/config/dir>",
       "Depth limit for nested GraphQL queries"
     )

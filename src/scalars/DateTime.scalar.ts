@@ -84,9 +84,15 @@ export default new Scalar({
     afterOrEqual: "bte",
   },
 
+  openApiType: "string",
+
+  openApiFormat: "date-time", // ISOString
+
   sortable: true,
 
   fallback: "",
+
+  example: new Date().toISOString(),
 
   validate(value) {
     // Value can be a Date

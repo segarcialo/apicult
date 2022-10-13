@@ -64,9 +64,13 @@ export default new Scalar({
     notEndsWith: "endsWith",
   },
 
+  openApiType: "string",
+
   sortable: true,
 
-  fallback: 0,
+  fallback: "",
+
+  example: "123e4567-e89b-12d3-a456-426614174000",
 
   validate(value) {
     return typeof value === "string" && UUID_REGEXP.test(value);

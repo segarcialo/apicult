@@ -8,10 +8,7 @@ export enum HttpStatuses {
   UNAUTHORIZED = 401,
   FORBIDDEN = 403,
   NOT_FOUND = 404,
-  METHOD_NOT_ALLOWED = 405,
   SERVER_ERROR = 500,
-  NOT_IMPLEMENTED = 501,
-  BAD_GATEWAY = 502,
 }
 
 export enum HttpMessages {
@@ -20,10 +17,7 @@ export enum HttpMessages {
   UNAUTHORIZED = "Unauthorized",
   FORBIDDEN = "Forbidden",
   NOT_FOUND = "Not Found",
-  METHOD_NOT_ALLOWED = "Method Not Allowed",
   SERVER_ERROR = "Server Error",
-  NOT_IMPLEMENTED = "Not Implemented",
-  BAD_GATEWAY = "Bad Gateway",
 }
 
 export interface RestResponseParams {
@@ -99,28 +93,10 @@ export const notFoundHttpResponse = (message?: any) =>
     message: message ?? HttpMessages.NOT_FOUND,
   });
 
-export const methodNotAllowedHttpResponse = (message?: any) =>
-  new RestResponse({
-    status: HttpStatuses.METHOD_NOT_ALLOWED,
-    message: message ?? HttpMessages.METHOD_NOT_ALLOWED,
-  });
-
 export const serverErrorHttpResponse = (message?: any) =>
   new RestResponse({
     status: HttpStatuses.SERVER_ERROR,
     message: message ?? HttpMessages.SERVER_ERROR,
-  });
-
-export const notImplementedHttpResponse = (message?: any) =>
-  new RestResponse({
-    status: HttpStatuses.NOT_IMPLEMENTED,
-    message: message ?? HttpMessages.NOT_IMPLEMENTED,
-  });
-
-export const badGatewayHttpResponse = (message?: any) =>
-  new RestResponse({
-    status: HttpStatuses.BAD_GATEWAY,
-    message: message ?? HttpMessages.BAD_GATEWAY,
   });
 
 export const fileDownloadHttpResponse = (file: string, filename?: string) =>
@@ -153,26 +129,26 @@ export const notFoundGraphQLResponse = (message?: string) =>
     message: message ?? HttpMessages.NOT_FOUND,
   }).graphQLError;
 
-export const methodNotAllowedGraphQLResponse = (message?: string) =>
-  new PersimonError({
-    status: HttpStatuses.METHOD_NOT_ALLOWED,
-    message: message ?? HttpMessages.METHOD_NOT_ALLOWED,
-  }).graphQLError;
-
 export const serverErrorGraphQLResponse = (message?: string) =>
   new PersimonError({
     status: HttpStatuses.SERVER_ERROR,
     message: message ?? HttpMessages.SERVER_ERROR,
   }).graphQLError;
 
-export const notImplementedGraphQLResponse = (message?: string) =>
-  new PersimonError({
-    status: HttpStatuses.NOT_IMPLEMENTED,
-    message: message ?? HttpMessages.NOT_IMPLEMENTED,
-  }).graphQLError;
-
-export const badGatewayGraphQLResponse = (message?: string) =>
-  new PersimonError({
-    status: HttpStatuses.BAD_GATEWAY,
-    message: message ?? HttpMessages.BAD_GATEWAY,
-  }).graphQLError;
+export const openApiErrorResponses = {
+  [HttpStatuses.BAD_REQUEST]: {
+    description: HttpMessages.BAD_REQUEST,
+  },
+  [HttpStatuses.UNAUTHORIZED]: {
+    description: HttpMessages.UNAUTHORIZED,
+  },
+  [HttpStatuses.FORBIDDEN]: {
+    description: HttpMessages.FORBIDDEN,
+  },
+  [HttpStatuses.NOT_FOUND]: {
+    description: HttpMessages.NOT_FOUND,
+  },
+  [HttpStatuses.SERVER_ERROR]: {
+    description: HttpMessages.SERVER_ERROR,
+  },
+};

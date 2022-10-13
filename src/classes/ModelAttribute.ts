@@ -257,6 +257,12 @@ export interface ModelAttributeParams {
    * will be converted to `string[][][]`.
    */
   arrayDepth?: number;
+
+  /**
+   * Example value for the given attribute
+   * Will be used in Swagger
+   */
+  example?: any;
 }
 
 export class ModelAttribute {
@@ -270,6 +276,7 @@ export class ModelAttribute {
   params: ModelAttributeParams;
   isPrimaryKey: boolean;
   policies: PolicyList;
+  example: any;
 
   // specific options
   cuid: boolean;
@@ -318,6 +325,7 @@ export class ModelAttribute {
     this.name = camelCase(params.name);
     this.columnName = params.columnName || snakeCase(params.name);
     this.model = model;
+    this.example = params?.example;
 
     this.description = params.description || this.name;
     this.deprecation = params.deprecated || null;
@@ -472,6 +480,8 @@ export class ModelAttribute {
     // Set `scalar` based on `persimon.scalars`
     this.scalar = find(persimon.scalars, (s) => s.persimonType === scalarName);
 
+    this.example = this.example ?? this.scalar.example;
+
     if (this.type === "file") {
       this.foreignModel = this.scalar.model;
       this.foreignModelPrimaryKey =
@@ -578,5 +588,56 @@ export class ModelAttribute {
     }
 
     return this.name;
+  }
+
+  getOpenApiAttributeSchema() {
+    if (this.private) {
+      return {};
+    }
+
+    /**
+     * Model attributes will return two attributes:
+     * - Full name refering to the full object
+     * - PK for the foreign model
+     */
+    if (this.type === "model") {
+      return {
+        [this.name]: {
+          $ref: `#/components/schemas/${this.foreignModelName}`,
+        },
+        [this.foreignAttributeName]: {
+          description: this.description,
+          type: this.foreignModelPrimaryKey.scalar.openApiType,
+          ...(this.foreignModelPrimaryKey.scalar.openApiFormat
+            ? {
+                format: this.foreignModelPrimaryKey.scalar.openApiFormat,
+              }
+            : {}),
+        },
+      };
+    }
+
+    const coreDefinition: Record<string, any> = {
+      description: this.description,
+      type: this.scalar.openApiType,
+      ...(this.scalar.openApiFormat
+        ? { format: this.scalar.openApiFormat }
+        : {}),
+      ...(this.options ? { enum: map(this.options, "value") } : {}),
+      example: this.scalar.example,
+    };
+
+    if (this.isArray) {
+      return {
+        [this.name]: {
+          type: "array",
+          items: coreDefinition,
+        },
+      };
+    }
+
+    return {
+      [this.name]: coreDefinition,
+    };
   }
 }

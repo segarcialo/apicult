@@ -16,6 +16,11 @@ export default new Scalar({
 
   fallback: "",
 
+  example:
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c",
+
+  openApiType: "string",
+
   validate(value) {
     // Not really an in-depth typecheck but only a fast format check
     return typeof value === "string" && JWT_REGEX.test(value);

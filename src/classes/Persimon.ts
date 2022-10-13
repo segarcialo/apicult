@@ -34,6 +34,12 @@ export interface Context {
   jwt?: PersimonAuthenticatedUser;
 }
 
+export interface PackageJsonContent {
+  name: string;
+  description?: string;
+  version: string;
+  [x: string]: any;
+}
 /**
  * Configuration options for the Persimon App constructor
  *
@@ -57,6 +63,8 @@ export interface PersimonParameters {
   tsConfig: string;
   environment: string;
   logLevel?: LogLevel;
+  graphqlEndpoint: string;
+  swaggerEndpoint: string;
 }
 
 /**
@@ -88,6 +96,8 @@ export const DEFAULT_PERSIMON_PARAMETERS: PersimonParameters & {
   tsConfig: "tsconfig.json",
   depthLimit: 10,
   createOnly: false,
+  graphqlEndpoint: "graphql",
+  swaggerEndpoint: "swagger",
 };
 
 /**
@@ -105,6 +115,9 @@ export class Persimon {
   environment: string;
   depthLimit: number;
   isProduction: boolean;
+
+  graphqlEndpoint: string;
+  swaggerEndpoint: string;
 
   hasErrors = false;
 
@@ -125,6 +138,10 @@ export class Persimon {
   persimonNodeModulesDir: string;
   graphqlSchemaFile: string;
   prismaSchemaFile: string;
+  openApiSchemaFile: string;
+
+  packageJsonFile: string;
+  packageJsonContent: PackageJsonContent;
 
   // Loaded classes from Persimon and client
   models: Model[];
@@ -162,6 +179,9 @@ export class Persimon {
     this.isProduction = this.environment === "production";
     process.env.NODE_ENV = this.environment;
 
+    this.graphqlEndpoint = params.graphqlEndpoint;
+    this.swaggerEndpoint = params.swaggerEndpoint;
+
     this.seed = params.seed;
     this.fixSequences = params.fixSequences;
     this.depthLimit = params.depthLimit;
@@ -183,6 +203,8 @@ export class Persimon {
 
     this.graphqlSchemaFile = resolve(this.schemaDir, "schema.graphql");
     this.prismaSchemaFile = resolve(this.schemaDir, "schema.prisma");
+    this.openApiSchemaFile = resolve(this.schemaDir, "openapi.json");
+    this.packageJsonFile = resolve("package.json");
 
     this.nodeModulesDir = resolve("node_modules");
     this.persimonDir = resolve(__dirname, "../");
@@ -201,8 +223,10 @@ export class Persimon {
    */
   async initialize() {
     log.debug("Initializing app...");
-    // Transpile user code first
+    // Read package.json
+    this.loadPackageJson();
 
+    // Transpile user code
     await transpile(this);
 
     // Create missing directories
@@ -280,6 +304,19 @@ export class Persimon {
     }
   }
 
+  loadPackageJson() {
+    try {
+      this.packageJsonContent = require(this.packageJsonFile);
+
+      if (!this.packageJsonContent.description) {
+        this.packageJsonContent.description = this.packageJsonContent.name;
+      }
+    } catch {
+      log.error(`Cannot read file ${this.packageJsonFile}`);
+      process.exit(1);
+    }
+  }
+
   /**
    * Starts all the good stuff!
    *
@@ -306,14 +343,16 @@ export class Persimon {
       // Explicitly close PrismaClient when process exits
       // https://www.prisma.io/docs/concepts/components/prisma-client/working-with-prismaclient/connection-management
       this.context.db.$disconnect();
-      log.info("Database connector disconnected.");
+      log.info();
+      log.info("🔌 Database client disconnected");
+      log.info("👋 Thanks for using Persimon. Bye!");
     };
 
     process.on("exit", onExitFn);
     process.on("SIGINT", onExitFn);
     process.on("SIGUSR1", onExitFn);
     process.on("SIGUSR2", onExitFn);
-    process.on("uncaughtException", onExitFn);
+    // process.on("uncaughtException", onExitFn);
 
     this.server = new Server({ persimon: this });
 

@@ -53,9 +53,15 @@ export default new Scalar({
     notIn: "in",
   },
 
+  openApiType: "number",
+
+  openApiFormat: "float",
+
   sortable: true,
 
   fallback: 0,
+
+  example: 12.345,
 
   validate(value) {
     return typeof value === "number";

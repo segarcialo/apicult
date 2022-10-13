@@ -118,12 +118,9 @@ export {
   RestResponse,
   RestResponseParams,
   successHttpResponse,
-  badGatewayHttpResponse,
   badRequestHttpResponse,
   forbiddenHttpResponse,
-  methodNotAllowedHttpResponse,
   notFoundHttpResponse,
-  notImplementedHttpResponse,
   serverErrorHttpResponse,
   unauthorizedHttpResponse,
   fileDownloadHttpResponse,
@@ -131,10 +128,8 @@ export {
   unauthorizedGraphQLResponse,
   forbiddenGraphQLResponse,
   notFoundGraphQLResponse,
-  methodNotAllowedGraphQLResponse,
   serverErrorGraphQLResponse,
-  notImplementedGraphQLResponse,
-  badGatewayGraphQLResponse,
+  openApiErrorResponses,
 } from "@/classes/Responses";
 
 export { FileConfig, FileParams } from "@/classes/File";
@@ -149,6 +144,7 @@ export {
   LogTransport,
   LogTransportParams,
   LogTransportType,
+  LogLevelColors,
 } from "@/classes/LogTransport";
 
 export { Trigger, TriggerParams, TriggerResolveFn } from "@/classeS/Trigger";

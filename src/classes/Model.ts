@@ -3,6 +3,7 @@ import {
   compact,
   each,
   filter,
+  has,
   includes,
   isArray,
   isBoolean,
@@ -805,18 +806,65 @@ export class Model {
           return memo;
         }
 
-        if (attribute.type !== "model") {
-          memo[attribute.name] = record[attribute.name];
+        if (attribute.type === "model") {
+          memo[attribute.foreignAttributeName] =
+            record[attribute.foreignAttributeName];
+
+          if (has(record, attribute.name)) {
+            memo[attribute.name] = attribute.foreignModel.toPublicJson(
+              record[attribute.name]
+            );
+          }
+
           return memo;
         }
 
         memo[attribute.name] = record[attribute.name];
-        memo[attribute.foreignAttributeName] =
-          record[attribute.foreignAttributeName];
-
         return memo;
       },
       {} as typeof record
     );
+  }
+
+  getOpenApiModelSchema() {
+    const requiredAttributes = reduce(
+      this.attributes,
+      (memo, attribute) => {
+        if (attribute.private) {
+          return memo;
+        }
+
+        if (attribute.model.primaryKey === attribute.name) {
+          memo.push(attribute.name);
+        } else if (attribute.type === "model" && attribute.required) {
+          memo.push(attribute.foreignAttributeName);
+        } else if (attribute.required) {
+          memo.push(attribute.name);
+        }
+
+        return memo;
+      },
+      [] as string[]
+    );
+
+    const openApiSchemaAttributes = reduce(
+      this.attributes,
+      (memo, attribute) => {
+        return merge(memo, attribute.getOpenApiAttributeSchema());
+      },
+      {} as Record<string, any>
+    );
+
+    return {
+      [this.name]: {
+        description: this.description,
+        type: "object",
+        required: requiredAttributes,
+        properties: openApiSchemaAttributes,
+        xml: {
+          name: this.singularName,
+        },
+      },
+    };
   }
 }

@@ -59,9 +59,13 @@ export default new Scalar({
     notIn: "in",
   },
 
+  openApiType: "string",
+
   sortable: true,
 
   fallback: "",
+
+  example: "Persimon",
 
   prismaDefaultDecorator: (value: string) => {
     return `@default("${value}")`;

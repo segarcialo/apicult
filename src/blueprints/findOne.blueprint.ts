@@ -1,9 +1,12 @@
+import { reduce } from "lodash";
 import { arg, extendType, nonNull } from "nexus";
 
+import { ModelAttributeOption } from "@/classes/ModelAttribute";
 import { ModelCrudAction } from "@/classes/ModelCrud";
 import {
   forbiddenGraphQLResponse,
   forbiddenHttpResponse,
+  notFoundGraphQLResponse,
   notFoundHttpResponse,
 } from "@/classes/Responses";
 import { RestEndpoint } from "@/classes/RestEndpoint";
@@ -14,7 +17,6 @@ import type {
   ModelBlueprintResolveFnParams,
   ModelBlueprintType,
 } from "@/classes/ModelBlueprint";
-
 const blueprintType = "findOne" as ModelBlueprintType;
 const action = "read" as ModelCrudAction;
 
@@ -39,13 +41,25 @@ export async function resolve(params: ModelBlueprintResolveFnParams) {
   const fetchedRecord = await context.db[model.singularName]
     .findFirst({
       where: transformedArgs.filters,
+      ...(params.populate
+        ? {
+            include: reduce(
+              params.populate,
+              (memo, item) => ({
+                ...memo,
+                [item]: true,
+              }),
+              {} as Record<string, boolean>
+            ),
+          }
+        : {}),
     })
     .catch((e: any) => {
       throw e;
     });
 
   if (!fetchedRecord) {
-    return notFoundError();
+    throw notFoundError;
   }
 
   const isAllowed = await model.allowRecord({
@@ -56,7 +70,7 @@ export async function resolve(params: ModelBlueprintResolveFnParams) {
   });
 
   if (!isAllowed) {
-    throw notFoundError();
+    throw notFoundError;
   }
 
   const safeRecord = model.toPublicJson(fetchedRecord);
@@ -92,12 +106,9 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
             args,
             context,
             blueprint,
-            forbiddenError() {
-              return forbiddenGraphQLResponse();
-            },
-            notFoundError() {
-              return null;
-            },
+            forbiddenError: forbiddenGraphQLResponse(),
+            notFoundError: notFoundGraphQLResponse(),
+            populate: [],
           });
         },
       });
@@ -111,6 +122,21 @@ export function getRestEndpoints(blueprint: ModelBlueprint) {
   const { model } = blueprint;
 
   const primaryKeyAttribute = model.attributes[model.primaryKey];
+
+  const populateOptions = reduce(
+    model.attributes,
+    (memo, attribute) => {
+      if (!attribute.private && attribute.type === "model") {
+        memo.push({
+          value: attribute.name,
+          description: attribute.description,
+        });
+      }
+
+      return memo;
+    },
+    [] as ModelAttributeOption[]
+  );
 
   return new RestEndpoint<any, any>({
     name: blueprint.name,
@@ -126,20 +152,34 @@ export function getRestEndpoints(blueprint: ModelBlueprint) {
         type: primaryKeyAttribute.scalar
           .persimonType as RestEndpointAttributeType,
       },
+      populate: {
+        type: "string[]",
+        arrayDepth: 1,
+        required: false,
+        options: populateOptions,
+      },
+    },
+
+    output: {
+      data: {
+        type: "model",
+        model: model.name,
+        required: true,
+      },
     },
 
     async resolve(args, context) {
-      return resolve({
+      console.log(args.populate);
+      const data = await resolve({
         args,
         context,
         blueprint,
-        forbiddenError() {
-          return forbiddenHttpResponse();
-        },
-        notFoundError() {
-          return notFoundHttpResponse();
-        },
+        forbiddenError: forbiddenHttpResponse(),
+        notFoundError: notFoundHttpResponse(),
+        populate: args.populate,
       });
+
+      return { data };
     },
   });
 }

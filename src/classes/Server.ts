@@ -4,7 +4,7 @@ import {
 } from "apollo-server-core";
 import { ApolloServer, ExpressContext } from "apollo-server-express";
 import express, { json, raw, urlencoded } from "express";
-import { existsSync } from "fs";
+import { existsSync, writeFileSync } from "fs";
 import depthLimit from "graphql-depth-limit";
 import { applyMiddleware } from "graphql-middleware";
 import { deny, shield } from "graphql-shield";
@@ -14,6 +14,7 @@ import { createServer as createHTTPSServer } from "https";
 import { compact, each, flatten, map, merge, reduce } from "lodash";
 import { makeSchema, nullabilityGuardPlugin } from "nexus";
 import { resolve } from "path";
+import swaggerUi from "swagger-ui-express";
 
 import registerPrismaMiddleware from "@/lib/prisma/registerPrismaMiddleware";
 import { enhanceContext, enhanceReq } from "@/lib/utils/reqUtils";
@@ -65,7 +66,9 @@ export interface ServerParams {
 }
 
 export class Server {
+  url: string;
   app: Express;
+  port: number;
   httpServer: HttpServer;
   graphQLServer: ApolloServer<ExpressContext>;
   persimon: Persimon;
@@ -73,6 +76,10 @@ export class Server {
   constructor(params: ServerParams) {
     this.app = express();
     this.persimon = params.persimon;
+    this.port = this.persimon.port;
+
+    const protocol = this.persimon.https ? "https" : "http";
+    this.url = `${protocol}://localhost:${this.port}`;
   }
 
   /**
@@ -136,6 +143,36 @@ export class Server {
     });
   }
 
+  generateOpenApiSchema() {
+    const openApiModelSchemas = reduce(
+      this.persimon.models,
+      (memo, model) => {
+        return merge(memo, model.getOpenApiModelSchema());
+      },
+      {} as Record<string, any>
+    );
+
+    const openApiSchema = {
+      openapi: "3.0.3",
+      info: {
+        title: this.persimon.packageJsonContent.name,
+        description: this.persimon.packageJsonContent.description,
+        termsOfService: "http://swagger.io/terms/",
+      },
+      servers: [{ url: this.url }],
+      components: {
+        schemas: openApiModelSchemas,
+      },
+    };
+
+    writeFileSync(
+      this.persimon.openApiSchemaFile,
+      JSON.stringify(openApiSchema)
+    );
+
+    return openApiSchema;
+  }
+
   /**
    * Start the server!
    */
@@ -168,6 +205,7 @@ export class Server {
     // Create the Apollo Server instance and apply shield rules
     this.graphQLServer = new ApolloServer({
       cache: "bounded",
+
       schema: applyMiddleware(
         schema,
         shield(shieldRules, {
@@ -222,11 +260,18 @@ export class Server {
 
     this.graphQLServer.applyMiddleware({
       app: this.app,
+      path: this.persimon.graphqlEndpoint,
       // cors: corsConfiguration,
-      // path: "/path/to/graphql/api"
     });
 
     const port = this.persimon.port;
+
+    // Start Swagger if not in production
+    if (!this.persimon.isProduction) {
+      const openApiSchema = this.generateOpenApiSchema();
+
+      this.app.use("/swagger", swaggerUi.serve, swaggerUi.setup(openApiSchema));
+    }
 
     await new Promise<void>((resolve) =>
       this.httpServer.listen({ port }, resolve)
@@ -234,10 +279,6 @@ export class Server {
   }
 
   printWelcomeMessage() {
-    const url = `${this.persimon.https ? "https" : "http"}://localhost:${
-      this.persimon.port
-    }${this.graphQLServer.graphqlPath}`;
-
     log.info();
     log.info(`🔨 Environment: ${this.persimon.environment}`);
     log.info();
@@ -252,6 +293,8 @@ export class Server {
     }
 
     log.info();
-    log.info(`🍊 Server ready at ${url}. Enjoy!`);
+    log.info(
+      `🍊 Server ready at ${this.url}/${this.persimon.graphqlEndpoint}. Enjoy!`
+    );
   }
 }

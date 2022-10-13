@@ -71,9 +71,15 @@ export default new Scalar({
     notIn: "in",
   },
 
+  openApiType: "integer",
+
+  openApiFormat: "int64",
+
   sortable: true,
 
   fallback: BigInt(0),
+
+  example: BigInt(100),
 
   validate(value) {
     return typeof value === "bigint" || typeof value === "number";

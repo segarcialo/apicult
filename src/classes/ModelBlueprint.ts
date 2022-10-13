@@ -1,3 +1,4 @@
+import { GraphQLError } from "graphql";
 import { camelCase, reduce } from "lodash";
 import { enumType, objectType } from "nexus";
 
@@ -7,6 +8,7 @@ import pascalCase from "@/lib/utils/pascalCase";
 import { Model } from "./Model";
 import { Context, log, Persimon } from "./Persimon";
 import { Policy, PolicyList } from "./Policy";
+import { RestResponse } from "./Responses";
 import { RestEndpoint } from "./RestEndpoint";
 
 import type { NexusExtendTypeDef } from "nexus/dist/core";
@@ -48,8 +50,9 @@ export interface ModelBlueprintResolveFnParams {
   args: Record<string, any>;
   context: Context;
   blueprint: ModelBlueprint;
-  forbiddenError(): any;
-  notFoundError(): any;
+  forbiddenError: RestResponse | GraphQLError;
+  notFoundError: RestResponse | GraphQLError;
+  populate: string[];
 }
 interface ModelBlueprintResolverType {
   getNexusTypeDefs(blueprint: ModelBlueprint): NexusExtendTypeDef<string>[];

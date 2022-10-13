@@ -8,13 +8,12 @@ import {
   reduce,
 } from "lodash";
 
-import { Policy, PolicyList, PolicyNamesList } from "./Policy";
+import pascalCase from "@/lib/utils/pascalCase";
 
 import type { Persimon } from "./Persimon";
 import type { RestEndpoint } from "./RestEndpoint";
 import type { Scalar } from "./Scalar";
 import type { Model } from "./Model";
-
 export type RestEndpointAttributeValidation = {
   valid: boolean;
   errors: string[];
@@ -34,6 +33,8 @@ export type RestEndpointAttributeType =
   | "boolean[]"
   | "datetime"
   | "datetime[]"
+  | "model"
+  | "model[]"
   // | "json"
   // | "file"
   | "bigint"
@@ -166,6 +167,9 @@ export class RestEndpointAttribute {
   defaultValue: any;
   options: RestEndpointAttributeOption[];
 
+  foreignModelName: string;
+  foreignModel: Model;
+
   // uploads
   // saveOnUpload: boolean;
   // allowedMimeTypes: string[];
@@ -185,10 +189,14 @@ export class RestEndpointAttribute {
     this.isArray = endsWith(params.type, "[]");
     this.arrayDepth = this.isArray ? params?.arrayDepth || 1 : 0;
 
-    this.type = (
-      this.isArray ? params.type.slice(0, -2) : params.type
-    ).toLowerCase() as RestEndpointAttributeType;
-
+    if (params.model) {
+      this.type = "model";
+      this.foreignModelName = pascalCase(params.model.trim());
+    } else {
+      this.type = (
+        this.isArray ? params.type.slice(0, -2) : params.type
+      ).toLowerCase() as RestEndpointAttributeType;
+    }
     // if (this.type === "file") {
     //   this.ignoredMimeTypes = params.ignoredMimeTypes;
     //   this.allowedMimeTypes = params.allowedMimeTypes;
@@ -224,6 +232,22 @@ export class RestEndpointAttribute {
   }
 
   hydrate(persimon: Persimon) {
+    if (this.type === "model") {
+      const foreignModel = find(
+        persimon.models,
+        (m) => m.name === this.foreignModelName
+      );
+
+      if (!foreignModel || !foreignModel.attributes[foreignModel.primaryKey]) {
+        // If foreignModel or it's primary key are invalid,
+        // an error is captured on associated model hydration
+        // No need for more actions here
+        return;
+      }
+
+      this.foreignModel = foreignModel;
+    }
+
     this.scalar = find(persimon.scalars, (s) => s.persimonType === this.type);
   }
 

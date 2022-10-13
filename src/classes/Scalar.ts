@@ -12,6 +12,15 @@ import { Model } from "./Model";
 
 import type { Persimon } from "./Persimon";
 import type { GraphQLScalarType } from "graphql";
+
+// https://swagger.io/docs/specification/data-models/data-types/
+export type OpenApiType =
+  | "string"
+  | "number"
+  | "integer"
+  | "boolean"
+  | "array"
+  | "object";
 export interface ScalarParams {
   persimonType: string;
   nexusType: string | NexusScalarTypeDef<string> | GraphQLScalarType;
@@ -21,12 +30,15 @@ export interface ScalarParams {
   prismaType: string;
   prismaSchema?: string;
   prismaFilters?: Record<string, string>;
+  openApiType: OpenApiType;
+  openApiFormat?: string;
   sortable: boolean;
   fallback: any;
   prismaDefaultDecorator?(value: any): string;
   validate?(value: any): boolean;
   parse?(value: string): any;
   serialize?(value: any): string;
+  example: any;
 }
 
 export class Scalar {
@@ -52,9 +64,13 @@ export class Scalar {
   nexusOutputTypeName: string;
   nexusOutputTypeDef: NexusObjectTypeDef<string> | NexusScalarTypeDef<string>;
 
+  openApiType: OpenApiType;
+  openApiFormat: string;
+
   sortable: boolean;
 
   fallback: any;
+  example: any;
 
   constructor(params: ScalarParams) {
     this.params = params;
@@ -95,8 +111,12 @@ export class Scalar {
       this.prismaFilters = params.prismaFilters || {};
     }
 
+    this.openApiType = params.openApiType;
+    this.openApiFormat = params.openApiFormat || undefined;
+
     this.sortable = Boolean(params.sortable);
     this.fallback = params.fallback;
+    this.example = params.example;
 
     if (params.prismaDefaultDecorator) {
       this.getPrismaDefaultDecorator = params.prismaDefaultDecorator;

@@ -33,9 +33,15 @@ export default new Scalar({
 
   prismaType: "Json",
 
+  openApiType: "string",
+
   sortable: false,
 
   fallback: {},
+
+  example: {
+    hi: "there",
+  },
 
   validate(value) {
     return isObject(value);

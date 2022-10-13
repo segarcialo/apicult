@@ -9,6 +9,8 @@ import { Policy } from "./Policy";
 import {
   badRequestHttpResponse,
   forbiddenHttpResponse,
+  HttpStatuses,
+  openApiErrorResponses,
   RestResponse,
   serverErrorHttpResponse,
   successHttpResponse,
@@ -260,5 +262,49 @@ export class RestEndpoint<
         parsed: {} as any,
       }
     );
+  }
+
+  getOpenApiPathSchema() {
+    const successResponseSchema = {
+      [HttpStatuses.OK]: {
+        description: HttpStatuses.OK,
+        content: {
+          "application/json": {
+            schema: {
+              $ref: `#/components/schemas/{schemaName}`,
+            },
+            required: true,
+          },
+        },
+      },
+    };
+
+    const endpointSchema = {
+      tags: [] as string[],
+      summary: this.description,
+      description: this.description,
+      operationId: this.name,
+      requestBody: {
+        description: this.description,
+        content: {
+          "application/json": {
+            schema: {
+              $ref: `#/components/schemas/{k}`,
+            },
+            required: true,
+          },
+        },
+      },
+      responses: {
+        ...successResponseSchema,
+        ...openApiErrorResponses,
+      },
+    };
+
+    // return {
+    //   [this.url]: {
+
+    //   }
+    // }
   }
 }

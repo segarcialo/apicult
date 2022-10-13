@@ -23,9 +23,13 @@ export default new Scalar({
     equals: "equals",
   },
 
+  openApiType: "boolean",
+
   sortable: true,
 
   fallback: false,
+
+  example: true,
 
   validate(value) {
     return typeof value === "boolean";
