@@ -152,6 +152,14 @@ export class Server {
       {} as Record<string, any>
     );
 
+    const openApiRestEndpointSchemas = reduce(
+      this.persimon.restEndpoints,
+      (memo, restEndpoint) => {
+        return merge(memo, restEndpoint.getOpenApiPathSchema());
+      },
+      {} as Record<string, any>
+    );
+
     const openApiSchema = {
       openapi: "3.0.3",
       info: {
@@ -163,6 +171,7 @@ export class Server {
       components: {
         schemas: openApiModelSchemas,
       },
+      paths: openApiRestEndpointSchemas,
     };
 
     writeFileSync(

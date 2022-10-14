@@ -127,10 +127,10 @@ export class ModelBlueprint {
       count: `/${this.model.pluralName}/-/count`,
       distinct: `/${this.model.pluralName}/-/distinct`,
       findMany: `/${this.model.pluralName}`,
-      findOne: `/${this.model.pluralName}/:${this.model.primaryKey}`,
+      findOne: `/${this.model.pluralName}/{${this.model.primaryKey}}`,
       findFirst: `/${this.model.pluralName}`,
-      updateOne: `/${this.model.pluralName}/:${this.model.primaryKey}`,
-      deleteOne: `/${this.model.pluralName}/:${this.model.primaryKey}`,
+      updateOne: `/${this.model.pluralName}/{${this.model.primaryKey}}`,
+      deleteOne: `/${this.model.pluralName}/{${this.model.primaryKey}}`,
     }[this.type];
   }
 

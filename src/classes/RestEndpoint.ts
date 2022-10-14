@@ -1,4 +1,15 @@
-import { capitalize, each, flatten, has, reduce } from "lodash";
+import {
+  camelCase,
+  capitalize,
+  each,
+  flatten,
+  has,
+  includes,
+  map,
+  merge,
+  reduce,
+  slice,
+} from "lodash";
 
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 import { enhanceContext, getArgsFromReq } from "@/lib/utils/reqUtils";
@@ -41,6 +52,7 @@ export interface RestEndpointParams<Args, Output> {
   resolve(args: Args, context: Context): Output;
   args?: Record<string, RestEndpointAttributeParams>;
   output?: Record<string, RestEndpointAttributeParams>;
+  openApiTag?: string;
 }
 
 export class RestEndpoint<
@@ -52,9 +64,11 @@ export class RestEndpoint<
   description: string;
   methods: RestEndpointMethod[];
   policies: PolicyList;
-  url: string;
+  expressUrl: string;
+  openApiUrl: string;
   args: Record<string, RestEndpointAttribute>;
   output: Record<string, RestEndpointAttribute>;
+  openApiTag: string;
 
   constructor(params: RestEndpointParams<Args, Output>) {
     this.params = params;
@@ -63,7 +77,22 @@ export class RestEndpoint<
     this.description =
       params.description ||
       `REST ${this.methods.join("/").toUpperCase()} ${this.name} controller`;
-    this.url = params.url;
+
+    if (params.openApiTag) {
+      this.openApiTag = params.openApiTag;
+    }
+
+    const urlArgs = map(params.url.match(/\{\w+\}/gi), (param) => {
+      return camelCase(param.slice(1, -1));
+    });
+
+    this.openApiUrl = params.url;
+
+    let expressUrl = this.openApiUrl;
+    each(urlArgs, (arg) => {
+      expressUrl = expressUrl.replace(new RegExp(`{${arg}}`, "gi"), `:${arg}`);
+    });
+    this.expressUrl = expressUrl;
 
     this.args = reduce(
       params.args,
@@ -73,7 +102,10 @@ export class RestEndpoint<
             ...arg,
             name: argName,
           },
-          this
+          {
+            restEndpoint: this,
+            isUrlParam: includes(urlArgs, camelCase(argName)),
+          }
         );
 
         return {
@@ -92,7 +124,10 @@ export class RestEndpoint<
             ...output,
             name: outputName,
           },
-          this
+          {
+            restEndpoint: this,
+            isUrlParam: false,
+          }
         );
 
         return {
@@ -186,7 +221,7 @@ export class RestEndpoint<
     };
 
     each(this.methods, (method) => {
-      persimon.server.app[method](this.url, middlewareResolver);
+      persimon.server.app[method](this.expressUrl, middlewareResolver);
     });
   }
 
@@ -265,46 +300,71 @@ export class RestEndpoint<
   }
 
   getOpenApiPathSchema() {
-    const successResponseSchema = {
-      [HttpStatuses.OK]: {
-        description: HttpStatuses.OK,
-        content: {
-          "application/json": {
-            schema: {
-              $ref: `#/components/schemas/{schemaName}`,
-            },
-            required: true,
-          },
-        },
-      },
-    };
-
     const endpointSchema = {
-      tags: [] as string[],
+      tags: [this.openApiTag],
       summary: this.description,
       description: this.description,
       operationId: this.name,
-      requestBody: {
-        description: this.description,
-        content: {
-          "application/json": {
-            schema: {
-              $ref: `#/components/schemas/{k}`,
+      parameters: map(this.args, (arg) => {
+        return {
+          name: arg.name,
+          in: arg.isUrlParam ? "path" : "query",
+          required: arg.required || arg.isUrlParam,
+          explode: true,
+          schema: arg.getOpenApiAttributeSchema("arg"),
+        };
+      }),
+      // requestBody: {
+      //   description: this.description,
+      //   content: {
+      //     "application/json": {
+      //       schema: {
+      //         $ref: `#/components/schemas/{k}`,
+      //       },
+      //       required: true,
+      //     },
+      //   },
+      // },
+      responses: {
+        [HttpStatuses.OK]: {
+          description: HttpStatuses.OK,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: reduce(
+                  this.output,
+                  (memo, output) => {
+                    return merge(
+                      memo,
+                      output.getOpenApiAttributeSchema("output")
+                    );
+                  },
+                  {} as Record<string, any>
+                ),
+              },
+              required: true,
             },
-            required: true,
           },
         },
-      },
-      responses: {
-        ...successResponseSchema,
         ...openApiErrorResponses,
       },
+      security: [
+        {
+          policies: this.params.policies,
+        },
+      ],
     };
 
-    // return {
-    //   [this.url]: {
-
-    //   }
-    // }
+    return {
+      [this.openApiUrl]: reduce(
+        this.methods,
+        (memo, method) =>
+          merge(memo, {
+            [method]: endpointSchema,
+          }),
+        {} as Record<string, any>
+      ),
+    };
   }
 }

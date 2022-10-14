@@ -10,6 +10,8 @@ import {
 
 import pascalCase from "@/lib/utils/pascalCase";
 
+import { ModelAttribute } from "./ModelAttribute";
+
 import type { Persimon } from "./Persimon";
 import type { RestEndpoint } from "./RestEndpoint";
 import type { Scalar } from "./Scalar";
@@ -143,6 +145,13 @@ export interface RestEndpointAttributeParams {
    * Default value for the attribute when none is defined
    */
   defaultValue?: any;
+
+  example?: any;
+}
+
+interface RestEndpointAdditionalParams {
+  isUrlParam: boolean;
+  restEndpoint: RestEndpoint<any, any>;
 }
 
 /**
@@ -163,12 +172,15 @@ export class RestEndpointAttribute {
   json: RestEndpointAttribute[];
   isArray: boolean;
   arrayDepth: number;
-  url: boolean;
+  isUrlParam: boolean;
   defaultValue: any;
+  example: any;
   options: RestEndpointAttributeOption[];
 
   foreignModelName: string;
   foreignModel: Model;
+  foreignAttributeName: string;
+  foreignModelPrimaryKey: ModelAttribute;
 
   // uploads
   // saveOnUpload: boolean;
@@ -177,14 +189,15 @@ export class RestEndpointAttribute {
 
   constructor(
     params: RestEndpointAttributeParams,
-    RestEndpoint: RestEndpoint<any, any>
+    additionalParams: RestEndpointAdditionalParams
   ) {
     this.params = params;
-    this.restEndpoint = RestEndpoint;
+    this.restEndpoint = additionalParams.restEndpoint;
 
     this.name = camelCase(params.name);
     this.description = params.description || params.name;
     this.required = params.required ?? true;
+    this.example = params.example;
 
     this.isArray = endsWith(params.type, "[]");
     this.arrayDepth = this.isArray ? params?.arrayDepth || 1 : 0;
@@ -217,8 +230,8 @@ export class RestEndpointAttribute {
     //   );
     // }
 
-    this.url =
-      params.url &&
+    this.isUrlParam =
+      additionalParams.isUrlParam &&
       !this.isArray &&
       (params.type === "string" || params.type === "integer");
 
@@ -244,11 +257,16 @@ export class RestEndpointAttribute {
         // No need for more actions here
         return;
       }
-
       this.foreignModel = foreignModel;
+      this.foreignModelName = this.foreignModel.name;
+      this.foreignModelPrimaryKey =
+        foreignModel.attributes[foreignModel.primaryKey];
+      this.example = this.example ?? this.foreignModelPrimaryKey.scalar.example;
+      return;
     }
 
     this.scalar = find(persimon.scalars, (s) => s.persimonType === this.type);
+    this.example = this.example ?? this.scalar.example;
   }
 
   /**
@@ -407,5 +425,51 @@ export class RestEndpointAttribute {
         parsed: this.scalar.fallback,
       };
     }
+  }
+
+  getOpenApiAttributeSchema(keyType: RestEndpointAttributeKeyType) {
+    if (this.type === "model" && keyType === "output") {
+      return {
+        [this.name]: {
+          $ref: `#/components/schemas/${this.foreignModelName}`,
+        },
+      };
+    }
+
+    let coreDefinition: Record<string, any> = {};
+
+    if (this.type === "model" && keyType === "arg") {
+      coreDefinition = {
+        description: this.description,
+        type: this.foreignModelPrimaryKey.scalar.openApiType,
+        ...(this.foreignModelPrimaryKey.scalar.openApiFormat
+          ? { format: this.foreignModelPrimaryKey.scalar.openApiFormat }
+          : {}),
+        example: this.example,
+      };
+    } else {
+      coreDefinition = {
+        description: this.description,
+        type: this.scalar.openApiType,
+        ...(this.scalar.openApiFormat
+          ? { format: this.scalar.openApiFormat }
+          : {}),
+        ...(this.options ? { enum: map(this.options, "value") } : {}),
+        example: this.example,
+      };
+    }
+
+    if (this.isArray) {
+      return {
+        [this.name]: {
+          type: "array",
+          items: coreDefinition,
+        },
+      };
+    }
+
+    return {
+      [this.name]: coreDefinition,
+    };
   }
 }

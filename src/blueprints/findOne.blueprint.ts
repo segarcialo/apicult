@@ -141,7 +141,11 @@ export function getRestEndpoints(blueprint: ModelBlueprint) {
   return new RestEndpoint<any, any>({
     name: blueprint.name,
 
+    description: `Fetch a single ${model.name} record`,
+
     method: ["get"],
+
+    openApiTag: model.name,
 
     policies: model.crud.read.params.policies,
 
@@ -169,7 +173,6 @@ export function getRestEndpoints(blueprint: ModelBlueprint) {
     },
 
     async resolve(args, context) {
-      console.log(args.populate);
       const data = await resolve({
         args,
         context,
