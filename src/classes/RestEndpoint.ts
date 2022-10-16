@@ -1,12 +1,16 @@
 import {
   camelCase,
   capitalize,
+  compact,
   each,
+  filter,
   flatten,
   has,
   includes,
+  isEmpty,
   map,
   merge,
+  omit,
   reduce,
   slice,
 } from "lodash";
@@ -298,31 +302,44 @@ export class RestEndpoint<
   }
 
   getOpenApiPathSchema() {
+    /**
+     * When HTTP method is GET, all parameters should be in path
+     * Otherwise, as body payload (except from the ones in the url)
+     */
+    const parameters = map(this.args, (arg) => {
+      return {
+        name: arg.name,
+        in: arg.isUrlParam ? "path" : "query",
+        required: arg.required || arg.isUrlParam,
+        explode: true,
+        schema: arg.getOpenApiAttributeSchema("arg"),
+      };
+    });
+
+    const getMethodParameters = parameters;
+
+    const postMethodParameters = filter(
+      parameters,
+      (item) => item.in === "path"
+    );
+
+    const getMethodRequestBody = {};
+
+    const postMethodRequesyBody = compact(
+      map(parameters, (item) => {
+        if (item.in === "path") {
+          return;
+        }
+
+        return omit(item, "in");
+      })
+    );
+
     const endpointSchema = {
       tags: [this.openApiTag],
       summary: this.description,
       description: this.description,
       operationId: this.name,
-      parameters: map(this.args, (arg) => {
-        return {
-          name: arg.name,
-          in: arg.isUrlParam ? "path" : "query",
-          required: arg.required || arg.isUrlParam,
-          explode: true,
-          schema: arg.getOpenApiAttributeSchema("arg"),
-        };
-      }),
-      // requestBody: {
-      //   description: this.description,
-      //   content: {
-      //     "application/json": {
-      //       schema: {
-      //         $ref: `#/components/schemas/{k}`,
-      //       },
-      //       required: true,
-      //     },
-      //   },
-      // },
       responses: {
         [HttpStatuses.OK]: {
           description: HttpStatuses.OK,
@@ -357,10 +374,26 @@ export class RestEndpoint<
     return {
       [this.openApiUrl]: reduce(
         this.methods,
-        (memo, method) =>
-          merge(memo, {
-            [method]: endpointSchema,
-          }),
+        (memo, method) => {
+          const parameters =
+            method === "get" ? getMethodParameters : postMethodParameters;
+
+          const requestBody =
+            method === "get" ? getMethodRequestBody : postMethodRequesyBody;
+
+          console.log({
+            ...endpointSchema,
+            ...(isEmpty(parameters) ? {} : { parameters }),
+            ...(isEmpty(requestBody) ? {} : { requestBody }),
+          });
+          return merge(memo, {
+            [method]: {
+              ...endpointSchema,
+              ...(isEmpty(parameters) ? {} : { parameters }),
+              ...(isEmpty(requestBody) ? {} : { requestBody }),
+            },
+          });
+        },
         {} as Record<string, any>
       ),
     };

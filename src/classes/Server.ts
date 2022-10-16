@@ -131,6 +131,9 @@ export class Server {
       {} as Record<string, any>
     );
 
+    const openApiStaticBlueprintSchemas =
+      ModelBlueprint.getOpenApiStaticSchemas();
+
     const openApiRestEndpointSchemas = reduce(
       this.apicult.restEndpoints,
       (memo, restEndpoint) => {
@@ -148,7 +151,7 @@ export class Server {
       },
       servers: [{ url: this.url }],
       components: {
-        schemas: openApiModelSchemas,
+        schemas: merge(openApiStaticBlueprintSchemas, openApiModelSchemas),
       },
       paths: openApiRestEndpointSchemas,
     };

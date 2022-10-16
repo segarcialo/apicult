@@ -431,7 +431,7 @@ export class RestEndpointAttribute {
     if (this.type === "model" && keyType === "output") {
       return {
         [this.name]: {
-          $ref: `#/components/schemas/${this.foreignModelName}`,
+          $ref: `#/components/schemas/${this.foreignModel.openApiName}`,
         },
       };
     }

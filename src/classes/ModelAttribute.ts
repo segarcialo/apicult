@@ -603,7 +603,7 @@ export class ModelAttribute {
     if (this.type === "model") {
       return {
         [this.name]: {
-          $ref: `#/components/schemas/${this.foreignModelName}`,
+          $ref: `#/components/schemas/${this.foreignModel.openApiName}`,
         },
         [this.foreignAttributeName]: {
           description: this.description,

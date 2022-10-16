@@ -321,6 +321,7 @@ export interface ModelIsAllowRecordNeededParams {
 export class Model {
   params: ModelParams;
   name: string;
+  openApiName: string;
   tableName: string;
   pluralName: string;
   singularName: string;
@@ -359,6 +360,7 @@ export class Model {
     this.softDelete = params.softDelete ?? false;
 
     this.name = pascalCase(params.name.trim());
+    this.openApiName = `${this.name}Model`;
     this.tableName = params.tableName || snakeCase(this.name);
     this.singularName = camelCase(
       this.singularName || singular(this.name)
@@ -856,7 +858,7 @@ export class Model {
     );
 
     return {
-      [this.name]: {
+      [this.openApiName]: {
         description: this.description,
         type: "object",
         required: requiredAttributes,
