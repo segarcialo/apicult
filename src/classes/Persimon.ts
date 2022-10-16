@@ -136,6 +136,7 @@ export class Persimon {
   tsConfig: string;
   nodeModulesDir: string;
   persimonNodeModulesDir: string;
+  publicDir: string;
   graphqlSchemaFile: string;
   prismaSchemaFile: string;
   openApiSchemaFile: string;
@@ -200,6 +201,7 @@ export class Persimon {
     this.uploadsDir = resolve(params.uploadsDir);
     this.migrationsDir = resolve(params.migrationsDir);
     this.logsDir = resolve(params.logsDir);
+    this.publicDir = resolve(__dirname, "../public");
 
     this.graphqlSchemaFile = resolve(this.schemaDir, "schema.graphql");
     this.prismaSchemaFile = resolve(this.schemaDir, "schema.prisma");

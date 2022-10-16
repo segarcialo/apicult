@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Persimon</title>
+    <link rel="stylesheet" href="/public/index.css" />
+  </head>
+  <body>
+    <img
+      src="/public/apicult_white_transparent.png"
+      alt="Apicult: Api Framework"
+      class="logo"
+    />
+
+    <div class="text">
+      <p><pre><%- name %>@<%- version %></pre></p>
+      <!-- <p><pre><%- environment %></pre></p> -->
+    </div>
+
+    <a href="<%- graphqlEndpoint %>" target="_blank" class="button"
+      >GraphQL Sandbox (Apollo Studio)</a
+    >
+    <a href="<%- swaggerEndpoint %>" target="_blank" class="button"
+      >REST Sandbox (Swagger)</a
+    >
+  </body>
+</html>

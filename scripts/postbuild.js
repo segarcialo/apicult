@@ -13,7 +13,7 @@ const { resolve, extname, dirname, relative } = require("path");
 const klawSync = require("klaw-sync");
 const { each, isEmpty, startsWith } = require("lodash");
 const { writeFileSync, readFileSync } = require("fs");
-const { copyFile } = require("fs-extra");
+const { copySync } = require("fs-extra");
 
 const extensions = ["js", "cjs", "mjs", "ts", "cts", "mts"];
 const extensionsRegExp = new RegExp(`^.(${extensions.join("|")})$`);
@@ -58,7 +58,27 @@ each(entryPointFiles, (entryPointFile) => {
 });
 
 /**
- * Also copy tsconfig.json to dist
+ * Also copy some files to to dist:
+ * - tsconfig.json
+ * - boilerplates/html/index.html
+ * - public folder
  */
 const TS_CONFIG_FILE = resolve(__dirname, "../tsconfig.json");
-copyFile(TS_CONFIG_FILE, resolve(distFolder, "tsconfig.json"));
+copySync(TS_CONFIG_FILE, resolve(distFolder, "tsconfig.json"));
+
+const LANDING_HTML_FILE = resolve(
+  __dirname,
+  "../src/boilerplates/html/index.html"
+);
+copySync(
+  LANDING_HTML_FILE,
+  resolve(distFolder, "boilerplates/html/index.html"),
+  {
+    recursive: true,
+  }
+);
+
+const PUBLIC_DIR = resolve(__dirname, "../public");
+copySync(PUBLIC_DIR, resolve(distFolder, "public"), {
+  recursive: true,
+});

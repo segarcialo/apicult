@@ -3,15 +3,16 @@ import {
   ApolloServerPluginLandingPageDisabled,
 } from "apollo-server-core";
 import { ApolloServer, ExpressContext } from "apollo-server-express";
+import chalk from "chalk";
 import express, { json, raw, urlencoded } from "express";
-import { existsSync, writeFileSync } from "fs";
+import { existsSync, readFileSync, writeFileSync } from "fs";
 import depthLimit from "graphql-depth-limit";
 import { applyMiddleware } from "graphql-middleware";
 import { deny, shield } from "graphql-shield";
 import { graphqlUploadExpress } from "graphql-upload";
 import { createServer as createHTTPServer } from "http";
 import { createServer as createHTTPSServer } from "https";
-import { compact, each, flatten, map, merge, reduce } from "lodash";
+import { compact, each, flatten, map, merge, reduce, template } from "lodash";
 import { makeSchema, nullabilityGuardPlugin } from "nexus";
 import { resolve } from "path";
 import swaggerUi from "swagger-ui-express";
@@ -32,7 +33,6 @@ import { Struct } from "./Struct";
 
 import type { Server as HttpServer } from "http";
 import type { Express } from "express";
-
 // Require `json-bigint-patch` to support bigint serialization
 // https://github.com/ardatan/json-bigint-patch
 // https://www.graphql-scalars.dev/docs/scalars/big-int
@@ -80,27 +80,6 @@ export class Server {
 
     const protocol = this.persimon.https ? "https" : "http";
     this.url = `${protocol}://localhost:${this.port}`;
-  }
-
-  /**
-   * Register every RestEndpoint in the server to their route
-   */
-  registerRestEndpoints() {
-    // JWT decoding middleware
-    this.app.use((req: any, res, next) => {
-      req = enhanceReq(req);
-      return next();
-    });
-
-    // Body parsers
-    this.app.use(urlencoded({ extended: true }));
-    this.app.use(json());
-    this.app.use(raw());
-
-    // REST Controllers
-    each(this.persimon.restEndpoints, (endpoint) => {
-      endpoint.registerMiddleware(this.persimon);
-    });
   }
 
   /**
@@ -202,8 +181,12 @@ export class Server {
     registerPrismaMiddleware(this.persimon);
 
     // Register all routes from RestEndpoints
-    this.registerRestEndpoints();
+    // Order is important: GraphQL must be first
+    await this.startGraphQlServer();
+    await this.startHttpServer();
+  }
 
+  async startGraphQlServer() {
     // Apply file upload middleware for GraphQL
     // TODO Config for maxFileSize and maxFiles
     this.app.use(graphqlUploadExpress());
@@ -269,17 +252,60 @@ export class Server {
 
     this.graphQLServer.applyMiddleware({
       app: this.app,
-      path: this.persimon.graphqlEndpoint,
+      path: `/${this.persimon.graphqlEndpoint}`,
       // cors: corsConfiguration,
+    });
+  }
+
+  async startHttpServer() {
+    // JWT decoding middleware
+    this.app.use((req: any, res, next) => {
+      req = enhanceReq(req);
+      return next();
+    });
+
+    // Body parsers
+    this.app.use(urlencoded({ extended: true }));
+    this.app.use(json());
+    this.app.use(raw());
+
+    // REST Controllers
+    each(this.persimon.restEndpoints, (endpoint) => {
+      endpoint.registerMiddleware(this.persimon);
     });
 
     const port = this.persimon.port;
 
-    // Start Swagger if not in production
+    // Start Swagger and landing page if not in production
     if (!this.persimon.isProduction) {
+      // Swagger
       const openApiSchema = this.generateOpenApiSchema();
-
       this.app.use("/swagger", swaggerUi.serve, swaggerUi.setup(openApiSchema));
+
+      // Landing
+      this.app.use("/public", express.static(this.persimon.publicDir));
+
+      this.app.use("/", (req, res) =>
+        res.sendFile(resolve(this.persimon.publicDir, "index.html"))
+      );
+
+      // Generate HTML
+      const htmlTemplateContent = readFileSync(
+        resolve(__dirname, "../boilerplates/html/index.html")
+      );
+      const renderedHtmlContent = template(htmlTemplateContent.toString())({
+        environment: this.persimon.environment,
+        name: this.persimon.packageJsonContent.name,
+        description: this.persimon.packageJsonContent.description,
+        version: this.persimon.packageJsonContent.version,
+        graphqlEndpoint: this.persimon.graphqlEndpoint,
+        swaggerEndpoint: this.persimon.swaggerEndpoint,
+      });
+
+      writeFileSync(
+        resolve(this.persimon.publicDir, "index.html"),
+        renderedHtmlContent
+      );
     }
 
     await new Promise<void>((resolve) =>
@@ -289,7 +315,7 @@ export class Server {
 
   printWelcomeMessage() {
     log.info();
-    log.info(`🔨 Environment: ${this.persimon.environment}`);
+    log.info(`🔨 Environment: ${chalk.bold(this.persimon.environment)}`);
     log.info();
 
     if (!this.persimon.isProduction) {
@@ -302,8 +328,21 @@ export class Server {
     }
 
     log.info();
-    log.info(
-      `🍊 Server ready at ${this.url}/${this.persimon.graphqlEndpoint}. Enjoy!`
-    );
+    // log.info(
+    //   `🍊 Server ready at ${this.url}/${this.persimon.graphqlEndpoint}. Enjoy!`
+    // );
+    log.info(`🟢 Server is ready to accept connections. Enjoy your API! 🐝`);
+
+    if (!this.persimon.isProduction) {
+      log.info(` │`);
+      log.info(` ├── Landing page`);
+      log.info(` │    └── ${this.url}`);
+      log.info(` │`);
+      log.info(` ├── GraphQL Sandbox (Apollo Studio)`);
+      log.info(` │    └── ${this.url}/${this.persimon.graphqlEndpoint}`);
+      log.info(` │`);
+      log.info(` └── REST Sandbox (Swagger)`);
+      log.info(`      └── ${this.url}/${this.persimon.swaggerEndpoint}`);
+    }
   }
 }

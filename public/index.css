@@ -1,0 +1,53 @@
+body {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 400px;
+  color: white;
+  background-color: #121212;
+  align-items: center;
+  justify-content: center;
+  margin: auto;
+  font-family: "Poppins", Arial !important;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("Poppins-Light.ttf") format("truetype");
+}
+
+.logo {
+  width: 100%;
+  max-width: 500px;
+  margin-top: 20px;
+}
+
+.button {
+  background-color: #121212;
+  border: 2px solid white;
+  color: white;
+  border-radius: 5px;
+  margin: 10px 0;
+  padding: 10px;
+  cursor: pointer;
+  font-size: 18px;
+  width: 100%;
+  text-decoration: none;
+  text-align: center;
+}
+
+.button:hover,
+.button:active,
+.button:focus {
+  color: #121212;
+  background-color: white;
+}
+
+.text {
+  margin: 20px;
+  font-size: 16px;
+  width: 100%;
+  text-align: center;
+}

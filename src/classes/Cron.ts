@@ -89,13 +89,13 @@ export class Cron {
     const enabledCronJobs = filter(persimon.cronJobs, (c) => !c.disabled);
 
     if (isEmpty(enabledCronJobs)) {
-      log.info();
-      log.info(`🕑 No cron jobs detected`);
+      log.verbose();
+      log.verbose(`🕑 No cron jobs detected`);
       return;
     }
 
-    log.info();
-    log.info(`🕑 ${persimon.cronJobs.length} cron jobs detected:`);
+    log.verbose();
+    log.verbose(`🕑 ${persimon.cronJobs.length} cron jobs detected:`);
 
     each(enabledCronJobs, (c) => {
       c.cronJob.start();
@@ -105,7 +105,7 @@ export class Cron {
         verbose: true,
       });
 
-      log.info(`\t${c.name} — ${translation}`);
+      log.verbose(`\t${c.name} — ${translation}`);
     });
   }
 }
