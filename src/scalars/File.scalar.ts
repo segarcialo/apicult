@@ -25,6 +25,9 @@ export default new Scalar({
       filename: {
         type: "string",
       },
+      extension: {
+        type: "string",
+      },
       mimetype: {
         type: "string",
       },

@@ -1,11 +1,19 @@
-import { createWriteStream, existsSync, mkdirSync, statSync } from "fs";
+import {
+  createWriteStream,
+  existsSync,
+  mkdirSync,
+  statSync,
+  unlinkSync,
+} from "fs";
+import { copyFile } from "fs-extra";
 import { includes, isArray } from "lodash";
 import { ReadableStream } from "node:stream/web";
-import { resolve } from "path";
+import { tmpdir } from "os";
+import { extname, resolve } from "path";
 import { finished } from "stream/promises";
 
 import { Apicult, log } from "./Apicult";
-import { ApicultError } from "./ApicultError";
+import { badRequestGraphQLResponse } from "./Responses";
 
 export interface FileParams {
   filename: string;
@@ -23,9 +31,11 @@ export interface FileConfig {
 export class File {
   id: string;
   filename: string;
+  extension: string;
   mimetype: string;
   encoding: string;
   path: string;
+  private tmpPath: string;
   size = 0;
   saved = false;
 
@@ -33,6 +43,7 @@ export class File {
 
   constructor(params: FileParams) {
     this.filename = params.filename;
+    this.extension = extname(this.filename);
     this.mimetype = params.mimetype;
     this.encoding = params.encoding;
 
@@ -57,21 +68,31 @@ export class File {
       (isArray(config.ignoredMimeTypes) &&
         includes(config.ignoredMimeTypes, upload.mimetype))
     ) {
-      throw new ApicultError({
-        status: "INVALID_MIMETYPE",
-        message: `MIME Type ${upload.mimetype} not allowed`,
-      }).graphQLError;
+      throw badRequestGraphQLResponse(
+        `MIME Type ${upload.mimetype} not allowed`
+      );
     }
 
-    if (config.save) {
-      await upload.saveFile();
-    }
+    await upload.saveFile(!config.save);
 
     return upload;
   }
 
-  async saveFile() {
+  async saveFile(tmp?: boolean) {
     if (this.saved) {
+      return;
+    }
+
+    /**
+     * If `true`, save file in uploadsDir
+     * If `false`, save file as a tmp dir
+     *
+     * When saving to tmp, do not write file into database
+     * and do not provide a `path` attribute, as `tmpPath` is private
+     */
+    if (tmp) {
+      this.tmpPath = await this.writeTmpFile();
+      this.size = this.getFileSize();
       return;
     }
 
@@ -79,6 +100,7 @@ export class File {
       const createdRow = await File.apicult.context.db.file.create({
         data: {
           filename: this.filename,
+          extension: this.extension,
           mimetype: this.mimetype,
           encoding: this.encoding,
           saved: false,
@@ -87,8 +109,8 @@ export class File {
 
       this.id = createdRow.id;
 
-      await this.writeFile();
-      this.getFileSize();
+      this.path = await this.writeFile();
+      this.size = this.getFileSize();
 
       const updatedRow = await File.apicult.context.db.file.update({
         where: {
@@ -110,15 +132,48 @@ export class File {
 
   private async writeFile() {
     try {
-      this.path = resolve(File.getFileFolder(this.id, true), this.filename);
+      resolve(File.getFileFolder(this.id, true), this.filename);
+
+      // If tmp file exists, just copy it
+      if (this.tmpPath && existsSync(this.tmpPath)) {
+        copyFile(this.tmpPath, this.path);
+        return this.tmpPath;
+      }
+
+      const path = resolve(File.getFileFolder(this.id, true), this.filename);
 
       const stream: any = this.createReadStream();
-      const output = createWriteStream(this.path);
+      const output = createWriteStream(path);
 
       stream.pipe(output);
       await finished(output);
+
+      return path;
     } catch (e) {
       log.error(e);
+      return undefined;
+    }
+  }
+
+  private async writeTmpFile() {
+    const tmpFolder = resolve(tmpdir(), "apicult");
+
+    try {
+      if (!existsSync(tmpFolder)) {
+        mkdirSync(tmpFolder, { recursive: true });
+      }
+
+      const tmpPath = resolve(tmpFolder, this.id);
+      const stream: any = this.createReadStream();
+      const output = createWriteStream(this.tmpPath);
+
+      stream.pipe(output);
+      await finished(output);
+
+      return tmpPath;
+    } catch (e) {
+      log.error(e);
+      return undefined;
     }
   }
 
@@ -141,15 +196,23 @@ export class File {
   }
 
   private getFileSize() {
-    if (!this.path) {
-      return;
+    if (!this.path || this.tmpPath) {
+      return 0;
     }
     try {
-      const stats = statSync(this.path);
-      this.size = stats.size;
+      if (this.path && existsSync(this.path)) {
+        const stats = statSync(this.path);
+        return stats.size;
+      }
+
+      if (this.tmpPath && existsSync(this.tmpPath)) {
+        const stats = statSync(this.tmpPath);
+        return stats.size;
+      }
+
+      return 0;
     } catch (e) {
-      this.size = 0;
-      log.error(e);
+      return 0;
     }
   }
 
@@ -189,5 +252,42 @@ export class File {
     }
 
     return filePath;
+  }
+
+  async remove() {
+    try {
+      if (this.path && existsSync(this.path)) {
+        unlinkSync(this.path);
+      }
+    } catch (e) {
+      log.error(
+        `Could not remove Apicult file ${this.filename} in ${this.path}`
+      );
+      log.error(e);
+    }
+
+    try {
+      if (this.tmpPath && existsSync(this.tmpPath)) {
+        unlinkSync(this.tmpPath);
+      }
+    } catch (e) {
+      log.error(
+        `Could not remove Apicult tmp file ${this.filename} in ${this.tmpPath}`
+      );
+      log.error(e);
+    }
+
+    try {
+      await File.apicult.context.db.file.delete({
+        where: {
+          id: this.id,
+        },
+      });
+    } catch (e) {
+      log.error(
+        `Could not delete file ${this.filename} (id=${this.id}) from database`
+      );
+      log.error(e);
+    }
   }
 }
