@@ -78,9 +78,7 @@ export class RestEndpoint<
       params.description ||
       `REST ${this.methods.join("/").toUpperCase()} ${this.name} controller`;
 
-    if (params.openApiTag) {
-      this.openApiTag = params.openApiTag;
-    }
+    this.openApiTag = params.openApiTag || "Custom endpoints";
 
     const urlArgs = map(params.url.match(/\{\w+\}/gi), (param) => {
       return camelCase(param.slice(1, -1));

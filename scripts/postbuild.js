@@ -1,6 +1,6 @@
 /**
  * Postbuild functions
- * - Replace tsconfig aliases to real paths as ESBuild does not support this resolution
+ * - Replaces tsconfig aliases to real paths as ESBuild does not support alias transpilation
  * See https://github.com/evanw/esbuild/issues/2191
  *
  * Written in vanilla Javascript because ./scripts folder
