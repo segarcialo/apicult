@@ -17,7 +17,7 @@ import { hashPassword } from "@/lib/crypto/password";
 import getNexusOptionsEnumType from "@/lib/nexus/getNexusOptionsEnumType";
 import pascalCase from "@/lib/utils/pascalCase";
 
-import { log, Persimon } from "./Persimon";
+import { Apicult, log } from "./Apicult";
 import { Policy, PolicyList, PolicyNamesList } from "./Policy";
 
 // types
@@ -48,7 +48,7 @@ export type ModelAttributeType =
   | "serial";
 
 /**
- * Possible values a string PersimonAttribute with restricted values can have
+ * Possible values a string ApicultAttribute with restricted values can have
  */
 export interface ModelAttributeOption {
   /**
@@ -62,7 +62,7 @@ export interface ModelAttributeOption {
 }
 
 /**
- * Parameters for PersimonAttribute constructor
+ * Parameters for ApicultAttribute constructor
  */
 export interface ModelAttributeParams {
   /**
@@ -176,21 +176,21 @@ export interface ModelAttributeParams {
   unique?: boolean;
 
   // /**
-  //  * If set to `true`, Persimon will give an auto increment value (+1) from the previous record when it's created.
+  //  * If set to `true`, Apicult will give an auto increment value (+1) from the previous record when it's created.
   //  *
   //  * Ignored if `type` is not set to `integer`.
   //  */
   // autoIncrement?: boolean;
 
   /**
-   * If set to `true`, Persimon will give the attribute the current timestamp value when it's created.
+   * If set to `true`, Apicult will give the attribute the current timestamp value when it's created.
    *
    * Ignored if `type` is not set to `datetime`.
    */
   autoCreatedAt?: boolean;
 
   /**
-   * If set to `true`, Persimon will give the attribute the current timestamp value when it's updated.
+   * If set to `true`, Apicult will give the attribute the current timestamp value when it's updated.
    *
    * Ignored if `type` is not set to `datetime`.
    */
@@ -437,9 +437,9 @@ export class ModelAttribute {
 
   /**
    * - Create relations between ModelAttributes to populate foreign models
-   * - Set `scalar` based on `persimon.scalars`
+   * - Set `scalar` based on `apicult.scalars`
    */
-  hydrate(persimon: Persimon, models: Model[]) {
+  hydrate(apicult: Apicult, models: Model[]) {
     let scalarName = this.type;
 
     if (this.type === "password") {
@@ -477,8 +477,8 @@ export class ModelAttribute {
       scalarName = this.foreignModelPrimaryKey.type;
     }
 
-    // Set `scalar` based on `persimon.scalars`
-    this.scalar = find(persimon.scalars, (s) => s.persimonType === scalarName);
+    // Set `scalar` based on `apicult.scalars`
+    this.scalar = find(apicult.scalars, (s) => s.apicultType === scalarName);
 
     this.example = this.example ?? this.scalar.example;
 
@@ -500,7 +500,7 @@ export class ModelAttribute {
 
     this.policies = this.private
       ? false
-      : Policy.hydratePolicies(persimon, this.params.policies || true);
+      : Policy.hydratePolicies(apicult, this.params.policies || true);
   }
 
   getNexusTypeDefs() {

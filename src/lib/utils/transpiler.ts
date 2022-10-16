@@ -10,7 +10,7 @@ import klawSync from "klaw-sync";
 import { each, endsWith, first, flattenDeep, map, reduce } from "lodash";
 import { extname, resolve } from "path";
 
-import { log, Persimon } from "@/classes/Persimon";
+import { Apicult, log } from "@/classes/Apicult";
 
 const requireJSON = require("json-easy-strip");
 
@@ -19,15 +19,15 @@ const { commonjs } = require("@hyrious/esbuild-plugin-commonjs");
 const extensions = ["js", "cjs", "mjs", "ts", "cts", "mts"];
 const extensionsRegExp = new RegExp(`^.(${extensions.join("|")})$`);
 
-export default async function transpile(persimon: Persimon): Promise<void> {
-  const { srcDir: source, distDir: destination, tsConfig } = persimon;
+export default async function transpile(apicult: Apicult): Promise<void> {
+  const { srcDir: source, distDir: destination, tsConfig } = apicult;
 
   // check for aliases in the source code to pass them as build options to esbuild
   // for now, only aliases from tsconfig.json are supported
   log.trace(`Transpilation source: ${source}`);
   log.trace(`Transpilation destination: ${destination}`);
 
-  const aliases = getAliasesFromTsConfig(persimon);
+  const aliases = getAliasesFromTsConfig(apicult);
 
   const entryPointFiles = klawSync(source, {
     traverseAll: true,
@@ -65,7 +65,7 @@ export default async function transpile(persimon: Persimon): Promise<void> {
         // Once transpilation is done, transpiled files' aliases aliases are rewritten
         // This is done first after transpilation because all dest folder is walked recursively
         // After copying static files, it would be more files to walk
-        rewriteAliases({ persimon, aliases, entryPoints });
+        rewriteAliases({ apicult, aliases, entryPoints });
 
         // After rewritting aliases, copy static files (non *.js or *.ts)
         copy(source, destination, {
@@ -82,8 +82,8 @@ export default async function transpile(persimon: Persimon): Promise<void> {
   });
 }
 
-export function getAliasesFromTsConfig(persimon: Persimon) {
-  const tsConfigFilePath = persimon.tsConfig;
+export function getAliasesFromTsConfig(apicult: Apicult) {
+  const tsConfigFilePath = apicult.tsConfig;
 
   let aliases: Record<string, string> = {};
 
@@ -101,7 +101,7 @@ export function getAliasesFromTsConfig(persimon: Persimon) {
           );
 
           const resolvedDestPath = resolvedSourcePath
-            .replace(persimon.srcDir, persimon.distDir)
+            .replace(apicult.srcDir, apicult.distDir)
             .replace(new RegExp("\\\\", "g"), "/");
 
           const sanitizedDestPath = endsWith(resolvedDestPath, "*")
@@ -134,7 +134,7 @@ export function getAliasesFromTsConfig(persimon: Persimon) {
 }
 
 export interface RewriteAliasesParams {
-  persimon: Persimon;
+  apicult: Apicult;
   aliases: Record<string, string>;
   entryPoints: string[];
 }
@@ -143,7 +143,7 @@ export function rewriteAliases(params: RewriteAliasesParams) {
   each(params.entryPoints, (entryPoint) => {
     const path =
       resolve(entryPoint)
-        .replace(params.persimon.srcDir, params.persimon.distDir)
+        .replace(params.apicult.srcDir, params.apicult.distDir)
         .replace(new RegExp("\\\\", "g"), "/")
         .slice(0, -1 * extname(entryPoint).length) + ".js";
 
@@ -154,11 +154,11 @@ export function rewriteAliases(params: RewriteAliasesParams) {
       replacedContent = replacedContent.replace(new RegExp(key, "g"), val);
     });
 
-    // Replace `__toESM(require("persimon"))` to just `require("persimon")
+    // Replace `__toESM(require("apicult"))` to just `require("apicult")
     replacedContent = replacedContent
-      .replace(/__toESM\(require\("persimon"\)\)/gm, 'require("persimon")')
-      // Replace `import_persimon.default` to `import_persimon`
-      .replace(/import_persimon\.default/gm, "import_persimon");
+      .replace(/__toESM\(require\("apicult"\)\)/gm, 'require("apicult")')
+      // Replace `import_apicult.default` to `import_apicult`
+      .replace(/import_apicult\.default/gm, "import_apicult");
 
     if (replacedContent !== fileContent) {
       writeFileSync(path, replacedContent);

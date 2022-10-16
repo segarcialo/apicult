@@ -4,12 +4,12 @@ import getNexusControllerTypes from "@/lib/nexus/getNexusControllerTypes";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 import pascalCase from "@/lib/utils/pascalCase";
 
+import { Apicult, Context } from "./Apicult";
+import { ApicultError } from "./ApicultError";
 import {
   ControllerAttribute,
   ControllerAttributeParams,
 } from "./ControllerAttribute";
-import { Context, Persimon } from "./Persimon";
-import { PersimonError } from "./PersimonError";
 import { Policy, PolicyList, PolicyNamesList } from "./Policy";
 
 import type { NexusExtendTypeDef, NexusObjectTypeDef } from "nexus/dist/core";
@@ -34,7 +34,7 @@ interface ControllerParams<Args, Output> {
   description?: string;
 
   /**
-   * PersimonPolicies to apply for this controller.
+   * ApicultPolicies to apply for this controller.
    *
    * Accepts either a boolean or an array of defined Policy names:
    *
@@ -83,7 +83,7 @@ interface ControllerParams<Args, Output> {
    *
    * @async
    * @param {params.ControllerArgs} args Object containing all args passed by the user
-   * @param {params.Context} context Persimon context with user data
+   * @param {params.Context} context Apicult context with user data
    */
   transformArgs?(params: ControllerTransformArgsParams<Args>): Promise<Args>;
 
@@ -93,7 +93,7 @@ interface ControllerParams<Args, Output> {
    *
    * @async
    * @param {params.ControllerArgs} args Object containing all args passed by the user
-   * @param {params.Context} context Persimon context with user data
+   * @param {params.Context} context Apicult context with user data
    */
   transformOutput?(
     params: ControllerTransformOutputParams<Args, Output>
@@ -202,22 +202,22 @@ export class Controller<Args, Output> {
     }
   }
 
-  static getControllers(persimon: Persimon) {
+  static getControllers(apicult: Apicult) {
     const controllers = getFilesOfType<Controller<any, any>>(
-      [persimon.distDir],
+      [apicult.distDir],
       ["query", "mutation"]
     );
 
     each(controllers, (controller) => {
       each(controller.args, (arg) => {
-        arg.hydrate(persimon);
+        arg.hydrate(apicult);
       });
 
       each(controller.output, (output) => {
-        output.hydrate(persimon);
+        output.hydrate(apicult);
       });
 
-      controller.hydrate(persimon);
+      controller.hydrate(apicult);
     });
 
     return controllers;
@@ -227,12 +227,12 @@ export class Controller<Args, Output> {
     try {
       return this.params.resolve(args, context);
     } catch (e: any) {
-      throw new PersimonError(e).graphQLError;
+      throw new ApicultError(e).graphQLError;
     }
   }
 
-  hydrate(persimon: Persimon) {
-    this.policies = Policy.hydratePolicies(persimon, this.params.policies);
+  hydrate(apicult: Apicult) {
+    this.policies = Policy.hydratePolicies(apicult, this.params.policies);
   }
 
   getNexusTypeDefs(): (
@@ -254,8 +254,8 @@ export class Controller<Args, Output> {
     return params.output;
   }
 
-  static getShieldRules(persimon: Persimon) {
-    const rules = map(persimon.controllers, (controller) => {
+  static getShieldRules(apicult: Apicult) {
+    const rules = map(apicult.controllers, (controller) => {
       const outputRules = reduce(
         controller.output,
         (memo, output) => merge(memo, output.getShieldRules()),

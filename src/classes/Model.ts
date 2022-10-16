@@ -30,11 +30,11 @@ import { getModelErrors } from "@/lib/utils/getModelErrors";
 // lib
 import pascalCase from "@/lib/utils/pascalCase";
 
+import { Apicult, Context, log } from "./Apicult";
 // models
 import { ModelAttribute, ModelAttributeParams } from "./ModelAttribute";
 import { ModelBlueprintType } from "./ModelBlueprint";
 import { ModelCrud, ModelCrudAction } from "./ModelCrud";
-import { Context, log, Persimon } from "./Persimon";
 import { PolicyNamesList } from "./Policy";
 import { RestEndpoint } from "./RestEndpoint";
 import { Seed } from "./Seed";
@@ -121,7 +121,7 @@ export interface ModelParams {
   attributes: Record<string, ModelAttributeParams>;
 
   /**
-   * Configuration for the automated Persimon CRUD blueprints
+   * Configuration for the automated Apicult CRUD blueprints
    */
   policies: Record<ModelCrudAction, PolicyNamesList> | PolicyNamesList;
 
@@ -196,7 +196,7 @@ export interface ModelParams {
    * @param {ModelArgs} params.args Object containing all args passed by the user
    * @param {ModelCrudAction} params.action CRUD action type
    * @param {ModelBlueprintType} params.blueprint Blueprint type
-   * @param {Context} params.context Persimon context with user data
+   * @param {Context} params.context Apicult context with user data
    */
   transformArgs?(params: ModelTransformArgsParams): Promise<ModelArgs>;
 
@@ -209,7 +209,7 @@ export interface ModelParams {
    * @param {ModelArgs} params.args Object containing all args passed by the user
    * @param {ModelCrudAction} params.action CRUD action type
    * @param {ModelBlueprintType} params.blueprint Blueprint type
-   * @param {Context} params.context Persimon context with user data
+   * @param {Context} params.context Apicult context with user data
    * @param {any} params.output Output of the blueprint
    */
   transformOutput?(params: ModelTransformOutputParams): Promise<ModelArgs>;
@@ -224,7 +224,7 @@ export interface ModelParams {
    * @async
    * @param {ModelCrudAction} params.action CRUD action type
    * @param {ModelBlueprintType} params.blueprint Blueprint type
-   * @param {Context} params.context Persimon context with user data
+   * @param {Context} params.context Apicult context with user data
    * @param {any} params.record Model record
    */
   allowRecord?(params: ModelAllowRecordParams): Promise<boolean>;
@@ -520,18 +520,18 @@ export class Model {
     }
   }
 
-  static getModels(persimon: Persimon) {
+  static getModels(apicult: Apicult) {
     const models = [
       // Client models
-      ...getFilesOfType<Model>([persimon.distDir], ["model"]),
+      ...getFilesOfType<Model>([apicult.distDir], ["model"]),
       // Scalar models (i.e. __File)
-      ...compact(map(persimon.scalars, (s) => s.model)),
+      ...compact(map(apicult.scalars, (s) => s.model)),
     ];
 
     // First, all model attributes need hydration to check foreign relationships
     each(models, (model) => {
       each(model.attributes, (attribute) => {
-        attribute.hydrate(persimon, models as Model[]);
+        attribute.hydrate(apicult, models as Model[]);
       });
     });
 
@@ -547,13 +547,13 @@ export class Model {
 
     // If no errors are found, models are hydrated before returned
     each(models, (model) => {
-      model.hydrate(persimon);
+      model.hydrate(apicult);
     });
 
     return models;
   }
 
-  hydrate(persimon: Persimon) {
+  hydrate(apicult: Apicult) {
     this.nexusModelTypeName = this.name;
     this.nexusSortEnumTypeName = pascalCase(`${this.name}_sort_enum`);
     this.nexusFilterInputTypeName = pascalCase(`${this.name}_filter_input`);
@@ -563,7 +563,7 @@ export class Model {
     this.nexusFilterInputTypeDef = getNexusFilterInputType(this);
 
     each(this.crud, (crud) => {
-      crud.hydrate(persimon);
+      crud.hydrate(apicult);
     });
   }
 
@@ -644,16 +644,16 @@ export class Model {
     return hasErrors;
   }
 
-  static getShieldRules(persimon: Persimon) {
+  static getShieldRules(apicult: Apicult) {
     // Merge rules from all sources
     // There is a special edge-case where models can be denied but an associated model
     // with a type: model attribute can point to the denied model.
     // In this case, the model is allowed with an OR clause
 
-    const rules = map(persimon.models, (model) => {
+    const rules = map(apicult.models, (model) => {
       // Check if current model is referenced by another model
       const foreignRefModels = filter(
-        persimon.models,
+        apicult.models,
         (m) =>
           m.name !== model.name &&
           some(
@@ -663,7 +663,7 @@ export class Model {
       );
 
       // Check if current model is referenced by another controller
-      const foreignRefControllers = filter(persimon.controllers, (c) =>
+      const foreignRefControllers = filter(apicult.controllers, (c) =>
         some(c.output, (o) => o.type === "model" && o.model.name === model.name)
       );
 
@@ -774,9 +774,9 @@ export class Model {
     );
   }
 
-  static getRestEndpoints(persimon: Persimon) {
+  static getRestEndpoints(apicult: Apicult) {
     return reduce(
-      persimon.models,
+      apicult.models,
       (memo, model) => {
         const restEndpoints = [
           ...(model.crud.create?.getRestEndpoints() || []),
@@ -786,7 +786,7 @@ export class Model {
         ];
 
         each(restEndpoints, (endpoint) => {
-          endpoint.hydrate(persimon);
+          endpoint.hydrate(apicult);
         });
 
         return [...memo, ...restEndpoints];

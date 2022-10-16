@@ -154,7 +154,7 @@ export function getRestEndpoints(blueprint: ModelBlueprint) {
     args: {
       [primaryKeyAttribute.name]: {
         type: primaryKeyAttribute.scalar
-          .persimonType as RestEndpointAttributeType,
+          .apicultType as RestEndpointAttributeType,
       },
       populate: {
         type: "string[]",

@@ -10,15 +10,15 @@ import {
   uniq,
 } from "lodash";
 
-import { log, Persimon } from "@/classes/Persimon";
+import { Apicult, log } from "@/classes/Apicult";
 
 import type { Seed } from "@/classes/Seed";
 
-export default async function seedPrismaData(persimon: Persimon) {
+export default async function seedPrismaData(apicult: Apicult) {
   let longestModelNameLength = 15;
 
   let seeds = reduce(
-    persimon.models,
+    apicult.models,
     (memo, model) => {
       if (!model.seed || isEmpty(model.seed.data) || model.seed.disabled) {
         return memo;
@@ -37,7 +37,7 @@ export default async function seedPrismaData(persimon: Persimon) {
 
   log.trace(`Seed order: ${map(seeds, (s) => s.model.name).join(", ")}`);
 
-  const db = persimon.context.db as any;
+  const db = apicult.context.db as any;
 
   if (isEmpty(seeds)) {
     log.info();

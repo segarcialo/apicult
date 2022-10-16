@@ -4,7 +4,7 @@ import { Model } from "@/classes/Model";
 import { Scalar } from "@/classes/Scalar";
 
 export default new Scalar({
-  persimonType: "file",
+  apicultType: "file",
 
   nexusType: GraphQLUpload as any,
 

@@ -1,9 +1,9 @@
 {
-  "name": "persimon",
-  "description": "Framework bundled with Apollo Server, Prisma ORM and generated CRUD resolvers for easy API development",
-  "version": "1.12.1",
+  "name": "apicult",
+  "description": "Framework for easy API development",
+  "version": "0.1.0",
   "author": {
-    "name": "Baitic Soluciones",
+    "name": "Baitic",
     "url": "https://baitic.com"
   },
   "type": "commonjs",
@@ -69,7 +69,7 @@
     "typescript": "^4.4.4"
   },
   "prisma": {
-    "schema": "node_modules/.persimon/schema.prisma"
+    "schema": "node_modules/.apicult/schema.prisma"
   },
   "bin": "dist/cli/index.js",
   "files": [
@@ -85,8 +85,9 @@
     "lint": "eslint . --ext .ts"
   },
   "keywords": [
-    "persimon",
+    "apicult",
     "graphql",
+    "express",
     "prisma",
     "framework",
     "model",
@@ -100,6 +101,7 @@
     "api",
     "seeds",
     "blueprints",
-    "security"
+    "security",
+    "orm"
   ]
 }

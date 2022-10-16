@@ -7,7 +7,7 @@ const UUID_REGEXP =
   /^[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}$/;
 
 export default new Scalar({
-  persimonType: "uuid",
+  apicultType: "uuid",
 
   // https://github.com/Urigo/graphql-scalars/blob/master/src/scalars/UUID.ts
   nexusType: UUIDResolver,

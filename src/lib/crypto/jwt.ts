@@ -1,6 +1,6 @@
 import { sign, verify } from "jsonwebtoken";
 
-import { Persimon } from "@/classes/Persimon";
+import { Apicult } from "@/classes/Apicult";
 
 export interface EncodeJwtOptions {
   minutes?: number;
@@ -8,7 +8,7 @@ export interface EncodeJwtOptions {
 }
 
 export function encodeJWT(input: any, options: EncodeJwtOptions = {}) {
-  return sign({ payload: input }, options?.secret || Persimon.jwtSecret, {
+  return sign({ payload: input }, options?.secret || Apicult.jwtSecret, {
     expiresIn: `${options?.minutes || 60}m`,
   });
 }
@@ -23,7 +23,7 @@ export function decodeJWT(jwt: string, options: DecodeJwtOptions = {}) {
   }
 
   try {
-    const decodedJwt = verify(jwt, options?.secret || Persimon.jwtSecret);
+    const decodedJwt = verify(jwt, options?.secret || Apicult.jwtSecret);
 
     if (typeof decodedJwt === "string") {
       return undefined;

@@ -2,19 +2,19 @@ import { copyFileSync, existsSync } from "fs";
 import { resolve } from "path";
 
 import boilerplateSchemaFiles from "@/boilerplates/schemas";
-import { Persimon } from "@/classes/Persimon";
+import { Apicult } from "@/classes/Apicult";
 
-export default function initDefaultPrismaSchema(persimon: Persimon) {
+export default function initDefaultPrismaSchema(apicult: Apicult) {
   const { postgresql: prismaSchemaFile } = boilerplateSchemaFiles;
 
-  if (!existsSync(persimon.prismaSchemaFile)) {
-    copyFileSync(prismaSchemaFile, persimon.prismaSchemaFile);
+  if (!existsSync(apicult.prismaSchemaFile)) {
+    copyFileSync(prismaSchemaFile, apicult.prismaSchemaFile);
 
-    const persimonPrismaSchemaFile = resolve(
-      persimon.persimonNodeModulesDir,
+    const apicultPrismaSchemaFile = resolve(
+      apicult.apicultNodeModulesDir,
       ".prisma/client/schema.prisma"
     );
 
-    copyFileSync(prismaSchemaFile, persimonPrismaSchemaFile);
+    copyFileSync(prismaSchemaFile, apicultPrismaSchemaFile);
   }
 }

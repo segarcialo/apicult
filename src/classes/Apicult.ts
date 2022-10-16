@@ -21,7 +21,7 @@ import { Struct } from "./Struct";
 import { Trigger } from "./Trigger";
 
 /**
- * Context passed to every GraphQL and Persimon resolver
+ * Context passed to every GraphQL and Apicult resolver
  *
  * @export
  * @interface Context
@@ -31,7 +31,7 @@ export interface Context {
   environment: string;
   req?: any;
   user?: any;
-  jwt?: PersimonAuthenticatedUser;
+  jwt?: ApicultAuthenticatedUser;
 }
 
 export interface PackageJsonContent {
@@ -41,12 +41,12 @@ export interface PackageJsonContent {
   [x: string]: any;
 }
 /**
- * Configuration options for the Persimon App constructor
+ * Configuration options for the Apicult App constructor
  *
  * @export
- * @interface PersimonParameters
+ * @interface ApicultParameters
  */
-export interface PersimonParameters {
+export interface ApicultParameters {
   port: number;
   seed: boolean;
   fixSequences: boolean;
@@ -70,25 +70,25 @@ export interface PersimonParameters {
 /**
  * Interface for the JWT user session object
  *
- * @interface PersimonAuthenticatedUser
+ * @interface ApicultAuthenticatedUser
  */
-export interface PersimonAuthenticatedUser {
+export interface ApicultAuthenticatedUser {
   raw: string;
   payload: any;
   iat: Date;
   exp: Date;
 }
 
-export const DEFAULT_PERSIMON_PARAMETERS: PersimonParameters & {
+export const DEFAULT_PERSIMON_PARAMETERS: ApicultParameters & {
   createOnly: boolean;
 } = {
   environment: "development",
   seed: false,
   port: 2000,
-  jwtSecret: "persimon",
+  jwtSecret: "apicult",
   fixSequences: false,
-  schemaDir: "node_modules/.persimon/schemas",
-  distDir: "node_modules/.persimon/dist",
+  schemaDir: "node_modules/.apicult/schemas",
+  distDir: "node_modules/.apicult/dist",
   srcDir: "src",
   uploadsDir: "uploads",
   migrationsDir: "migrations",
@@ -101,14 +101,14 @@ export const DEFAULT_PERSIMON_PARAMETERS: PersimonParameters & {
 };
 
 /**
- * Class for the global Persimon App
+ * Class for the global Apicult App
  * Starts an Express server on `port` with an Apollo Server
  * Also generates a Prisma schema
  *
  * @export
- * @class Persimon
+ * @class Apicult
  */
-export class Persimon {
+export class Apicult {
   server: Server;
   context: Context;
   port: number;
@@ -132,10 +132,10 @@ export class Persimon {
   uploadsDir: string;
   migrationsDir: string;
   logsDir: string;
-  persimonDir: string;
+  apicultDir: string;
   tsConfig: string;
   nodeModulesDir: string;
-  persimonNodeModulesDir: string;
+  apicultNodeModulesDir: string;
   publicDir: string;
   graphqlSchemaFile: string;
   prismaSchemaFile: string;
@@ -144,7 +144,7 @@ export class Persimon {
   packageJsonFile: string;
   packageJsonContent: PackageJsonContent;
 
-  // Loaded classes from Persimon and client
+  // Loaded classes from Apicult and client
   models: Model[];
   controllers: Controller<any, any>[];
   scalars: Scalar[];
@@ -170,9 +170,9 @@ export class Persimon {
   /**
    * @name constructor
    *
-   * Initializes a new Persimon instance
+   * Initializes a new Apicult instance
    */
-  constructor(params?: PersimonParameters) {
+  constructor(params?: ApicultParameters) {
     // Initialize log to output start up info
 
     this.port = params.port;
@@ -187,7 +187,7 @@ export class Persimon {
     this.fixSequences = params.fixSequences;
     this.depthLimit = params.depthLimit;
     this.tsConfig = resolve(params.tsConfig);
-    Persimon.jwtSecret = params.jwtSecret;
+    Apicult.jwtSecret = params.jwtSecret;
 
     if (params.sslCert && params.sslKey) {
       this.https = true;
@@ -209,12 +209,12 @@ export class Persimon {
     this.packageJsonFile = resolve("package.json");
 
     this.nodeModulesDir = resolve("node_modules");
-    this.persimonDir = resolve(__dirname, "../");
-    this.persimonNodeModulesDir = resolve(__dirname, "../../node_modules");
+    this.apicultDir = resolve(__dirname, "../");
+    this.apicultNodeModulesDir = resolve(__dirname, "../../node_modules");
 
     log = Log.init(this, params.logLevel);
 
-    File.setPersimon(this);
+    File.setApicult(this);
   }
 
   /**
@@ -323,7 +323,7 @@ export class Persimon {
    * Starts all the good stuff!
    *
    * @return {*}  {Promise<void>}
-   * @memberof Persimon
+   * @memberof Apicult
    * @async
    */
   async start(): Promise<void> {
@@ -347,7 +347,7 @@ export class Persimon {
       this.context.db.$disconnect();
       log.info();
       log.info("🔌 Database client disconnected");
-      log.info("👋 Thanks for using Persimon. Bye!");
+      log.info("👋 Thanks for using Apicult. Bye!");
     };
 
     process.on("exit", onExitFn);
@@ -356,7 +356,7 @@ export class Persimon {
     process.on("SIGUSR2", onExitFn);
     // process.on("uncaughtException", onExitFn);
 
-    this.server = new Server({ persimon: this });
+    this.server = new Server({ apicult: this });
 
     log.debug("Executing `onBeforeStart` trigger...");
     await this.triggers.onBeforeStart(this.context);

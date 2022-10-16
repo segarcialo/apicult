@@ -5,15 +5,15 @@ import { enumType, objectType } from "nexus";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 import pascalCase from "@/lib/utils/pascalCase";
 
+import { Apicult, Context, log } from "./Apicult";
 import { Model } from "./Model";
-import { Context, log, Persimon } from "./Persimon";
 import { Policy, PolicyList } from "./Policy";
 import { RestResponse } from "./Responses";
 import { RestEndpoint } from "./RestEndpoint";
 
 import type { NexusExtendTypeDef } from "nexus/dist/core";
 /**
- * Available Persimon blueprints
+ * Available Apicult blueprints
  *
  * * `count` returns a simple record count that match given filters
  * * `createOne` creates a new model record
@@ -134,10 +134,10 @@ export class ModelBlueprint {
     }[this.type];
   }
 
-  hydrate(persimon: Persimon) {
+  hydrate(apicult: Apicult) {
     const [importedBlueprint] =
       getFilesOfType<ModelBlueprintResolverType>(
-        [persimon.persimonDir],
+        [apicult.apicultDir],
         ["blueprint"],
         [this.type.toString()]
       ) || [];

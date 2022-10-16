@@ -1,6 +1,6 @@
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 
-import { Context, log, Persimon } from "./Persimon";
+import { Apicult, Context, log } from "./Apicult";
 
 export type TriggerResolveFn = (context: Context) => Promise<void>;
 
@@ -39,10 +39,10 @@ export class Trigger {
     return;
   }
 
-  static getTrigger(persimon: Persimon) {
+  static getTrigger(apicult: Apicult) {
     const triggers = [
       ...getFilesOfType<Trigger>(
-        [persimon.distDir],
+        [apicult.distDir],
         ["config"],
         ["trigger", "triggers"]
       ),

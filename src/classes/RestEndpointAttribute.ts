@@ -12,7 +12,7 @@ import pascalCase from "@/lib/utils/pascalCase";
 
 import { ModelAttribute } from "./ModelAttribute";
 
-import type { Persimon } from "./Persimon";
+import type { Apicult } from "./Apicult";
 import type { RestEndpoint } from "./RestEndpoint";
 import type { Scalar } from "./Scalar";
 import type { Model } from "./Model";
@@ -244,10 +244,10 @@ export class RestEndpointAttribute {
           }));
   }
 
-  hydrate(persimon: Persimon) {
+  hydrate(apicult: Apicult) {
     if (this.type === "model") {
       const foreignModel = find(
-        persimon.models,
+        apicult.models,
         (m) => m.name === this.foreignModelName
       );
 
@@ -265,7 +265,7 @@ export class RestEndpointAttribute {
       return;
     }
 
-    this.scalar = find(persimon.scalars, (s) => s.persimonType === this.type);
+    this.scalar = find(apicult.scalars, (s) => s.apicultType === this.type);
     this.example = this.example ?? this.scalar.example;
   }
 

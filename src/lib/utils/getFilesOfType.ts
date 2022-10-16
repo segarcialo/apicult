@@ -3,8 +3,8 @@ import klawSync from "klaw-sync";
 import { compact, endsWith, flatten, isEmpty, map, some } from "lodash";
 import { basename } from "path";
 
+import { log } from "@/classes/Apicult";
 import { Log } from "@/classes/Log";
-import { log } from "@/classes/Persimon";
 
 export default function getFilesOfType<T = any>(
   dirs: string[],

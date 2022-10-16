@@ -1,5 +1,5 @@
-# Persimon
+# Apicult
 
-GraphQL + Prisma framework.
+Framework for easy API development
 
 ## Work in Progress

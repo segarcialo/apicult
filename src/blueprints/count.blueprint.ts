@@ -1,8 +1,8 @@
 import { arg, extendType } from "nexus";
 
+import { log } from "@/classes/Apicult";
 import { ModelBlueprint, ModelBlueprintType } from "@/classes/ModelBlueprint";
 import { ModelCrudAction } from "@/classes/ModelCrud";
-import { log } from "@/classes/Persimon";
 import { RestEndpoint } from "@/classes/RestEndpoint";
 
 const blueprintType = "count" as ModelBlueprintType;

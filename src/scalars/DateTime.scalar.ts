@@ -6,7 +6,7 @@ import { Scalar } from "@/classes/Scalar";
 const ISO_STRING_REGEX = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z/;
 
 export default new Scalar({
-  persimonType: "datetime",
+  apicultType: "datetime",
 
   nexusType: scalarType({
     name: "DateTime",

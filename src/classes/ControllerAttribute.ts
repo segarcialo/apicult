@@ -2,7 +2,7 @@ import { camelCase, endsWith, find } from "lodash";
 
 import pascalCase from "@/lib/utils/pascalCase";
 
-import { Persimon } from "./Persimon";
+import { Apicult } from "./Apicult";
 import { Policy, PolicyList, PolicyNamesList } from "./Policy";
 import { Struct } from "./Struct";
 
@@ -163,16 +163,16 @@ export class ControllerAttribute {
     }
   }
 
-  hydrate(persimon: Persimon) {
-    this.scalar = find(persimon.scalars, (s) => s.persimonType === this.type);
+  hydrate(apicult: Apicult) {
+    this.scalar = find(apicult.scalars, (s) => s.apicultType === this.type);
     this.policies = Policy.hydratePolicies(
-      persimon,
+      apicult,
       this.params.policies || this.controller.params.policies || true
     );
 
     if (this.type === "model") {
       this.model = find(
-        persimon.models,
+        apicult.models,
         (model) => model.name === pascalCase(this.params.model)
       );
       this.scalar = this.model
@@ -182,7 +182,7 @@ export class ControllerAttribute {
 
     if (this.type === "struct") {
       this.struct = find(
-        persimon.structs,
+        apicult.structs,
         (s) => s.name === pascalCase(this.params.struct)
       );
     }

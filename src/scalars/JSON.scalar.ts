@@ -5,7 +5,7 @@ import { scalarType } from "nexus";
 import { Scalar } from "@/classes/Scalar";
 
 export default new Scalar({
-  persimonType: "json",
+  apicultType: "json",
 
   nexusType: scalarType({
     name: "JSON",

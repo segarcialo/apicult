@@ -1,13 +1,13 @@
-import { log, Persimon } from "@/classes/Persimon";
-import { PersimonCliParameters } from "@/cli";
+import { Apicult, log } from "@/classes/Apicult";
+import { ApicultCliParameters } from "@/cli";
 
 export default async function start(
-  persimon: Persimon,
-  params: PersimonCliParameters,
+  apicult: Apicult,
+  params: ApicultCliParameters,
   args: string[]
 ) {
   try {
-    await persimon.start().catch((e) => {
+    await apicult.start().catch((e) => {
       log.error(e);
     });
   } catch (e) {

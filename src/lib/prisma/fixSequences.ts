@@ -1,13 +1,13 @@
 /**
  * Serial sequences for PostgreSQL get bugged when seeding data and restart to 1
- * When running Persimon with `--fix-sequences`, every sequence in the database gets fixed
+ * When running Apicult with `--fix-sequences`, every sequence in the database gets fixed
  *
  * Official PostgreSQL Docs: https://wiki.postgresql.org/wiki/Fixing_Sequences
  */
 
 import { isEmpty, map } from "lodash";
 
-import { Persimon } from "@/classes/Persimon";
+import { Apicult } from "@/classes/Apicult";
 
 const QUERY = `
 SELECT 'SELECT SETVAL(' ||
@@ -29,12 +29,12 @@ ORDER BY S.relname;`;
 
 type QueryListResponse = { query: string }[];
 
-export async function fixSequences(persimon: Persimon) {
-  if (!persimon.fixSequences) {
+export async function fixSequences(apicult: Apicult) {
+  if (!apicult.fixSequences) {
     return;
   }
 
-  const { context } = persimon;
+  const { context } = apicult;
 
   const queryResponse = (await context.db
     .$queryRawUnsafe(QUERY)

@@ -5,7 +5,7 @@ import { Scalar } from "@/classes/Scalar";
 const FLOAT_REGEXP = /^[+-]?([0-9]*[.])?[0-9]+$/;
 
 export default new Scalar({
-  persimonType: "float",
+  apicultType: "float",
 
   nexusType: "Float",
 

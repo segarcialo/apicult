@@ -1,16 +1,16 @@
 import { GraphQLError } from "graphql";
 
-export interface PersimonErrorParams {
+export interface ApicultErrorParams {
   message?: string;
   status?: number | string;
 }
 
-export class PersimonError extends Error {
+export class ApicultError extends Error {
   graphQLError: GraphQLError;
   message: string;
   status: number;
 
-  constructor(params: PersimonErrorParams | GraphQLError | Error) {
+  constructor(params: ApicultErrorParams | GraphQLError | Error) {
     super();
 
     if (params instanceof GraphQLError) {

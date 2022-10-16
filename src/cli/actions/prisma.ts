@@ -1,15 +1,15 @@
-import { log, Persimon } from "@/classes/Persimon";
-import { PersimonCliParameters } from "@/cli";
+import { Apicult, log } from "@/classes/Apicult";
+import { ApicultCliParameters } from "@/cli";
 import executePrismaCommand from "@/lib/prisma/executePrismaCommand";
 
 export default async function prisma(
-  persimon: Persimon,
-  params: PersimonCliParameters,
+  apicult: Apicult,
+  params: ApicultCliParameters,
   args: string[]
 ) {
   try {
     executePrismaCommand({
-      persimon,
+      apicult,
       command: args.join(" "),
       verbose: true,
     });

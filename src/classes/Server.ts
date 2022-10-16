@@ -20,10 +20,10 @@ import swaggerUi from "swagger-ui-express";
 import registerPrismaMiddleware from "@/lib/prisma/registerPrismaMiddleware";
 import { enhanceContext, enhanceReq } from "@/lib/utils/reqUtils";
 
+import { Apicult, log } from "./Apicult";
 import { Controller } from "./Controller";
 import { Model } from "./Model";
 import { ModelBlueprint } from "./ModelBlueprint";
-import { log, Persimon } from "./Persimon";
 import {
   forbiddenGraphQLResponse,
   serverErrorGraphQLResponse,
@@ -40,9 +40,9 @@ require("json-bigint-patch");
 /**
  * Interface for the JWT user session object
  *
- * @interface PersimonAuthenticatedUser
+ * @interface ApicultAuthenticatedUser
  */
-export interface PersimonAuthenticatedUser {
+export interface ApicultAuthenticatedUser {
   raw: string;
   payload: any;
   iat: Date;
@@ -56,13 +56,13 @@ declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace Express {
     interface Request {
-      jwt?: PersimonAuthenticatedUser;
+      jwt?: ApicultAuthenticatedUser;
     }
   }
 }
 
 export interface ServerParams {
-  persimon: Persimon;
+  apicult: Apicult;
 }
 
 export class Server {
@@ -71,14 +71,14 @@ export class Server {
   port: number;
   httpServer: HttpServer;
   graphQLServer: ApolloServer<ExpressContext>;
-  persimon: Persimon;
+  apicult: Apicult;
 
   constructor(params: ServerParams) {
     this.app = express();
-    this.persimon = params.persimon;
-    this.port = this.persimon.port;
+    this.apicult = params.apicult;
+    this.port = this.apicult.port;
 
-    const protocol = this.persimon.https ? "https" : "http";
+    const protocol = this.apicult.https ? "https" : "http";
     this.url = `${protocol}://localhost:${this.port}`;
   }
 
@@ -87,10 +87,10 @@ export class Server {
    */
   getGraphQLShieldRules() {
     const rules = [
-      Controller.getShieldRules(this.persimon),
-      Model.getShieldRules(this.persimon),
-      Scalar.getShieldRules(this.persimon),
-      Struct.getShieldRules(this.persimon),
+      Controller.getShieldRules(this.apicult),
+      Model.getShieldRules(this.apicult),
+      Scalar.getShieldRules(this.apicult),
+      Struct.getShieldRules(this.apicult),
     ];
 
     const computedRules = reduce(rules, (memo, rule) => merge(memo, rule), {});
@@ -110,21 +110,21 @@ export class Server {
       types: [
         // Order is important!
         ...ModelBlueprint.getStaticNexusTypeDefs(),
-        ...flatten(map(this.persimon.scalars, (s) => s.getNexusTypeDefs())),
-        ...flatten(map(this.persimon.models, (m) => m.getNexusTypeDefs())),
-        ...flatten(map(this.persimon.structs, (s) => s.getNexusTypeDefs())),
-        ...flatten(map(this.persimon.controllers, (c) => c.getNexusTypeDefs())),
+        ...flatten(map(this.apicult.scalars, (s) => s.getNexusTypeDefs())),
+        ...flatten(map(this.apicult.models, (m) => m.getNexusTypeDefs())),
+        ...flatten(map(this.apicult.structs, (s) => s.getNexusTypeDefs())),
+        ...flatten(map(this.apicult.controllers, (c) => c.getNexusTypeDefs())),
       ],
 
       outputs: {
-        schema: this.persimon.graphqlSchemaFile,
+        schema: this.apicult.graphqlSchemaFile,
       },
     });
   }
 
   generateOpenApiSchema() {
     const openApiModelSchemas = reduce(
-      this.persimon.models,
+      this.apicult.models,
       (memo, model) => {
         return merge(memo, model.getOpenApiModelSchema());
       },
@@ -132,7 +132,7 @@ export class Server {
     );
 
     const openApiRestEndpointSchemas = reduce(
-      this.persimon.restEndpoints,
+      this.apicult.restEndpoints,
       (memo, restEndpoint) => {
         return merge(memo, restEndpoint.getOpenApiPathSchema());
       },
@@ -142,8 +142,8 @@ export class Server {
     const openApiSchema = {
       openapi: "3.0.3",
       info: {
-        title: this.persimon.packageJsonContent.name,
-        description: this.persimon.packageJsonContent.description,
+        title: this.apicult.packageJsonContent.name,
+        description: this.apicult.packageJsonContent.description,
         termsOfService: "http://swagger.io/terms/",
       },
       servers: [{ url: this.url }],
@@ -154,7 +154,7 @@ export class Server {
     };
 
     writeFileSync(
-      this.persimon.openApiSchemaFile,
+      this.apicult.openApiSchemaFile,
       JSON.stringify(openApiSchema)
     );
 
@@ -165,12 +165,12 @@ export class Server {
    * Start the server!
    */
   async start() {
-    this.httpServer = this.persimon.https
+    this.httpServer = this.apicult.https
       ? // HTTPS server
         createHTTPSServer(
           {
-            key: this.persimon.sslKey,
-            cert: this.persimon.sslCert,
+            key: this.apicult.sslKey,
+            cert: this.apicult.sslCert,
           },
           this.app
         )
@@ -178,7 +178,7 @@ export class Server {
         createHTTPServer(this.app);
 
     // Register Prisma middleware for soft deletes and returning records
-    registerPrismaMiddleware(this.persimon);
+    registerPrismaMiddleware(this.apicult);
 
     // Register all routes from RestEndpoints
     // Order is important: GraphQL must be first
@@ -201,7 +201,7 @@ export class Server {
       schema: applyMiddleware(
         schema,
         shield(shieldRules, {
-          allowExternalErrors: this.persimon.environment === "development",
+          allowExternalErrors: this.apicult.environment === "development",
           fallbackRule: deny,
           fallbackError: forbiddenGraphQLResponse(),
           debug: false,
@@ -215,13 +215,11 @@ export class Server {
           log.error(error.extensions.stacktrace);
         }
 
-        return this.persimon.isProduction
-          ? serverErrorGraphQLResponse()
-          : error;
+        return this.apicult.isProduction ? serverErrorGraphQLResponse() : error;
       },
 
       context: ({ req, res }) => {
-        return enhanceContext(this.persimon.context, req);
+        return enhanceContext(this.apicult.context, req);
       },
 
       plugins: compact([
@@ -229,7 +227,7 @@ export class Server {
 
         nullabilityGuardPlugin({
           fallbackValues: reduce(
-            this.persimon.scalars,
+            this.apicult.scalars,
             (memo, scalar) => ({
               ...memo,
               [scalar.nexusTypeName]: () => scalar.fallback,
@@ -238,21 +236,21 @@ export class Server {
           ),
         }) as any,
 
-        this.persimon.isProduction
+        this.apicult.isProduction
           ? ApolloServerPluginLandingPageDisabled()
           : null,
       ]),
 
-      validationRules: [depthLimit(this.persimon.depthLimit)],
+      validationRules: [depthLimit(this.apicult.depthLimit)],
 
-      introspection: !this.persimon.isProduction,
+      introspection: !this.apicult.isProduction,
     });
 
     await this.graphQLServer.start();
 
     this.graphQLServer.applyMiddleware({
       app: this.app,
-      path: `/${this.persimon.graphqlEndpoint}`,
+      path: `/${this.apicult.graphqlEndpoint}`,
       // cors: corsConfiguration,
     });
   }
@@ -270,23 +268,23 @@ export class Server {
     this.app.use(raw());
 
     // REST Controllers
-    each(this.persimon.restEndpoints, (endpoint) => {
-      endpoint.registerMiddleware(this.persimon);
+    each(this.apicult.restEndpoints, (endpoint) => {
+      endpoint.registerMiddleware(this.apicult);
     });
 
-    const port = this.persimon.port;
+    const port = this.apicult.port;
 
     // Start Swagger and landing page if not in production
-    if (!this.persimon.isProduction) {
+    if (!this.apicult.isProduction) {
       // Swagger
       const openApiSchema = this.generateOpenApiSchema();
       this.app.use("/swagger", swaggerUi.serve, swaggerUi.setup(openApiSchema));
 
       // Landing
-      this.app.use("/public", express.static(this.persimon.publicDir));
+      this.app.use("/public", express.static(this.apicult.publicDir));
 
       this.app.use("/", (req, res) =>
-        res.sendFile(resolve(this.persimon.publicDir, "index.html"))
+        res.sendFile(resolve(this.apicult.publicDir, "index.html"))
       );
 
       // Generate HTML
@@ -294,16 +292,16 @@ export class Server {
         resolve(__dirname, "../boilerplates/html/index.html")
       );
       const renderedHtmlContent = template(htmlTemplateContent.toString())({
-        environment: this.persimon.environment,
-        name: this.persimon.packageJsonContent.name,
-        description: this.persimon.packageJsonContent.description,
-        version: this.persimon.packageJsonContent.version,
-        graphqlEndpoint: this.persimon.graphqlEndpoint,
-        swaggerEndpoint: this.persimon.swaggerEndpoint,
+        environment: this.apicult.environment,
+        name: this.apicult.packageJsonContent.name,
+        description: this.apicult.packageJsonContent.description,
+        version: this.apicult.packageJsonContent.version,
+        graphqlEndpoint: this.apicult.graphqlEndpoint,
+        swaggerEndpoint: this.apicult.swaggerEndpoint,
       });
 
       writeFileSync(
-        resolve(this.persimon.publicDir, "index.html"),
+        resolve(this.apicult.publicDir, "index.html"),
         renderedHtmlContent
       );
     }
@@ -315,10 +313,10 @@ export class Server {
 
   printWelcomeMessage() {
     log.info();
-    log.info(`🔨 Environment: ${chalk.bold(this.persimon.environment)}`);
+    log.info(`🔨 Environment: ${chalk.bold(this.apicult.environment)}`);
     log.info();
 
-    if (!this.persimon.isProduction) {
+    if (!this.apicult.isProduction) {
       log.warn(
         "⚠️  Please, make sure you set environment to `production` when deploying to production,"
       );
@@ -329,20 +327,20 @@ export class Server {
 
     log.info();
     // log.info(
-    //   `🍊 Server ready at ${this.url}/${this.persimon.graphqlEndpoint}. Enjoy!`
+    //   `🍊 Server ready at ${this.url}/${this.apicult.graphqlEndpoint}. Enjoy!`
     // );
     log.info(`🟢 Server is ready to accept connections. Enjoy your API! 🐝`);
 
-    if (!this.persimon.isProduction) {
+    if (!this.apicult.isProduction) {
       log.info(` │`);
       log.info(` ├── Landing page`);
       log.info(` │    └── ${this.url}`);
       log.info(` │`);
       log.info(` ├── GraphQL Sandbox (Apollo Studio)`);
-      log.info(` │    └── ${this.url}/${this.persimon.graphqlEndpoint}`);
+      log.info(` │    └── ${this.url}/${this.apicult.graphqlEndpoint}`);
       log.info(` │`);
       log.info(` └── REST Sandbox (Swagger)`);
-      log.info(`      └── ${this.url}/${this.persimon.swaggerEndpoint}`);
+      log.info(`      └── ${this.url}/${this.apicult.swaggerEndpoint}`);
     }
   }
 }

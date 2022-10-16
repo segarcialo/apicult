@@ -6,7 +6,7 @@ import { Scalar } from "@/classes/Scalar";
 const BIG_INT_REGEXP = /^[+-]?([0-9]*[.])?[0-9]+$/;
 
 export default new Scalar({
-  persimonType: "bigint",
+  apicultType: "bigint",
 
   // https://github.com/Urigo/graphql-scalars/blob/master/src/scalars/BigInt.ts
   nexusType: BigIntResolver,

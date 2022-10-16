@@ -5,7 +5,7 @@ import { Scalar } from "@/classes/Scalar";
 const JWT_REGEX = /^(?:[\w-]*\.){2}[\w-]*$/;
 
 export default new Scalar({
-  persimonType: "jwt",
+  apicultType: "jwt",
 
   // https://github.com/Urigo/graphql-scalars/blob/master/src/scalars/BigInt.ts
   nexusType: JWTResolver,

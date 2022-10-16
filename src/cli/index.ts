@@ -5,12 +5,12 @@ import { Command, Option } from "commander";
 import { config as loadEnv } from "dotenv";
 import { existsSync } from "fs";
 
-import { LOG_LEVELS } from "@/classes/Log";
 import {
+  ApicultParameters,
   DEFAULT_PERSIMON_PARAMETERS,
   log,
-  PersimonParameters,
-} from "@/classes/Persimon";
+} from "@/classes/Apicult";
+import { LOG_LEVELS } from "@/classes/Log";
 import { intParser } from "@/lib/utils/commander";
 
 import deploy from "./actions/deploy";
@@ -23,9 +23,9 @@ const packageJson = require("../../package.json");
 
 const program = new Command(packageJson.name);
 
-type PersimonCommand = "start" | "prisma" | "patch" | "deploy";
+type ApicultCommand = "start" | "prisma" | "patch" | "deploy";
 
-export interface PersimonCliParameters extends PersimonParameters {
+export interface ApicultCliParameters extends ApicultParameters {
   createOnly?: boolean;
   verbose?: boolean;
 }
@@ -51,7 +51,7 @@ program
 // Start command
 program
   .command("start")
-  .description("🍊 Starts a Persimon server")
+  .description("🍊 Starts a Apicult server")
   .addOption(
     new Option(
       "-e, --environment <environment>",
@@ -224,7 +224,7 @@ program
 program.parse();
 
 async function executeCommand(
-  command: PersimonCommand,
+  command: ApicultCommand,
   options: Record<string, any>,
   args: string[] = []
 ): Promise<void> {
@@ -242,22 +242,22 @@ async function executeCommand(
     ...extendedOptions,
     port: safeNumber(extendedOptions.port),
     depthLimit: safeNumber(extendedOptions.depthLimit),
-  } as PersimonParameters;
+  } as ApicultParameters;
 
-  const persimon = await init(parameters);
+  const apicult = await init(parameters);
 
   switch (command) {
     case "start":
-      return start(persimon, parameters, args);
+      return start(apicult, parameters, args);
 
     case "patch":
-      return patch(persimon, parameters, args);
+      return patch(apicult, parameters, args);
 
     case "deploy":
-      return deploy(persimon, parameters, args);
+      return deploy(apicult, parameters, args);
 
     case "prisma":
-      return prisma(persimon, parameters, args);
+      return prisma(apicult, parameters, args);
   }
 }
 

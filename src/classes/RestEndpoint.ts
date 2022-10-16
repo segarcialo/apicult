@@ -14,8 +14,8 @@ import {
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 import { enhanceContext, getArgsFromReq } from "@/lib/utils/reqUtils";
 
-import { Context, log, Persimon } from "./Persimon";
-import { PersimonError } from "./PersimonError";
+import { Apicult, Context, log } from "./Apicult";
+import { ApicultError } from "./ApicultError";
 import { Policy } from "./Policy";
 import {
   badRequestHttpResponse,
@@ -139,15 +139,15 @@ export class RestEndpoint<
     );
   }
 
-  hydrate(persimon: Persimon) {
-    this.policies = Policy.hydratePolicies(persimon, this.params.policies);
+  hydrate(apicult: Apicult) {
+    this.policies = Policy.hydratePolicies(apicult, this.params.policies);
 
     each(this.args, (arg) => {
-      arg.hydrate(persimon);
+      arg.hydrate(apicult);
     });
 
     each(this.output, (arg) => {
-      arg.hydrate(persimon);
+      arg.hydrate(apicult);
     });
   }
 
@@ -155,9 +155,9 @@ export class RestEndpoint<
     return this.params.resolve(args, context);
   }
 
-  registerMiddleware(persimon: Persimon) {
+  registerMiddleware(apicult: Apicult) {
     const middlewareResolver = async (req: any, res: any) => {
-      const context = enhanceContext(persimon.context, req);
+      const context = enhanceContext(apicult.context, req);
       try {
         const args: Args = getArgsFromReq<Args>(req);
 
@@ -216,22 +216,22 @@ export class RestEndpoint<
 
         return successHttpResponse(output).send(res);
       } catch (e) {
-        throw new PersimonError(e).graphQLError;
+        throw new ApicultError(e).graphQLError;
       }
     };
 
     each(this.methods, (method) => {
-      persimon.server.app[method](this.expressUrl, middlewareResolver);
+      apicult.server.app[method](this.expressUrl, middlewareResolver);
     });
   }
 
-  static getRestEndpoints(persimon: Persimon) {
+  static getRestEndpoints(apicult: Apicult) {
     const restEndpoints = <RestEndpoint<any, any>[]>(
-      getFilesOfType([persimon.distDir], ["rest"])
+      getFilesOfType([apicult.distDir], ["rest"])
     );
 
     each(restEndpoints, (endpoint) => {
-      endpoint.hydrate(persimon);
+      endpoint.hydrate(apicult);
     });
 
     return restEndpoints;

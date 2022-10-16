@@ -5,7 +5,7 @@ import { Scalar } from "@/classes/Scalar";
 const NUMBER_REGEXP = /^[0-9]+$/;
 
 export default new Scalar({
-  persimonType: "integer",
+  apicultType: "integer",
 
   nexusType: "Int",
 

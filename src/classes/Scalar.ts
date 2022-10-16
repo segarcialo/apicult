@@ -10,7 +10,7 @@ import getFilesOfType from "@/lib/utils/getFilesOfType";
 
 import { Model } from "./Model";
 
-import type { Persimon } from "./Persimon";
+import type { Apicult } from "./Apicult";
 import type { GraphQLScalarType } from "graphql";
 
 // https://swagger.io/docs/specification/data-models/data-types/
@@ -22,7 +22,7 @@ export type OpenApiType =
   | "array"
   | "object";
 export interface ScalarParams {
-  persimonType: string;
+  apicultType: string;
   nexusType: string | NexusScalarTypeDef<string> | GraphQLScalarType;
   nexusInputType?: NexusInputObjectTypeDef<string>;
   nexusFilterType?: NexusInputObjectTypeDef<string>;
@@ -43,7 +43,7 @@ export interface ScalarParams {
 
 export class Scalar {
   params: ScalarParams;
-  persimonType: string;
+  apicultType: string;
   model: Model;
 
   prismaType: string;
@@ -75,7 +75,7 @@ export class Scalar {
   constructor(params: ScalarParams) {
     this.params = params;
 
-    this.persimonType = params.persimonType;
+    this.apicultType = params.apicultType;
     this.prismaType = params.prismaType;
     this.prismaSchema = params.prismaSchema;
 
@@ -123,8 +123,8 @@ export class Scalar {
     }
   }
 
-  static getScalars(persimon: Persimon) {
-    return <Scalar[]>getFilesOfType([persimon.persimonDir], ["scalar"]);
+  static getScalars(apicult: Apicult) {
+    return <Scalar[]>getFilesOfType([apicult.apicultDir], ["scalar"]);
   }
 
   getNexusTypeDefs() {
@@ -141,8 +141,8 @@ export class Scalar {
     return `@default(${value})`;
   }
 
-  static getShieldRules(persimon: Persimon) {
-    const rules = map(persimon.scalars, (s) => {
+  static getShieldRules(apicult: Apicult) {
+    const rules = map(apicult.scalars, (s) => {
       if (!s.model) {
         return {};
       }

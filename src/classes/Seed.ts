@@ -1,4 +1,4 @@
-import type { Persimon } from "./Persimon";
+import type { Apicult } from "./Apicult";
 import type { Model } from "./Model";
 import { compact, each, filter, find, map, merge, reduce, uniq } from "lodash";
 
@@ -58,9 +58,9 @@ export class Seed {
     this.disabled = Boolean(params?.disabled);
   }
 
-  hydrate(persimon: Persimon) {
+  hydrate(apicult: Apicult) {
     const foundModel = find(
-      persimon.models,
+      apicult.models,
       (m) => m.name === this.params.model
     );
 
@@ -125,17 +125,17 @@ export class Seed {
     );
   }
 
-  static getSeeds(persimon: Persimon) {
-    const seeds: Seed[] = getFilesOfType([persimon.distDir], ["seed", "seeds"]);
+  static getSeeds(apicult: Apicult) {
+    const seeds: Seed[] = getFilesOfType([apicult.distDir], ["seed", "seeds"]);
 
-    each(seeds, (seed) => seed.hydrate(persimon));
+    each(seeds, (seed) => seed.hydrate(apicult));
 
     return seeds;
   }
 
-  static async seedData(persimon: Persimon) {
-    if (persimon.seed) {
-      return seedPrismaData(persimon);
+  static async seedData(apicult: Apicult) {
+    if (apicult.seed) {
+      return seedPrismaData(apicult);
     }
   }
 }

@@ -2,7 +2,7 @@ import { last } from "lodash";
 
 import { decodeJWT } from "../crypto/jwt";
 
-import type { PersimonAuthenticatedUser, Context } from "@/classes/Persimon";
+import type { ApicultAuthenticatedUser, Context } from "@/classes/Apicult";
 
 export interface JwtRequest {
   __jwt: string;
@@ -40,7 +40,7 @@ export function enhanceReq(req: any) {
     exp,
   };
 
-  req.user = (req?.jwt as PersimonAuthenticatedUser)?.payload;
+  req.user = (req?.jwt as ApicultAuthenticatedUser)?.payload;
 
   return req;
 }

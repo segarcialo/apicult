@@ -10,7 +10,7 @@ import { compact, find, first, isEmpty, map, reduce } from "lodash";
 
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 
-import { Context, log, Persimon } from "./Persimon";
+import { Apicult, Context, log } from "./Apicult";
 import { unauthorizedGraphQLResponse } from "./Responses";
 
 export type PolicyList = Policy[] | boolean;
@@ -108,12 +108,12 @@ export class Policy {
     return false;
   }
 
-  static getPolicies(persimon: Persimon) {
-    return <Policy[]>getFilesOfType([persimon.distDir], ["policy"]);
+  static getPolicies(apicult: Apicult) {
+    return <Policy[]>getFilesOfType([apicult.distDir], ["policy"]);
   }
 
   static hydratePolicies(
-    persimon: Persimon,
+    apicult: Apicult,
     policyNames: PolicyNamesList
   ): PolicyList {
     if (typeof policyNames === "boolean") {
@@ -124,7 +124,7 @@ export class Policy {
       policyNames,
       (memo, policyName) => {
         const foundPolicy = find(
-          persimon.policies,
+          apicult.policies,
           (p) => p.name === policyName
         );
 

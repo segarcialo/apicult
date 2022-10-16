@@ -1,13 +1,13 @@
 import { copySync } from "fs-extra";
 import { resolve } from "path";
 
-import { log, Persimon } from "@/classes/Persimon";
-import { PersimonCliParameters } from "@/cli";
+import { Apicult, log } from "@/classes/Apicult";
+import { ApicultCliParameters } from "@/cli";
 import executePrismaCommand from "@/lib/prisma/executePrismaCommand";
 
 export default async function deploy(
-  persimon: Persimon,
-  params: PersimonCliParameters,
+  apicult: Apicult,
+  params: ApicultCliParameters,
   args: string[]
 ) {
   /**
@@ -15,13 +15,13 @@ export default async function deploy(
    * since schemaDir is in node_modules by default and it is volatile,
    * but migration files reside on migrationsDir
    */
-  const dest = resolve(persimon.schemaDir, "migrations");
-  copySync(persimon.migrationsDir, dest, { overwrite: true, recursive: true });
+  const dest = resolve(apicult.schemaDir, "migrations");
+  copySync(apicult.migrationsDir, dest, { overwrite: true, recursive: true });
 
   try {
     executePrismaCommand({
       command: "migrate deploy",
-      persimon,
+      apicult,
       verbose: true,
     });
   } catch (e) {

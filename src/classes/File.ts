@@ -4,8 +4,8 @@ import { ReadableStream } from "node:stream/web";
 import { resolve } from "path";
 import { finished } from "stream/promises";
 
-import { log, Persimon } from "./Persimon";
-import { PersimonError } from "./PersimonError";
+import { Apicult, log } from "./Apicult";
+import { ApicultError } from "./ApicultError";
 
 export interface FileParams {
   filename: string;
@@ -29,7 +29,7 @@ export class File {
   size = 0;
   saved = false;
 
-  static persimon: Persimon;
+  static apicult: Apicult;
 
   constructor(params: FileParams) {
     this.filename = params.filename;
@@ -39,8 +39,8 @@ export class File {
     this.createReadStream = params.createReadStream;
   }
 
-  static setPersimon(persimon: Persimon) {
-    this.persimon = persimon;
+  static setApicult(apicult: Apicult) {
+    this.apicult = apicult;
   }
 
   createReadStream(): ReadableStream {
@@ -57,7 +57,7 @@ export class File {
       (isArray(config.ignoredMimeTypes) &&
         includes(config.ignoredMimeTypes, upload.mimetype))
     ) {
-      throw new PersimonError({
+      throw new ApicultError({
         status: "INVALID_MIMETYPE",
         message: `MIME Type ${upload.mimetype} not allowed`,
       }).graphQLError;
@@ -76,7 +76,7 @@ export class File {
     }
 
     try {
-      const createdRow = await File.persimon.context.db.file.create({
+      const createdRow = await File.apicult.context.db.file.create({
         data: {
           filename: this.filename,
           mimetype: this.mimetype,
@@ -90,7 +90,7 @@ export class File {
       await this.writeFile();
       this.getFileSize();
 
-      const updatedRow = await File.persimon.context.db.file.update({
+      const updatedRow = await File.apicult.context.db.file.update({
         where: {
           id: this.id,
         },
@@ -127,7 +127,7 @@ export class File {
     // Hashed Directory Structured is used to optimize file readings
     // See https://medium.com/eonian-technologies/file-name-hashing-creating-a-hashed-directory-structure-eabb03aa4091
     const folder = resolve(
-      File.persimon.uploadsDir,
+      File.apicult.uploadsDir,
       id.slice(0, 2),
       id.slice(2, 4),
       id
@@ -174,7 +174,7 @@ export class File {
       return null;
     }
 
-    const file = await File.persimon.context.db.file.findUnique({
+    const file = await File.apicult.context.db.file.findUnique({
       where: { id },
     });
 

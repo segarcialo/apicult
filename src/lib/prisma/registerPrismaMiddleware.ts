@@ -11,24 +11,24 @@ import {
   reduce,
 } from "lodash";
 
-import type { Persimon } from "@/classes/Persimon";
+import type { Apicult } from "@/classes/Apicult";
 
 /**
  * Creates a new Prisma Client for `context.db` and sets soft delete and lifecycle middlewares for models
  * @returns PrismaClient
  */
-export default function registerPrismaMiddleware(persimon: Persimon) {
+export default function registerPrismaMiddleware(apicult: Apicult) {
   let foundRecord: any;
   // Prisma Middleware Docs: https://www.prisma.io/docs/concepts/components/prisma-client/middleware
 
   // Apply a soft delete middleware for models with enabled `softDelete`
   // Prisma Docs for soft delete: https://www.prisma.io/docs/concepts/components/prisma-client/middleware/soft-delete-middleware
-  persimon.context.db.$use(async (params: any, next: any) => {
+  apicult.context.db.$use(async (params: any, next: any) => {
     const originalAction = params.action;
-    const { context } = persimon;
+    const { context } = apicult;
 
     const foundModel = find(
-      persimon.models,
+      apicult.models,
       (item) => item.name === params.model
     );
 
@@ -38,7 +38,7 @@ export default function registerPrismaMiddleware(persimon: Persimon) {
           params.args.data =
             (await foundModel.beforeCreate({
               record: params.args.data,
-              context: persimon.context,
+              context: apicult.context,
             })) || params.args.data;
         }
         break;
@@ -78,7 +78,7 @@ export default function registerPrismaMiddleware(persimon: Persimon) {
 
       case "update":
         if (foundModel.hasBeforeUpdate || foundModel.hasAfterUpdate) {
-          foundRecord = await persimon.context.db[
+          foundRecord = await apicult.context.db[
             camelCase(params.model)
           ].findFirst({ where: params.args.where });
         }
@@ -103,7 +103,7 @@ export default function registerPrismaMiddleware(persimon: Persimon) {
         break;
       case "updateMany":
         if (foundModel.hasBeforeUpdate || foundModel.hasAfterUpdate) {
-          foundRecord = await persimon.context.db[
+          foundRecord = await apicult.context.db[
             camelCase(params.model)
           ].findMany({ where: params.args.where });
         }
@@ -116,7 +116,7 @@ export default function registerPrismaMiddleware(persimon: Persimon) {
                 (await foundRecord.beforeUpdate(
                   cloneDeep(record),
                   params.args?.data,
-                  persimon.context
+                  apicult.context
                 )) || record
             )
           );
@@ -135,7 +135,7 @@ export default function registerPrismaMiddleware(persimon: Persimon) {
       // If deleting a soft delete model, change `delete` for `update` with a new `deletedAt` value
       case "delete":
         if (foundModel.hasBeforeDelete || foundModel.hasAfterDelete) {
-          foundRecord = await persimon.context.db[
+          foundRecord = await apicult.context.db[
             camelCase(params.model)
           ].findUnique({ where: params.args.where });
         }
@@ -157,7 +157,7 @@ export default function registerPrismaMiddleware(persimon: Persimon) {
         break;
 
       case "deleteMany":
-        foundRecord = await persimon.context.db[
+        foundRecord = await apicult.context.db[
           camelCase(params.model)
         ].findMany({ where: params.args.where });
 
@@ -169,7 +169,7 @@ export default function registerPrismaMiddleware(persimon: Persimon) {
                 (await foundRecord.beforeDelete({
                   record: cloneDeep(record),
                   criteria: params.args.where,
-                  context: persimon.context,
+                  context: apicult.context,
                 })) || record
             )
           );
@@ -219,7 +219,7 @@ export default function registerPrismaMiddleware(persimon: Persimon) {
             {} as Record<string, any>
           );
 
-      result = await persimon.context.db[camelCase(params.model)].findMany({
+      result = await apicult.context.db[camelCase(params.model)].findMany({
         where,
       });
     } else if (params.action === "deleteMany") {

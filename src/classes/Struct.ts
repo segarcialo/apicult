@@ -5,7 +5,7 @@ import getNexusStructTypes from "@/lib/nexus/getNexusStructTypes";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 import pascalCase from "@/lib/utils/pascalCase";
 
-import { Persimon } from "./Persimon";
+import { Apicult } from "./Apicult";
 import { StructAttribute } from "./StructAttribute";
 
 import type { StructAttributeParams } from "./StructAttribute";
@@ -60,12 +60,12 @@ export class Struct {
     );
   }
 
-  static getStructs(persimon: Persimon) {
-    const structs = <Struct[]>getFilesOfType([persimon.distDir], ["struct"]);
+  static getStructs(apicult: Apicult) {
+    const structs = <Struct[]>getFilesOfType([apicult.distDir], ["struct"]);
 
     each(structs, (struct) => {
       each(struct.attributes, (attribute) => {
-        attribute.hydrate(persimon, structs);
+        attribute.hydrate(apicult, structs);
       });
     });
 
@@ -76,8 +76,8 @@ export class Struct {
     return getNexusStructTypes(this);
   }
 
-  static getShieldRules(persimon: Persimon) {
-    const rules = map(persimon.structs, (struct) => {
+  static getShieldRules(apicult: Apicult) {
+    const rules = map(apicult.structs, (struct) => {
       return {
         [struct.nexusInputTypeName]: allow,
         [struct.nexusOutputTypeName]: allow,

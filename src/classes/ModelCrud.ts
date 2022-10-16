@@ -5,7 +5,7 @@ import { Model } from "./Model";
 import { ModelBlueprint, ModelBlueprintType } from "./ModelBlueprint";
 import { Policy, PolicyList, PolicyNamesList } from "./Policy";
 
-import type { Persimon } from "./Persimon";
+import type { Apicult } from "./Apicult";
 export type ModelCrudAction = "create" | "read" | "update" | "delete";
 
 const blueprintMap: Record<ModelCrudAction, ModelBlueprintType[]> = {
@@ -33,8 +33,8 @@ export class ModelCrud {
     this.type = params.type;
   }
 
-  hydrate(persimon: Persimon) {
-    this.policies = Policy.hydratePolicies(persimon, this.params.policies);
+  hydrate(apicult: Apicult) {
+    this.policies = Policy.hydratePolicies(apicult, this.params.policies);
 
     if (this.policies) {
       this.blueprints = map(
@@ -49,7 +49,7 @@ export class ModelCrud {
     }
 
     each(this.blueprints, (blueprint) => {
-      blueprint.hydrate(persimon);
+      blueprint.hydrate(apicult);
     });
   }
 

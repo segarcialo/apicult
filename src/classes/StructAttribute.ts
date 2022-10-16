@@ -2,8 +2,8 @@ import { camelCase, endsWith, find } from "lodash";
 
 import pascalCase from "@/lib/utils/pascalCase";
 
+import { Apicult, log } from "./Apicult";
 import { Model } from "./Model";
-import { log, Persimon } from "./Persimon";
 import { Scalar } from "./Scalar";
 import { Struct } from "./Struct";
 
@@ -92,12 +92,12 @@ export class StructAttribute {
     }
   }
 
-  hydrate(persimon: Persimon, structs: Struct[]) {
-    this.scalar = find(persimon.scalars, (s) => s.persimonType === this.type);
+  hydrate(apicult: Apicult, structs: Struct[]) {
+    this.scalar = find(apicult.scalars, (s) => s.apicultType === this.type);
 
     if (this.type === "model") {
       this.model = find(
-        persimon.models,
+        apicult.models,
         (model) => model.name === pascalCase(this.params.model)
       );
 

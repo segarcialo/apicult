@@ -1,19 +1,19 @@
 /**
  * Copy prisma generated files from main node modules folder
- * into persimon's node modules prisma folder
+ * into apicult's node modules prisma folder
  *
- * Only necessary when developing Persimon with a `yarn link`
+ * Only necessary when developing Apicult with a `yarn link`
  */
 
 import { copySync } from "fs-extra";
 import { resolve } from "path";
 
-import { Persimon } from "@/classes/Persimon";
+import { Apicult } from "@/classes/Apicult";
 
-export default function copyPrismaModulesFolder(persimon: Persimon) {
+export default function copyPrismaModulesFolder(apicult: Apicult) {
   copySync(
-    resolve(persimon.nodeModulesDir, ".prisma"),
-    resolve(persimon.persimonNodeModulesDir, ".prisma"),
+    resolve(apicult.nodeModulesDir, ".prisma"),
+    resolve(apicult.apicultNodeModulesDir, ".prisma"),
     { overwrite: true, recursive: true }
   );
 }

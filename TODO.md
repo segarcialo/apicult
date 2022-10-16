@@ -30,7 +30,7 @@
 
 - [ ] Types for arguments in `resolve` functions
 - [ ] Better JSDocs
-- [ ] Config file in project root: `persimon.config.json`
+- [ ] Config file in project root: `apicult.config.json`
 - [ ] `updateMany` blueprint
 - [ ] `deleteMany` blueprint
 - [ ] N-to-M relations with `model[]` types
@@ -47,7 +47,7 @@
   - [ ] Validation plugin
 - [ ] Curated REST responses
 - [ ] GraphQL Subscriptions (maybe as plugin)
-- [ ] Persimon init wizard (with CLI). Initialize `package.json` with scripts, demo with SQLite...
+- [ ] Apicult init wizard (with CLI). Initialize `package.json` with scripts, demo with SQLite...
 - [ ] Colors in terminal (`chalk`)
 - [ ] GraphQL Subscriptions!!
 - [ ] Better file handling and deletion

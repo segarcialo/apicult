@@ -2,7 +2,7 @@ import { each, times } from "lodash";
 // dependencies
 import { arg, list, objectType } from "nexus";
 
-import { log } from "@/classes/Persimon";
+import { log } from "@/classes/Apicult";
 
 import getNexusFilterInputType from "./getNexusFilterInputType";
 import getNexusSortEnumType from "./getNexusSortEnumType";

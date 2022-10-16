@@ -4,7 +4,7 @@ import { each, filter, isEmpty } from "lodash";
 
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 
-import { Context, log, Persimon } from "./Persimon";
+import { Apicult, Context, log } from "./Apicult";
 
 export interface CronParams {
   name: string;
@@ -43,7 +43,7 @@ export class Cron {
     this.resolve = params.resolve;
   }
 
-  hydrate(persimon: Persimon) {
+  hydrate(apicult: Apicult) {
     if (this.disabled) {
       return;
     }
@@ -62,7 +62,7 @@ export class Cron {
 
         this.blocked = true;
 
-        this.resolve(persimon.context).then(() => {
+        this.resolve(apicult.context).then(() => {
           this.blocked = false;
 
           log.verbose(`🟢 Cronjob ${this.name} ended`);
@@ -71,31 +71,29 @@ export class Cron {
       null,
       false,
       this.timezone,
-      persimon.context
+      apicult.context
     );
   }
 
-  static getCronJobs(persimon: Persimon) {
-    const cronJobs = getFilesOfType<Cron>([persimon.distDir], ["cron"]);
+  static getCronJobs(apicult: Apicult) {
+    const cronJobs = getFilesOfType<Cron>([apicult.distDir], ["cron"]);
 
     each(cronJobs, (cronJob) => {
-      cronJob.hydrate(persimon);
+      cronJob.hydrate(apicult);
     });
 
     return cronJobs;
   }
 
-  static startJobs(persimon: Persimon) {
-    const enabledCronJobs = filter(persimon.cronJobs, (c) => !c.disabled);
+  static startJobs(apicult: Apicult) {
+    const enabledCronJobs = filter(apicult.cronJobs, (c) => !c.disabled);
 
     if (isEmpty(enabledCronJobs)) {
-      log.verbose();
       log.verbose(`🕑 No cron jobs detected`);
       return;
     }
 
-    log.verbose();
-    log.verbose(`🕑 ${persimon.cronJobs.length} cron jobs detected:`);
+    log.verbose(`🕑 ${apicult.cronJobs.length} cron jobs detected:`);
 
     each(enabledCronJobs, (c) => {
       c.cronJob.start();

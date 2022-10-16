@@ -2,8 +2,8 @@ import { each, isEmpty, map } from "lodash";
 
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 
+import { Apicult, DEFAULT_PERSIMON_PARAMETERS } from "./Apicult";
 import { LogTransport, LogTransportParams } from "./LogTransport";
-import { DEFAULT_PERSIMON_PARAMETERS, Persimon } from "./Persimon";
 
 export type LogLevel = keyof typeof LogLevelSeverity;
 
@@ -52,7 +52,7 @@ const defaultTransport = {
 export class Log {
   private logTransports: LogTransport[] = [];
 
-  constructor(params: LogParams = {}, persimon?: Persimon) {
+  constructor(params: LogParams = {}, apicult?: Apicult) {
     this.logTransports = map(params.transports || [], (transport) => {
       const type = transport.type || defaultTransport.type;
 
@@ -75,7 +75,7 @@ export class Log {
             params.intlLocale ||
             defaultTransport.intlLocale,
         },
-        persimon?.logsDir || DEFAULT_PERSIMON_PARAMETERS.logsDir
+        apicult?.logsDir || DEFAULT_PERSIMON_PARAMETERS.logsDir
       );
     });
 
@@ -90,7 +90,7 @@ export class Log {
             type: defaultTransport.type,
             intlLocale: params.intlLocale || defaultTransport.intlLocale,
           },
-          persimon?.logsDir || DEFAULT_PERSIMON_PARAMETERS.logsDir
+          apicult?.logsDir || DEFAULT_PERSIMON_PARAMETERS.logsDir
         ),
       ];
     }
@@ -122,14 +122,14 @@ export class Log {
     each(this.logTransports, (transport) => transport.write(payload, "error"));
   }
 
-  static init(persimon: Persimon, defaultLevel: LogLevel) {
+  static init(apicult: Apicult, defaultLevel: LogLevel) {
     const logs = [
       // Check for 'log.config.ts'
-      ...getFilesOfType<Log>([persimon.distDir], ["config"], ["log"]),
+      ...getFilesOfType<Log>([apicult.distDir], ["config"], ["log"]),
     ];
 
     if (logs.length === 0) {
-      return new Log({ level: defaultLevel }, persimon);
+      return new Log({ level: defaultLevel }, apicult);
     }
 
     const [logInstance] = logs;

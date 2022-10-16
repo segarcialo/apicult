@@ -1,7 +1,7 @@
 /**
- * Global exports for the `persimon` package
+ * Global exports for the `apicult` package
  *
- * import { whatever } from 'persimon'
+ * import { whatever } from 'apicult'
  */
 
 // Order is important for ESBuild
@@ -85,15 +85,15 @@ import { File } from "@/classes/File";
 // types
 
 export {
-  Persimon,
-  PersimonParameters,
+  Apicult,
+  ApicultParameters,
   Context,
-  PersimonAuthenticatedUser,
+  ApicultAuthenticatedUser,
   DEFAULT_PERSIMON_PARAMETERS,
   log,
-} from "@/classes/Persimon";
+} from "@/classes/Apicult";
 
-export { PersimonError, PersimonErrorParams } from "@/classes/PersimonError";
+export { ApicultError, ApicultErrorParams } from "@/classes/ApicultError";
 
 export {
   RestEndpoint,

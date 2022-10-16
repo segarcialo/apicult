@@ -1,6 +1,6 @@
 import { Response } from "express";
 
-import { PersimonError } from "./PersimonError";
+import { ApicultError } from "./ApicultError";
 
 export enum HttpStatuses {
   OK = 200,
@@ -106,31 +106,31 @@ export const fileDownloadHttpResponse = (file: string, filename?: string) =>
   });
 
 export const badRequestGraphQLResponse = (message?: string) =>
-  new PersimonError({
+  new ApicultError({
     status: HttpStatuses.BAD_REQUEST,
     message: message ?? HttpMessages.BAD_REQUEST,
   }).graphQLError;
 
 export const unauthorizedGraphQLResponse = (message?: string) =>
-  new PersimonError({
+  new ApicultError({
     status: HttpStatuses.UNAUTHORIZED,
     message: message ?? HttpMessages.UNAUTHORIZED,
   }).graphQLError;
 
 export const forbiddenGraphQLResponse = (message?: string) =>
-  new PersimonError({
+  new ApicultError({
     status: HttpStatuses.FORBIDDEN,
     message: message ?? HttpMessages.FORBIDDEN,
   }).graphQLError;
 
 export const notFoundGraphQLResponse = (message?: string) =>
-  new PersimonError({
+  new ApicultError({
     status: HttpStatuses.NOT_FOUND,
     message: message ?? HttpMessages.NOT_FOUND,
   }).graphQLError;
 
 export const serverErrorGraphQLResponse = (message?: string) =>
-  new PersimonError({
+  new ApicultError({
     status: HttpStatuses.SERVER_ERROR,
     message: message ?? HttpMessages.SERVER_ERROR,
   }).graphQLError;

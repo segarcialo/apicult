@@ -3,35 +3,35 @@ import { existsSync, readFileSync, writeFileSync } from "fs";
 import { resolve } from "path";
 
 // classes
-import { log, Persimon } from "@/classes/Persimon";
+import { Apicult, log } from "@/classes/Apicult";
 import copyPrismaModulesFolder from "@/lib/prisma/copyPrismaModulesFolder";
 // utils
 import executePrismaCommand from "@/lib/prisma/executePrismaCommand";
 import { hashFile } from "@/lib/utils/hash";
 
-import { PersimonCliParameters } from "./";
+import { ApicultCliParameters } from "./";
 
 const nodeModulesPrismaSchema = "node_modules/.prisma/client/schema.prisma";
 
-export default async (params: PersimonCliParameters) => {
+export default async (params: ApicultCliParameters) => {
   const { verbose } = params;
 
-  // Initialize a Persimon client just to generate the Prisma schema
+  // Initialize a Apicult client just to generate the Prisma schema
   // and to get folder directories to transpilate user's code
-  const persimon = new Persimon(params);
+  const apicult = new Apicult(params);
 
-  await persimon.initialize();
+  await apicult.initialize();
 
-  log.debug(`# of models = ${persimon.models.length}`);
-  log.debug(`# of controllers = ${persimon.controllers.length}`);
-  log.debug(`# of cron jobs = ${persimon.cronJobs.length}`);
-  log.debug(`# of rest endpoints = ${persimon.restEndpoints.length}`);
-  log.debug(`# of policies = ${persimon.policies.length}`);
-  log.debug(`# of seeds = ${persimon.seeds.length}`);
-  log.debug(`# of structs = ${persimon.structs.length}`);
-  log.debug(`# of scalars = ${persimon.scalars.length}`);
+  log.debug(`# of models = ${apicult.models.length}`);
+  log.debug(`# of controllers = ${apicult.controllers.length}`);
+  log.debug(`# of cron jobs = ${apicult.cronJobs.length}`);
+  log.debug(`# of rest endpoints = ${apicult.restEndpoints.length}`);
+  log.debug(`# of policies = ${apicult.policies.length}`);
+  log.debug(`# of seeds = ${apicult.seeds.length}`);
+  log.debug(`# of structs = ${apicult.structs.length}`);
+  log.debug(`# of scalars = ${apicult.scalars.length}`);
 
-  const hashFilePath = resolve(persimon.distDir, ".md5");
+  const hashFilePath = resolve(apicult.distDir, ".md5");
   let oldPrismaSchema: string = undefined;
 
   if (existsSync(hashFilePath)) {
@@ -42,17 +42,17 @@ export default async (params: PersimonCliParameters) => {
     }
   }
 
-  const newPrismaSchema = (await hashFile(persimon.prismaSchemaFile)) || "";
+  const newPrismaSchema = (await hashFile(apicult.prismaSchemaFile)) || "";
 
   if (
     !existsSync(nodeModulesPrismaSchema) ||
     oldPrismaSchema !== newPrismaSchema
   ) {
-    executePrismaCommand({ persimon, verbose, command: "generate" });
-    copyPrismaModulesFolder(persimon);
+    executePrismaCommand({ apicult, verbose, command: "generate" });
+    copyPrismaModulesFolder(apicult);
 
     writeFileSync(hashFilePath, newPrismaSchema);
   }
 
-  return persimon;
+  return apicult;
 };

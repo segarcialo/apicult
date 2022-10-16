@@ -3,7 +3,7 @@ import { inputObjectType } from "nexus";
 import { Scalar } from "@/classes/Scalar";
 
 export default new Scalar({
-  persimonType: "string",
+  apicultType: "string",
 
   nexusType: "String",
 
@@ -65,7 +65,7 @@ export default new Scalar({
 
   fallback: "",
 
-  example: "Persimon",
+  example: "Apicult",
 
   prismaDefaultDecorator: (value: string) => {
     return `@default("${value}")`;
