@@ -281,7 +281,14 @@ export class Server {
     if (!this.apicult.isProduction) {
       // Swagger
       const openApiSchema = this.generateOpenApiSchema();
-      this.app.use("/swagger", swaggerUi.serve, swaggerUi.setup(openApiSchema));
+      this.app.use(
+        "/swagger",
+        swaggerUi.serve,
+        swaggerUi.setup(openApiSchema, {
+          customCss:
+            ".topbar img { content: url('/public/apicult_color_mini_logo.png'); }",
+        })
+      );
 
       // Landing
       this.app.use("/public", express.static(this.apicult.publicDir));

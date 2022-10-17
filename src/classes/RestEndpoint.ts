@@ -381,11 +381,6 @@ export class RestEndpoint<
           const requestBody =
             method === "get" ? getMethodRequestBody : postMethodRequesyBody;
 
-          console.log({
-            ...endpointSchema,
-            ...(isEmpty(parameters) ? {} : { parameters }),
-            ...(isEmpty(requestBody) ? {} : { requestBody }),
-          });
           return merge(memo, {
             [method]: {
               ...endpointSchema,

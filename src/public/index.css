@@ -3,14 +3,18 @@ body {
   flex-direction: column;
   width: 100%;
   max-width: 400px;
-  color: white;
-  background-color: #121212;
+  background-color: #111018;
   align-items: center;
   justify-content: center;
   margin: auto;
   font-family: "Poppins", Arial !important;
   font-size: 25px;
   font-weight: bold;
+  height: 100vh;
+  color: #ffaa07;
+  background-color: #111018;
+  background-image: linear-gradient(to top right, #111018, #131121);
+  background-position: center;
 }
 
 @font-face {
@@ -21,13 +25,13 @@ body {
 .logo {
   width: 100%;
   max-width: 500px;
-  margin-top: 20px;
+  margin-top: 30px;
 }
 
 .button {
-  background-color: #121212;
-  border: 2px solid white;
-  color: white;
+  background-color: transparent;
+  color: #ffaa07;
+  border: 2px solid #ffaa07;
   border-radius: 5px;
   margin: 10px 0;
   padding: 10px;
@@ -41,8 +45,9 @@ body {
 .button:hover,
 .button:active,
 .button:focus {
-  color: #121212;
-  background-color: white;
+  color: #111018;
+  background-color: #ffaa07;
+  background-image: linear-gradient(to top right, #ff6c00, #ffaa07);
 }
 
 .text {
