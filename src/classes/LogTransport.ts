@@ -113,6 +113,9 @@ export class LogTransport {
       safePayload = JSON.stringify(payload);
     } else if (isObject(payload)) {
       safePayload = payload.toString();
+      if (safePayload === "[object Object]") {
+        safePayload = JSON.stringify(payload);
+      }
     }
 
     let text = [coloredDate, coloredLevel, safePayload].join(
