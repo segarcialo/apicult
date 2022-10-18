@@ -45,7 +45,6 @@ export {
   ControllerAttribute,
   ControllerAttributeParams,
   ControllerAttributeType,
-  ControllerAttributeMetaType,
 } from "@/classes/ControllerAttribute";
 export {
   Policy,
@@ -149,4 +148,4 @@ export {
   LogLevelColors,
 } from "@/classes/LogTransport";
 
-export { Trigger, TriggerParams, TriggerResolveFn } from "@/classeS/Trigger";
+export { Trigger, TriggerParams, TriggerResolveFn } from "@/classes/Trigger";
