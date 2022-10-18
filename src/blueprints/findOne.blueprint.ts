@@ -1,4 +1,4 @@
-import { reduce } from "lodash";
+import { isEmpty, reduce } from "lodash";
 import { arg, extendType, nonNull } from "nexus";
 
 import { ModelAttributeOption } from "@/classes/ModelAttribute";
@@ -41,7 +41,7 @@ export async function resolve(params: ModelBlueprintResolveFnParams) {
   const fetchedRecord = await context.db[model.singularName]
     .findFirst({
       where: transformedArgs.filters,
-      ...(params.populate
+      ...(!isEmpty(params.populate)
         ? {
             include: reduce(
               params.populate,

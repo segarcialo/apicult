@@ -1,4 +1,5 @@
-import { copyFileSync, existsSync } from "fs";
+import { existsSync } from "fs";
+import { copySync } from "fs-extra";
 import { resolve } from "path";
 
 import boilerplateSchemaFiles from "@/boilerplates/schemas";
@@ -8,13 +9,13 @@ export default function initDefaultPrismaSchema(apicult: Apicult) {
   const { postgresql: prismaSchemaFile } = boilerplateSchemaFiles;
 
   if (!existsSync(apicult.prismaSchemaFile)) {
-    copyFileSync(prismaSchemaFile, apicult.prismaSchemaFile);
+    copySync(prismaSchemaFile, apicult.prismaSchemaFile, { recursive: true });
 
     const apicultPrismaSchemaFile = resolve(
       apicult.apicultNodeModulesDir,
       ".prisma/client/schema.prisma"
     );
 
-    copyFileSync(prismaSchemaFile, apicultPrismaSchemaFile);
+    copySync(prismaSchemaFile, apicultPrismaSchemaFile, { recursive: true });
   }
 }

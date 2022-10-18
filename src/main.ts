@@ -13,6 +13,7 @@ export {
   LOG_LEVELS,
   LogColorMode,
   LogParams,
+  LogLevelSeverity,
 } from "@/classes/Log";
 
 export {
@@ -44,6 +45,7 @@ export {
   ControllerAttribute,
   ControllerAttributeParams,
   ControllerAttributeType,
+  ControllerAttributeMetaType,
 } from "@/classes/ControllerAttribute";
 export {
   Policy,

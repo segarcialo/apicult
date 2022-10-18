@@ -40,7 +40,7 @@ export function enhanceReq(req: any) {
     exp,
   };
 
-  req.user = (req?.jwt as ApicultAuthenticatedUser)?.payload;
+  req.session = (req?.jwt as ApicultAuthenticatedUser)?.payload;
 
   return req;
 }
@@ -51,7 +51,7 @@ export function enhanceContext(context: Context, req: any): Context {
   return {
     ...context,
     req: enhancedReq,
-    user: enhancedReq?.user,
+    session: enhancedReq?.session,
     jwt: enhancedReq?.jwt,
   };
 }

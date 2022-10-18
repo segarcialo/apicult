@@ -30,8 +30,9 @@ export interface Context {
   db: PrismaClient;
   environment: string;
   req?: any;
-  user?: any;
+  session?: any;
   jwt?: ApicultAuthenticatedUser;
+  [x: string]: any;
 }
 
 export interface PackageJsonContent {
@@ -354,7 +355,8 @@ export class Apicult {
     process.on("SIGINT", onExitFn);
     process.on("SIGUSR1", onExitFn);
     process.on("SIGUSR2", onExitFn);
-    // process.on("uncaughtException", onExitFn);
+    process.on("uncaughtException", this.triggers.onUncaughtException);
+    process.on("unhandledRejection", this.triggers.onUnhandledRejection);
 
     this.server = new Server({ apicult: this });
 

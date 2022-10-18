@@ -3,11 +3,17 @@ import getFilesOfType from "@/lib/utils/getFilesOfType";
 import { Apicult, Context, log } from "./Apicult";
 
 export type TriggerResolveFn = (context: Context) => Promise<void>;
+export type TriggerResolveFnWithEvent = (
+  event: any,
+  context: Context
+) => Promise<any>;
 
 export interface TriggerParams {
   onBeforeStart?: TriggerResolveFn;
   onStart?: TriggerResolveFn;
   onStop?: TriggerResolveFn;
+  onUnhandledRejection?: TriggerResolveFnWithEvent;
+  onUncaughtException?: TriggerResolveFnWithEvent;
 }
 
 export class Trigger {
@@ -24,6 +30,14 @@ export class Trigger {
       if (params.onStop) {
         this.onStop = params.onStop;
       }
+
+      if (params.onUnhandledRejection) {
+        this.onUnhandledRejection = params.onUnhandledRejection;
+      }
+
+      if (params.onUncaughtException) {
+        this.onUncaughtException = params.onUncaughtException;
+      }
     }
   }
 
@@ -37,6 +51,16 @@ export class Trigger {
 
   async onStop(context: Context) {
     return;
+  }
+
+  async onUnhandledRejection(event: any, context: Context): Promise<any> {
+    log.error(event);
+    return undefined;
+  }
+
+  async onUncaughtException(event: any, context: Context): Promise<any> {
+    log.error(event);
+    return undefined;
   }
 
   static getTrigger(apicult: Apicult) {
