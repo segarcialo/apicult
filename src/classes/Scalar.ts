@@ -34,7 +34,8 @@ export interface ScalarParams {
   openApiFormat?: string;
   sortable: boolean;
   fallback: any;
-  prismaDefaultDecorator?(value: any): string;
+  getPrismaDefaultDecorator?(value: any): string;
+  getPrismaDefaultDecoratorValue?(value: any): string;
   validate?(value: any): boolean;
   parse?(value: string): any;
   serialize?(value: any): string;
@@ -118,8 +119,13 @@ export class Scalar {
     this.fallback = params.fallback;
     this.example = params.example;
 
-    if (params.prismaDefaultDecorator) {
-      this.getPrismaDefaultDecorator = params.prismaDefaultDecorator;
+    if (params.getPrismaDefaultDecorator) {
+      this.getPrismaDefaultDecorator = params.getPrismaDefaultDecorator;
+    }
+
+    if (params.getPrismaDefaultDecoratorValue) {
+      this.getPrismaDefaultDecoratorValue =
+        params.getPrismaDefaultDecoratorValue;
     }
   }
 
@@ -138,7 +144,12 @@ export class Scalar {
 
   getPrismaDefaultDecorator(value: any) {
     // May be overridden
-    return `@default(${value})`;
+    return `@default(${this.getPrismaDefaultDecoratorValue(value)})`;
+  }
+
+  getPrismaDefaultDecoratorValue(value: any) {
+    // May be overriden
+    return `${value}`;
   }
 
   static getShieldRules(apicult: Apicult) {

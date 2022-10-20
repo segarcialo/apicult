@@ -68,7 +68,7 @@ export default (apicult: Apicult, verbose = false) => {
               type: `${attribute.foreignModelPrimaryKey.scalar.prismaType}${
                 attribute.required ? "" : "?"
               }`,
-              decorators: [],
+              decorators: compact([attribute.getPrismaDefaultDecorator()]),
             },
             {
               name: attribute.foreignReverseAttributeName,

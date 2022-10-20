@@ -67,8 +67,9 @@ export default new Scalar({
 
   example: "Apicult",
 
-  prismaDefaultDecorator: (value: string) => {
-    return `@default("${value}")`;
+  getPrismaDefaultDecoratorValue: (value: string) => {
+    // Add double quotes
+    return `"${value}"`;
   },
 
   validate(value) {

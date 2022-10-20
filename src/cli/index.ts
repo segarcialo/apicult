@@ -51,7 +51,7 @@ program
 // Start command
 program
   .command("start")
-  .description("🍊 Starts a Apicult server")
+  .description("🐝 Starts an Apicult server")
   .addOption(
     new Option(
       "-e, --environment <environment>",
@@ -162,7 +162,7 @@ program
   )
   .addOption(
     new Option(
-      "--graphql-endpoint </graphql-endpoint>",
+      "--graphql-endpoint <graphql-endpoint>",
       "URL for GraphQL without preceding slash"
     )
       .env("GRAPHQL_ENDPOINT")
@@ -170,7 +170,7 @@ program
   )
   .addOption(
     new Option(
-      "--swagger-endpoint </swagger-endpoint>",
+      "--swagger-endpoint <swagger-endpoint>",
       "Url for Swagger without preceding slash"
     )
       .env("SWAGGER_ENDPOINT")

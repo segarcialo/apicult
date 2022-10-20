@@ -6,6 +6,7 @@ import {
   endsWith,
   find,
   includes,
+  isArray,
   isEmpty,
   isUndefined,
   map,
@@ -569,14 +570,22 @@ export class ModelAttribute {
   }
 
   getPrismaDefaultDecorator() {
-    if (!this.hasDefaultValue || this.isArray) {
+    if (!this.hasDefaultValue) {
       return null;
     }
 
-    if (this.options) {
+    if (this.options && this.defaultValue) {
       // If options is set, default value is returned as a string without quotes
       // as it is an enum value, hence no quotes are expected from prisma
       return `@default(${this.defaultValue})`;
+    }
+
+    if (this.isArray && isArray(this.defaultValue)) {
+      const values = map(this.defaultValue, (item) =>
+        this.scalar.getPrismaDefaultDecoratorValue(item)
+      );
+
+      return `@default([${values.join(", ")}])`;
     }
 
     return this.scalar.getPrismaDefaultDecorator(this.defaultValue);
