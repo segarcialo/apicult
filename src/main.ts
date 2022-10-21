@@ -135,8 +135,8 @@ export {
 
 export { FileConfig, FileParams } from "@/classes/File";
 
-const { getFilePath } = File;
-export { getFilePath, File };
+const { getFilePath, getFileFolder } = File;
+export { getFilePath, getFileFolder, File };
 
 export {
   LogFilenameFn,
@@ -145,7 +145,6 @@ export {
   LogTransport,
   LogTransportParams,
   LogTransportType,
-  LogLevelColors,
 } from "@/classes/LogTransport";
 
 export { Trigger, TriggerParams, TriggerResolveFn } from "@/classes/Trigger";

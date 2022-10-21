@@ -387,4 +387,4 @@ export class Apicult {
   }
 }
 
-export let log: Log;
+export let log = new Log();

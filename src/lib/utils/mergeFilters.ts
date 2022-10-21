@@ -1,4 +1,4 @@
-import { isEmpty, merge } from "lodash";
+import { isEmpty } from "lodash";
 
 /**
  * Merges original query/mutation filters with the provided ones with an AND operator

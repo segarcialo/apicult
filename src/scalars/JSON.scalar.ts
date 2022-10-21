@@ -3,6 +3,7 @@ import { isObject } from "lodash";
 import { scalarType } from "nexus";
 
 import { Scalar } from "@/classes/Scalar";
+import { stringify } from "@/lib/utils/object";
 
 export default new Scalar({
   apicultType: "json",
@@ -19,7 +20,7 @@ export default new Scalar({
     },
 
     serialize(value) {
-      return JSON.stringify(value);
+      return stringify(value);
     },
 
     parseLiteral(ast: any) {
@@ -61,7 +62,7 @@ export default new Scalar({
 
   serialize(value) {
     try {
-      return JSON.stringify(value);
+      return stringify(value);
     } catch {
       return undefined;
     }

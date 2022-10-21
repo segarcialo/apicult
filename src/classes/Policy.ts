@@ -11,7 +11,7 @@ import { compact, find, first, isEmpty, map, reduce } from "lodash";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 
 import { Apicult, Context, log } from "./Apicult";
-import { unauthorizedGraphQLResponse } from "./Responses";
+import { forbiddenGraphQLResponse } from "./Responses";
 
 export type PolicyList = Policy[] | boolean;
 
@@ -80,7 +80,7 @@ export class Policy {
     this.name = params.name;
     this.description = params.description || params.name;
 
-    this.error = params.error || unauthorizedGraphQLResponse();
+    this.error = params.error || forbiddenGraphQLResponse();
 
     this.cache = params.cache || "no_cache";
     this.resolve = params.resolve;

@@ -1,9 +1,12 @@
-import chalk from "chalk";
+import chalk, { Chalk } from "chalk";
 import { appendFileSync, existsSync } from "fs";
 import { mkdirSync } from "fs-extra";
-import { isArray, isObject } from "lodash";
+import { has, isArray, isObject, map, trim } from "lodash";
 import { dirname, resolve } from "path";
 
+import { stringify } from "@/lib/utils/object";
+
+import { ApicultError } from "./ApicultError";
 import { LogColorMode, LogFormat, LogLevel, LogLevelSeverity } from "./Log";
 
 export type LogTransportType = "console" | "file";
@@ -18,16 +21,6 @@ export enum LogLevelConsoleMethod {
   warn = "warn",
   error = "error",
   silent = "error", // Needed for type checking but never used
-}
-
-export enum LogLevelColors {
-  trace = "gray",
-  debug = "gray",
-  verbose = "green",
-  info = "cyan",
-  warn = "yellow",
-  error = "magenta",
-  silent = "magenta", // Needed for type checking but never used
 }
 
 export interface LogTransportParams {
@@ -49,6 +42,16 @@ export interface LogOptions {
   type: LogTransportType;
 }
 
+const chalkFn: Record<LogLevel, Chalk> = {
+  trace: chalk.grey,
+  debug: chalk.grey,
+  verbose: chalk.green,
+  info: chalk.cyan,
+  warn: chalk.yellow,
+  error: chalk.magenta,
+  silent: chalk.black,
+};
+
 export class LogTransport {
   level: LogLevel;
   colors: LogColorMode;
@@ -65,7 +68,7 @@ export class LogTransport {
     this.dir = dir;
     this.colors = params.colors;
     this.format = params.format;
-    this.separator = params.separator;
+    this.separator = trim(params.separator);
     this.type = params.type;
     this.intlLocale = params.intlLocale;
     this.level = params.level;
@@ -93,7 +96,7 @@ export class LogTransport {
     const coloredDate = this.colors === "level" ? chalk.grey(date) : date;
 
     if (options.format === "json") {
-      return JSON.stringify({
+      return stringify({
         date,
         level: options.level,
         payload,
@@ -103,31 +106,58 @@ export class LogTransport {
     const level = this.transformLevel(options.level);
 
     const coloredLevel =
-      this.colors === "level"
-        ? chalk[LogLevelColors[options.level]](level)
-        : level;
+      this.colors === "level" ? chalkFn[options.level](level) : level;
 
-    let safePayload = payload;
+    /**
+     * Some objects might be stringified as [object Object],
+     * while others (generally class instances) might be just a string.
+     * There is a special edge-case with GraphQL Errors
+     */
 
-    if (isArray(payload)) {
-      safePayload = JSON.stringify(payload);
-    } else if (isObject(payload)) {
-      safePayload = payload.toString();
-      if (safePayload === "[object Object]") {
-        safePayload = JSON.stringify(payload);
-      }
-    }
+    // if (payload instanceof ApicultError) {
+    //   payload = payload.graphQLError;
+    // }
 
-    let text = [coloredDate, coloredLevel, safePayload].join(
-      ` ${this.separator} `
-    );
+    // const isGraphQLError =
+    //   payload instanceof Error && has(payload, "extensions");
+
+    // if (isGraphQLError) {
+    //   const stacktrace =
+    //     payload.stack ||
+    //     payload.extensions?.stacktrace ||
+    //     payload.extensions?.exception?.stacktrace;
+
+    //   if (stacktrace) {
+    //     safePayload = isArray(stacktrace) ? stacktrace.join("\n") : stacktrace;
+    //   } else {
+    //     safePayload = payload.toString();
+    //   }
+    // } else {
+    //   safePayload = stringify(payload);
+    // }
+
+    const safePayload = stringify(payload);
+
+    // Show date + level in every line of the payload
+    // Otherwise, there will be lines without it and would look weird
+
+    const prefix = [
+      coloredDate,
+      this.separator,
+      coloredLevel,
+      this.separator,
+    ].join(" ");
+
+    let text = map((safePayload || "").split("\n"), (row) => {
+      return [prefix, row].join(" ");
+    }).join("\n");
 
     if (this.type === "file") {
       text = `${text}\n`;
     }
 
     if (this.colors == "line") {
-      return chalk[LogLevelColors[options.level]](text);
+      return chalkFn[options.level](text);
     }
 
     return text;

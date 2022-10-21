@@ -20,6 +20,15 @@ export enum HttpMessages {
   SERVER_ERROR = "Server Error",
 }
 
+// https://www.apollographql.com/docs/apollo-server/data/errors/
+export enum GraphQLMessages {
+  BAD_REQUEST = "BAD_USER_INPUT",
+  UNAUTHORIZED = "UNAUTHORIZED",
+  FORBIDDEN = "FORBIDDEN",
+  NOT_FOUND = "OPERATION_RESOLUTION_FAILURE",
+  SERVER_ERROR = "INTERNAL_SERVER_ERROR",
+}
+
 export interface RestResponseParams {
   status?: number;
   message?: any;
@@ -107,32 +116,32 @@ export const fileDownloadHttpResponse = (file: string, filename?: string) =>
 
 export const badRequestGraphQLResponse = (message?: string) =>
   new ApicultError({
-    status: HttpStatuses.BAD_REQUEST,
-    message: message ?? HttpMessages.BAD_REQUEST,
+    status: GraphQLMessages.BAD_REQUEST,
+    message: message ?? GraphQLMessages.BAD_REQUEST,
   }).graphQLError;
 
 export const unauthorizedGraphQLResponse = (message?: string) =>
   new ApicultError({
-    status: HttpStatuses.UNAUTHORIZED,
-    message: message ?? HttpMessages.UNAUTHORIZED,
+    status: GraphQLMessages.UNAUTHORIZED,
+    message: message ?? GraphQLMessages.UNAUTHORIZED,
   }).graphQLError;
 
 export const forbiddenGraphQLResponse = (message?: string) =>
   new ApicultError({
-    status: HttpStatuses.FORBIDDEN,
-    message: message ?? HttpMessages.FORBIDDEN,
+    status: GraphQLMessages.FORBIDDEN,
+    message: message ?? GraphQLMessages.FORBIDDEN,
   }).graphQLError;
 
 export const notFoundGraphQLResponse = (message?: string) =>
   new ApicultError({
-    status: HttpStatuses.NOT_FOUND,
-    message: message ?? HttpMessages.NOT_FOUND,
+    status: GraphQLMessages.NOT_FOUND,
+    message: message ?? GraphQLMessages.NOT_FOUND,
   }).graphQLError;
 
 export const serverErrorGraphQLResponse = (message?: string) =>
   new ApicultError({
-    status: HttpStatuses.SERVER_ERROR,
-    message: message ?? HttpMessages.SERVER_ERROR,
+    status: GraphQLMessages.SERVER_ERROR,
+    message: message ?? GraphQLMessages.SERVER_ERROR,
   }).graphQLError;
 
 export const openApiErrorResponses = {

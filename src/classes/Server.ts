@@ -6,18 +6,30 @@ import { ApolloServer, ExpressContext } from "apollo-server-express";
 import chalk from "chalk";
 import express, { json, raw, urlencoded } from "express";
 import { existsSync, readFileSync, writeFileSync } from "fs";
+import { GraphQLError } from "graphql";
 import depthLimit from "graphql-depth-limit";
 import { applyMiddleware } from "graphql-middleware";
 import { deny, shield } from "graphql-shield";
 import { graphqlUploadExpress } from "graphql-upload";
 import { createServer as createHTTPServer } from "http";
 import { createServer as createHTTPSServer } from "https";
-import { compact, each, flatten, map, merge, reduce, template } from "lodash";
+import {
+  compact,
+  each,
+  flatten,
+  map,
+  merge,
+  omit,
+  reduce,
+  template,
+} from "lodash";
 import { makeSchema, nullabilityGuardPlugin } from "nexus";
 import { resolve } from "path";
 import swaggerUi from "swagger-ui-express";
 
+import apolloLogPlugin from "@/lib/apollo/apolloLogPlugin";
 import registerPrismaMiddleware from "@/lib/prisma/registerPrismaMiddleware";
+import { stringify } from "@/lib/utils/object";
 import { enhanceContext, enhanceReq } from "@/lib/utils/reqUtils";
 
 import { Apicult, log } from "./Apicult";
@@ -26,6 +38,7 @@ import { Model } from "./Model";
 import { ModelBlueprint } from "./ModelBlueprint";
 import {
   forbiddenGraphQLResponse,
+  GraphQLMessages,
   serverErrorGraphQLResponse,
 } from "./Responses";
 import { Scalar } from "./Scalar";
@@ -156,10 +169,7 @@ export class Server {
       paths: openApiRestEndpointSchemas,
     };
 
-    writeFileSync(
-      this.apicult.openApiSchemaFile,
-      JSON.stringify(openApiSchema)
-    );
+    writeFileSync(this.apicult.openApiSchemaFile, stringify(openApiSchema));
 
     return openApiSchema;
   }
@@ -204,21 +214,32 @@ export class Server {
       schema: applyMiddleware(
         schema,
         shield(shieldRules, {
-          allowExternalErrors: this.apicult.environment === "development",
+          allowExternalErrors: !this.apicult.isProduction,
           fallbackRule: deny,
           fallbackError: forbiddenGraphQLResponse(),
-          debug: false,
+          debug: !this.apicult.isProduction,
         })
       ),
 
-      formatError: (error) => {
-        log.error(error);
+      debug: !this.apicult.isProduction,
 
-        if (error.extensions?.stacktrace) {
-          log.error(error.extensions.stacktrace);
+      formatError: (error) => {
+        // TODO https://www.apollographql.com/docs/apollo-server/data/errors
+
+        // Remove stacktrace
+        if (this.apicult.isProduction) {
+          log.debug(
+            "Removing stacktrace of sent error as Apicult is in production mode"
+          );
+
+          return new GraphQLError(GraphQLMessages.SERVER_ERROR, {
+            extensions: {
+              code: error.extensions.code,
+            },
+          });
         }
 
-        return this.apicult.isProduction ? serverErrorGraphQLResponse() : error;
+        return error;
       },
 
       context: ({ req, res }) => {
@@ -242,6 +263,8 @@ export class Server {
         this.apicult.isProduction
           ? ApolloServerPluginLandingPageDisabled()
           : null,
+
+        apolloLogPlugin,
       ]),
 
       validationRules: [depthLimit(this.apicult.depthLimit)],
@@ -334,11 +357,7 @@ export class Server {
         "as non-production mode is potentially insecure and will expose sensitive API data."
       );
     }
-
     log.info();
-    // log.info(
-    //   `🍊 Server ready at ${this.url}/${this.apicult.graphqlEndpoint}. Enjoy!`
-    // );
     log.info(`🟢 Server is ready to accept connections. Enjoy your API! 🐝`);
 
     if (!this.apicult.isProduction) {
