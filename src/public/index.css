@@ -2,14 +2,14 @@ body {
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 400px;
+  max-width: 350px;
   background-color: #111018;
   align-items: center;
   justify-content: center;
   margin: auto;
   font-family: "Poppins", Arial !important;
   font-size: 25px;
-  font-weight: bold;
+  font-weight: lighter;
   height: 100vh;
   color: #ffaa07;
   background-color: #111018;
@@ -17,14 +17,9 @@ body {
   background-position: center;
 }
 
-@font-face {
-  font-family: "Poppins";
-  src: url("Poppins-Light.ttf") format("truetype");
-}
-
 .logo {
   width: 100%;
-  max-width: 500px;
+  max-width: 300px;
   margin-top: 30px;
 }
 
