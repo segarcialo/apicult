@@ -81,7 +81,7 @@ export {
 } from "@/lib/crypto/jwt";
 export { mergeFilters } from "@/lib/utils/mergeFilters";
 
-import { File } from "@/classes/File";
+import { File, FileConfig, FileInterface, FileParams } from "@/classes/File";
 
 // types
 
@@ -133,10 +133,15 @@ export {
   openApiErrorResponses,
 } from "@/classes/Responses";
 
-export { FileConfig, FileParams } from "@/classes/File";
-
 const { getFilePath, getFileFolder } = File;
-export { getFilePath, getFileFolder, File };
+export {
+  getFilePath,
+  getFileFolder,
+  File,
+  FileConfig,
+  FileInterface,
+  FileParams,
+};
 
 export {
   LogFilenameFn,

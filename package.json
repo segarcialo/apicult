@@ -1,7 +1,7 @@
 {
   "name": "apicult",
   "description": "Framework for easy API development",
-  "version": "0.1.10",
+  "version": "0.2.4",
   "author": {
     "name": "Baitic",
     "url": "https://baitic.com"
@@ -11,7 +11,7 @@
   "homepage": "https://baitic.com",
   "dependencies": {
     "@hyrious/esbuild-plugin-commonjs": "^0.2.1",
-    "@prisma/client": "^4.4.0",
+    "@prisma/client": "^4.5.0",
     "apollo-server-core": "^3.10.2",
     "apollo-server-express": "^3.10.2",
     "apollo-server-plugin-base": "^3.6.3",
@@ -41,7 +41,7 @@
     "md5": "^2.3.0",
     "nexus": "^1.3.0",
     "pluralize": "^8.0.0",
-    "prisma": "^4.4.0",
+    "prisma": "^4.5.0",
     "rimraf": "^3.0.2",
     "swagger-ui-express": "^4.5.0"
   },

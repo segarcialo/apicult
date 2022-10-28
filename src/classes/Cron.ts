@@ -93,7 +93,7 @@ export class Cron {
       return;
     }
 
-    log.verbose(`🕑 ${apicult.cronJobs.length} cron jobs detected:`);
+    log.info(`🕑 ${apicult.cronJobs.length} cron jobs detected:`);
 
     each(enabledCronJobs, (c) => {
       c.cronJob.start();
@@ -103,7 +103,7 @@ export class Cron {
         verbose: true,
       });
 
-      log.verbose(`\t${c.name} — ${translation}`);
+      log.info(`\t${c.name} — ${translation}`);
     });
   }
 }

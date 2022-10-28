@@ -159,7 +159,7 @@ export class ControllerAttribute {
     if (this.type === "file") {
       this.ignoredMimeTypes = params.ignoredMimeTypes;
       this.allowedMimeTypes = params.allowedMimeTypes;
-      this.saveOnUpload = Boolean(params.saveOnUpload);
+      this.saveOnUpload = params.saveOnUpload ?? true;
     }
   }
 

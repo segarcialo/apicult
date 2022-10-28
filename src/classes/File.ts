@@ -28,7 +28,19 @@ export interface FileConfig {
   ignoredMimeTypes?: string[];
 }
 
-export class File {
+export interface FileInterface {
+  id: string;
+  filename: string;
+  extension: string;
+  mimetype: string;
+  encoding: string;
+  path: string;
+  size: number;
+  getContent(): Promise<string>;
+  delete(): Promise<void>;
+}
+
+export class File implements FileInterface {
   id: string;
   filename: string;
   extension: string;
@@ -254,7 +266,7 @@ export class File {
     return filePath;
   }
 
-  async remove() {
+  async delete() {
     try {
       if (this.path && existsSync(this.path)) {
         unlinkSync(this.path);
