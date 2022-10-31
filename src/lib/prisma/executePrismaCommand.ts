@@ -29,3 +29,10 @@ export default function executePrismaCommand(
 
   executeCommand(command, params.verbose);
 }
+
+export function existsPrismaFolder() {
+  return (
+    existsSync(resolve(prismaPrimaryPath)) &&
+    existsSync(resolve(prismaSecondaryPath))
+  );
+}

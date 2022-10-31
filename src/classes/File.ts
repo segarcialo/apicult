@@ -2,14 +2,14 @@ import {
   createWriteStream,
   existsSync,
   mkdirSync,
+  readdirSync,
+  rmdirSync,
+  rmSync,
   statSync,
-  unlinkSync,
 } from "fs";
-import { copyFile } from "fs-extra";
-import { includes, isArray } from "lodash";
+import { each, includes, isArray, isEmpty, map } from "lodash";
 import { ReadableStream } from "node:stream/web";
-import { tmpdir } from "os";
-import { extname, resolve } from "path";
+import { extname, relative, resolve } from "path";
 import { finished } from "stream/promises";
 
 import { Apicult, log } from "./Apicult";
@@ -23,8 +23,7 @@ export interface FileParams {
 }
 
 export interface FileConfig {
-  save: boolean;
-  allowedMimeTypes?: string[];
+  acceptedMimeTypes?: string[];
   ignoredMimeTypes?: string[];
 }
 
@@ -41,42 +40,36 @@ export interface FileInterface {
 }
 
 export class File implements FileInterface {
+  private params: FileParams;
   id: string;
   filename: string;
   extension: string;
   mimetype: string;
   encoding: string;
   path: string;
-  private tmpPath: string;
   size = 0;
   saved = false;
 
   static apicult: Apicult;
 
   constructor(params: FileParams) {
+    this.params = params;
     this.filename = params.filename;
     this.extension = extname(this.filename);
     this.mimetype = params.mimetype;
     this.encoding = params.encoding;
-
-    this.createReadStream = params.createReadStream;
   }
 
   static setApicult(apicult: Apicult) {
     this.apicult = apicult;
   }
 
-  createReadStream(): ReadableStream {
-    // Overridden
-    return null;
-  }
-
   static async process(file: Promise<FileParams>, config?: FileConfig) {
     const upload = new File(await file);
 
     if (
-      (isArray(config.allowedMimeTypes) &&
-        !includes(config.allowedMimeTypes, upload.mimetype)) ||
+      (isArray(config.acceptedMimeTypes) &&
+        !includes(config.acceptedMimeTypes, upload.mimetype)) ||
       (isArray(config.ignoredMimeTypes) &&
         includes(config.ignoredMimeTypes, upload.mimetype))
     ) {
@@ -85,26 +78,13 @@ export class File implements FileInterface {
       );
     }
 
-    await upload.saveFile(!config.save);
+    await upload.saveFile();
 
     return upload;
   }
 
-  async saveFile(tmp?: boolean) {
+  async saveFile() {
     if (this.saved) {
-      return;
-    }
-
-    /**
-     * If `true`, save file in uploadsDir
-     * If `false`, save file as a tmp dir
-     *
-     * When saving to tmp, do not write file into database
-     * and do not provide a `path` attribute, as `tmpPath` is private
-     */
-    if (tmp) {
-      this.tmpPath = await this.writeTmpFile();
-      this.size = this.getFileSize();
       return;
     }
 
@@ -146,43 +126,15 @@ export class File implements FileInterface {
     try {
       resolve(File.getFileFolder(this.id, true), this.filename);
 
-      // If tmp file exists, just copy it
-      if (this.tmpPath && existsSync(this.tmpPath)) {
-        copyFile(this.tmpPath, this.path);
-        return this.tmpPath;
-      }
-
       const path = resolve(File.getFileFolder(this.id, true), this.filename);
 
-      const stream: any = this.createReadStream();
+      const stream: any = this.params.createReadStream();
       const output = createWriteStream(path);
 
       stream.pipe(output);
       await finished(output);
 
       return path;
-    } catch (e) {
-      log.error(e);
-      return undefined;
-    }
-  }
-
-  private async writeTmpFile() {
-    const tmpFolder = resolve(tmpdir(), "apicult");
-
-    try {
-      if (!existsSync(tmpFolder)) {
-        mkdirSync(tmpFolder, { recursive: true });
-      }
-
-      const tmpPath = resolve(tmpFolder, this.id);
-      const stream: any = this.createReadStream();
-      const output = createWriteStream(this.tmpPath);
-
-      stream.pipe(output);
-      await finished(output);
-
-      return tmpPath;
     } catch (e) {
       log.error(e);
       return undefined;
@@ -208,17 +160,12 @@ export class File implements FileInterface {
   }
 
   private getFileSize() {
-    if (!this.path || this.tmpPath) {
+    if (!this.path) {
       return 0;
     }
     try {
       if (this.path && existsSync(this.path)) {
         const stats = statSync(this.path);
-        return stats.size;
-      }
-
-      if (this.tmpPath && existsSync(this.tmpPath)) {
-        const stats = statSync(this.tmpPath);
         return stats.size;
       }
 
@@ -229,7 +176,7 @@ export class File implements FileInterface {
   }
 
   async getContent(): Promise<string> {
-    const stream: any = this.createReadStream();
+    const stream: any = this.params.createReadStream();
 
     return new Promise((resolve, reject) => {
       let content = "";
@@ -267,37 +214,40 @@ export class File implements FileInterface {
   }
 
   async delete() {
+    if (!this.path) {
+      return;
+    }
+
     try {
       if (this.path && existsSync(this.path)) {
-        unlinkSync(this.path);
+        rmSync(this.path);
       }
-    } catch (e) {
-      log.error(
-        `Could not remove Apicult file ${this.filename} in ${this.path}`
-      );
-      log.error(e);
-    }
 
-    try {
-      if (this.tmpPath && existsSync(this.tmpPath)) {
-        unlinkSync(this.tmpPath);
-      }
-    } catch (e) {
-      log.error(
-        `Could not remove Apicult tmp file ${this.filename} in ${this.tmpPath}`
-      );
-      log.error(e);
-    }
+      const { uploadsDir } = File.apicult;
 
-    try {
-      await File.apicult.context.db.file.delete({
-        where: {
-          id: this.id,
-        },
+      // Delete all subfolder that have no data from most deep to root
+      const relativePath = relative(uploadsDir, this.path).replace(/\\/gi, "/");
+      const splittedPath = relativePath.split("/").slice(0, -1);
+
+      // Create an array of subfolders starting from the deepest one
+      const fullPaths = map(splittedPath, (item, i) => {
+        return resolve(uploadsDir, ...splittedPath.slice(0, i + 1));
+      }).reverse();
+
+      each(fullPaths, (path) => {
+        if (!existsSync(path)) {
+          return;
+        }
+
+        const folderContent = readdirSync(path);
+
+        if (isEmpty(folderContent)) {
+          rmdirSync(path);
+        }
       });
     } catch (e) {
       log.error(
-        `Could not delete file ${this.filename} (id=${this.id}) from database`
+        `Could not completely remove Apicult file ${this.filename} in ${this.path}`
       );
       log.error(e);
     }

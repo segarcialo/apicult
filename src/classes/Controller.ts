@@ -47,7 +47,7 @@ interface ControllerParams<Args, Output> {
   /**
    * Accepted parameters the controlled can be called with.
    */
-  args?: Record<keyof Args, ControllerAttributeParams>;
+  args?: Record<keyof Args, ControllerAttributeParams<"arg">>;
 
   /**
    * Structure definition for returned object on successful API calls.
@@ -59,8 +59,8 @@ interface ControllerParams<Args, Output> {
    * with an object/collection following this structure.
    */
   output:
-    | Record<keyof Output, ControllerAttributeParams>
-    | Record<keyof Output, ControllerAttributeParams>[];
+    | Record<keyof Output, ControllerAttributeParams<"output">>
+    | Record<keyof Output, ControllerAttributeParams<"output">>[];
 
   /**
    * Optional name for the GraphQL type given to controller output.
@@ -126,8 +126,8 @@ export class Controller<Args, Output> {
   operation: ControllerOperation;
   isArray: boolean;
 
-  args: Record<string, ControllerAttribute>;
-  output: Record<string, ControllerAttribute>;
+  args: Record<string, ControllerAttribute<"arg">>;
+  output: Record<string, ControllerAttribute<"output">>;
   outputName: string;
 
   policies: PolicyList;

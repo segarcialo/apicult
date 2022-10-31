@@ -1,6 +1,6 @@
 import fastSafeStringify from "fast-safe-stringify";
 import { GraphQLError } from "graphql";
-import { flatten, has, isArray } from "lodash";
+import { flatten, has } from "lodash";
 
 import { ApicultError } from "@/main";
 

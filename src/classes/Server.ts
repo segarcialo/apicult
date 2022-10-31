@@ -13,16 +13,7 @@ import { deny, shield } from "graphql-shield";
 import { graphqlUploadExpress } from "graphql-upload";
 import { createServer as createHTTPServer } from "http";
 import { createServer as createHTTPSServer } from "https";
-import {
-  compact,
-  each,
-  flatten,
-  map,
-  merge,
-  omit,
-  reduce,
-  template,
-} from "lodash";
+import { compact, each, flatten, map, merge, reduce, template } from "lodash";
 import { makeSchema, nullabilityGuardPlugin } from "nexus";
 import { resolve } from "path";
 import swaggerUi from "swagger-ui-express";
@@ -36,11 +27,7 @@ import { Apicult, log } from "./Apicult";
 import { Controller } from "./Controller";
 import { Model } from "./Model";
 import { ModelBlueprint } from "./ModelBlueprint";
-import {
-  forbiddenGraphQLResponse,
-  GraphQLMessages,
-  serverErrorGraphQLResponse,
-} from "./Responses";
+import { forbiddenGraphQLResponse, GraphQLMessages } from "./Responses";
 import { Scalar } from "./Scalar";
 import { Struct } from "./Struct";
 

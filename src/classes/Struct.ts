@@ -1,5 +1,5 @@
 import { allow } from "graphql-shield";
-import { camelCase, each, map, merge, reduce } from "lodash";
+import { each, map, merge, reduce } from "lodash";
 
 import getNexusStructTypes from "@/lib/nexus/getNexusStructTypes";
 import getFilesOfType from "@/lib/utils/getFilesOfType";

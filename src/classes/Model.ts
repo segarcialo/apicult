@@ -425,81 +425,12 @@ export class Model {
         )
     );
 
-    if (params.beforeCreate) {
-      this.beforeCreate = params.beforeCreate;
-      this.hasBeforeCreate = true;
-    }
-
-    if (params.afterCreate) {
-      this.afterCreate = params.afterCreate;
-      this.hasAfterCreate = true;
-    }
-
-    if (params.beforeUpdate) {
-      this.beforeUpdate = params.beforeUpdate;
-      this.hasBeforeUpdate = true;
-    }
-
-    if (params.afterUpdate) {
-      this.afterUpdate = params.afterUpdate;
-      this.hasAfterUpdate = true;
-    }
-
-    if (params.beforeDelete) {
-      this.beforeDelete = params.beforeDelete;
-      this.hasBeforeDelete = true;
-    }
-
-    if (params.afterDelete) {
-      this.afterDelete = params.afterDelete;
-      this.hasAfterDelete = true;
-    }
-
-    if (params.transformArgs) {
-      this.transformArgs = (parameters) => {
-        return params.transformArgs(parameters).catch((error: any) => {
-          log.error(error);
-          return parameters.args;
-        });
-      };
-    }
-
-    if (params.transformOutput) {
-      this.transformOutput = (parameters) => {
-        return params.transformOutput(parameters).catch((error: any) => {
-          log.error(error);
-          return parameters.output;
-        });
-      };
-    }
-
-    if (params.allowRecord) {
-      if (params.isAllowRecordNeeded) {
-        this.isAllowRecordNeeded = (parameters) => {
-          return params.isAllowRecordNeeded(parameters).catch((error: any) => {
-            log.error(error);
-            return true;
-          });
-        };
-      }
-
-      this.allowRecord = async (parameters) => {
-        const isAllowRecordNeeded = await this.isAllowRecordNeeded({
-          context: parameters.context,
-          action: parameters.action,
-          blueprint: parameters.blueprint,
-        });
-
-        if (!isAllowRecordNeeded) {
-          return true;
-        }
-
-        return params.allowRecord(parameters).catch((error: any) => {
-          log.error(error);
-          return false;
-        });
-      };
-    }
+    this.hasBeforeCreate = Boolean(params.beforeCreate);
+    this.hasAfterCreate = Boolean(params.afterCreate);
+    this.hasBeforeUpdate = Boolean(params.beforeUpdate);
+    this.hasAfterUpdate = Boolean(params.afterUpdate);
+    this.hasBeforeDelete = Boolean(params.beforeDelete);
+    this.hasAfterDelete = Boolean(params.afterDelete);
 
     const allAttributeNames = map(this.attributes, (a) =>
       a.getPrismaAttributeName()
@@ -695,42 +626,120 @@ export class Model {
   }
 
   async beforeCreate(params: ModelBeforeCreateParams) {
+    if (this.params.beforeCreate) {
+      return this.params.beforeCreate(params).catch((error: any) => {
+        log.error(error);
+        return params.record;
+      });
+    }
     return params.record;
   }
 
   async afterCreate(params: ModelAfterCreateParams) {
+    if (this.params.beforeCreate) {
+      return this.params.beforeCreate(params).catch((error: any) => {
+        log.error(error);
+        return params.record;
+      });
+    }
     return params.record;
   }
 
   async beforeUpdate(params: ModelBeforeUpdateParams) {
+    if (this.params.beforeUpdate) {
+      return this.params.beforeUpdate(params).catch((error: any) => {
+        log.error(error);
+        return params.record;
+      });
+    }
     return params.record;
   }
 
   async afterUpdate(params: ModelAfterUpdateParams) {
+    if (this.params.afterUpdate) {
+      return this.params.afterUpdate(params).catch((error: any) => {
+        log.error(error);
+        return params.newRecord;
+      });
+    }
+
     return params.newRecord;
   }
 
   async beforeDelete(params: ModelBeforeDeleteParams) {
+    if (this.params.beforeDelete) {
+      return this.params.beforeDelete(params).catch((error: any) => {
+        log.error(error);
+        return params.record;
+      });
+    }
+
     return params.record;
   }
 
   async afterDelete(params: ModelAfterDeleteParams) {
+    if (this.params.afterDelete) {
+      return this.params.afterDelete(params).catch((error: any) => {
+        log.error(error);
+        return params.record;
+      });
+    }
     return params.record;
   }
 
   async transformArgs(params: ModelTransformArgsParams) {
+    if (this.params.transformArgs) {
+      return this.params.transformArgs(params).catch((error: any) => {
+        log.error(error);
+        return params.args;
+      });
+    }
     return params.args;
   }
 
   async transformOutput(params: ModelTransformOutputParams) {
+    if (this.params.transformOutput) {
+      return this.params.transformOutput(params).catch((error: any) => {
+        log.error(error);
+        return params.output;
+      });
+    }
     return params.output;
   }
 
   async allowRecord(params: ModelAllowRecordParams) {
-    return true;
+    const isAllowRecordNeeded = await this.isAllowRecordNeeded(params);
+
+    if (!isAllowRecordNeeded) {
+      return true;
+    }
+
+    return this.params.allowRecord
+      ? this.params.allowRecord(params).catch((error: any) => {
+          log.error(error);
+          return false;
+        })
+      : true;
   }
 
   async isAllowRecordNeeded(params: ModelIsAllowRecordNeededParams) {
+    //
+    // then just return true. If no allowRecord, return false.
+
+    /**
+     * - If it has a custom allowRecord callback but no isAllowRecordNeeded callback defined return true
+     * - If it has no allowRecord, return false
+     * - If it has allowRecord and isAllowedRecordNeeded, execute isAllowRecordNeeded
+     */
+    if (this.params.allowRecord) {
+      return this.params.isAllowRecordNeeded
+        ? this.params.isAllowRecordNeeded(params).catch((error: any) => {
+            log.error(error);
+            return true;
+          })
+        : true;
+    }
+
     return false;
   }
 

@@ -1,12 +1,11 @@
 import chalk, { Chalk } from "chalk";
 import { appendFileSync, existsSync } from "fs";
 import { mkdirSync } from "fs-extra";
-import { has, isArray, isObject, map, trim } from "lodash";
+import { map, trim } from "lodash";
 import { dirname, resolve } from "path";
 
 import { stringify } from "@/lib/utils/object";
 
-import { ApicultError } from "./ApicultError";
 import { LogColorMode, LogFormat, LogLevel, LogLevelSeverity } from "./Log";
 
 export type LogTransportType = "console" | "file";

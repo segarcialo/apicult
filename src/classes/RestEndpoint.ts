@@ -12,7 +12,6 @@ import {
   merge,
   omit,
   reduce,
-  slice,
 } from "lodash";
 
 import getFilesOfType from "@/lib/utils/getFilesOfType";

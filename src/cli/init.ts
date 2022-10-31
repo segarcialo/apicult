@@ -4,14 +4,17 @@ import { resolve } from "path";
 
 // classes
 import { Apicult, log } from "@/classes/Apicult";
-import copyPrismaModulesFolder from "@/lib/prisma/copyPrismaModulesFolder";
+import copyPrismaDotModulesFolder, {
+  existsDotPrismaFolder,
+  isPrismaClientInitialized,
+} from "@/lib/prisma/copyPrismaModulesFolder";
 // utils
-import executePrismaCommand from "@/lib/prisma/executePrismaCommand";
+import executePrismaCommand, { existsPrismaFolder } from "@/lib/prisma/executePrismaCommand";
 import { hashFile } from "@/lib/utils/hash";
 
 import { ApicultCliParameters } from "./";
 
-const nodeModulesPrismaSchema = "node_modules/.prisma/client/schema.prisma";
+// const nodeModulesPrismaSchema = "node_modules/.prisma/client/schema.prisma";
 
 export default async (params: ApicultCliParameters) => {
   const { verbose } = params;
@@ -45,11 +48,13 @@ export default async (params: ApicultCliParameters) => {
   const newPrismaSchema = (await hashFile(apicult.prismaSchemaFile)) || "";
 
   if (
-    !existsSync(nodeModulesPrismaSchema) ||
+    !existsPrismaFolder() ||
+    !existsDotPrismaFolder(apicult) ||
+    !isPrismaClientInitialized(apicult) ||
     oldPrismaSchema !== newPrismaSchema
   ) {
     executePrismaCommand({ apicult, verbose, command: "generate" });
-    copyPrismaModulesFolder(apicult);
+    copyPrismaDotModulesFolder(apicult);
 
     writeFileSync(hashFilePath, newPrismaSchema);
   }

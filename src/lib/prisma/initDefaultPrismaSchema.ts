@@ -6,16 +6,20 @@ import boilerplateSchemaFiles from "@/boilerplates/schemas";
 import { Apicult } from "@/classes/Apicult";
 
 export default function initDefaultPrismaSchema(apicult: Apicult) {
-  const { postgresql: prismaSchemaFile } = boilerplateSchemaFiles;
+  const { postgresql: defaultPrismaSchemaFile } = boilerplateSchemaFiles;
 
   if (!existsSync(apicult.prismaSchemaFile)) {
-    copySync(prismaSchemaFile, apicult.prismaSchemaFile, { recursive: true });
+    copySync(defaultPrismaSchemaFile, apicult.prismaSchemaFile, {
+      recursive: true,
+    });
 
     const apicultPrismaSchemaFile = resolve(
       apicult.apicultNodeModulesDir,
       ".prisma/client/schema.prisma"
     );
 
-    copySync(prismaSchemaFile, apicultPrismaSchemaFile, { recursive: true });
+    copySync(defaultPrismaSchemaFile, apicultPrismaSchemaFile, {
+      recursive: true,
+    });
   }
 }

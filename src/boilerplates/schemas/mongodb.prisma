@@ -5,17 +5,6 @@ datasource db {
 }
 
 generator client {
-  provider = "prisma-client-js"
-}
-
-model File {
-  id       String    @id @default(cuid()) @map("_id")
-  filename String    @map("filename")
-  mimetype String    @map("mimetype")
-  encoding String    @map("encoding")
-  saved    Boolean?  @default(false) @map("saved")
-  size     BigInt?   @default(0) @map("size")
-  date     DateTime? @default(now()) @map("date")
-
-  @@map("__file")
+  provider        = "prisma-client-js"
+  previewFeatures = ["fullTextSearch", "interactiveTransactions", "orderByNulls", "extendedWhereUnique", "fieldReference", "filteredRelationCount"]
 }

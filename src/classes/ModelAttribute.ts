@@ -40,7 +40,6 @@ export type ModelAttributeType =
   | "json"
   | "model"
   | "password"
-  | "file"
   | "uuid"
   | "cuid"
   | "bigint"
@@ -230,12 +229,12 @@ export interface ModelAttributeParams {
    *
    * Ignored if `type` is not set to `file`.
    */
-  allowedMimeTypes?: string[];
+  acceptedMimeTypes?: string[];
 
   /**
    * List of MIME types ignored for uploads.
    *
-   * Ignored if `type` is not set to `file` or if `allowedMimeTypes` is set.
+   * Ignored if `type` is not set to `file` or if `acceptedMimeTypes` is set.
    */
   ignoredMimeTypes?: string[];
 
@@ -309,7 +308,7 @@ export class ModelAttribute {
 
   // uploads
   saveOnUpload: boolean;
-  allowedMimeTypes: string[];
+  acceptedMimeTypes: string[];
   ignoredMimeTypes: string[];
 
   // blueprints
@@ -351,15 +350,6 @@ export class ModelAttribute {
       ).toLowerCase() as ModelAttributeType;
     }
 
-    if (this.type === "file") {
-      this.foreignReverseAttributeName =
-        params.reverseAttributeName || camelCase(this.model.pluralName);
-      this.privateReverseAttribute = true;
-      this.ignoredMimeTypes = params.ignoredMimeTypes;
-      this.allowedMimeTypes = params.allowedMimeTypes;
-      this.saveOnUpload = Boolean(params.saveOnUpload);
-    }
-
     if (includes(["model", "file"], this.type) && this.arrayDepth > 1) {
       this.arrayDepth = 1;
       log.warn(
@@ -371,7 +361,6 @@ export class ModelAttribute {
       Boolean(params.private) ||
       this.type === "password" ||
       this.type === "jwt" ||
-      this.type === "file" ||
       (typeof params.policies === "boolean" && !params.policies);
 
     this.unique = Boolean(this.unique);
@@ -422,10 +411,7 @@ export class ModelAttribute {
     this.noCreateInput = Boolean(params?.noCreateInput);
     this.noUpdateInput = Boolean(params?.noUpdateInput);
     this.noDistinct =
-      this.private ||
-      this.type === "model" ||
-      this.type === "file" ||
-      this.autoIncrement;
+      this.private || this.type === "model" || this.autoIncrement;
   }
 
   serialize(input: any) {
@@ -482,16 +468,6 @@ export class ModelAttribute {
     this.scalar = find(apicult.scalars, (s) => s.apicultType === scalarName);
 
     this.example = this.example ?? this.scalar.example;
-
-    if (this.type === "file") {
-      this.foreignModel = this.scalar.model;
-      this.foreignModelPrimaryKey =
-        this.foreignModel.attributes[this.foreignModel.primaryKey];
-      this.foreignAttributeName = snakeCase(
-        `${this.name}_${this.foreignModelPrimaryKey.name}`
-      );
-      this.foreignModelName = this.foreignModel.name;
-    }
 
     // Set policies for the attribute
     // * If it's private, attribute is not accessible

@@ -31,11 +31,19 @@ export type ControllerAttributeType =
   | "struct"
   | "struct[]";
 
+export type ControllerArgType = ControllerAttributeType;
+export type ControllerOutputType = Exclude<ControllerAttributeType, "file">;
+
 export type ControllerAttributeMetaType = "arg" | "output";
+export type ComputedControllerType<T extends ControllerAttributeMetaType> =
+  T extends "arg" ? ControllerArgType : ControllerOutputType;
+
 /**
  * Input or output for a single Controller
  */
-export interface ControllerAttributeParams {
+export interface ControllerAttributeParams<
+  T extends ControllerAttributeMetaType
+> {
   /**
    * Custom name for the controller input or output.
    */
@@ -51,7 +59,7 @@ export interface ControllerAttributeParams {
    */
   required?: boolean;
 
-  type: ControllerAttributeType;
+  type: ComputedControllerType<T>;
 
   /**
    * If set to `true`, attribute will be accessible via API
@@ -63,25 +71,16 @@ export interface ControllerAttributeParams {
   policies?: PolicyNamesList;
 
   /**
-   * If set to `true`, the uploaded file will be saved into the filesystem
-   *
-   * Enable with caution, as it can be a security risk.
+   * List of MIME types accepted for uploads.
    *
    * Ignored if `type` is not set to `file`.
    */
-  saveOnUpload?: boolean;
-
-  /**
-   * List of MIME types allowed for uploads.
-   *
-   * Ignored if `type` is not set to `file`.
-   */
-  allowedMimeTypes?: string[];
+  acceptedMimeTypes?: string[];
 
   /**
    * List of MIME types ignored for uploads.
    *
-   * Ignored if `type` is not set to `file` or if `allowedMimeTypes` is set.
+   * Ignored if `type` is not set to `file` or if `acceptedMimeTypes` is set.
    */
   ignoredMimeTypes?: string[];
 
@@ -116,8 +115,8 @@ export interface ControllerAttributeParams {
  * @export
  * @class ControllerAttribute
  */
-export class ControllerAttribute {
-  params: ControllerAttributeParams;
+export class ControllerAttribute<T extends ControllerAttributeMetaType> {
+  params: ControllerAttributeParams<T>;
   name: string;
   description: string;
   required: boolean;
@@ -132,12 +131,11 @@ export class ControllerAttribute {
   metaType: ControllerAttributeMetaType;
 
   // uploads
-  saveOnUpload: boolean;
-  allowedMimeTypes: string[];
+  acceptedMimeTypes: string[];
   ignoredMimeTypes: string[];
 
   constructor(
-    params: ControllerAttributeParams,
+    params: ControllerAttributeParams<ControllerAttributeMetaType>,
     controller: Controller<any, any>,
     metaType: ControllerAttributeMetaType
   ) {
@@ -158,8 +156,7 @@ export class ControllerAttribute {
 
     if (this.type === "file") {
       this.ignoredMimeTypes = params.ignoredMimeTypes;
-      this.allowedMimeTypes = params.allowedMimeTypes;
-      this.saveOnUpload = params.saveOnUpload ?? true;
+      this.acceptedMimeTypes = params.acceptedMimeTypes;
     }
   }
 

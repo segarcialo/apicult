@@ -16,6 +16,7 @@ import type { Apicult } from "./Apicult";
 import type { RestEndpoint } from "./RestEndpoint";
 import type { Scalar } from "./Scalar";
 import type { Model } from "./Model";
+
 export type RestEndpointAttributeValidation = {
   valid: boolean;
   errors: string[];
@@ -37,8 +38,6 @@ export type RestEndpointAttributeType =
   | "datetime[]"
   | "model"
   | "model[]"
-  // | "json"
-  // | "file"
   | "bigint"
   | "bigint[]"
   | "jwt";
@@ -79,25 +78,16 @@ export interface RestEndpointAttributeParams {
   type: RestEndpointAttributeType;
 
   // /**
-  //  * If set to `true`, the uploaded file will be saved into the filesystem
-  //  *
-  //  * Enable with caution, as it can be a security risk.
-  //  *
-  //  * Ignored if `type` is not set to `file`.
-  //  */
-  // saveOnUpload?: boolean;
-
-  // /**
   //  * List of MIME types allowed for uploads.
   //  *
   //  * Ignored if `type` is not set to `file`.
   //  */
-  // allowedMimeTypes?: string[];
+  // acceptedMimeTypes?: string[];
 
   // /**
   //  * List of MIME types ignored for uploads.
   //  *
-  //  * Ignored if `type` is not set to `file` or if `allowedMimeTypes` is set.
+  //  * Ignored if `type` is not set to `file` or if `acceptedMimeTypes` is set.
   //  */
   // ignoredMimeTypes?: string[];
 
@@ -183,8 +173,7 @@ export class RestEndpointAttribute {
   foreignModelPrimaryKey: ModelAttribute;
 
   // uploads
-  // saveOnUpload: boolean;
-  // allowedMimeTypes: string[];
+  // acceptedMimeTypes: string[];
   // ignoredMimeTypes: string[];
 
   constructor(
@@ -212,8 +201,7 @@ export class RestEndpointAttribute {
     }
     // if (this.type === "file") {
     //   this.ignoredMimeTypes = params.ignoredMimeTypes;
-    //   this.allowedMimeTypes = params.allowedMimeTypes;
-    //   this.saveOnUpload = Boolean(params.saveOnUpload);
+    //   this.acceptedMimeTypes = params.acceptedMimeTypes;
     // }
 
     // if (this.type === "json") {

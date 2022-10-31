@@ -252,6 +252,7 @@ export class Apicult {
     ];
     this.cronJobs = Cron.getCronJobs(this);
     this.triggers = Trigger.getTrigger(this);
+
     /**
      * Ensure a Prisma schema exists
      * Only creates the schema if none exists

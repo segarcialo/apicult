@@ -22,9 +22,8 @@ export async function sanitizeArgs(
     // If it's a file, it needs to be processed as a File instance
     if (argDef.type === "file") {
       sanitizedArgs[argName] = await File.process(argValue, {
-        allowedMimeTypes: argDef.allowedMimeTypes,
+        acceptedMimeTypes: argDef.acceptedMimeTypes,
         ignoredMimeTypes: argDef.ignoredMimeTypes,
-        save: argDef.saveOnUpload,
       });
 
       continue;

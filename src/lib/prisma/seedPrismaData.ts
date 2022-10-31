@@ -151,12 +151,12 @@ function sortSeedsByDependencies(seeds: Seed[]) {
             find(nextSeed.dependencies, (d) => d.name === sortedSeed.model.name)
           );
 
-          const sortedIsNullableDependency = Boolean(
-            find(
-              nextSeed.nullableDependencies,
-              (d) => d.name === sortedSeed.model.name
-            )
-          );
+          // const sortedIsNullableDependency = Boolean(
+          //   find(
+          //     nextSeed.nullableDependencies,
+          //     (d) => d.name === sortedSeed.model.name
+          //   )
+          // );
 
           // If no relation from one another, position is left as is
           if (

@@ -25,7 +25,7 @@ interface PrismaAttributeConfig {
 }
 
 const prismaSchemaHeaders = readFileSync(
-  resolve(__dirname, "../../boilerplates/schemas/common.prisma")
+  resolve(__dirname, "../../boilerplates/schemas/postgresql.prisma")
 ).toString();
 
 export default (apicult: Apicult, verbose = false) => {
@@ -38,7 +38,7 @@ export default (apicult: Apicult, verbose = false) => {
   const attributeConfig: PrismaAttributeConfig[] = flattenDeep(
     map(apicult.models, (model) =>
       map(model.attributes, (attribute): PrismaAttributeConfig[] => {
-        if (attribute.type === "model" || attribute.type === "file") {
+        if (attribute.type === "model") {
           const relationName = `${snakeCase(model.tableName)}__${snakeCase(
             attribute.columnName
           )}`;
@@ -128,7 +128,7 @@ export default (apicult: Apicult, verbose = false) => {
               attribute.unique ? "@unique" : null,
               attribute.autoIncrement ? "@default(autoincrement())" : null,
               attribute.autoCreatedAt ? "@default(now())" : null,
-              attribute.autoCreatedAt ? "@updatedAt" : null,
+              attribute.autoUpdatedAt ? "@updatedAt" : null,
               attribute.getPrismaDefaultDecorator(),
             ]),
           },
