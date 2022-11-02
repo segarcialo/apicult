@@ -436,26 +436,6 @@ export class Model {
     this.hasAfterUpdate = Boolean(params.afterUpdate);
     this.hasBeforeDelete = Boolean(params.beforeDelete);
     this.hasAfterDelete = Boolean(params.afterDelete);
-
-    const allAttributeNames = map(this.attributes, (a) =>
-      a.getPrismaAttributeName()
-    );
-
-    if (isEmpty(params.allowRecordAttributes)) {
-      this.allowRecordAttributes = [this.primaryKey];
-    } else {
-      this.allowRecordAttributes = reduce(
-        params.allowRecordAttributes,
-        (memo, name) => {
-          if (includes(allAttributeNames, name) && !includes(memo, name)) {
-            return [...memo, name];
-          }
-
-          return memo;
-        },
-        [this.primaryKey] as string[]
-      );
-    }
   }
 
   static getModels(apicult: Apicult) {
@@ -503,6 +483,26 @@ export class Model {
     each(this.crud, (crud) => {
       crud.hydrate(apicult);
     });
+
+    const allAttributeNames = map(this.attributes, (a) =>
+      a.getPrismaAttributeName()
+    );
+
+    if (isEmpty(this.params.allowRecordAttributes)) {
+      this.allowRecordAttributes = allAttributeNames;
+    } else {
+      this.allowRecordAttributes = reduce(
+        this.params.allowRecordAttributes,
+        (memo, name) => {
+          if (includes(allAttributeNames, name) && !includes(memo, name)) {
+            return [...memo, name];
+          }
+
+          return memo;
+        },
+        [this.primaryKey] as string[]
+      );
+    }
   }
 
   getNexusTypeDefs() {

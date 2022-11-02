@@ -3,6 +3,7 @@ import { each, times } from "lodash";
 import { arg, list, objectType } from "nexus";
 
 import { log } from "@/classes/Apicult";
+import { ModelBlueprint } from "@/classes/ModelBlueprint";
 
 import getNexusFilterInputType from "./getNexusFilterInputType";
 import getNexusSortEnumType from "./getNexusSortEnumType";
@@ -46,6 +47,7 @@ export default (model: Model) => {
 
         // Define attribute based on foreign model if type === 'model'
         if (attribute.type === "model") {
+          // Attribute returning foreign model
           tAttribute.field(attribute.name, {
             ...attributeOptions,
             type: attribute.foreignModel.name,
@@ -64,6 +66,7 @@ export default (model: Model) => {
             },
           });
 
+          // Attribute returning foreign model primary key as scalar
           tAttribute.field(attribute.foreignAttributeName, {
             ...attributeOptions,
             type: attribute.foreignModelPrimaryKey.scalar.nexusOutputTypeName,
@@ -92,6 +95,7 @@ export default (model: Model) => {
 
         reverseTypeDefs.push(filterInputTypeDef);
 
+        // List of associates models returning foreign models
         t.nonNull.list.field(attribute.foreignReverseAttributeName, {
           type: attribute.model.name,
           description: `List of associated ${attribute.model.name} models via ${attribute.model.name}.${attribute.name}`,
@@ -113,14 +117,27 @@ export default (model: Model) => {
               description: `Result filtering criteria`,
             }),
           },
-          resolve(parent, args, context) {
-            return context.db[attribute.model.prismaName]
+          async resolve(parent, args, context) {
+            const action = "read";
+            const blueprint = "findMany";
+
+            const transformedArgs = await attribute.model.transformArgs({
+              context,
+              action,
+              blueprint,
+              args: {
+                ...args,
+                filters: attribute.model.parsePrismaWhere(args?.filters),
+              },
+            });
+
+            const fetchedRecords = await context.db[attribute.model.prismaName]
               .findMany({
                 skip: args.skip || 0,
                 ...(args.take ? { take: args.take } : {}),
                 orderBy: attribute.model.parsePrismaOrderBy(args.sort),
                 where: {
-                  ...attribute.model.parsePrismaWhere(args.filters),
+                  ...transformedArgs?.filters,
                   [attribute.foreignAttributeName]: parent[model.primaryKey],
                 },
               })
@@ -128,6 +145,165 @@ export default (model: Model) => {
                 log.error(e);
                 return [];
               });
+
+            const allowedRecords = await attribute.model.filterAllowedRecords({
+              context,
+              action,
+              blueprint,
+              records: fetchedRecords,
+            });
+
+            return attribute.model.transformOutput({
+              context,
+              output: allowedRecords,
+              action,
+              blueprint,
+              args: transformedArgs,
+            });
+          },
+        });
+
+        // List of associated attributes returning a Count model instead of a Model list
+        t.nonNull.field(attribute.foreignReverseCountAttributeName, {
+          type: ModelBlueprint.countOutputTypeName,
+          description: `Count of associated ${attribute.model.name} models via ${attribute.model.name}.${attribute.name}`,
+          args: {
+            filters: arg({
+              type: filterInputTypeDef,
+              description: `Result filtering criteria`,
+            }),
+          },
+          async resolve(parent, args, context) {
+            const action = "read";
+            const blueprint = "count";
+
+            const transformedArgs = await attribute.model
+              .transformArgs({
+                context,
+                action,
+                blueprint,
+                args: {
+                  ...args,
+                  filters: attribute.model.parsePrismaWhere(args?.filters),
+                },
+              })
+              .catch(() => {
+                return args;
+              });
+
+            let output = {
+              total: 0,
+              filtered: 0,
+            };
+
+            /**
+             * There are two different scenarios:
+             * 1. No `allowRecord` is defined, so no row-level permissions are applied
+             *    In this case, no records are filtered and Prisma `.count()` is used
+             *    This is more performant
+             * 2. Row-level permissions are applied
+             *    In this case, it is mandatory to use a `.findMany()` and apply `allowRecord`
+             *    This is waaay less performant
+             */
+
+            const isAllowRecordNeeded = await attribute.model
+              .isAllowRecordNeeded({
+                context,
+                action,
+                blueprint,
+              })
+              .catch((error: any) => {
+                log.error(error);
+                return true;
+              });
+
+            if (isAllowRecordNeeded) {
+              const allowRecordSelectFilter =
+                attribute.model.getAllowRecordSelectFilter();
+
+              // Case 1. Row-level permissions are applied
+              const allFetchedModels = await context.db[
+                attribute.model.prismaName
+              ]
+                .findMany({
+                  where: {
+                    [attribute.foreignAttributeName]: parent[model.primaryKey],
+                  },
+                  select: allowRecordSelectFilter,
+                })
+                .catch((e: any) => {
+                  throw e;
+                });
+
+              const allowedRecords = await attribute.model.filterAllowedRecords(
+                {
+                  context,
+                  action,
+                  blueprint,
+                  records: allFetchedModels,
+                }
+              );
+
+              const filteredFetchedRecords = await context.db[
+                attribute.model.prismaName
+              ]
+                .findMany({
+                  where: {
+                    ...transformedArgs?.filters,
+                    [attribute.foreignAttributeName]: parent[model.primaryKey],
+                  },
+                  select: allowRecordSelectFilter,
+                })
+                .catch((e: any) => {
+                  throw e;
+                });
+
+              const allowedFilteredRecords =
+                await attribute.model.filterAllowedRecords({
+                  context,
+                  action,
+                  blueprint,
+                  records: filteredFetchedRecords,
+                });
+
+              output = {
+                total: allowedRecords.length,
+                filtered: allowedFilteredRecords.length,
+              };
+            } else {
+              // Case 2. No row-level permissions
+              output = {
+                total: await context.db[attribute.model.prismaName]
+                  .count({
+                    where: {
+                      [attribute.foreignAttributeName]:
+                        parent[model.primaryKey],
+                    },
+                  })
+                  .catch((e: any) => {
+                    throw e;
+                  }),
+                filtered: await context.db[attribute.model.prismaName]
+                  .count({
+                    where: {
+                      ...transformedArgs?.filters,
+                      [attribute.foreignAttributeName]:
+                        parent[model.primaryKey],
+                    },
+                  })
+                  .catch((e: any) => {
+                    throw e;
+                  }),
+              };
+            }
+
+            return await attribute.model.transformOutput({
+              context,
+              output,
+              action,
+              blueprint,
+              args: transformedArgs,
+            });
           },
         });
       });

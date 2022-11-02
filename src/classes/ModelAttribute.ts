@@ -116,6 +116,15 @@ export interface ModelAttributeParams {
   reverseAttributeName?: string;
 
   /**
+   * Name of the attribute for the associated foreign model reverse count relation.
+   * Defaults to a pluralized camelCased version of the model + "Count"
+   *
+   * Ignored if `type` is not set to `model`.
+   *
+   */
+  reverseCountAttributeName?: string;
+
+  /**
    * If set to `true`, the associated model attribute reverse relation will be private and hence not exposed to the API.
    * Defaults to `false`.
    *
@@ -299,6 +308,7 @@ export class ModelAttribute {
   foreignModelPrimaryKey: ModelAttribute;
 
   foreignReverseAttributeName: string;
+  foreignReverseCountAttributeName: string;
   privateReverseAttribute: boolean;
 
   // definitions and meta
@@ -342,6 +352,9 @@ export class ModelAttribute {
       this.foreignModelName = pascalCase(params.model.trim());
       this.foreignReverseAttributeName =
         params.reverseAttributeName || this.model.reverseAttributeName;
+      this.foreignReverseCountAttributeName =
+        params.reverseCountAttributeName ||
+        camelCase(`${this.foreignReverseAttributeName}_count`);
       this.privateReverseAttribute =
         Boolean(params.privateReverseAttribute) || false;
     } else {
@@ -522,6 +535,7 @@ export class ModelAttribute {
         this.foreignModel.name === this.model.name
           ? {
               [this.foreignReverseAttributeName]: rules,
+              [this.foreignReverseCountAttributeName]: rules,
             }
           : {}),
 
@@ -539,6 +553,7 @@ export class ModelAttribute {
         ? {
             [this.foreignModel.name]: {
               [this.foreignReverseAttributeName]: rules,
+              [this.foreignReverseCountAttributeName]: rules,
             },
           }
         : {}),
