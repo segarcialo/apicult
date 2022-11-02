@@ -47,7 +47,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
             },
           });
 
-          const fetchedRecord = await context.db[model.singularName]
+          const fetchedRecord = await context.db[model.prismaName]
             .findFirst({
               skip: transformedArgs.skip || 0,
               orderBy: model.parsePrismaOrderBy(transformedArgs.sort),

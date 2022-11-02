@@ -11,7 +11,7 @@ import {
   reduce,
 } from "lodash";
 
-import type { Apicult } from "@/classes/Apicult";
+import { Apicult } from "@/classes/Apicult";
 
 /**
  * Creates a new Prisma Client for `context.db` and sets soft delete and lifecycle middlewares for models
@@ -24,6 +24,7 @@ export default function registerPrismaMiddleware(apicult: Apicult) {
   // Apply a soft delete middleware for models with enabled `softDelete`
   // Prisma Docs for soft delete: https://www.prisma.io/docs/concepts/components/prisma-client/middleware/soft-delete-middleware
   apicult.context.db.$use(async (params: any, next: any) => {
+    const prismaModelName = camelCase(params.model);
     const originalAction = params.action;
     const { context } = apicult;
 
@@ -78,9 +79,9 @@ export default function registerPrismaMiddleware(apicult: Apicult) {
 
       case "update":
         if (foundModel.hasBeforeUpdate || foundModel.hasAfterUpdate) {
-          foundRecord = await apicult.context.db[
-            camelCase(params.model)
-          ].findFirst({ where: params.args.where });
+          foundRecord = await apicult.context.db[prismaModelName].findFirst({
+            where: params.args.where,
+          });
         }
 
         if (foundModel.hasBeforeUpdate && foundRecord) {
@@ -103,9 +104,9 @@ export default function registerPrismaMiddleware(apicult: Apicult) {
         break;
       case "updateMany":
         if (foundModel.hasBeforeUpdate || foundModel.hasAfterUpdate) {
-          foundRecord = await apicult.context.db[
-            camelCase(params.model)
-          ].findMany({ where: params.args.where });
+          foundRecord = await apicult.context.db[prismaModelName].findMany({
+            where: params.args.where,
+          });
         }
 
         if (foundModel.hasBeforeUpdate) {
@@ -135,9 +136,9 @@ export default function registerPrismaMiddleware(apicult: Apicult) {
       // If deleting a soft delete model, change `delete` for `update` with a new `deletedAt` value
       case "delete":
         if (foundModel.hasBeforeDelete || foundModel.hasAfterDelete) {
-          foundRecord = await apicult.context.db[
-            camelCase(params.model)
-          ].findUnique({ where: params.args.where });
+          foundRecord = await apicult.context.db[prismaModelName].findUnique({
+            where: params.args.where,
+          });
         }
 
         if (foundModel.hasBeforeDelete) {
@@ -157,9 +158,9 @@ export default function registerPrismaMiddleware(apicult: Apicult) {
         break;
 
       case "deleteMany":
-        foundRecord = await apicult.context.db[
-          camelCase(params.model)
-        ].findMany({ where: params.args.where });
+        foundRecord = await apicult.context.db[prismaModelName].findMany({
+          where: params.args.where,
+        });
 
         if (foundModel.hasBeforeDelete) {
           await Promise.all(
@@ -219,7 +220,7 @@ export default function registerPrismaMiddleware(apicult: Apicult) {
             {} as Record<string, any>
           );
 
-      result = await apicult.context.db[camelCase(params.model)].findMany({
+      result = await apicult.context.db[prismaModelName].findMany({
         where,
       });
     } else if (params.action === "deleteMany") {

@@ -61,10 +61,10 @@ export default async function seedPrismaData(apicult: Apicult) {
         `\t${displayName} — Table \`${seed.model.tableName}\` truncated before inserting records`
       );
 
-      await db[seed.model.singularName].deleteMany();
+      await db[seed.model.prismaName].deleteMany();
     }
 
-    await db[seed.model.singularName].createMany({
+    await db[seed.model.prismaName].createMany({
       data: seed.data,
       skipDuplicates: seed.options.skipDuplicates,
     });

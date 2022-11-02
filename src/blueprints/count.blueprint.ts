@@ -66,7 +66,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
             const allowRecordSelectFilter = model.getAllowRecordSelectFilter();
 
             // Case 1. Row-level permissions are applied
-            const allFetchedModels = await context.db[model.singularName]
+            const allFetchedModels = await context.db[model.prismaName]
               .findMany({
                 select: allowRecordSelectFilter,
               })
@@ -81,7 +81,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
               records: allFetchedModels,
             });
 
-            const filteredFetchedRecords = await context.db[model.singularName]
+            const filteredFetchedRecords = await context.db[model.prismaName]
               .findMany({
                 where: transformedArgs?.filters,
                 select: allowRecordSelectFilter,
@@ -104,12 +104,12 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
           } else {
             // Case 2. No row-level permissions
             output = {
-              total: await context.db[model.singularName]
+              total: await context.db[model.prismaName]
                 .count()
                 .catch((e: any) => {
                   throw e;
                 }),
-              filtered: await context.db[model.singularName]
+              filtered: await context.db[model.prismaName]
                 .count({
                   where: transformedArgs?.filters,
                 })

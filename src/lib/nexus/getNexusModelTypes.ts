@@ -56,13 +56,11 @@ export default (model: Model) => {
                 return null;
               }
 
-              return context.db[attribute.foreignModel.singularName].findUnique(
-                {
-                  where: {
-                    [attribute.foreignModelPrimaryKey.name]: id,
-                  },
-                }
-              );
+              return context.db[attribute.foreignModel.prismaName].findUnique({
+                where: {
+                  [attribute.foreignModelPrimaryKey.name]: id,
+                },
+              });
             },
           });
 
@@ -116,7 +114,7 @@ export default (model: Model) => {
             }),
           },
           resolve(parent, args, context) {
-            return context.db[attribute.model.singularName]
+            return context.db[attribute.model.prismaName]
               .findMany({
                 skip: args.skip || 0,
                 ...(args.take ? { take: args.take } : {}),

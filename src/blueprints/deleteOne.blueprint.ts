@@ -42,7 +42,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
             args: { filters },
           });
 
-          const fetchedRecord = await context.db[model.singularName]
+          const fetchedRecord = await context.db[model.prismaName]
             .findFirst({
               where: transformedArgs.filters,
               select: model.getAllowRecordSelectFilter(),
@@ -66,7 +66,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
             throw forbiddenGraphQLResponse();
           }
 
-          const output = await context.db[model.singularName]
+          const output = await context.db[model.prismaName]
             .delete({
               where: {
                 [primaryKeyAttribute.name]:

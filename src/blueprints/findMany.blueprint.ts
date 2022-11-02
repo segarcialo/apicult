@@ -50,7 +50,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
             },
           });
 
-          const fetchedRecords = await context.db[model.singularName]
+          const fetchedRecords = await context.db[model.prismaName]
             .findMany({
               skip: transformedArgs.skip || 0,
               take: transformedArgs.take || 15,

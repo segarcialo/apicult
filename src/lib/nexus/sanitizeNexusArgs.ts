@@ -31,13 +31,13 @@ export async function sanitizeArgs(
 
     // If it's a model, it needs to be matched
     if (argDef.type === "model" && argDef.model) {
-      const fetchedModel = await context.db[
-        argDef.model.singularName
-      ].findUnique({
-        where: {
-          [argDef.model.primaryKey]: argValue,
-        },
-      });
+      const fetchedModel = await context.db[argDef.model.prismaName].findUnique(
+        {
+          where: {
+            [argDef.model.primaryKey]: argValue,
+          },
+        }
+      );
 
       sanitizedArgs[argName] = fetchedModel || null;
       // TODO Throw error if not found

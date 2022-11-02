@@ -320,12 +320,15 @@ export interface ModelIsAllowRecordNeededParams {
  */
 export class Model {
   params: ModelParams;
+
   name: string;
+  prismaName: string;
   openApiName: string;
   tableName: string;
   pluralName: string;
   singularName: string;
   reverseAttributeName: string;
+
   description: string;
   primaryKey: string;
   attributes: Record<string, ModelAttribute>;
@@ -360,12 +363,14 @@ export class Model {
     this.softDelete = params.softDelete ?? false;
 
     this.name = pascalCase(params.name.trim());
+    this.prismaName = camelCase(this.name);
+
     this.openApiName = `${this.name}Model`;
     this.tableName = params.tableName || snakeCase(this.name);
     this.singularName = camelCase(
-      this.singularName || singular(this.name)
+      params.singularName || singular(this.name)
     ).trim();
-    this.pluralName = camelCase(this.pluralName || plural(this.name)).trim();
+    this.pluralName = camelCase(params.pluralName || plural(this.name)).trim();
     this.reverseAttributeName = params.reverseAttributeName || this.pluralName;
 
     this.attributes = reduce(

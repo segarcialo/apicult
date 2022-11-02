@@ -38,7 +38,7 @@ export async function resolve(params: ModelBlueprintResolveFnParams) {
     args: { filters },
   });
 
-  const fetchedRecord = await context.db[model.singularName]
+  const fetchedRecord = await context.db[model.prismaName]
     .findFirst({
       where: transformedArgs.filters,
       ...(!isEmpty(params.populate)

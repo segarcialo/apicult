@@ -80,7 +80,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
             throw forbiddenGraphQLResponse();
           }
 
-          const createdRecord = await context.db[model.singularName]
+          const createdRecord = await context.db[model.prismaName]
             .create({
               data,
             })
@@ -98,7 +98,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
           });
 
           if (!isAllowed) {
-            await context.db[model.singularName]
+            await context.db[model.prismaName]
               .delete({
                 where: {
                   [model.primaryKey]: createdRecord[model.primaryKey],

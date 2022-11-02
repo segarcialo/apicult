@@ -79,7 +79,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
 
           const data = model.parsePrismaModel(transformedArgs?.data);
 
-          const fetchedRecord = await context.db[model.singularName].findFirst({
+          const fetchedRecord = await context.db[model.prismaName].findFirst({
             where: transformedArgs.filters,
             select: model.getAllowRecordSelectFilter(),
           });
@@ -99,7 +99,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
             throw forbiddenGraphQLResponse();
           }
 
-          const updatedRecord = await context.db[model.singularName]
+          const updatedRecord = await context.db[model.prismaName]
             .update({
               where: {
                 [primaryKeyAttribute.name]:
