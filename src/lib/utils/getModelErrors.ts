@@ -3,7 +3,7 @@ import { each, find, has } from "lodash";
 import type { Model } from "@/classes/Model";
 import type { ModelAttribute } from "@/classes/ModelAttribute";
 
-export function getModelErrors(model: Model, models: Model[]) {
+export function getModelErrors(model: Model<any>, models: Model<any>[]) {
   let errors: string[] = [];
 
   if (model.singularName === model.pluralName) {
@@ -27,7 +27,7 @@ export function getModelErrors(model: Model, models: Model[]) {
 
 export function getModelAttributeErrors(
   attribute: ModelAttribute,
-  models: Model[]
+  models: Model<any>[]
 ) {
   const errors: string[] = [];
 

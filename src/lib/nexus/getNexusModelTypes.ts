@@ -14,7 +14,7 @@ import type {
   NexusInputObjectTypeDef,
   NexusEnumTypeDef,
 } from "nexus/dist/core";
-export default (model: Model) => {
+export default (model: Model<any>) => {
   // Array to store Nexus filterInput definitions for filters reverse attributes
   const reverseTypeDefs: (
     | NexusInputObjectTypeDef<string>

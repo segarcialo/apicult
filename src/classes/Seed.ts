@@ -41,11 +41,11 @@ export interface SeedParams {
 
 export class Seed {
   params: SeedParams;
-  model: Model;
+  model: Model<any>;
   options: SeedOptions;
   data: any[];
-  dependencies: Model[] = [];
-  nullableDependencies: Model[] = [];
+  dependencies: Model<any>[] = [];
+  nullableDependencies: Model<any>[] = [];
   disabled: boolean;
 
   constructor(params: SeedParams) {
@@ -74,7 +74,7 @@ export class Seed {
     // Get foreign model names to insert their seeds before inserting
     // the seeds for the current model.
     // Otherwise, it will crash with a foreign constraint database error
-    let nullableDependencies: Model[] = [];
+    let nullableDependencies: Model<any>[] = [];
 
     this.dependencies = uniq(
       reduce(

@@ -61,7 +61,7 @@ export interface ModelArgs {
 /**
  * Parameters for Model constructor
  */
-export interface ModelParams {
+export interface ModelParams<T> {
   /**
    * Name for the model. It will be PascalCased.
    *
@@ -140,7 +140,7 @@ export interface ModelParams {
    * @param {params.ControllerAttributes} model Object to pass to Prisma `create` function
    * @param {params.Context} context Context in which the controller is being called
    */
-  beforeCreate?(params: ModelBeforeCreateParams): Promise<any>;
+  beforeCreate?(params: ModelBeforeCreateParams<T>): Promise<any>;
 
   /**
    * Resolver function executed after a model is created by a blueprint.
@@ -149,7 +149,7 @@ export interface ModelParams {
    * @param {params.ControllerAttributes} model Returned object by Prisma `create` function without any populated relation
    * @param {params.Context} context Context in which the controller is being called
    */
-  afterCreate?(params: ModelAfterCreateParams): Promise<any>;
+  afterCreate?(params: ModelAfterCreateParams<T>): Promise<any>;
 
   /**
    * Resolver function executed before a model is updated by a blueprint.
@@ -158,7 +158,7 @@ export interface ModelParams {
    * @param {params.ControllerAttributes} model Object to pass to Prisma `update` function
    * @param {params.Context} context Context in which the controller is being called
    */
-  beforeUpdate?(params: ModelBeforeUpdateParams): Promise<any>;
+  beforeUpdate?(params: ModelBeforeUpdateParams<T>): Promise<any>;
 
   /**
    * Resolver function executed after a model is updated by a blueprint.
@@ -167,7 +167,7 @@ export interface ModelParams {
    * @param {params.ControllerAttributes} model Returned object by Prisma `update` function without any populated relation
    * @param {params.Context} context Context in which the controller is being called
    */
-  afterUpdate?(params: ModelAfterUpdateParams): Promise<any>;
+  afterUpdate?(params: ModelAfterUpdateParams<T>): Promise<any>;
 
   /**
    * Resolver function executed before a model is deleted by a blueprint.
@@ -176,7 +176,7 @@ export interface ModelParams {
    * @param {params.ControllerAttributes} model Object to pass to Prisma `delete` function
    * @param {params.Context} context Context in which the controller is being called
    */
-  beforeDelete?(params: ModelBeforeDeleteParams): Promise<any>;
+  beforeDelete?(params: ModelBeforeDeleteParams<T>): Promise<any>;
 
   /**
    * Resolver function executed after a model is deleted by a blueprint.
@@ -185,7 +185,7 @@ export interface ModelParams {
    * @param {params.ControllerAttributes} model Returned object by Prisma `delete` function without any populated relation
    * @param {params.Context} context Context in which the controller is being called
    */
-  afterDelete?(params: ModelAfterDeleteParams): Promise<any>;
+  afterDelete?(params: ModelAfterDeleteParams<T>): Promise<any>;
 
   /**
    * Function to transform inputs of blueprints.
@@ -227,7 +227,7 @@ export interface ModelParams {
    * @param {Context} params.context Apicult context with user data
    * @param {any} params.record Model record
    */
-  allowRecord?(params: ModelAllowRecordParams): Promise<boolean>;
+  allowRecord?(params: ModelAllowRecordParams<T>): Promise<boolean>;
 
   /**
    * Attribute names required for `allowRecord` to work.
@@ -247,36 +247,36 @@ export interface ModelParams {
   ): Promise<boolean>;
 }
 
-export interface ModelBeforeCreateParams {
-  record: ModelRecord;
+export interface ModelBeforeCreateParams<T> {
+  record: T;
   context: Context;
 }
 
-export interface ModelAfterCreateParams {
-  record: ModelRecord;
+export interface ModelAfterCreateParams<T> {
+  record: T;
   context: Context;
 }
 
-export interface ModelBeforeUpdateParams {
-  record: ModelRecord;
+export interface ModelBeforeUpdateParams<T> {
+  record: T;
   changes: ModelChanges;
   context: Context;
 }
 
-export interface ModelAfterUpdateParams {
-  newRecord: ModelRecord;
-  oldRecord: ModelRecord;
+export interface ModelAfterUpdateParams<T> {
+  newRecord: T;
+  oldRecord: T;
   context: Context;
 }
 
-export interface ModelBeforeDeleteParams {
-  record: ModelRecord;
+export interface ModelBeforeDeleteParams<T> {
+  record: T;
   criteria: ModelRecord;
   context: Context;
 }
 
-export interface ModelAfterDeleteParams {
-  record: ModelRecord;
+export interface ModelAfterDeleteParams<T> {
+  record: T;
   context: Context;
 }
 
@@ -295,18 +295,18 @@ export interface ModelTransformOutputParams {
   context: Context;
 }
 
-export interface ModelAllowRecordParams {
+export interface ModelAllowRecordParams<T> {
   action: ModelCrudAction;
   blueprint: ModelBlueprintType;
   context: Context;
-  record: ModelRecord;
+  record: T;
 }
 
-export interface ModelAllowRecordsParams {
+export interface ModelAllowRecordsParams<T> {
   action: ModelCrudAction;
   blueprint: ModelBlueprintType;
   context: Context;
-  records: ModelRecord[];
+  records: T[];
 }
 
 export interface ModelIsAllowRecordNeededParams {
@@ -318,8 +318,8 @@ export interface ModelIsAllowRecordNeededParams {
 /**
  * Database and API model
  */
-export class Model {
-  params: ModelParams;
+export class Model<T extends ModelRecord> {
+  params: ModelParams<T>;
 
   name: string;
   prismaName: string;
@@ -356,7 +356,7 @@ export class Model {
   hasBeforeDelete = false;
   hasAfterDelete = false;
 
-  constructor(params: ModelParams) {
+  constructor(params: ModelParams<T>) {
     this.params = params;
     this.description = (params.description || params.name).trim();
     this.primaryKey = camelCase(params.primaryKey).trim();
@@ -441,7 +441,7 @@ export class Model {
   static getModels(apicult: Apicult) {
     const models = [
       // Client models
-      ...getFilesOfType<Model>([apicult.distDir], ["model"]),
+      ...getFilesOfType<Model<any>>([apicult.distDir], ["model"]),
       // Scalar models (i.e. __File)
       ...compact(map(apicult.scalars, (s) => s.model)),
     ];
@@ -449,7 +449,7 @@ export class Model {
     // First, all model attributes need hydration to check foreign relationships
     each(models, (model) => {
       each(model.attributes, (attribute) => {
-        attribute.hydrate(apicult, models as Model[]);
+        attribute.hydrate(apicult, models as Model<any>[]);
       });
     });
 
@@ -550,7 +550,7 @@ export class Model {
     );
   }
 
-  static getErrors(models: Model[], silent: boolean) {
+  static getErrors(models: Model<any>[], silent: boolean) {
     let hasErrors = false;
 
     // Model errors
@@ -630,7 +630,7 @@ export class Model {
     return reduce(rules, (memo, rule) => merge(memo, rule), {});
   }
 
-  async beforeCreate(params: ModelBeforeCreateParams) {
+  async beforeCreate(params: ModelBeforeCreateParams<T>) {
     if (this.params.beforeCreate) {
       return this.params.beforeCreate(params).catch((error: any) => {
         log.error(error);
@@ -640,7 +640,7 @@ export class Model {
     return params.record;
   }
 
-  async afterCreate(params: ModelAfterCreateParams) {
+  async afterCreate(params: ModelAfterCreateParams<T>) {
     if (this.params.beforeCreate) {
       return this.params.beforeCreate(params).catch((error: any) => {
         log.error(error);
@@ -650,7 +650,7 @@ export class Model {
     return params.record;
   }
 
-  async beforeUpdate(params: ModelBeforeUpdateParams) {
+  async beforeUpdate(params: ModelBeforeUpdateParams<T>) {
     if (this.params.beforeUpdate) {
       return this.params.beforeUpdate(params).catch((error: any) => {
         log.error(error);
@@ -660,7 +660,7 @@ export class Model {
     return params.record;
   }
 
-  async afterUpdate(params: ModelAfterUpdateParams) {
+  async afterUpdate(params: ModelAfterUpdateParams<T>) {
     if (this.params.afterUpdate) {
       return this.params.afterUpdate(params).catch((error: any) => {
         log.error(error);
@@ -671,7 +671,7 @@ export class Model {
     return params.newRecord;
   }
 
-  async beforeDelete(params: ModelBeforeDeleteParams) {
+  async beforeDelete(params: ModelBeforeDeleteParams<T>) {
     if (this.params.beforeDelete) {
       return this.params.beforeDelete(params).catch((error: any) => {
         log.error(error);
@@ -682,7 +682,7 @@ export class Model {
     return params.record;
   }
 
-  async afterDelete(params: ModelAfterDeleteParams) {
+  async afterDelete(params: ModelAfterDeleteParams<T>) {
     if (this.params.afterDelete) {
       return this.params.afterDelete(params).catch((error: any) => {
         log.error(error);
@@ -712,7 +712,7 @@ export class Model {
     return params.output;
   }
 
-  async allowRecord(params: ModelAllowRecordParams) {
+  async allowRecord(params: ModelAllowRecordParams<T>) {
     const isAllowRecordNeeded = await this.isAllowRecordNeeded(params);
 
     if (!isAllowRecordNeeded) {
@@ -748,7 +748,7 @@ export class Model {
     return false;
   }
 
-  async filterAllowedRecords(params: ModelAllowRecordsParams) {
+  async filterAllowedRecords(params: ModelAllowRecordsParams<T>) {
     const isAllowRecordNeeded = await this.isAllowRecordNeeded({
       action: params.action,
       blueprint: params.blueprint,

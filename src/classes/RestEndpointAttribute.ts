@@ -158,7 +158,7 @@ export class RestEndpointAttribute {
   type: RestEndpointAttributeType;
   scalar: Scalar;
   restEndpoint: RestEndpoint<any, any>;
-  model: Model;
+  model: Model<any>;
   json: RestEndpointAttribute[];
   isArray: boolean;
   arrayDepth: number;
@@ -168,7 +168,7 @@ export class RestEndpointAttribute {
   options: RestEndpointAttributeOption[];
 
   foreignModelName: string;
-  foreignModel: Model;
+  foreignModel: Model<any>;
   foreignAttributeName: string;
   foreignModelPrimaryKey: ModelAttribute;
 

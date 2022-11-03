@@ -1,9 +1,14 @@
 import fastSafeStringify from "fast-safe-stringify";
 import { GraphQLError } from "graphql";
-import { flatten, has } from "lodash";
+import { flatten, has, includes } from "lodash";
 
 import { ApicultError } from "@/main";
 
+/**
+ * Some objects might be stringified as [object Object],
+ * while others (generally class instances) might be just a string.
+ * There is a special edge-case with GraphQL Errors
+ */
 export function stringify(payload: any) {
   let safePayload = payload?.toString();
 
@@ -26,14 +31,12 @@ export function stringify(payload: any) {
       if (stacktrace && !(payload instanceof GraphQLError)) {
         const safeStackTrace = flatten([stacktrace]).join("\n");
 
-        // safePayload = [payload.toString(), safeStackTrace].join("\n");
-        // Stacktrace does not
-        safePayload = [payload.toString(), safeStackTrace].join("\n");
+        safePayload = includes(safeStackTrace, payload.toString())
+          ? safeStackTrace
+          : [payload.toString(), safeStackTrace].join("\n");
       } else {
         safePayload = payload.toString();
       }
-
-      safePayload = payload.toString();
     }
 
     if (!safePayload || safePayload === "[object Object]") {

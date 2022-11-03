@@ -26,7 +26,7 @@ export interface ScalarParams {
   nexusType: string | NexusScalarTypeDef<string> | GraphQLScalarType;
   nexusInputType?: NexusInputObjectTypeDef<string>;
   nexusFilterType?: NexusInputObjectTypeDef<string>;
-  nexusOutputType?: string | NexusObjectTypeDef<string> | Model;
+  nexusOutputType?: string | NexusObjectTypeDef<string> | Model<any>;
   prismaType: string;
   prismaSchema?: string;
   prismaFilters?: Record<string, string>;
@@ -45,7 +45,7 @@ export interface ScalarParams {
 export class Scalar {
   params: ScalarParams;
   apicultType: string;
-  model: Model;
+  model: Model<any>;
 
   prismaType: string;
   prismaSchema: string;

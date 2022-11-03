@@ -5,7 +5,7 @@ import { File } from "@/classes/File";
 import { Model } from "@/classes/Model";
 
 export async function sanitizeArgs(
-  model: Model | Controller<any, any>,
+  model: Model<any> | Controller<any, any>,
   args: Record<string, any>,
   context: any
 ) {

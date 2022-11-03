@@ -279,7 +279,7 @@ export class ModelAttribute {
   name: string;
   columnName: string;
   description: string;
-  model: Model;
+  model: Model<any>;
   type: ModelAttributeType;
   private: boolean;
   params: ModelAttributeParams;
@@ -304,7 +304,7 @@ export class ModelAttribute {
   // foreign relations
   foreignModelName: string;
   foreignAttributeName: string;
-  foreignModel: Model;
+  foreignModel: Model<any>;
   foreignModelPrimaryKey: ModelAttribute;
 
   foreignReverseAttributeName: string;
@@ -330,7 +330,7 @@ export class ModelAttribute {
    * @name constructor
    * @param params {ImodelAttribute}
    */
-  constructor(params: ModelAttributeParams, model: Model) {
+  constructor(params: ModelAttributeParams, model: Model<any>) {
     this.params = params;
     this.name = camelCase(params.name);
     this.columnName = params.columnName || snakeCase(params.name);
@@ -439,7 +439,7 @@ export class ModelAttribute {
    * - Create relations between ModelAttributes to populate foreign models
    * - Set `scalar` based on `apicult.scalars`
    */
-  hydrate(apicult: Apicult, models: Model[]) {
+  hydrate(apicult: Apicult, models: Model<any>[]) {
     let scalarName = this.type;
 
     if (this.type === "password") {

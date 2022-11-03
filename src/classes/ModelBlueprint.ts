@@ -64,7 +64,7 @@ interface ModelBlueprintResolverType {
  */
 interface ModelBlueprintConstructorParams {
   type: ModelBlueprintType;
-  model: Model;
+  model: Model<any>;
   policies: PolicyList;
 }
 
@@ -72,7 +72,7 @@ export class ModelBlueprint {
   params: ModelBlueprintConstructorParams;
   name: string;
   type: ModelBlueprintType;
-  model: Model;
+  model: Model<any>;
   policies: PolicyList;
   inputTypeName: string;
   operation: ModelBlueprintOperation;

@@ -22,12 +22,12 @@ export interface ModelCrudParams {
 
 export class ModelCrud {
   params: ModelCrudParams;
-  model: Model;
+  model: Model<any>;
   type: ModelCrudAction;
   blueprints: ModelBlueprint[] = [];
   policies: PolicyList;
 
-  constructor(params: ModelCrudParams, model: Model) {
+  constructor(params: ModelCrudParams, model: Model<any>) {
     this.params = params;
     this.model = model;
     this.type = params.type;

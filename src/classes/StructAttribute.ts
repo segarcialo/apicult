@@ -63,7 +63,7 @@ export class StructAttribute {
   name: string;
   description: string;
   type: StructAttributeType;
-  model: Model;
+  model: Model<any>;
   scalar: Scalar;
   isArray: boolean;
   required: boolean;

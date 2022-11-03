@@ -2,11 +2,13 @@ import { includes, initial, isEmpty, last, map } from "lodash";
 
 import type { Model } from "@/classes/Model";
 
-export default (model: Model, sort: string) => {
+export default function parsePrismaOrderBy(model: Model<any>, sort: string) {
   if (isEmpty(sort)) {
-    return {
-      [model.primaryKey]: "asc",
-    };
+    return [
+      {
+        [model.primaryKey]: "asc",
+      },
+    ];
   }
 
   return map(sort, (sortItem) => {
@@ -28,4 +30,4 @@ export default (model: Model, sort: string) => {
 
     return { [sortKey]: sortDir.toLowerCase() };
   });
-};
+}

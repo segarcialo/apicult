@@ -107,34 +107,6 @@ export class LogTransport {
     const coloredLevel =
       this.colors === "level" ? chalkFn[options.level](level) : level;
 
-    /**
-     * Some objects might be stringified as [object Object],
-     * while others (generally class instances) might be just a string.
-     * There is a special edge-case with GraphQL Errors
-     */
-
-    // if (payload instanceof ApicultError) {
-    //   payload = payload.graphQLError;
-    // }
-
-    // const isGraphQLError =
-    //   payload instanceof Error && has(payload, "extensions");
-
-    // if (isGraphQLError) {
-    //   const stacktrace =
-    //     payload.stack ||
-    //     payload.extensions?.stacktrace ||
-    //     payload.extensions?.exception?.stacktrace;
-
-    //   if (stacktrace) {
-    //     safePayload = isArray(stacktrace) ? stacktrace.join("\n") : stacktrace;
-    //   } else {
-    //     safePayload = payload.toString();
-    //   }
-    // } else {
-    //   safePayload = stringify(payload);
-    // }
-
     const safePayload = stringify(payload);
 
     // Show date + level in every line of the payload

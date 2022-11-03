@@ -3,7 +3,7 @@ import { isEmpty, merge, reduce, startsWith } from "lodash";
 import type { Model } from "@/classes/Model";
 
 export default function parsePrismaWhere(
-  model: Model,
+  model: Model<any>,
   filters: any = {},
   insensitive: boolean
 ) {

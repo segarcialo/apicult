@@ -146,7 +146,7 @@ export class Apicult {
   packageJsonContent: PackageJsonContent;
 
   // Loaded classes from Apicult and client
-  models: Model[];
+  models: Model<any>[];
   controllers: Controller<any, any>[];
   scalars: Scalar[];
   policies: Policy[];
@@ -369,9 +369,10 @@ export class Apicult {
 
     await this.server.start();
 
-    await Seed.seedData(this);
-    await Cron.startJobs(this);
     await fixSequences(this);
+    await Seed.seedData(this);
+    await fixSequences(this);
+    await Cron.startJobs(this);
 
     log.debug("Executing `onStart` trigger...");
     await this.triggers.onStart(this.context);

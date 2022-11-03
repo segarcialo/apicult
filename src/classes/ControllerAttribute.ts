@@ -124,7 +124,7 @@ export class ControllerAttribute<T extends ControllerAttributeMetaType> {
   scalar: Scalar;
   controller: Controller<any, any>;
   policies: PolicyList;
-  model: Model;
+  model: Model<any>;
   struct: Struct;
   isArray: boolean;
   arrayDepth: number;

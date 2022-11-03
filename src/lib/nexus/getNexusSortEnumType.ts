@@ -11,7 +11,7 @@ const directionMap: Record<string, string> = {
   desc: "descending",
 };
 
-export default (model: Model, ignoredAttribute?: string) => {
+export default (model: Model<any>, ignoredAttribute?: string) => {
   const getEnumSortItem = (attribute: ModelAttribute, direction: string) => {
     if (
       attribute.private ||

@@ -7,13 +7,13 @@
 
 import { isEmpty, map } from "lodash";
 
-import { Apicult } from "@/classes/Apicult";
+import { Apicult, log } from "@/classes/Apicult";
 
 const QUERY = `
-SELECT 'SELECT SETVAL(' ||
-       quote_literal(quote_ident(PGT.schemaname) || '.' || quote_ident(S.relname)) ||
-       ', COALESCE(MAX(' ||quote_ident(C.attname)|| '), 1) ) FROM ' ||
-       quote_ident(PGT.schemaname)|| '.'||quote_ident(T.relname)|| ';' as query
+SELECT 
+     quote_ident(PGT.schemaname) || '.' || quote_ident(S.relname) as sequence_name,
+     quote_ident(PGT.schemaname) || '.' || quote_ident(T.relname) as table_name,
+     quote_ident(C.attname) as attribute_name
 FROM pg_class AS S,
      pg_depend AS D,
      pg_class AS T,
@@ -27,29 +27,56 @@ WHERE S.relkind = 'S'
     AND T.relname = PGT.tablename
 ORDER BY S.relname;`;
 
-type QueryListResponse = { query: string }[];
+type QueryListResult = {
+  sequence_name: string;
+  table_name: string;
+  attribute_name: string;
+}[];
+
+type QueryCountResult = {
+  next_val: number;
+}[];
 
 export async function fixSequences(apicult: Apicult) {
   if (!apicult.fixSequences) {
+    log.debug("No sequences will be fixed as `fixSequences` is `false`");
     return;
   }
 
   const { context } = apicult;
 
-  const queryResponse = (await context.db
+  const queryListResult = (await context.db
     .$queryRawUnsafe(QUERY)
-    .catch(() => [] as QueryListResponse)) as QueryListResponse;
+    .catch((e: any) => {
+      log.error(e);
+      return [] as QueryListResult;
+    })) as QueryListResult;
 
-  if (isEmpty(queryResponse)) {
+  if (isEmpty(queryListResult)) {
+    log.debug("No sequences found in database");
     return;
   }
 
   // Each item is a query that must be executed
-  const queries = map(queryResponse, "query");
+  for await (const item of queryListResult) {
+    try {
+      const countQuery = `select coalesce(max(${item.attribute_name}), 1) as next_val from ${item.table_name};`;
+      log.trace(countQuery);
 
-  for (let i = 0; i < queries.length; i++) {
-    const query = queries[i];
+      const countQueryResult = (await context.db
+        .$queryRawUnsafe(countQuery)
+        .catch((e: any) => {
+          log.error(e);
+          return [] as QueryCountResult;
+        })) as QueryCountResult;
 
-    await context.db.$queryRawUnsafe(query).catch();
+      const alterSequenceQuery = `ALTER SEQUENCE ${item.sequence_name} RESTART WITH ${countQueryResult[0].next_val};`;
+      log.trace(alterSequenceQuery);
+      await context.db.$queryRawUnsafe(alterSequenceQuery).catch();
+
+      await context.db.$queryRawUnsafe(countQuery).catch();
+    } catch (e) {
+      log.error(e);
+    }
   }
 }

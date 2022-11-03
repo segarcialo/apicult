@@ -71,15 +71,14 @@ export default async function seedPrismaData(apicult: Apicult) {
 
     log.info(`\t${displayName} — Created ${seed.data.length} records`);
 
-    const primaryKey = seed.model.attributes[seed.model.primaryKey];
-
-    // TODO Remove this as Prisma should do it by itself. Also, only applies if database type is Postgres
-    if (primaryKey.autoIncrement) {
-      // Reset table PostgreSQL sequence ID so there are no overlaps
-      await db.$queryRawUnsafe(
-        `SELECT pg_catalog.setval(pg_get_serial_sequence('${seed.model.tableName}', '${primaryKey.columnName}'), coalesce(MAX("${primaryKey.columnName}"), 0) + 1, false) FROM "${seed.model.tableName}"`
-      );
-    }
+    //  // TODO Remove this as Prisma should do it by itself. Also, only applies if database type is Postgres
+    // const primaryKey = seed.model.attributes[seed.model.primaryKey];
+    // if (primaryKey.autoIncrement) {
+    //   // Reset table PostgreSQL sequence ID so there are no overlaps
+    //   await db.$queryRawUnsafe(
+    //     `SELECT pg_catalog.setval(pg_get_serial_sequence('${seed.model.tableName}', '${primaryKey.columnName}'), coalesce(MAX("${primaryKey.columnName}"), 0) + 1, false) FROM "${seed.model.tableName}"`
+    //   );
+    // }
   }
 
   log.info();

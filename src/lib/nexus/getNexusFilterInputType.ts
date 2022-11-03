@@ -5,7 +5,7 @@ import pascalCase from "@/lib/utils/pascalCase";
 
 import type { Model } from "@/classes/Model";
 
-export default (model: Model, ignoredAttribute?: string) =>
+export default (model: Model<any>, ignoredAttribute?: string) =>
   inputObjectType({
     name: ignoredAttribute
       ? pascalCase(`${model.name}_without_${ignoredAttribute}_filter_input`)
