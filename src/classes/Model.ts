@@ -46,7 +46,6 @@ import type {
 } from "nexus/dist/core";
 
 export type ModelRecord = Record<string, any>;
-export type ModelChanges = Record<string, any>;
 
 // export type ModelArgs = Record<string, any>;
 
@@ -259,7 +258,7 @@ export interface ModelAfterCreateParams<T> {
 
 export interface ModelBeforeUpdateParams<T> {
   record: T;
-  changes: ModelChanges;
+  changes: Partial<T>;
   context: Context;
 }
 
@@ -634,7 +633,7 @@ export class Model<T extends ModelRecord> {
     if (this.params.beforeCreate) {
       return this.params.beforeCreate(params).catch((error: any) => {
         log.error(error);
-        return params.record;
+        throw error;
       });
     }
     return params.record;
@@ -644,7 +643,7 @@ export class Model<T extends ModelRecord> {
     if (this.params.beforeCreate) {
       return this.params.beforeCreate(params).catch((error: any) => {
         log.error(error);
-        return params.record;
+        throw error;
       });
     }
     return params.record;
@@ -654,7 +653,7 @@ export class Model<T extends ModelRecord> {
     if (this.params.beforeUpdate) {
       return this.params.beforeUpdate(params).catch((error: any) => {
         log.error(error);
-        return params.record;
+        throw error;
       });
     }
     return params.record;
@@ -664,7 +663,7 @@ export class Model<T extends ModelRecord> {
     if (this.params.afterUpdate) {
       return this.params.afterUpdate(params).catch((error: any) => {
         log.error(error);
-        return params.newRecord;
+        throw error;
       });
     }
 
@@ -675,7 +674,7 @@ export class Model<T extends ModelRecord> {
     if (this.params.beforeDelete) {
       return this.params.beforeDelete(params).catch((error: any) => {
         log.error(error);
-        return params.record;
+        throw error;
       });
     }
 
@@ -686,7 +685,7 @@ export class Model<T extends ModelRecord> {
     if (this.params.afterDelete) {
       return this.params.afterDelete(params).catch((error: any) => {
         log.error(error);
-        return params.record;
+        throw error;
       });
     }
     return params.record;
@@ -696,7 +695,7 @@ export class Model<T extends ModelRecord> {
     if (this.params.transformArgs) {
       return this.params.transformArgs(params).catch((error: any) => {
         log.error(error);
-        return params.args;
+        throw error;
       });
     }
     return params.args;
@@ -706,7 +705,7 @@ export class Model<T extends ModelRecord> {
     if (this.params.transformOutput) {
       return this.params.transformOutput(params).catch((error: any) => {
         log.error(error);
-        return params.output;
+        throw error;
       });
     }
     return params.output;

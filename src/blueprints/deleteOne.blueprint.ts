@@ -52,7 +52,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
             });
 
           if (!fetchedRecord) {
-            return badRequestGraphQLResponse();
+            throw badRequestGraphQLResponse();
           }
 
           const isAllowed = await model.allowRecord({

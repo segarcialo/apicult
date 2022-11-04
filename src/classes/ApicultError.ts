@@ -1,5 +1,7 @@
 import { GraphQLError } from "graphql";
 
+import { RestResponse } from "./Responses";
+
 export interface ApicultErrorParams {
   message?: string;
   status?: number | string;
@@ -7,22 +9,36 @@ export interface ApicultErrorParams {
 
 export class ApicultError extends Error {
   graphQLError: GraphQLError;
+  restError: RestResponse;
   message: string;
   status: number;
 
-  constructor(params: ApicultErrorParams | GraphQLError | Error) {
+  constructor(
+    params: ApicultErrorParams | GraphQLError | RestResponse | Error | string,
+    status = 500
+  ) {
     super();
+
+    if (typeof params === "string") {
+      this.message = params;
+    } else {
+      this.message = params.message || "Error";
+    }
 
     if (params instanceof GraphQLError) {
       this.graphQLError = params;
       return;
+    } else if (typeof params !== "string" && !(params instanceof Error)) {
+      this.status = parseInt(`${params?.status}`, 10) || status;
+    } else {
+      this.status = status;
     }
 
-    this.message = params.message || "Error";
+    if (params instanceof RestResponse) {
+      this.restError = params;
+    }
 
     if (params instanceof Error) {
-      this.status = 500;
-
       this.graphQLError = new GraphQLError(
         params.message,
         params.stack
@@ -34,20 +50,26 @@ export class ApicultError extends Error {
             }
           : undefined
       );
+
+      this.restError = new RestResponse({
+        message: params.message,
+        status: this.status,
+      });
+
       return;
     }
 
-    this.status = parseInt(params.status.toString()) || 500;
+    this.status = parseInt(this.status.toString()) || 500;
 
-    this.graphQLError = new GraphQLError(
-      params.message || "Error",
-      params.status
-        ? {
-            extensions: {
-              status: params.status.toString(),
-            },
-          }
-        : undefined
-    );
+    this.graphQLError = new GraphQLError(this.message, {
+      extensions: {
+        status: this.status.toString(),
+      },
+    });
+
+    this.restError = new RestResponse({
+      message: this.message,
+      status: this.status,
+    });
   }
 }

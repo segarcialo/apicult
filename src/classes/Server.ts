@@ -13,7 +13,17 @@ import { deny, shield } from "graphql-shield";
 import { graphqlUploadExpress } from "graphql-upload";
 import { createServer as createHTTPServer } from "http";
 import { createServer as createHTTPSServer } from "https";
-import { compact, each, flatten, map, merge, reduce, template } from "lodash";
+import {
+  compact,
+  each,
+  flatten,
+  has,
+  isArray,
+  map,
+  merge,
+  reduce,
+  template,
+} from "lodash";
 import { makeSchema, nullabilityGuardPlugin } from "nexus";
 import { resolve } from "path";
 import swaggerUi from "swagger-ui-express";
@@ -24,6 +34,7 @@ import { stringify } from "@/lib/utils/object";
 import { enhanceContext, enhanceReq } from "@/lib/utils/reqUtils";
 
 import { Apicult, log } from "./Apicult";
+import { ApicultError } from "./ApicultError";
 import { Controller } from "./Controller";
 import { Model } from "./Model";
 import { ModelBlueprint } from "./ModelBlueprint";
@@ -213,20 +224,51 @@ export class Server {
       formatError: (error) => {
         // TODO https://www.apollographql.com/docs/apollo-server/data/errors
 
-        // Remove stacktrace
+        // Create a new Server Error without stacktrace when in production
         if (this.apicult.isProduction) {
           log.debug(
             "Removing stacktrace of sent error as Apicult is in production mode"
           );
 
-          return new GraphQLError(GraphQLMessages.SERVER_ERROR, {
-            extensions: {
-              code: error.extensions.code,
-            },
-          });
+          return new GraphQLError(
+            error?.message || GraphQLMessages.SERVER_ERROR,
+            {
+              extensions: {
+                code: error.extensions.code,
+              },
+            }
+          );
         }
 
-        return error;
+        /**
+         * If a non-GraphQLError error was thrown,
+         * Apollo generates a new GraphQLError internally with all parameters
+         * from the original error as error.extensions.exception
+         *
+         * If an ApicultError instance was thrown, then the error es treated as such
+         */
+
+        let sanitizedError = error;
+
+        if (
+          has(error, "extensions.exception.graphQLError") &&
+          has(error, "extensions.exception.restError")
+        ) {
+          sanitizedError = (error.extensions.exception as ApicultError)
+            .graphQLError;
+
+          const stacktrace =
+            // sanitizedError.extensions.stacktrace =
+            error.extensions?.stacktrace ||
+            error.extensions.exception?.stacktrace ||
+            error.stack;
+
+          sanitizedError.extensions.stacktrace = isArray(stacktrace)
+            ? stacktrace.join("\n")
+            : stacktrace;
+        }
+
+        return sanitizedError;
       },
 
       context: ({ req, res }) => {

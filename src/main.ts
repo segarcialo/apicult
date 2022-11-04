@@ -21,7 +21,6 @@ export {
   ModelParams,
   ModelRecord,
   ModelArgs,
-  ModelChanges,
   ModelBeforeCreateParams,
   ModelAfterCreateParams,
   ModelBeforeUpdateParams,

@@ -1,3 +1,4 @@
+import { Console } from "console";
 import {
   camelCase,
   cloneDeep,
@@ -86,11 +87,15 @@ export default function registerPrismaMiddleware(apicult: Apicult) {
 
         if (foundModel.hasBeforeUpdate && foundRecord) {
           params.args.data =
-            (await foundModel.beforeUpdate({
-              record: cloneDeep(foundRecord),
-              changes: params.args.data,
-              context,
-            })) || params.args?.data;
+            (await foundModel
+              .beforeUpdate({
+                record: cloneDeep(foundRecord),
+                changes: params.args.data,
+                context,
+              })
+              .catch((e) => {
+                throw e;
+              })) || params.args?.data;
         }
 
         // Change update to updateMany, as update only allows a where criteria for PK
