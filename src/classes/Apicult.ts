@@ -214,8 +214,6 @@ export class Apicult {
     this.apicultNodeModulesDir = resolve(__dirname, "../../node_modules");
 
     log = Log.init(this, params.logLevel);
-
-    File.setApicult(this);
   }
 
   /**

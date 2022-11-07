@@ -80,7 +80,7 @@ export {
 } from "@/lib/crypto/jwt";
 export { mergeFilters } from "@/lib/utils/mergeFilters";
 
-import { File, FileConfig, FileInterface, FileParams } from "@/classes/File";
+export { File, FileConfig, FileInterface, FileParams } from "@/classes/File";
 
 // types
 
@@ -131,16 +131,6 @@ export {
   serverErrorGraphQLResponse,
   openApiErrorResponses,
 } from "@/classes/Responses";
-
-const { getFilePath, getFileFolder } = File;
-export {
-  getFilePath,
-  getFileFolder,
-  File,
-  FileConfig,
-  FileInterface,
-  FileParams,
-};
 
 export {
   LogFilenameFn,

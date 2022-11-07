@@ -54,15 +54,11 @@ export class Trigger {
   }
 
   async onUnhandledRejection(event: any, context: Context): Promise<any> {
-    log.error("ON UNHANDLED");
-    log.error(event);
-
     throw event;
   }
 
   async onUncaughtException(event: any, context: Context): Promise<any> {
-    log.error(event);
-    return undefined;
+    throw event;
   }
 
   static getTrigger(apicult: Apicult) {

@@ -1,18 +1,20 @@
 import {
   createWriteStream,
   existsSync,
-  mkdirSync,
   readdirSync,
   rmdirSync,
   rmSync,
   statSync,
 } from "fs";
+import { mkdirSync } from "fs-extra";
 import { each, includes, isArray, isEmpty, map } from "lodash";
 import { ReadableStream } from "node:stream/web";
 import { extname, relative, resolve } from "path";
 import { finished } from "stream/promises";
 
-import { Apicult, log } from "./Apicult";
+import { randomString } from "@/lib/utils/string";
+
+import { log } from "./Apicult";
 import { badRequestGraphQLResponse } from "./Responses";
 
 export interface FileParams {
@@ -23,8 +25,11 @@ export interface FileParams {
 }
 
 export interface FileConfig {
-  acceptedMimeTypes?: string[];
-  ignoredMimeTypes?: string[];
+  acceptedMimeTypes: string[];
+  ignoredMimeTypes: string[];
+  save: boolean;
+  folder: string;
+  hashedDirectory: boolean;
 }
 
 export interface FileInterface {
@@ -33,39 +38,46 @@ export interface FileInterface {
   extension: string;
   mimetype: string;
   encoding: string;
-  path: string;
-  size: number;
+  path?: string;
+  size?: number;
   getContent(): Promise<string>;
   delete(): Promise<void>;
+  save(): Promise<FileInterface>;
+  saved: boolean;
 }
 
 export class File implements FileInterface {
-  private params: FileParams;
   id: string;
   filename: string;
   extension: string;
   mimetype: string;
   encoding: string;
   path: string;
-  size = 0;
+  size?: number;
   saved = false;
+  private folder: string;
+  hashedDirectory: boolean;
 
-  static apicult: Apicult;
-
-  constructor(params: FileParams) {
-    this.params = params;
+  constructor(params: FileParams & FileConfig) {
+    this.id = randomString(25);
     this.filename = params.filename;
     this.extension = extname(this.filename);
     this.mimetype = params.mimetype;
     this.encoding = params.encoding;
+    this.folder = params.folder;
+    this.hashedDirectory = params.hashedDirectory;
+    this.createReadStream = params.createReadStream;
   }
 
-  static setApicult(apicult: Apicult) {
-    this.apicult = apicult;
+  createReadStream(): ReadableStream<any> {
+    return;
   }
 
   static async process(file: Promise<FileParams>, config?: FileConfig) {
-    const upload = new File(await file);
+    const upload = new File({
+      ...(await file),
+      ...config,
+    });
 
     if (
       (isArray(config.acceptedMimeTypes) &&
@@ -78,57 +90,60 @@ export class File implements FileInterface {
       );
     }
 
-    await upload.saveFile();
+    if (config.save) {
+      await upload.save();
+    }
 
     return upload;
   }
 
-  async saveFile() {
+  async save() {
     if (this.saved) {
-      return;
+      return this;
     }
 
     try {
-      const createdRow = await File.apicult.context.db.file.create({
-        data: {
-          filename: this.filename,
-          extension: this.extension,
-          mimetype: this.mimetype,
-          encoding: this.encoding,
-          saved: false,
-        } as any,
-      });
-
-      this.id = createdRow.id;
-
       this.path = await this.writeFile();
       this.size = this.getFileSize();
-
-      const updatedRow = await File.apicult.context.db.file.update({
-        where: {
-          id: this.id,
-        },
-        data: {
-          size: this.size,
-          saved: true,
-        } as any,
-      });
-
       this.saved = true;
 
-      return updatedRow;
+      return this;
     } catch (e) {
       log.error(e);
+      return this;
     }
   }
 
   private async writeFile() {
     try {
-      resolve(File.getFileFolder(this.id, true), this.filename);
+      // File path is generated with its corresponding subfolders
+      // Hashed Directory Structured is used to optimize file readings
+      // See https://medium.com/eonian-technologies/file-name-hashing-creating-a-hashed-directory-structure-eabb03aa4091
+      const targetFolder = this.hashedDirectory
+        ? resolve(
+            this.folder,
+            this.id.slice(0, 2),
+            this.id.slice(2, 4),
+            this.id
+          )
+        : this.folder;
 
-      const path = resolve(File.getFileFolder(this.id, true), this.filename);
+      log.debug(
+        `Uploaded file ${this.filename} will be saved into ${targetFolder}`
+      );
 
-      const stream: any = this.params.createReadStream();
+      if (existsSync(targetFolder)) {
+        log.debug(`Target folder ${targetFolder} already exists`);
+      } else {
+        log.debug(
+          `Target folder ${targetFolder} does not exist and will be created`
+        );
+        mkdirSync(targetFolder, { recursive: true });
+      }
+
+      const path = resolve(targetFolder, this.filename);
+
+      const stream: any = this.createReadStream();
       const output = createWriteStream(path);
 
       stream.pipe(output);
@@ -139,24 +154,6 @@ export class File implements FileInterface {
       log.error(e);
       return undefined;
     }
-  }
-
-  static getFileFolder(id: string, create?: boolean) {
-    // File path is generated with its corresponding subfolders
-    // Hashed Directory Structured is used to optimize file readings
-    // See https://medium.com/eonian-technologies/file-name-hashing-creating-a-hashed-directory-structure-eabb03aa4091
-    const folder = resolve(
-      File.apicult.uploadsDir,
-      id.slice(0, 2),
-      id.slice(2, 4),
-      id
-    );
-
-    if (!existsSync(folder) && create) {
-      mkdirSync(folder, { recursive: true });
-    }
-
-    return resolve(folder);
   }
 
   private getFileSize() {
@@ -176,7 +173,7 @@ export class File implements FileInterface {
   }
 
   async getContent(): Promise<string> {
-    const stream: any = this.params.createReadStream();
+    const stream: any = this.createReadStream();
 
     return new Promise((resolve, reject) => {
       let content = "";
@@ -191,48 +188,43 @@ export class File implements FileInterface {
     });
   }
 
-  static async getFilePath(id: string) {
-    if (!id) {
-      return null;
-    }
-
-    const file = await File.apicult.context.db.file.findUnique({
-      where: { id },
-    });
-
-    if (!file) {
-      return null;
-    }
-
-    const filePath = resolve(File.getFileFolder(id), file.filename);
-
-    if (!existsSync(filePath)) {
-      return null;
-    }
-
-    return filePath;
-  }
-
   async delete() {
     if (!this.path) {
+      log.debug(
+        `Uploaded file ${this.filename} will not be removed as it was not saved`
+      );
       return;
     }
 
     try {
+      // If the file exists, delete it
       if (this.path && existsSync(this.path)) {
+        log.debug(
+          `Uploaded file ${this.filename} will be deleted from ${this.path}`
+        );
         rmSync(this.path);
       }
 
-      const { uploadsDir } = File.apicult;
+      // If directories are not hashed, there is nothing else to delete
+      if (!this.hashedDirectory) {
+        return;
+      }
 
       // Delete all subfolder that have no data from most deep to root
-      const relativePath = relative(uploadsDir, this.path).replace(/\\/gi, "/");
+      const relativePath = relative(this.folder, this.path).replace(
+        /\\/gi,
+        "/"
+      );
       const splittedPath = relativePath.split("/").slice(0, -1);
 
       // Create an array of subfolders starting from the deepest one
       const fullPaths = map(splittedPath, (item, i) => {
-        return resolve(uploadsDir, ...splittedPath.slice(0, i + 1));
+        return resolve(this.folder, ...splittedPath.slice(0, i + 1));
       }).reverse();
+
+      log.debug(
+        `Deleted file ${this.filename} was uploaded as hashed directory, so ${fullPaths.length} additional empty folders will be deleted`
+      );
 
       each(fullPaths, (path) => {
         if (!existsSync(path)) {
@@ -242,12 +234,15 @@ export class File implements FileInterface {
         const folderContent = readdirSync(path);
 
         if (isEmpty(folderContent)) {
+          log.debug(`Folder ${path} will be deleted`);
           rmdirSync(path);
+        } else {
+          log.debug(`Folder ${path} will not be deleted as it is not empty`);
         }
       });
     } catch (e) {
       log.error(
-        `Could not completely remove Apicult file ${this.filename} in ${this.path}`
+        `Could not completely remove file ${this.filename} at ${this.path}`
       );
       log.error(e);
     }

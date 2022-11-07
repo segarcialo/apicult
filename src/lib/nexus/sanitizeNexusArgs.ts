@@ -24,6 +24,9 @@ export async function sanitizeArgs(
       sanitizedArgs[argName] = await File.process(argValue, {
         acceptedMimeTypes: argDef.acceptedMimeTypes,
         ignoredMimeTypes: argDef.ignoredMimeTypes,
+        save: argDef.saveOnUpload,
+        folder: argDef.uploadDir,
+        hashedDirectory: argDef.uploadAsHashedDirectory,
       });
 
       continue;

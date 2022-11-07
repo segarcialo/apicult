@@ -85,6 +85,29 @@ export interface ControllerAttributeParams<
   ignoredMimeTypes?: string[];
 
   /**
+   * If set to `true`, the uploaded file will be saved into the filesystem
+   *
+   * Enable with caution, as it can be a security risk.
+   *
+   * Ignored if `type` is not set to `file`.
+   */
+  saveOnUpload?: boolean;
+
+  /**
+   * Directory to upload file. If none is set, default uploadDir will be used.
+   *
+   * Ignored if `type` is not set to `file`.
+   */
+  uploadDir?: string;
+
+  /**
+   * Upload file using hashed directory architecture.
+   *
+   * Defaults to `true` and ignored if `type` is not set to `file`.
+   */
+  uploadAsHashedDirectory?: boolean;
+
+  /**
    * Name of the associated Model
    *
    * Ignored if `type` is not set to `model`
@@ -131,6 +154,9 @@ export class ControllerAttribute<T extends ControllerAttributeMetaType> {
   metaType: ControllerAttributeMetaType;
 
   // uploads
+  saveOnUpload: boolean;
+  uploadDir: string;
+  uploadAsHashedDirectory: boolean;
   acceptedMimeTypes: string[];
   ignoredMimeTypes: string[];
 
@@ -157,6 +183,9 @@ export class ControllerAttribute<T extends ControllerAttributeMetaType> {
     if (this.type === "file") {
       this.ignoredMimeTypes = params.ignoredMimeTypes;
       this.acceptedMimeTypes = params.acceptedMimeTypes;
+      this.saveOnUpload = Boolean(params.saveOnUpload);
+      this.uploadDir = params.uploadDir;
+      this.uploadAsHashedDirectory = params.uploadAsHashedDirectory ?? true;
     }
   }
 
@@ -182,6 +211,10 @@ export class ControllerAttribute<T extends ControllerAttributeMetaType> {
         apicult.structs,
         (s) => s.name === pascalCase(this.params.struct)
       );
+    }
+
+    if (this.type === "file") {
+      this.uploadDir = this.uploadDir || apicult.uploadsDir;
     }
   }
 

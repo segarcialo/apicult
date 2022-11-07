@@ -11,9 +11,9 @@ import {
 } from "lodash";
 
 import { Apicult, log } from "@/classes/Apicult";
+import { ApicultError } from "@/main";
 
 import type { Seed } from "@/classes/Seed";
-
 export default async function seedPrismaData(apicult: Apicult) {
   let longestModelNameLength = 15;
 
@@ -50,39 +50,46 @@ export default async function seedPrismaData(apicult: Apicult) {
 
   let totalRecords = 0;
 
-  for (let i = 0; i < seeds.length; i++) {
-    const seed = seeds[i];
-    totalRecords += seed.data.length;
+  await db.$transaction(async (trx) => {
+    for (let i = 0; i < seeds.length; i++) {
+      const seed = seeds[i];
+      totalRecords += seed.data.length;
 
-    const displayName = padEnd(seed.model.name, longestModelNameLength);
+      const displayName = padEnd(seed.model.name, longestModelNameLength);
 
-    if (seed.options.truncate) {
-      log.debug(
-        `\t${displayName} — Table \`${seed.model.tableName}\` truncated before inserting records`
-      );
+      if (seed.options.truncate) {
+        log.debug(
+          `\t${displayName} — Table \`${seed.model.tableName}\` truncated before inserting records`
+        );
 
-      await db[seed.model.prismaName].deleteMany();
+        await trx[seed.model.prismaName].deleteMany();
+      }
+
+      await trx[seed.model.prismaName]
+        .createMany({
+          data: seed.data,
+          skipDuplicates: seed.options.skipDuplicates,
+        })
+        .catch((err) => {
+          log.error(err);
+          throw new ApicultError(`Could not insert ${seed.model.name} seeds.`);
+        });
+
+      log.info(`\t${displayName} — Created ${seed.data.length} records`);
+
+      //  // TODO Remove this as Prisma should do it by itself. Also, only applies if database type is Postgres
+      // const primaryKey = seed.model.attributes[seed.model.primaryKey];
+      // if (primaryKey.autoIncrement) {
+      //   // Reset table PostgreSQL sequence ID so there are no overlaps
+      //   await db.$queryRawUnsafe(
+      //     `SELECT pg_catalog.setval(pg_get_serial_sequence('${seed.model.tableName}', '${primaryKey.columnName}'), coalesce(MAX("${primaryKey.columnName}"), 0) + 1, false) FROM "${seed.model.tableName}"`
+      //   );
+      // }
     }
 
-    await db[seed.model.prismaName].createMany({
-      data: seed.data,
-      skipDuplicates: seed.options.skipDuplicates,
-    });
-
-    log.info(`\t${displayName} — Created ${seed.data.length} records`);
-
-    //  // TODO Remove this as Prisma should do it by itself. Also, only applies if database type is Postgres
-    // const primaryKey = seed.model.attributes[seed.model.primaryKey];
-    // if (primaryKey.autoIncrement) {
-    //   // Reset table PostgreSQL sequence ID so there are no overlaps
-    //   await db.$queryRawUnsafe(
-    //     `SELECT pg_catalog.setval(pg_get_serial_sequence('${seed.model.tableName}', '${primaryKey.columnName}'), coalesce(MAX("${primaryKey.columnName}"), 0) + 1, false) FROM "${seed.model.tableName}"`
-    //   );
-    // }
-  }
-
-  log.info();
-  log.info(`🌻 Database seeded with a total of ${totalRecords} records`);
+    log.info();
+    log.info(`🌻 Database seeded with a total of ${totalRecords} records`);
+  });
 }
 
 /**
