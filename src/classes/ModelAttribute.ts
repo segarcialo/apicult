@@ -151,6 +151,7 @@ export interface ModelAttributeParams {
    * https://www.prisma.io/docs/reference/api-reference/prisma-schema-reference#cuid
    */
   type: ModelAttributeType;
+
   /**
    * Name of the Model the key of type `model` refers to.
    *

@@ -1,15 +1,15 @@
-import { find, keys } from "lodash";
+import { find, isEmpty, keys } from "lodash";
 
 import { Controller } from "@/classes/Controller";
 import { File } from "@/classes/File";
-import { Model } from "@/classes/Model";
+import { log } from "@/main";
 
-export async function sanitizeArgs(
-  model: Model<any> | Controller<any, any>,
+export async function sanitizeControllerArgs(
+  controller: Controller<any, any>,
   args: Record<string, any>,
   context: any
 ) {
-  const attributes = model instanceof Model ? model.attributes : model.args;
+  const attributes = controller.args;
 
   const sanitizedArgs: Record<string, any> = {};
   const argNames = keys(args);
@@ -34,13 +34,40 @@ export async function sanitizeArgs(
 
     // If it's a model, it needs to be matched
     if (argDef.type === "model" && argDef.model) {
-      const fetchedModel = await context.db[argDef.model.prismaName].findUnique(
-        {
+      let tryAgain = false;
+
+      let fetchedModel = await context.db[argDef.model.prismaName]
+        .findUnique({
           where: {
             [argDef.model.primaryKey]: argValue,
           },
-        }
-      );
+          ...(isEmpty(argDef.modelRawInclude)
+            ? {}
+            : { include: argDef.modelRawInclude }),
+        })
+        .catch((err) => {
+          log.warn(
+            `Could not fetch model arg \`${argDef.name}\` for controller \`${controller.name}\`. Will try again without any Prisma include option.`
+          );
+          log.error(err);
+          tryAgain = true;
+        });
+
+      if (tryAgain) {
+        fetchedModel = await context.db[argDef.model.prismaName]
+          .findUnique({
+            where: {
+              [argDef.model.primaryKey]: argValue,
+            },
+          })
+          .catch((err) => {
+            log.warn(
+              `Could not fetch model arg \`${argDef.name}\` for controller \`${controller.name}\` by any means, so it will be \`undefined\`. So sorry :(`
+            );
+            log.error(err);
+            throw err;
+          });
+      }
 
       sanitizedArgs[argName] = fetchedModel || null;
       // TODO Throw error if not found

@@ -1,7 +1,7 @@
 import { each, reduce, times } from "lodash";
 import { arg, extendType, list, nonNull, nullable, objectType } from "nexus";
 
-import { sanitizeArgs } from "./sanitizeNexusArgs";
+import { sanitizeControllerArgs } from "./sanitizeNexusArgs";
 
 import type { Controller } from "@/classes/Controller";
 export default (controller: Controller<any, any>) => {
@@ -40,7 +40,11 @@ export default (controller: Controller<any, any>) => {
           // Policies are already taken into account inside shieldRules
 
           // Args have to be sanitized to process file uploads and model types
-          const sanitizedArgs = await sanitizeArgs(controller, args, context);
+          const sanitizedArgs = await sanitizeControllerArgs(
+            controller,
+            args,
+            context
+          );
 
           const transformedArgs = await controller.transformArgs({
             args: sanitizedArgs,
