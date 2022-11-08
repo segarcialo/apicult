@@ -73,6 +73,8 @@ export class RestEndpoint<
   output: Record<string, RestEndpointAttribute>;
   openApiTag: string;
 
+  static ignoredAttributes = ["__jwt"];
+
   constructor(params: RestEndpointParams<Args, Output>) {
     this.params = params;
     this.name = params.name;
@@ -265,6 +267,10 @@ export class RestEndpoint<
     return reduce(
       values,
       (memo, val, key) => {
+        if (includes(RestEndpoint.ignoredAttributes, key)) {
+          return memo;
+        }
+
         // Error parsed attribute is not declared in RestEndpoint definition
         if (!has(attributeList, key)) {
           memo.errors.push(
