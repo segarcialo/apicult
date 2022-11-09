@@ -40,11 +40,11 @@ export default (controller: Controller<any, any>) => {
           // Policies are already taken into account inside shieldRules
 
           // Args have to be sanitized to process file uploads and model types
-          const sanitizedArgs = await sanitizeControllerArgs(
+          const sanitizedArgs = await sanitizeControllerArgs({
             controller,
             args,
-            context
-          );
+            context,
+          });
 
           const transformedArgs = await controller.transformArgs({
             args: sanitizedArgs,

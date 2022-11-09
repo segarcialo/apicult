@@ -1,16 +1,6 @@
-import {
-  camelCase,
-  endsWith,
-  find,
-  flatten,
-  has,
-  includes,
-  isEmpty,
-  map,
-  memoize,
-  reduce,
-} from "lodash";
+import { camelCase, endsWith, find, flatten } from "lodash";
 
+import { getChildrenPopulate } from "@/lib/utils/array";
 import pascalCase from "@/lib/utils/pascalCase";
 
 import { Apicult } from "./Apicult";
@@ -20,7 +10,6 @@ import { Struct } from "./Struct";
 import type { Controller } from "./Controller";
 import type { Scalar } from "./Scalar";
 import type { Model } from "./Model";
-
 export type ControllerAttributeType =
   | "string"
   | "string[]"
@@ -135,16 +124,9 @@ export interface ControllerAttributeParams<
   /**
    * Name of foreign attribute models to populate in Prisma calls when attribute is passed as `args`
    *
-   * Ignored if `type` is not set to `model` or `modelRawInclude` is set
+   * Ignored if `type` is not set to `model` or `struct`
    */
-  modelPopulate?: string | string[];
-
-  /**
-   * Raw `include` Prisma object passed to Prisma calls when attribute is passed as `args`
-   *
-   * Ignored if `type` is not set to `model`
-   */
-  modelRawInclude?: RecursiveModelIncludeOption;
+  populate?: string | string[];
 
   /**
    * Name of the associated Struct
@@ -179,7 +161,7 @@ export class ControllerAttribute<T extends ControllerAttributeMetaType> {
   controller: Controller<any, any>;
   policies: PolicyList;
   model: Model<any>;
-  modelRawInclude?: RecursiveModelIncludeOption;
+  prismaInclude?: RecursiveModelIncludeOption;
   struct: Struct;
   isArray: boolean;
   arrayDepth: number;
@@ -236,32 +218,6 @@ export class ControllerAttribute<T extends ControllerAttributeMetaType> {
       this.scalar = this.model
         ? this.model.attributes[this.model.primaryKey].scalar
         : this.scalar;
-
-      if (this.params.modelRawInclude) {
-        this.modelRawInclude = this.params.modelRawInclude;
-      } else if (this.params.modelPopulate) {
-        const computedModelRawInclude = reduce(
-          flatten([this.params.modelPopulate]),
-          (memo, item) => {
-            const sanitizedAttributeName = camelCase(item);
-            if (has(this.model.attributes, sanitizedAttributeName)) {
-              return {
-                ...memo,
-                [sanitizedAttributeName]: true,
-              };
-            }
-
-            return memo;
-          },
-          {} as RecursiveModelIncludeOption
-        );
-
-        this.modelRawInclude = isEmpty(computedModelRawInclude)
-          ? undefined
-          : computedModelRawInclude;
-      } else {
-        this.modelRawInclude = undefined;
-      }
     }
 
     if (this.type === "struct") {
@@ -274,6 +230,10 @@ export class ControllerAttribute<T extends ControllerAttributeMetaType> {
     if (this.type === "file") {
       this.uploadDir = this.uploadDir || apicult.uploadsDir;
     }
+
+    this.prismaInclude = this.params.populate
+      ? this.getRawPrismaInclude(flatten([this.params.populate]), apicult)
+      : undefined;
   }
 
   getShieldRules() {
@@ -282,5 +242,17 @@ export class ControllerAttribute<T extends ControllerAttributeMetaType> {
         [this.name]: Policy.toPolicyRules(this.policies),
       },
     };
+  }
+
+  getRawPrismaInclude(populate: string[], apicult: Apicult) {
+    if (this.type === "model") {
+      return this.model.getRawPrismaInclude(populate, apicult);
+    }
+
+    if (this.type === "struct") {
+      return this.struct.getRawPrismaInclude(populate, apicult);
+    }
+
+    return undefined;
   }
 }

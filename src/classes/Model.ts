@@ -3,6 +3,7 @@ import {
   compact,
   each,
   filter,
+  find,
   has,
   includes,
   isArray,
@@ -15,6 +16,7 @@ import {
   reduce,
   snakeCase,
   some,
+  startsWith,
   uniq,
 } from "lodash";
 // dependencies
@@ -882,4 +884,92 @@ export class Model<T extends ModelRecord> {
       },
     };
   }
+
+  /**
+   * Gets a collection of all ModelAttributes from every Model in the app
+   * that point to this model
+   */
+  getReverseAttributes(apicult: Apicult) {
+    const foundAttributes = [] as ModelAttribute[];
+
+    each(apicult.models, (model) => {
+      each(model.attributes, (attribute) => {
+        if (attribute.type === "model" && attribute.model?.name === this.name) {
+          foundAttributes.push(attribute);
+        }
+      });
+    });
+
+    return foundAttributes;
+  }
+
+  getRawPrismaInclude(populate: string[], apicult: Apicult) {
+    if (isEmpty(populate)) {
+      return undefined;
+    }
+
+    const reverseAttributes = this.getReverseAttributes(apicult);
+
+    const attributeNames = [
+      ...map(this.attributes, (a) => a.name),
+      ...map(reverseAttributes, (a) => a.foreignReverseAttributeName),
+    ];
+
+    const computedRawInclude = reduce(
+      attributeNames,
+      (memo, attributeName) => {
+        const matchedPopulates = filter(
+          populate,
+          (p) => p === attributeName || startsWith(p, `${attributeName}.`)
+        );
+
+        if (isEmpty(matchedPopulates)) {
+          return memo;
+        }
+
+        const reducedMatchedPopulates = reduce(
+          matchedPopulates,
+          (memo2, item2) => {
+            const hasMoreExtendedPopulate = Boolean(
+              find(
+                matchedPopulates,
+                (p) => p != item2 && startsWith(p, `${item2}.`)
+              )
+            );
+
+            return hasMoreExtendedPopulate
+              ? memo2
+              : merge(memo2, dotSeparatedStringToObject(item2));
+          },
+          {} as Record<string, any>
+        );
+
+        if (isEmpty(reducedMatchedPopulates)) {
+          return memo;
+        }
+
+        return {
+          ...memo,
+          ...reducedMatchedPopulates,
+        };
+      },
+      {}
+    );
+
+    return isEmpty(computedRawInclude) ? undefined : computedRawInclude;
+  }
+}
+
+function dotSeparatedStringToObject(text: string) {
+  const [firstItem, ...restItems] = text.split(".");
+
+  if (isEmpty(restItems)) {
+    return { [firstItem]: true };
+  }
+
+  return {
+    [firstItem]: {
+      include: dotSeparatedStringToObject(restItems.join(".")),
+    },
+  };
 }

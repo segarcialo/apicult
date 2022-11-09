@@ -1,7 +1,8 @@
 import { allow } from "graphql-shield";
-import { each, map, merge, reduce } from "lodash";
+import { camelCase, each, isEmpty, map, merge, reduce } from "lodash";
 
 import getNexusStructTypes from "@/lib/nexus/getNexusStructTypes";
+import { getChildrenPopulate } from "@/lib/utils/array";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 import pascalCase from "@/lib/utils/pascalCase";
 
@@ -9,7 +10,6 @@ import { Apicult } from "./Apicult";
 import { StructAttribute } from "./StructAttribute";
 
 import type { StructAttributeParams } from "./StructAttribute";
-
 export interface StructParams {
   name: string;
   description?: string;
@@ -85,5 +85,62 @@ export class Struct {
     });
 
     return reduce(rules, (memo, rule) => merge(memo, rule), {});
+  }
+
+  getRawPrismaInclude(populate: string[], apicult: Apicult) {
+    if (isEmpty(populate)) {
+      return undefined;
+    }
+
+    /**
+     * Structs can only populate attributes that are either model or struct
+     * When populating struct attributes, `populate` string[] must be updated
+     * with the corresponding sub-attributes, as it is a recursive call
+     */
+    const computedRawInclude = reduce(
+      this.attributes,
+      (memo, item) => {
+        const attributePopulate = getChildrenPopulate(populate, item.name);
+
+        const attribute = this.attributes[item.name];
+
+        if (!attribute) {
+          return memo;
+        }
+
+        if (attribute.type === "model") {
+          const prismaInclude = attribute.model?.getRawPrismaInclude(
+            attributePopulate,
+            apicult
+          );
+
+          return isEmpty(prismaInclude)
+            ? memo
+            : {
+                ...memo,
+                [item.name]: prismaInclude,
+              };
+        }
+
+        if (attribute.type === "struct") {
+          const prismaInclude = attribute.struct?.getRawPrismaInclude(
+            attributePopulate,
+            apicult
+          );
+
+          return isEmpty(prismaInclude)
+            ? memo
+            : {
+                ...memo,
+                [item.name]: prismaInclude,
+              };
+        }
+
+        return memo;
+      },
+      {}
+    );
+
+    return isEmpty(computedRawInclude) ? undefined : computedRawInclude;
   }
 }
