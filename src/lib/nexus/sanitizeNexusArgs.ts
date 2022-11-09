@@ -33,13 +33,14 @@ export async function sanitizeControllerArgs(
 
     // If it's a file, it needs to be processed as a File instance
     if (argDef.type === "file") {
-      sanitizedArgs[argName] = await File.process(argValue, {
-        acceptedMimeTypes: argDef.acceptedMimeTypes,
-        ignoredMimeTypes: argDef.ignoredMimeTypes,
-        save: argDef.saveOnUpload,
-        folder: argDef.uploadDir,
-        hashedDirectory: argDef.uploadAsHashedDirectory,
-      });
+      sanitizedArgs[argName] =
+        (await File.process(argValue, {
+          acceptedMimeTypes: argDef.acceptedMimeTypes,
+          ignoredMimeTypes: argDef.ignoredMimeTypes,
+          save: argDef.saveOnUpload,
+          folder: argDef.uploadDir,
+          hashedDirectory: argDef.uploadAsHashedDirectory,
+        })) || null;
 
       continue;
     }
@@ -56,6 +57,7 @@ export async function sanitizeControllerArgs(
             context,
             controller,
             prismaInclude: argDef.prismaInclude,
+            name: argDef.name,
           }).catch((e) => {
             throw e;
           });
@@ -70,6 +72,7 @@ export async function sanitizeControllerArgs(
         context,
         controller,
         prismaInclude: argDef.prismaInclude,
+        name: argDef.name,
       }).catch((e) => {
         throw e;
       });
@@ -88,6 +91,7 @@ export async function sanitizeControllerArgs(
             context,
             controller,
             prismaInclude: argDef.prismaInclude,
+            name: argDef.name,
           }).catch((e) => {
             throw e;
           });
@@ -102,6 +106,7 @@ export async function sanitizeControllerArgs(
         context,
         controller,
         prismaInclude: argDef.prismaInclude,
+        name: argDef.name,
       }).catch((e) => {
         throw e;
       });
@@ -110,7 +115,7 @@ export async function sanitizeControllerArgs(
     }
 
     // If none of the above, just return the value
-    sanitizedArgs[argName] = argValue;
+    sanitizedArgs[argName] = argValue || null;
   }
 
   return sanitizedArgs;
@@ -122,31 +127,34 @@ export interface SanitizeModelArgParams {
   prismaInclude?: any;
   argValue: any;
   context: Context;
+  name: string;
 }
 
 export async function sanitizeModelArg(params: SanitizeModelArgParams) {
-  const { controller, arg, prismaInclude, argValue, context } = params;
+  const { controller, arg, prismaInclude, argValue, context, name } = params;
 
   let tryAgain = false;
 
-  let fetchedModel = await context.db[arg.model.prismaName]
-    .findUnique({
-      where: {
-        [arg.model.primaryKey]: argValue,
-      },
-      ...(isEmpty(prismaInclude) ? {} : { include: prismaInclude }),
-    })
-    .catch((err) => {
-      log.warn(
-        `Could not fetch arg \`${arg.name}\` for ${lowerCase(
-          controller.operation
-        )} \`${
-          controller.name
-        }\`. Will try again without any Prisma include option.`
-      );
-      log.error(err);
-      tryAgain = !isEmpty(prismaInclude);
-    });
+  let fetchedModel = argValue
+    ? await context.db[arg.model.prismaName]
+        .findUnique({
+          where: {
+            [arg.model.primaryKey]: argValue,
+          },
+          ...(isEmpty(prismaInclude) ? {} : { include: prismaInclude }),
+        })
+        .catch((err) => {
+          log.warn(
+            `Could not fetch arg \`${name}\` for ${lowerCase(
+              controller.operation
+            )} \`${
+              controller.name
+            }\`. Will try again without any Prisma include option.`
+          );
+          log.debug(err);
+          tryAgain = !isEmpty(prismaInclude);
+        })
+    : null;
 
   if (tryAgain) {
     fetchedModel = await context.db[arg.model.prismaName]
@@ -157,26 +165,26 @@ export async function sanitizeModelArg(params: SanitizeModelArgParams) {
       })
       .catch((err) => {
         log.warn(
-          `Could not fetch arg \`${arg.name}\` for ${lowerCase(
+          `Could not fetch arg \`${name}\` for ${lowerCase(
             controller.operation
           )} \`${
             controller.name
           }\` by any means, so it will be \`undefined\`. So sorry :(`
         );
-        log.error(err);
+        log.debug(err);
         throw err;
       });
   }
 
   if (!fetchedModel && arg.required) {
     throw badRequestGraphQLResponse(
-      `Arg \`${arg.name}\` for ${lowerCase(controller.operation)} \`${
+      `Arg \`${name}\` for ${lowerCase(controller.operation)} \`${
         controller.name
       }\` was received with value \`${argValue}\` but no foreign model was found with that primary key.`
     );
   }
 
-  return fetchedModel || null;
+  return fetchedModel;
 }
 
 export interface SanitizeStructArgParams {
@@ -185,10 +193,18 @@ export interface SanitizeStructArgParams {
   argValue: any;
   context: Context;
   prismaInclude?: Record<string, any>;
+  name: string;
 }
 
 export async function sanitizeStructArg(params: SanitizeStructArgParams) {
-  const { controller, arg, argValue: value, context, prismaInclude } = params;
+  const {
+    controller,
+    arg,
+    argValue: value,
+    context,
+    prismaInclude,
+    name,
+  } = params;
 
   const { struct } = arg;
 
@@ -217,6 +233,7 @@ export async function sanitizeStructArg(params: SanitizeStructArgParams) {
             context,
             controller,
             prismaInclude: childPrismaInclude,
+            name: `${name}.${argDef.name}[${j}]`,
           }).catch((e) => {
             throw e;
           });
@@ -231,6 +248,7 @@ export async function sanitizeStructArg(params: SanitizeStructArgParams) {
         context,
         controller,
         prismaInclude: childPrismaInclude,
+        name: `${name}.${argDef.name}`,
       }).catch((e) => {
         throw e;
       });
@@ -249,6 +267,7 @@ export async function sanitizeStructArg(params: SanitizeStructArgParams) {
             context,
             controller,
             prismaInclude: childPrismaInclude,
+            name: `${name}.${argDef.name}[${j}]`,
           }).catch((e) => {
             throw e;
           });
@@ -263,6 +282,7 @@ export async function sanitizeStructArg(params: SanitizeStructArgParams) {
         context,
         controller,
         prismaInclude: childPrismaInclude,
+        name: `${name}.${argDef.name}`,
       }).catch((e) => {
         throw e;
       });
@@ -271,7 +291,7 @@ export async function sanitizeStructArg(params: SanitizeStructArgParams) {
     }
 
     // If none of the above, just return the value
-    sanitizedArgs[argName] = argValue;
+    sanitizedArgs[argName] = argValue || null;
   }
 
   return sanitizedArgs;
