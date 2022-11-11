@@ -148,7 +148,7 @@ export interface ModelParams<T> {
    * @param {ModelBlueprintType} params.blueprint Blueprint type
    * @param {Context} params.context Apicult context with user data
    */
-  transformArgs?(params: ModelTransformArgsParams): Promise<ModelArgs>;
+  transformArgs?(params: ModelTransformArgsParams): Promise<ModelArgs | void>;
 
   /**
    * Function to transform output of blueprints.
@@ -200,10 +200,10 @@ export interface ModelParams<T> {
 }
 
 export interface ModelTransformArgsParams {
-  args: ModelArgs;
-  action: ModelCrudAction;
-  blueprint: ModelBlueprintType;
-  context: Context;
+  readonly args: ModelArgs;
+  readonly action: ModelCrudAction;
+  readonly blueprint: ModelBlueprintType;
+  readonly context: Context;
 }
 
 export interface ModelAllowRecordParams<T> {
@@ -530,10 +530,10 @@ export class Model<T extends ModelRecord> {
   async transformArgs(params: ModelTransformArgsParams) {
     if (this.params.transformArgs) {
       return (
-        this.params.transformArgs(params).catch((error: any) => {
+        (await this.params.transformArgs(params).catch((error: any) => {
           log.error(error);
           throw error;
-        }) ?? params.args
+        })) || params.args
       );
     }
     return params.args;
@@ -542,10 +542,10 @@ export class Model<T extends ModelRecord> {
   async transformOutput(params) {
     if (this.params.transformOutput) {
       return (
-        this.params.transformOutput(params).catch((error: any) => {
+        (await this.params.transformOutput(params).catch((error: any) => {
           log.error(error);
           throw error;
-        }) ?? params.output
+        })) || params.output
       );
     }
     return params.output;

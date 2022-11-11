@@ -21,6 +21,7 @@ export type OpenApiType =
   | "boolean"
   | "array"
   | "object";
+
 export interface ScalarParams {
   apicultType: string;
   nexusType: string | NexusScalarTypeDef<string> | GraphQLScalarType;

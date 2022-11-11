@@ -5,6 +5,7 @@ import {
   compact,
   endsWith,
   find,
+  get,
   includes,
   isArray,
   isEmpty,
@@ -61,10 +62,7 @@ export interface ModelAttributeOption {
   description?: string;
 }
 
-/**
- * Parameters for ApicultAttribute constructor
- */
-export interface ModelAttributeParams {
+export interface ModelAttributeBaseParams {
   /**
    * Name of the attribute
    */
@@ -75,6 +73,161 @@ export interface ModelAttributeParams {
    * Defaults to attribute name in snake_case.
    */
   columnName?: string;
+
+  /**
+   * Description for the attribute
+   */
+  description?: string;
+
+  /**
+   * If a string message is provided, attribute will be displayed as `@deprecated` in the GraphQL API
+   * with the given message for deprecation reason
+   */
+  deprecated?: string;
+
+  /**
+   * If set to `true`, the attribute is required and can not be null
+   */
+  required?: boolean;
+
+  /**
+   * If set to `true`, the attribute value cannot be repeated across all model records
+   */
+  unique?: boolean;
+
+  /**
+   * If set to `true`, the attribute will not be returned in the GraphQL API by the blueprints.
+   */
+  private?: boolean;
+
+  /**
+   * If set to `true`, attribute will be accessible via API
+   * If set to `false`, it will not (same behavior as `private: true`)
+   * If set to an array of policies, they will be applied before returning the value
+   */
+  policies?: PolicyNamesList;
+
+  /**
+   * If set to true, attribute will not be listed as an input of the creation blueprint
+   */
+  noCreateInput?: boolean;
+
+  /**
+   * If set to true, attribute will not be listed as an input of the update blueprint
+   */
+  noUpdateInput?: boolean;
+}
+
+export interface StringModelAttributeParams extends ModelAttributeBaseParams {
+  type: "string";
+  example?: string;
+  defaultValue?: string;
+  options?: {
+    /**
+     * Actual value of the field
+     */
+    value: string;
+    /**
+     * Description for the value
+     */
+    description?: string;
+  }[];
+}
+
+export interface PasswordModelAttributeBaseParams
+  extends ModelAttributeBaseParams {
+  type: "password";
+  private?: true;
+}
+
+export interface UuidModelAttributeParams extends ModelAttributeBaseParams {
+  type: "uuid";
+}
+
+export interface CuidModelAttributeParams extends ModelAttributeBaseParams {
+  type: "cuid";
+}
+
+export interface JwtModelAttributeParams extends ModelAttributeBaseParams {
+  type: "jwt";
+}
+
+export interface StringArrayModelAttributeParams
+  extends ModelAttributeBaseParams {
+  type: "string[]";
+  arrayDepth?: number;
+  example?: string[];
+  defaultValue?: string[];
+}
+
+export interface NumberModelAttributeParams extends ModelAttributeBaseParams {
+  type: "integer" | "float" | "bigint";
+  example?: number;
+  defaultValue?: number;
+}
+
+export interface SerialModelAttributeParams extends ModelAttributeBaseParams {
+  type: "serial";
+  required?: true;
+}
+
+export interface NumberArrayModelAttributeParams
+  extends ModelAttributeBaseParams {
+  type: "integer[]" | "float[]" | "bigint[]";
+  arrayDepth?: number;
+  example?: number[];
+  defaultValue?: number[];
+}
+
+export interface BooleanModelAttributeParams extends ModelAttributeBaseParams {
+  type: "boolean";
+  example?: boolean;
+  defaultValue?: boolean;
+}
+
+export interface BooleanArrayModelAttributeParams
+  extends ModelAttributeBaseParams {
+  type: "boolean[]";
+  example?: boolean[];
+  defaultValue?: boolean[];
+}
+
+export interface DatetimeModelAttributeParams extends ModelAttributeBaseParams {
+  type: "datetime";
+  /**
+   * If set to `true`, Apicult will give the attribute the current timestamp value when it's created.
+   */
+  autoCreatedAt?: boolean;
+
+  /**
+   * If set to `true`, Apicult will give the attribute the current timestamp value when it's updated.
+   */
+  autoUpdatedAt?: boolean;
+
+  example?: Date;
+  defaultValue?: Date;
+}
+
+export interface DatetimeArrayModelAttributeParams
+  extends ModelAttributeBaseParams {
+  type: "datetime[]";
+  example?: Date[];
+  defaultValue?: Date[];
+}
+
+export interface JsonModelAttributeParams extends ModelAttributeBaseParams {
+  type: "json";
+  example?: Record<string, any>;
+  defaultValue?: Record<string, any>;
+}
+
+export interface ForeignModelAttributeParams extends ModelAttributeBaseParams {
+  type: "model";
+
+  /**
+   * Name of the Model the key of type `model` refers to.
+   */
+  model: string;
 
   /**
    * Name of the relation column in the database for `model` type attributes.
@@ -110,8 +263,6 @@ export interface ModelAttributeParams {
    * Name of the attribute for the associated foreign model reverse relation.
    * Defaults to a pluralized camelCased version of the model.
    *
-   * Ignored if `type` is not set to `model`.
-   *
    */
   reverseAttributeName?: string;
 
@@ -119,161 +270,32 @@ export interface ModelAttributeParams {
    * Name of the attribute for the associated foreign model reverse count relation.
    * Defaults to a pluralized camelCased version of the model + "Count"
    *
-   * Ignored if `type` is not set to `model`.
-   *
    */
   reverseCountAttributeName?: string;
 
   /**
    * If set to `true`, the associated model attribute reverse relation will be private and hence not exposed to the API.
    * Defaults to `false`.
-   *
-   * Ignored if `type` is not set to `model`.
    */
   privateReverseAttribute?: boolean;
-
-  /**
-   * Value type. Options are:
-   *
-   * * `string`
-   * * `integer`
-   * * `float`
-   * * `boolean`
-   * * `datetime`: `Date` instance serialized into [ISOString format](https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Date/toISOString)
-   * * `json`: plain JSON object serialized into string
-   * * `model`: Foreign key for another defined Model. A `model` string key with the foreign model name must be declared
-   * * `password`: String value for password. This attribute will not be returned by the API and will be stored as an encrypted string in database
-   *
-   * `string[]`, `integer[]`, `float[]`, `boolean[]`, `datetime[]` array versions are also accepted.
-   *
-   * Prisma documentation on UUID and CUID:
-   * https://www.prisma.io/docs/reference/api-reference/prisma-schema-reference#uuid
-   * https://www.prisma.io/docs/reference/api-reference/prisma-schema-reference#cuid
-   */
-  type: ModelAttributeType;
-
-  /**
-   * Name of the Model the key of type `model` refers to.
-   *
-   * Ignored if `type` is not set to `model`.
-   */
-  model?: string;
-
-  /**
-   * Description for the attribute
-   */
-  description?: string;
-
-  /**
-   * Default value for the attribute when none is defined
-   */
-  defaultValue?: any;
-
-  /**
-   * If a string message is provided, attribute will be displayed as `@deprecated` in the GraphQL API
-   * with the given message for deprecation reason
-   */
-  deprecated?: string;
-
-  /**
-   * If set to `true`, the attribute is required and can not be null
-   */
-  required?: boolean;
-
-  /**
-   * If set to `true`, the attribute value cannot be repeated across all model records
-   */
-  unique?: boolean;
-
-  // /**
-  //  * If set to `true`, Apicult will give an auto increment value (+1) from the previous record when it's created.
-  //  *
-  //  * Ignored if `type` is not set to `integer`.
-  //  */
-  // autoIncrement?: boolean;
-
-  /**
-   * If set to `true`, Apicult will give the attribute the current timestamp value when it's created.
-   *
-   * Ignored if `type` is not set to `datetime`.
-   */
-  autoCreatedAt?: boolean;
-
-  /**
-   * If set to `true`, Apicult will give the attribute the current timestamp value when it's updated.
-   *
-   * Ignored if `type` is not set to `datetime`.
-   */
-  autoUpdatedAt?: boolean;
-
-  /**
-   * Possible value options the attribute can have.
-   *
-   * Ignored if `type` is not set to `string`.
-   */
-  options?: ModelAttributeOption[];
-
-  /**
-   * If set to `true`, the attribute will not be returned in the GraphQL API by the blueprints.
-   */
-  private?: boolean;
-
-  /**
-   * If set to `true`, attribute will be accessible via API
-   * If set to `false`, it will not (same behavior as `private: true`)
-   * If set to an array of policies, they will be applied before returning the value
-   */
-  policies?: PolicyNamesList;
-
-  /**
-   * If set to `true`, the uploaded file will be saved into the filesystem
-   *
-   * Enable with caution, as it can be a security risk.
-   *
-   * Ignored if `type` is not set to `file`.
-   */
-  saveOnUpload?: boolean;
-
-  /**
-   * List of MIME types allowed for uploads.
-   *
-   * Ignored if `type` is not set to `file`.
-   */
-  acceptedMimeTypes?: string[];
-
-  /**
-   * List of MIME types ignored for uploads.
-   *
-   * Ignored if `type` is not set to `file` or if `acceptedMimeTypes` is set.
-   */
-  ignoredMimeTypes?: string[];
-
-  /**
-   * If set to true, attribute will not be listed as an input of the creation blueprint
-   */
-  noCreateInput?: boolean;
-
-  /**
-   * If set to true, attribute will not be listed as an input of the update blueprint
-   */
-  noUpdateInput?: boolean;
-
-  /**
-   * Depth of the array. Defaults to `1`
-   * Ignored if `type` does not end with `[]`.
-   * Only valid for scalar types
-   *
-   * Ie. An attribute with type `string[]` and `arrayDepth = 3`
-   * will be converted to `string[][][]`.
-   */
-  arrayDepth?: number;
-
-  /**
-   * Example value for the given attribute
-   * Will be used in Swagger
-   */
-  example?: any;
 }
+
+export type ModelAttributeParams =
+  | StringModelAttributeParams
+  | PasswordModelAttributeBaseParams
+  | UuidModelAttributeParams
+  | CuidModelAttributeParams
+  | JwtModelAttributeParams
+  | StringArrayModelAttributeParams
+  | NumberModelAttributeParams
+  | NumberArrayModelAttributeParams
+  | SerialModelAttributeParams
+  | BooleanModelAttributeParams
+  | BooleanArrayModelAttributeParams
+  | DatetimeModelAttributeParams
+  | DatetimeArrayModelAttributeParams
+  | JsonModelAttributeParams
+  | ForeignModelAttributeParams;
 
 export class ModelAttribute {
   // meta info
@@ -336,19 +358,20 @@ export class ModelAttribute {
     this.name = camelCase(params.name);
     this.columnName = params.columnName || snakeCase(params.name);
     this.model = model;
-    this.example = params?.example;
+
+    this.example = get(params, "example") || undefined;
 
     this.description = params.description || this.name;
     this.deprecation = params.deprecated || null;
 
     this.isArray = endsWith(params.type, "[]");
-    this.arrayDepth = this.isArray ? params?.arrayDepth || 1 : 0;
+    this.arrayDepth = this.isArray ? get(params, "arrayDepth") || 1 : 0;
     this.isPrimaryKey = this.name === this.model.primaryKey;
 
     if (params.type === "cuid") {
       this.cuid = true;
       this.type = "string";
-    } else if (params.model) {
+    } else if (params.type === "model") {
       this.type = "model";
       this.foreignModelName = pascalCase(params.model.trim());
       this.foreignReverseAttributeName =
@@ -385,10 +408,12 @@ export class ModelAttribute {
       this.type = "integer";
     }
 
-    this.autoCreatedAt = this.type === "datetime" && params.autoCreatedAt;
-    this.autoUpdatedAt = this.type === "datetime" && params.autoUpdatedAt;
+    this.autoCreatedAt =
+      this.type === "datetime" && Boolean(get(params, "autoCreatedAt"));
+    this.autoUpdatedAt =
+      this.type === "datetime" && Boolean(get(params, "autoUpdatedAt"));
 
-    this.defaultValue = params.defaultValue;
+    this.defaultValue = get(params, "defaultValue") || undefined;
     this.hasDefaultValue = !isUndefined(this.defaultValue);
 
     /**
@@ -409,13 +434,15 @@ export class ModelAttribute {
           this.type !== "uuid" &&
           !this.hasDefaultValue));
 
-    this.options =
-      this.type !== "string" || isEmpty(params.options)
-        ? null
-        : map(params.options, (option) => ({
+    const computedOptions =
+      params.type === "string"
+        ? map(get(params, "options"), (option) => ({
             value: option.value,
             description: option.description || option.value,
-          }));
+          }))
+        : undefined;
+
+    this.options = isEmpty(computedOptions) ? undefined : computedOptions;
 
     if (this.options) {
       this.nexusEnumTypeDef = getNexusOptionsEnumType(this);
@@ -465,7 +492,7 @@ export class ModelAttribute {
       this.foreignModelPrimaryKey =
         foreignModel.attributes[foreignModel.primaryKey];
       this.foreignAttributeName =
-        this.params.relationAttributeName ||
+        get(this.params, "relationAttributeName") ||
         snakeCase(`${this.name}_${this.foreignModelPrimaryKey.name}`);
 
       // If reverse attribute needs to be exposed in the API,

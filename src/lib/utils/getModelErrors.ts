@@ -43,12 +43,6 @@ export function getModelAttributeErrors(
     );
   }
 
-  if (attribute.params.type !== "string" && attribute.params.options) {
-    errors.push(
-      `Attribute \`${attribute.name}\` cannot have \`options\` if it is not of type \`string\` (\`${attribute.params.type}\`)`
-    );
-  }
-
   if (attribute.options && attribute.hasDefaultValue) {
     const hasDefaultOption = find(
       attribute.options,
@@ -60,10 +54,6 @@ export function getModelAttributeErrors(
         `Attribute \`${attribute.name}\` has a \`defaultValue\` of \`${attribute.defaultValue}\` not in \`options\``
       );
     }
-  }
-
-  if (attribute.type === "model" && !attribute.params.model) {
-    errors.push(`Attribute \`${attribute.name}\` has no defined \`model\``);
   }
 
   if (attribute.type === "model") {
