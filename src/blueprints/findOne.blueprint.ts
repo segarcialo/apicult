@@ -16,7 +16,16 @@ import type {
   ModelBlueprint,
   ModelBlueprintResolveFnParams,
   ModelBlueprintType,
+  ModelBrlueprintTransformBaseParams,
 } from "@/classes/ModelBlueprint";
+
+export interface FindOneBlueprintTransformParams<T>
+  extends ModelBrlueprintTransformBaseParams {
+  readonly action: "read";
+  readonly blueprint: "findOne";
+  readonly output: T;
+}
+
 const blueprintType = "findOne" as ModelBlueprintType;
 const action = "read" as ModelCrudAction;
 
@@ -77,7 +86,7 @@ export async function resolve(params: ModelBlueprintResolveFnParams) {
 
   return model.transformOutput({
     context,
-    output: safeRecord,
+    output: safeRecord as any,
     action,
     blueprint: blueprintType,
     args: transformedArgs,

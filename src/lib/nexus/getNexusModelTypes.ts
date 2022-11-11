@@ -1,4 +1,4 @@
-import { each, times } from "lodash";
+import { each, map, times } from "lodash";
 // dependencies
 import { arg, list, objectType } from "nexus";
 
@@ -153,9 +153,13 @@ export default (model: Model<any>) => {
               records: fetchedRecords,
             });
 
+            const safeRecords = map(allowedRecords, (item) =>
+              attribute.model.toPublicJson(item)
+            );
+
             return attribute.model.transformOutput({
               context,
-              output: allowedRecords,
+              output: safeRecords as any,
               action,
               blueprint,
               args: transformedArgs,
@@ -299,7 +303,7 @@ export default (model: Model<any>) => {
 
             return await attribute.model.transformOutput({
               context,
-              output,
+              output: output as any,
               action,
               blueprint,
               args: transformedArgs,

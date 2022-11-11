@@ -8,9 +8,18 @@ import { RestEndpoint } from "@/classes/RestEndpoint";
 import type {
   ModelBlueprint,
   ModelBlueprintType,
+  ModelBrlueprintTransformBaseParams,
 } from "@/classes/ModelBlueprint";
-const blueprintType = "createOne" as ModelBlueprintType;
+
+export interface CreateOneBlueprintTransformParams<T>
+  extends ModelBrlueprintTransformBaseParams {
+  readonly action: "read";
+  readonly blueprint: "count";
+  readonly output: T;
+}
+
 const action = "create" as ModelCrudAction;
+const blueprintType = "createOne" as ModelBlueprintType;
 
 export function getNexusTypeDefs(blueprint: ModelBlueprint) {
   const { model, inputTypeName } = blueprint;
@@ -111,9 +120,11 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
             throw forbiddenGraphQLResponse();
           }
 
+          const safeRecord = model.toPublicJson(createdRecord);
+
           return model.transformOutput({
             context,
-            output: createdRecord,
+            output: safeRecord as any,
             action,
             blueprint: blueprintType,
             args: transformedArgs,

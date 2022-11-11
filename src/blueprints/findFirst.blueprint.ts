@@ -1,16 +1,24 @@
 import { arg, extendType, list } from "nexus";
 
 import { ModelCrudAction } from "@/classes/ModelCrud";
+import { forbiddenGraphQLResponse } from "@/classes/Responses";
 import { RestEndpoint } from "@/classes/RestEndpoint";
-
-import { forbiddenGraphQLResponse } from "../main";
 
 import type {
   ModelBlueprint,
   ModelBlueprintType,
+  ModelBrlueprintTransformBaseParams,
 } from "@/classes/ModelBlueprint";
-const blueprintType = "findFirst" as ModelBlueprintType;
+
+export interface FindFirstBlueprintTransformParams<T>
+  extends ModelBrlueprintTransformBaseParams {
+  readonly action: "read";
+  readonly blueprint: "findFirst";
+  readonly output: T;
+}
+
 const action = "read" as ModelCrudAction;
+const blueprintType = "findFirst" as ModelBlueprintType;
 
 export function getNexusTypeDefs(blueprint: ModelBlueprint) {
   const { model } = blueprint;
@@ -68,9 +76,11 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
             throw forbiddenGraphQLResponse();
           }
 
+          const safeRecord = model.toPublicJson(fetchedRecord);
+
           return model.transformOutput({
             context,
-            output: fetchedRecord,
+            output: safeRecord as any,
             action,
             blueprint: blueprintType,
             args: transformedArgs,

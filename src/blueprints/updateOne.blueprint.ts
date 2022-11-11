@@ -11,9 +11,18 @@ import { RestEndpoint } from "@/classes/RestEndpoint";
 import type {
   ModelBlueprint,
   ModelBlueprintType,
+  ModelBrlueprintTransformBaseParams,
 } from "@/classes/ModelBlueprint";
-const blueprintType = "updateOne" as ModelBlueprintType;
+
+export interface UpdateOneBlueprintTransformParams<T>
+  extends ModelBrlueprintTransformBaseParams {
+  readonly action: "read";
+  readonly blueprint: "updateOne";
+  readonly output: T;
+}
+
 const action = "update" as ModelCrudAction;
+const blueprintType = "updateOne" as ModelBlueprintType;
 
 export function getNexusTypeDefs(blueprint: ModelBlueprint) {
   const { model, inputTypeName } = blueprint;
@@ -111,9 +120,11 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
               throw e;
             });
 
+          const safeRecord = model.toPublicJson(updatedRecord);
+
           return model.transformOutput({
             context,
-            output: updatedRecord,
+            output: safeRecord as any,
             action,
             blueprint: blueprintType,
             args: transformedArgs,

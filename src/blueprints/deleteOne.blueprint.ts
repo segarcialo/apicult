@@ -10,9 +10,18 @@ import { RestEndpoint } from "@/classes/RestEndpoint";
 import type {
   ModelBlueprint,
   ModelBlueprintType,
+  ModelBrlueprintTransformBaseParams,
 } from "@/classes/ModelBlueprint";
-const blueprintType = "deleteOne" as ModelBlueprintType;
+
+export interface DeleteOneBlueprintTransformParams<T>
+  extends ModelBrlueprintTransformBaseParams {
+  readonly action: "delete";
+  readonly blueprint: "deleteOne";
+  readonly output: T;
+}
+
 const action = "delete" as ModelCrudAction;
+const blueprintType = "deleteOne" as ModelBlueprintType;
 
 export function getNexusTypeDefs(blueprint: ModelBlueprint) {
   const { model } = blueprint;
@@ -66,7 +75,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
             throw forbiddenGraphQLResponse();
           }
 
-          const output = await context.db[model.prismaName]
+          const deletedRecord = await context.db[model.prismaName]
             .delete({
               where: {
                 [primaryKeyAttribute.name]:
@@ -77,9 +86,11 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
               throw e;
             });
 
+          const safeRecord = model.toPublicJson(deletedRecord);
+
           return model.transformOutput({
             context,
-            output,
+            output: safeRecord as any,
             action,
             blueprint: blueprintType,
             args: transformedArgs,

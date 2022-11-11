@@ -1,3 +1,4 @@
+import { map } from "lodash";
 import { arg, extendType, list } from "nexus";
 
 import { ModelCrudAction } from "@/classes/ModelCrud";
@@ -6,7 +7,15 @@ import { RestEndpoint } from "@/classes/RestEndpoint";
 import type {
   ModelBlueprint,
   ModelBlueprintType,
+  ModelBrlueprintTransformBaseParams,
 } from "@/classes/ModelBlueprint";
+
+export interface FindManyBlueprintTransformParams<T>
+  extends ModelBrlueprintTransformBaseParams {
+  readonly action: "read";
+  readonly blueprint: "findMany";
+  readonly output: T[];
+}
 
 const blueprintType = "findMany" as ModelBlueprintType;
 const action = "read" as ModelCrudAction;
@@ -68,9 +77,13 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
             records: fetchedRecords,
           });
 
+          const safeRecords = map(allowedRecords, (item) =>
+            model.toPublicJson(item)
+          );
+
           return model.transformOutput({
             context,
-            output: allowedRecords,
+            output: safeRecords as any,
             action,
             blueprint: blueprintType,
             args: transformedArgs,

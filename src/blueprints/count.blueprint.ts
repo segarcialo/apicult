@@ -1,12 +1,26 @@
 import { arg, extendType } from "nexus";
 
 import { log } from "@/classes/Apicult";
-import { ModelBlueprint, ModelBlueprintType } from "@/classes/ModelBlueprint";
+import {
+  ModelBlueprint,
+  ModelBlueprintType,
+  ModelBrlueprintTransformBaseParams,
+} from "@/classes/ModelBlueprint";
 import { ModelCrudAction } from "@/classes/ModelCrud";
 import { RestEndpoint } from "@/classes/RestEndpoint";
 
-const blueprintType = "count" as ModelBlueprintType;
+export interface CountBlueprintTransformParams<T>
+  extends ModelBrlueprintTransformBaseParams {
+  readonly action: "read";
+  readonly blueprint: "count";
+  readonly output: {
+    total: number;
+    filtered: number;
+  };
+}
+
 const action = "read" as ModelCrudAction;
+const blueprintType = "count" as ModelBlueprintType;
 
 export function getNexusTypeDefs(blueprint: ModelBlueprint) {
   const { model } = blueprint;
@@ -121,7 +135,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
 
           return await model.transformOutput({
             context,
-            output,
+            output: output as any,
             action,
             blueprint: blueprintType,
             args: transformedArgs,

@@ -1,12 +1,23 @@
 import { camelCase, map, reduce } from "lodash";
 import { arg, extendType, nullable } from "nexus";
 
-import { ModelBlueprint, ModelBlueprintType } from "@/classes/ModelBlueprint";
+import {
+  ModelBlueprint,
+  ModelBlueprintType,
+  ModelBrlueprintTransformBaseParams,
+} from "@/classes/ModelBlueprint";
 import { ModelCrudAction } from "@/classes/ModelCrud";
 import { RestEndpoint } from "@/classes/RestEndpoint";
 
-const blueprintType = "distinct" as ModelBlueprintType;
+export interface DistinctBlueprintTransformParams<T>
+  extends ModelBrlueprintTransformBaseParams {
+  readonly action: "read";
+  readonly blueprint: "distinct";
+  readonly output: any[];
+}
+
 const action = "read" as ModelCrudAction;
+const blueprintType = "distinct" as ModelBlueprintType;
 
 export function getNexusTypeDefs(blueprint: ModelBlueprint) {
   const { model } = blueprint;
@@ -76,7 +87,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
 
               return model.transformOutput({
                 context,
-                output,
+                output: output as any,
                 action,
                 blueprint: blueprintType,
                 args: transformedArgs,

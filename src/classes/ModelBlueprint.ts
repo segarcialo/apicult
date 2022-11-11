@@ -2,11 +2,19 @@ import { GraphQLError } from "graphql";
 import { camelCase, reduce } from "lodash";
 import { enumType, objectType } from "nexus";
 
+import { CountBlueprintTransformParams } from "@/blueprints/count.blueprint";
+import { CreateOneBlueprintTransformParams } from "@/blueprints/createOne.blueprint";
+import { DeleteOneBlueprintTransformParams } from "@/blueprints/deleteOne.blueprint";
+import { DistinctBlueprintTransformParams } from "@/blueprints/distinct.blueprint";
+import { FindFirstBlueprintTransformParams } from "@/blueprints/findFirst.blueprint";
+import { FindManyBlueprintTransformParams } from "@/blueprints/findMany.blueprint";
+import { FindOneBlueprintTransformParams } from "@/blueprints/findOne.blueprint";
+import { UpdateOneBlueprintTransformParams } from "@/blueprints/updateOne.blueprint";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 import pascalCase from "@/lib/utils/pascalCase";
 
 import { Apicult, Context, log } from "./Apicult";
-import { Model } from "./Model";
+import { Model, ModelArgs } from "./Model";
 import { Policy, PolicyList } from "./Policy";
 import { RestResponse } from "./Responses";
 import { RestEndpoint } from "./RestEndpoint";
@@ -40,9 +48,6 @@ export type ModelBlueprintType =
   | ModelBlueprintReadType
   | ModelBlueprintUpdateType
   | ModelBlueprintDeleteType;
-/**
- * Options for blueprints
- */
 
 export type ModelBlueprintOperation = "Query" | "Mutation";
 
@@ -58,6 +63,21 @@ interface ModelBlueprintResolverType {
   getNexusTypeDefs(blueprint: ModelBlueprint): NexusExtendTypeDef<string>[];
   getRestEndpoints(blueprint: ModelBlueprint): RestEndpoint<any, any>[];
 }
+
+export type ModelBrlueprintTransformBaseParams = {
+  readonly context: Context;
+  readonly args: ModelArgs;
+};
+
+export type ModelBlueprintTransformParams<T> =
+  | CountBlueprintTransformParams<T>
+  | CreateOneBlueprintTransformParams<T>
+  | DeleteOneBlueprintTransformParams<T>
+  | DistinctBlueprintTransformParams<T>
+  | FindFirstBlueprintTransformParams<T>
+  | FindOneBlueprintTransformParams<T>
+  | FindManyBlueprintTransformParams<T>
+  | UpdateOneBlueprintTransformParams<T>;
 
 /**
  * Options for the ModelBlueprint constructor

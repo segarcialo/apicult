@@ -35,7 +35,10 @@ import pascalCase from "@/lib/utils/pascalCase";
 import { Apicult, Context, log } from "./Apicult";
 // models
 import { ModelAttribute, ModelAttributeParams } from "./ModelAttribute";
-import { ModelBlueprintType } from "./ModelBlueprint";
+import {
+  ModelBlueprintTransformParams,
+  ModelBlueprintType,
+} from "./ModelBlueprint";
 import { ModelCrud, ModelCrudAction } from "./ModelCrud";
 import { PolicyNamesList } from "./Policy";
 import { RestEndpoint } from "./RestEndpoint";
@@ -135,60 +138,6 @@ export interface ModelParams<T> {
   softDelete?: boolean;
 
   /**
-   * Resolver function executed before a model is created by a blueprint.
-   *
-   * @async
-   * @param {params.ControllerAttributes} model Object to pass to Prisma `create` function
-   * @param {params.Context} context Context in which the controller is being called
-   */
-  beforeCreate?(params: ModelBeforeCreateParams<T>): Promise<any>;
-
-  /**
-   * Resolver function executed after a model is created by a blueprint.
-   *
-   * @async
-   * @param {params.ControllerAttributes} model Returned object by Prisma `create` function without any populated relation
-   * @param {params.Context} context Context in which the controller is being called
-   */
-  afterCreate?(params: ModelAfterCreateParams<T>): Promise<any>;
-
-  /**
-   * Resolver function executed before a model is updated by a blueprint.
-   *
-   * @async
-   * @param {params.ControllerAttributes} model Object to pass to Prisma `update` function
-   * @param {params.Context} context Context in which the controller is being called
-   */
-  beforeUpdate?(params: ModelBeforeUpdateParams<T>): Promise<any>;
-
-  /**
-   * Resolver function executed after a model is updated by a blueprint.
-   *
-   * @async
-   * @param {params.ControllerAttributes} model Returned object by Prisma `update` function without any populated relation
-   * @param {params.Context} context Context in which the controller is being called
-   */
-  afterUpdate?(params: ModelAfterUpdateParams<T>): Promise<any>;
-
-  /**
-   * Resolver function executed before a model is deleted by a blueprint.
-   *
-   * @async
-   * @param {params.ControllerAttributes} model Object to pass to Prisma `delete` function
-   * @param {params.Context} context Context in which the controller is being called
-   */
-  beforeDelete?(params: ModelBeforeDeleteParams<T>): Promise<any>;
-
-  /**
-   * Resolver function executed after a model is deleted by a blueprint.
-   *
-   * @async
-   * @param {params.ControllerAttributes} model Returned object by Prisma `delete` function without any populated relation
-   * @param {params.Context} context Context in which the controller is being called
-   */
-  afterDelete?(params: ModelAfterDeleteParams<T>): Promise<any>;
-
-  /**
    * Function to transform inputs of blueprints.
    * Useful for applying row-level permissions.
    * Returned object will be forwarded to blueprint as `args`
@@ -213,7 +162,9 @@ export interface ModelParams<T> {
    * @param {Context} params.context Apicult context with user data
    * @param {any} params.output Output of the blueprint
    */
-  transformOutput?(params: ModelTransformOutputParams): Promise<ModelArgs>;
+  transformOutput?<K extends ModelBlueprintTransformParams<T>>(
+    params: K
+  ): Promise<K["output"] | void>;
 
   /**
    * Function to check if a record is allowed to be returned.
@@ -248,49 +199,8 @@ export interface ModelParams<T> {
   ): Promise<boolean>;
 }
 
-export interface ModelBeforeCreateParams<T> {
-  record: T;
-  context: Context;
-}
-
-export interface ModelAfterCreateParams<T> {
-  record: T;
-  context: Context;
-}
-
-export interface ModelBeforeUpdateParams<T> {
-  record: T;
-  changes: Partial<T>;
-  context: Context;
-}
-
-export interface ModelAfterUpdateParams<T> {
-  newRecord: T;
-  oldRecord: T;
-  context: Context;
-}
-
-export interface ModelBeforeDeleteParams<T> {
-  record: T;
-  criteria: ModelRecord;
-  context: Context;
-}
-
-export interface ModelAfterDeleteParams<T> {
-  record: T;
-  context: Context;
-}
-
 export interface ModelTransformArgsParams {
   args: ModelArgs;
-  action: ModelCrudAction;
-  blueprint: ModelBlueprintType;
-  context: Context;
-}
-
-export interface ModelTransformOutputParams {
-  args: ModelArgs;
-  output: any;
   action: ModelCrudAction;
   blueprint: ModelBlueprintType;
   context: Context;
@@ -349,13 +259,6 @@ export class Model<T extends ModelRecord> {
   seed: Seed;
   softDelete: boolean;
   allowRecordAttributes: string[];
-
-  hasBeforeCreate = false;
-  hasAfterCreate = false;
-  hasBeforeUpdate = false;
-  hasAfterUpdate = false;
-  hasBeforeDelete = false;
-  hasAfterDelete = false;
 
   constructor(params: ModelParams<T>) {
     this.params = params;
@@ -430,13 +333,6 @@ export class Model<T extends ModelRecord> {
           this
         )
     );
-
-    this.hasBeforeCreate = Boolean(params.beforeCreate);
-    this.hasAfterCreate = Boolean(params.afterCreate);
-    this.hasBeforeUpdate = Boolean(params.beforeUpdate);
-    this.hasAfterUpdate = Boolean(params.afterUpdate);
-    this.hasBeforeDelete = Boolean(params.beforeDelete);
-    this.hasAfterDelete = Boolean(params.afterDelete);
   }
 
   static getModels(apicult: Apicult) {
@@ -631,84 +527,26 @@ export class Model<T extends ModelRecord> {
     return reduce(rules, (memo, rule) => merge(memo, rule), {});
   }
 
-  async beforeCreate(params: ModelBeforeCreateParams<T>) {
-    if (this.params.beforeCreate) {
-      return this.params.beforeCreate(params).catch((error: any) => {
-        log.error(error);
-        throw error;
-      });
-    }
-    return params.record;
-  }
-
-  async afterCreate(params: ModelAfterCreateParams<T>) {
-    if (this.params.beforeCreate) {
-      return this.params.beforeCreate(params).catch((error: any) => {
-        log.error(error);
-        throw error;
-      });
-    }
-    return params.record;
-  }
-
-  async beforeUpdate(params: ModelBeforeUpdateParams<T>) {
-    if (this.params.beforeUpdate) {
-      return this.params.beforeUpdate(params).catch((error: any) => {
-        log.error(error);
-        throw error;
-      });
-    }
-    return params.record;
-  }
-
-  async afterUpdate(params: ModelAfterUpdateParams<T>) {
-    if (this.params.afterUpdate) {
-      return this.params.afterUpdate(params).catch((error: any) => {
-        log.error(error);
-        throw error;
-      });
-    }
-
-    return params.newRecord;
-  }
-
-  async beforeDelete(params: ModelBeforeDeleteParams<T>) {
-    if (this.params.beforeDelete) {
-      return this.params.beforeDelete(params).catch((error: any) => {
-        log.error(error);
-        throw error;
-      });
-    }
-
-    return params.record;
-  }
-
-  async afterDelete(params: ModelAfterDeleteParams<T>) {
-    if (this.params.afterDelete) {
-      return this.params.afterDelete(params).catch((error: any) => {
-        log.error(error);
-        throw error;
-      });
-    }
-    return params.record;
-  }
-
   async transformArgs(params: ModelTransformArgsParams) {
     if (this.params.transformArgs) {
-      return this.params.transformArgs(params).catch((error: any) => {
-        log.error(error);
-        throw error;
-      });
+      return (
+        this.params.transformArgs(params).catch((error: any) => {
+          log.error(error);
+          throw error;
+        }) ?? params.args
+      );
     }
     return params.args;
   }
 
-  async transformOutput(params: ModelTransformOutputParams) {
+  async transformOutput(params) {
     if (this.params.transformOutput) {
-      return this.params.transformOutput(params).catch((error: any) => {
-        log.error(error);
-        throw error;
-      });
+      return (
+        this.params.transformOutput(params).catch((error: any) => {
+          log.error(error);
+          throw error;
+        }) ?? params.output
+      );
     }
     return params.output;
   }
