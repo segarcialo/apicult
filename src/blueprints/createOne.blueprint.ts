@@ -69,65 +69,94 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
           }),
         },
         async resolve(_, args, context) {
-          const transformedArgs = await model.transformArgs({
-            context,
-            action,
-            blueprint: blueprintType,
-            args,
-          });
+          return await context.db.$transaction(async (trx) => {
+            const transactionContext = {
+              ...context,
+              db: trx,
+            };
 
-          const data = model.parsePrismaModel(transformedArgs.data);
+            const transformedArgs = await model.transformArgs(
+              {
+                action,
+                blueprint: blueprintType,
+                args,
+              },
+              transactionContext
+            );
 
-          let isAllowed = await model.allowRecord({
-            context,
-            action,
-            blueprint: blueprintType,
-            record: data,
-          });
+            const data = model.parsePrismaModel(transformedArgs.data);
 
-          if (!isAllowed) {
-            throw forbiddenGraphQLResponse();
-          }
+            let isAllowed = await model.allowRecord(
+              {
+                action,
+                blueprint: blueprintType,
+                record: data,
+              },
+              transactionContext
+            );
 
-          const createdRecord = await context.db[model.prismaName]
-            .create({
-              data,
-            })
-            .catch((e: any) => {
-              throw e;
-            });
+            if (!isAllowed) {
+              throw forbiddenGraphQLResponse();
+            }
 
-          // Check again if the created record is allowed
-          // Otherwise, delete it like if nothing happened
-          isAllowed = await model.allowRecord({
-            context,
-            action,
-            blueprint: blueprintType,
-            record: createdRecord,
-          });
+            const sanitizedData = await model.beforeCreate(
+              {
+                record: data,
+              },
+              transactionContext
+            );
 
-          if (!isAllowed) {
-            await context.db[model.prismaName]
-              .delete({
-                where: {
-                  [model.primaryKey]: createdRecord[model.primaryKey],
-                },
+            const createdRecord = await trx[model.prismaName]
+              .create({
+                data: sanitizedData,
               })
               .catch((e: any) => {
                 throw e;
               });
 
-            throw forbiddenGraphQLResponse();
-          }
+            // Check again if the created record is allowed
+            // Otherwise, delete it like if nothing happened
+            isAllowed = await model.allowRecord(
+              {
+                action,
+                blueprint: blueprintType,
+                record: createdRecord,
+              },
+              transactionContext
+            );
 
-          const safeRecord = model.toPublicJson(createdRecord);
+            if (!isAllowed) {
+              await trx[model.prismaName]
+                .delete({
+                  where: {
+                    [model.primaryKey]: createdRecord[model.primaryKey],
+                  },
+                })
+                .catch((e: any) => {
+                  throw e;
+                });
 
-          return model.transformOutput({
-            context,
-            output: safeRecord as any,
-            action,
-            blueprint: blueprintType,
-            args: transformedArgs,
+              throw forbiddenGraphQLResponse();
+            }
+
+            const sanitizedOutputRecord = await model.afterCreate(
+              {
+                record: model.toJSON(createdRecord),
+              },
+              transactionContext
+            );
+
+            const safeRecord = model.toPublicJson(sanitizedOutputRecord);
+
+            return model.transformOutput(
+              {
+                output: safeRecord as any,
+                action,
+                blueprint: blueprintType,
+                args: transformedArgs,
+              },
+              transactionContext
+            );
           });
         },
       });

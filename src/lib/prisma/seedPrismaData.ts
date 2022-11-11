@@ -37,8 +37,6 @@ export default async function seedPrismaData(apicult: Apicult) {
 
   log.trace(`Seed order: ${map(seeds, (s) => s.model.name).join(", ")}`);
 
-  const db = apicult.context.db as any;
-
   if (isEmpty(seeds)) {
     log.info();
     log.info("🌱 No seeds detected.");
@@ -50,7 +48,7 @@ export default async function seedPrismaData(apicult: Apicult) {
 
   let totalRecords = 0;
 
-  await db.$transaction(async (trx) => {
+  await apicult.context.db.$transaction(async (trx) => {
     for (let i = 0; i < seeds.length; i++) {
       const seed = seeds[i];
       totalRecords += seed.data.length;

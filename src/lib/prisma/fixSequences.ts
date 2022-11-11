@@ -45,38 +45,40 @@ export async function fixSequences(apicult: Apicult) {
 
   const { context } = apicult;
 
-  const queryListResult = (await context.db
-    .$queryRawUnsafe(QUERY)
-    .catch((e: any) => {
-      log.error(e);
-      return [] as QueryListResult;
-    })) as QueryListResult;
+  context.db.$transaction(async (trx) => {
+    const queryListResult = (await trx
+      .$queryRawUnsafe(QUERY)
+      .catch((e: any) => {
+        log.error(e);
+        return [] as QueryListResult;
+      })) as QueryListResult;
 
-  if (isEmpty(queryListResult)) {
-    log.debug("No sequences found in database");
-    return;
-  }
-
-  // Each item is a query that must be executed
-  for await (const item of queryListResult) {
-    try {
-      const countQuery = `select coalesce(max(${item.attribute_name}), 1) as next_val from ${item.table_name};`;
-      log.trace(countQuery);
-
-      const countQueryResult = (await context.db
-        .$queryRawUnsafe(countQuery)
-        .catch((e: any) => {
-          log.error(e);
-          return [] as QueryCountResult;
-        })) as QueryCountResult;
-
-      const alterSequenceQuery = `ALTER SEQUENCE ${item.sequence_name} RESTART WITH ${countQueryResult[0].next_val};`;
-      log.trace(alterSequenceQuery);
-      await context.db.$queryRawUnsafe(alterSequenceQuery).catch();
-
-      await context.db.$queryRawUnsafe(countQuery).catch();
-    } catch (e) {
-      log.error(e);
+    if (isEmpty(queryListResult)) {
+      log.debug("No sequences found in database");
+      return;
     }
-  }
+
+    // Each item is a query that must be executed
+    for await (const item of queryListResult) {
+      try {
+        const countQuery = `select coalesce(max(${item.attribute_name}), 1) as next_val from ${item.table_name};`;
+        log.trace(countQuery);
+
+        const countQueryResult = (await trx
+          .$queryRawUnsafe(countQuery)
+          .catch((e: any) => {
+            log.error(e);
+            return [] as QueryCountResult;
+          })) as QueryCountResult;
+
+        const alterSequenceQuery = `ALTER SEQUENCE ${item.sequence_name} RESTART WITH ${countQueryResult[0].next_val};`;
+        log.trace(alterSequenceQuery);
+        await trx.$queryRawUnsafe(alterSequenceQuery).catch();
+
+        await trx.$queryRawUnsafe(countQuery).catch();
+      } catch (e) {
+        log.error(e);
+      }
+    }
+  });
 }

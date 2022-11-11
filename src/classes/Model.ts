@@ -148,7 +148,10 @@ export interface ModelParams<T> {
    * @param {ModelBlueprintType} params.blueprint Blueprint type
    * @param {Context} params.context Apicult context with user data
    */
-  transformArgs?(params: ModelTransformArgsParams): Promise<ModelArgs | void>;
+  transformArgs?(
+    params: ModelTransformArgsParams,
+    context: Context
+  ): Promise<ModelArgs | void>;
 
   /**
    * Function to transform output of blueprints.
@@ -163,7 +166,8 @@ export interface ModelParams<T> {
    * @param {any} params.output Output of the blueprint
    */
   transformOutput?<K extends ModelBlueprintTransformParams<T>>(
-    params: K
+    params: K,
+    context: Context
   ): Promise<K["output"] | void>;
 
   /**
@@ -179,7 +183,10 @@ export interface ModelParams<T> {
    * @param {Context} params.context Apicult context with user data
    * @param {any} params.record Model record
    */
-  allowRecord?(params: ModelAllowRecordParams<T>): Promise<boolean>;
+  allowRecord?(
+    params: ModelAllowRecordParams<T>,
+    context: Context
+  ): Promise<boolean>;
 
   /**
    * Attribute names required for `allowRecord` to work.
@@ -195,35 +202,129 @@ export interface ModelParams<T> {
    * Defaults to `false` if no custom `allowRecord` function is defined or `true` if it is.
    */
   isAllowRecordNeeded?(
-    params: ModelIsAllowRecordNeededParams
+    params: ModelIsAllowRecordNeededParams,
+    context: Context
   ): Promise<boolean>;
+
+  /**
+   * Resolver function executed before a model is created by a blueprint.
+   *
+   * @async
+   * @param {params.ControllerAttributes} model Object to pass to Prisma `create` function
+   * @param {params.Context} context Context in which the controller is being called
+   */
+  beforeCreate?(
+    params: ModelBeforeCreateParams<T>,
+    context: Context
+  ): Promise<any>;
+
+  /**
+   * Resolver function executed after a model is created by a blueprint.
+   *
+   * @async
+   * @param {params.ControllerAttributes} model Returned object by Prisma `create` function without any populated relation
+   * @param {params.Context} context Context in which the controller is being called
+   */
+  afterCreate?(
+    params: ModelAfterCreateParams<T>,
+    context: Context
+  ): Promise<any>;
+
+  /**
+   * Resolver function executed before a model is updated by a blueprint.
+   *
+   * @async
+   * @param {params.ControllerAttributes} model Object to pass to Prisma `update` function
+   * @param {params.Context} context Context in which the controller is being called
+   */
+  beforeUpdate?(
+    params: ModelBeforeUpdateParams<T>,
+    context: Context
+  ): Promise<any>;
+
+  /**
+   * Resolver function executed after a model is updated by a blueprint.
+   *
+   * @async
+   * @param {params.ControllerAttributes} model Returned object by Prisma `update` function without any populated relation
+   * @param {params.Context} context Context in which the controller is being called
+   */
+  afterUpdate?(
+    params: ModelAfterUpdateParams<T>,
+    context: Context
+  ): Promise<any>;
+
+  /**
+   * Resolver function executed before a model is deleted by a blueprint.
+   *
+   * @async
+   * @param {params.ControllerAttributes} model Object to pass to Prisma `delete` function
+   * @param {params.Context} context Context in which the controller is being called
+   */
+  beforeDelete?(
+    params: ModelBeforeDeleteParams<T>,
+    context: Context
+  ): Promise<any>;
+
+  /**
+   * Resolver function executed after a model is deleted by a blueprint.
+   *
+   * @async
+   * @param {params.ControllerAttributes} model Returned object by Prisma `delete` function without any populated relation
+   * @param {params.Context} context Context in which the controller is being called
+   */
+  afterDelete?(
+    params: ModelAfterDeleteParams<T>,
+    context: Context
+  ): Promise<any>;
+}
+
+export interface ModelBeforeCreateParams<T> {
+  record: T;
+}
+
+export interface ModelAfterCreateParams<T> {
+  record: T;
+}
+export interface ModelBeforeUpdateParams<T> {
+  record: T;
+  changes: Partial<T>;
+}
+
+export interface ModelAfterUpdateParams<T> {
+  newRecord: T;
+  oldRecord: T;
+}
+
+export interface ModelBeforeDeleteParams<T> {
+  record: T;
+}
+
+export interface ModelAfterDeleteParams<T> {
+  record: T;
 }
 
 export interface ModelTransformArgsParams {
   readonly args: ModelArgs;
   readonly action: ModelCrudAction;
   readonly blueprint: ModelBlueprintType;
-  readonly context: Context;
 }
 
 export interface ModelAllowRecordParams<T> {
   action: ModelCrudAction;
   blueprint: ModelBlueprintType;
-  context: Context;
   record: T;
 }
 
 export interface ModelAllowRecordsParams<T> {
   action: ModelCrudAction;
   blueprint: ModelBlueprintType;
-  context: Context;
   records: T[];
 }
 
 export interface ModelIsAllowRecordNeededParams {
   action: ModelCrudAction;
   blueprint: ModelBlueprintType;
-  context: Context;
 }
 
 /**
@@ -527,46 +628,53 @@ export class Model<T extends ModelRecord> {
     return reduce(rules, (memo, rule) => merge(memo, rule), {});
   }
 
-  async transformArgs(params: ModelTransformArgsParams) {
+  async transformArgs(params: ModelTransformArgsParams, context: Context) {
     if (this.params.transformArgs) {
       return (
-        (await this.params.transformArgs(params).catch((error: any) => {
-          log.error(error);
-          throw error;
-        })) || params.args
+        (await this.params
+          .transformArgs(params, context)
+          .catch((error: any) => {
+            log.error(error);
+            throw error;
+          })) || params.args
       );
     }
     return params.args;
   }
 
-  async transformOutput(params) {
+  async transformOutput(params, context: Context) {
     if (this.params.transformOutput) {
       return (
-        (await this.params.transformOutput(params).catch((error: any) => {
-          log.error(error);
-          throw error;
-        })) || params.output
+        (await this.params
+          .transformOutput(params, context)
+          .catch((error: any) => {
+            log.error(error);
+            throw error;
+          })) || params.output
       );
     }
     return params.output;
   }
 
-  async allowRecord(params: ModelAllowRecordParams<T>) {
-    const isAllowRecordNeeded = await this.isAllowRecordNeeded(params);
+  async allowRecord(params: ModelAllowRecordParams<T>, context: Context) {
+    const isAllowRecordNeeded = await this.isAllowRecordNeeded(params, context);
 
     if (!isAllowRecordNeeded) {
       return true;
     }
 
     return this.params.allowRecord
-      ? this.params.allowRecord(params).catch((error: any) => {
+      ? this.params.allowRecord(params, context).catch((error: any) => {
           log.error(error);
           return false;
         })
       : true;
   }
 
-  async isAllowRecordNeeded(params: ModelIsAllowRecordNeededParams) {
+  async isAllowRecordNeeded(
+    params: ModelIsAllowRecordNeededParams,
+    context: Context
+  ) {
     //
     // then just return true. If no allowRecord, return false.
 
@@ -577,22 +685,29 @@ export class Model<T extends ModelRecord> {
      */
     if (this.params.allowRecord) {
       return this.params.isAllowRecordNeeded
-        ? this.params.isAllowRecordNeeded(params).catch((error: any) => {
-            log.error(error);
-            return true;
-          })
+        ? this.params
+            .isAllowRecordNeeded(params, context)
+            .catch((error: any) => {
+              log.error(error);
+              return true;
+            })
         : true;
     }
 
     return false;
   }
 
-  async filterAllowedRecords(params: ModelAllowRecordsParams<T>) {
-    const isAllowRecordNeeded = await this.isAllowRecordNeeded({
-      action: params.action,
-      blueprint: params.blueprint,
-      context: params.context,
-    });
+  async filterAllowedRecords(
+    params: ModelAllowRecordsParams<T>,
+    context: Context
+  ) {
+    const isAllowRecordNeeded = await this.isAllowRecordNeeded(
+      {
+        action: params.action,
+        blueprint: params.blueprint,
+      },
+      context
+    );
 
     if (!isAllowRecordNeeded) {
       return params.records;
@@ -601,10 +716,13 @@ export class Model<T extends ModelRecord> {
     const allowedRecords = compact(
       await Promise.all(
         map(params.records, async (item) => {
-          const isAllowed = await this.allowRecord({
-            ...omit(params, "records"),
-            record: item,
-          });
+          const isAllowed = await this.allowRecord(
+            {
+              ...omit(params, "records"),
+              record: item,
+            },
+            context
+          );
 
           if (!isAllowed) {
             return undefined;
@@ -653,11 +771,11 @@ export class Model<T extends ModelRecord> {
   /**
    * Filters private model attributes
    */
-  toPublicJson(record: Record<string, any>) {
+  toJSON(record: Record<string, any>, ignorePrivateAttributes = false) {
     return reduce(
       this.attributes,
       (memo, attribute) => {
-        if (attribute.private) {
+        if (ignorePrivateAttributes && attribute.private) {
           return memo;
         }
 
@@ -679,6 +797,10 @@ export class Model<T extends ModelRecord> {
       },
       {} as typeof record
     );
+  }
+
+  toPublicJson(record: Record<string, any>) {
+    return this.toJSON(record, true);
   }
 
   getOpenApiModelSchema() {
@@ -795,6 +917,80 @@ export class Model<T extends ModelRecord> {
     );
 
     return isEmpty(computedRawInclude) ? undefined : computedRawInclude;
+  }
+
+  async beforeCreate(params: ModelBeforeCreateParams<T>, context: Context) {
+    if (this.params.beforeCreate) {
+      return (
+        (await this.params.beforeCreate(params, context).catch((error: any) => {
+          log.error(error);
+          throw error;
+        })) || params.record
+      );
+    }
+    return params.record;
+  }
+
+  async afterCreate(params: ModelAfterCreateParams<T>, context: Context) {
+    if (this.params.afterCreate) {
+      return (
+        (await this.params.afterCreate(params, context).catch((error: any) => {
+          log.error(error);
+          throw error;
+        })) || params.record
+      );
+    }
+    return params.record;
+  }
+
+  async beforeUpdate(params: ModelBeforeUpdateParams<T>, context: Context) {
+    if (this.params.beforeUpdate) {
+      return (
+        (await this.params.beforeUpdate(params, context).catch((error: any) => {
+          log.error(error);
+          throw error;
+        })) || params.changes
+      );
+    }
+    return params.changes;
+  }
+
+  async afterUpdate(params: ModelAfterUpdateParams<T>, context: Context) {
+    if (this.params.afterUpdate) {
+      return (
+        (await this.params.afterUpdate(params, context).catch((error: any) => {
+          log.error(error);
+          throw error;
+        })) || params.newRecord
+      );
+    }
+
+    return params.newRecord;
+  }
+
+  async beforeDelete(params: ModelBeforeDeleteParams<T>, context: Context) {
+    if (this.params.beforeDelete) {
+      return (
+        (await this.params.beforeDelete(params, context).catch((error: any) => {
+          log.error(error);
+          throw error;
+        })) || params.record
+      );
+    }
+
+    return params.record;
+  }
+
+  async afterDelete(params: ModelAfterDeleteParams<T>, context: Context) {
+    if (this.params.afterDelete) {
+      return (
+        (await this.params.afterDelete(params, context).catch((error: any) => {
+          log.error(error);
+          throw error;
+        })) || params.record
+      );
+    }
+    return params.record;
   }
 }
 

@@ -29,7 +29,6 @@ import { resolve } from "path";
 import swaggerUi from "swagger-ui-express";
 
 import apolloLogPlugin from "@/lib/apollo/apolloLogPlugin";
-import registerPrismaMiddleware from "@/lib/prisma/registerPrismaMiddleware";
 import { stringify } from "@/lib/utils/object";
 import { enhanceContext, enhanceReq } from "@/lib/utils/reqUtils";
 
@@ -187,9 +186,6 @@ export class Server {
         )
       : // HTTP server
         createHTTPServer(this.app);
-
-    // Register Prisma middleware for soft deletes and returning records
-    registerPrismaMiddleware(this.apicult);
 
     // Register all routes from RestEndpoints
     // Order is important: GraphQL must be first

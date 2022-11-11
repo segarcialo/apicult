@@ -1,4 +1,4 @@
-import { find, merge } from "lodash";
+import { camelCase, clone, find, map, merge } from "lodash";
 
 import { Apicult } from "@/classes/Apicult";
 
@@ -17,7 +17,13 @@ export default function registerPrismaMiddleware(apicult: Apicult) {
       (item) => item.name === params.model
     );
 
-    switch (params.action) {
+    const prismaModelName = camelCase(params.model);
+    const originalAction = clone(params.action);
+
+    let previouslyFetchedRecord: any;
+    let previouslyFetchedRecords: any;
+
+    switch (originalAction) {
       case "create":
         break;
 
@@ -51,6 +57,16 @@ export default function registerPrismaMiddleware(apicult: Apicult) {
             data: { deletedAt: null },
           });
         }
+
+        previouslyFetchedRecord = await apicult.context.db[
+          prismaModelName
+        ].findFirst({
+          where: params.args.where,
+          select: {
+            [foundModel.primaryKey]: true,
+          },
+        });
+
         break;
       case "updateMany":
         if (foundModel.softDelete) {
@@ -60,6 +76,15 @@ export default function registerPrismaMiddleware(apicult: Apicult) {
             data: { deletedAt: null },
           });
         }
+
+        previouslyFetchedRecords = await apicult.context.db[
+          prismaModelName
+        ].findMany({
+          where: params.args.where,
+          select: {
+            [foundModel.primaryKey]: true,
+          },
+        });
 
         break;
 
@@ -80,9 +105,41 @@ export default function registerPrismaMiddleware(apicult: Apicult) {
             data: { deletedAt: new Date() },
           });
         }
+
+        previouslyFetchedRecords = await apicult.context.db[
+          prismaModelName
+        ].findMany({
+          where: params.args.where,
+        });
+
         break;
     }
 
-    return await next(params);
+    const result = await next(params);
+
+    switch (originalAction) {
+      case "update":
+        return await apicult.context.db[prismaModelName].findFirst({
+          where: {
+            [foundModel.primaryKey]:
+              previouslyFetchedRecord[foundModel.primaryKey],
+          },
+        });
+
+      case "updateMany":
+        return await apicult.context.db[prismaModelName].findMany({
+          where: {
+            [foundModel.primaryKey]: {
+              in: map(previouslyFetchedRecords, foundModel.primaryKey),
+            },
+          },
+        });
+
+      case "deleteMany":
+        return previouslyFetchedRecords;
+
+      default:
+        return result;
+    }
   });
 }

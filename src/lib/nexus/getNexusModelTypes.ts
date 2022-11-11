@@ -121,48 +121,61 @@ export default (model: Model<any>) => {
             const action = "read";
             const blueprint = "findMany";
 
-            const transformedArgs = await attribute.model.transformArgs({
-              context,
-              action,
-              blueprint,
-              args: {
-                ...args,
-                filters: attribute.model.parsePrismaWhere(args?.filters),
-              },
-            });
+            return await context.db.$transaction(async (trx) => {
+              const transactionContext = {
+                ...context,
+                db: trx,
+              };
 
-            const fetchedRecords = await context.db[attribute.model.prismaName]
-              .findMany({
-                skip: args.skip || 0,
-                ...(args.take ? { take: args.take } : {}),
-                orderBy: attribute.model.parsePrismaOrderBy(args.sort),
-                where: {
-                  ...transformedArgs?.filters,
-                  [attribute.foreignAttributeName]: parent[model.primaryKey],
+              const transformedArgs = await attribute.model.transformArgs(
+                {
+                  action,
+                  blueprint,
+                  args: {
+                    ...args,
+                    filters: attribute.model.parsePrismaWhere(args?.filters),
+                  },
                 },
-              })
-              .catch((e: any): any[] => {
-                log.error(e);
-                return [];
-              });
+                transactionContext
+              );
 
-            const allowedRecords = await attribute.model.filterAllowedRecords({
-              context,
-              action,
-              blueprint,
-              records: fetchedRecords,
-            });
+              const fetchedRecords = await trx[attribute.model.prismaName]
+                .findMany({
+                  skip: args.skip || 0,
+                  ...(args.take ? { take: args.take } : {}),
+                  orderBy: attribute.model.parsePrismaOrderBy(args.sort),
+                  where: {
+                    ...transformedArgs?.filters,
+                    [attribute.foreignAttributeName]: parent[model.primaryKey],
+                  },
+                })
+                .catch((e: any): any[] => {
+                  log.error(e);
+                  return [];
+                });
 
-            const safeRecords = map(allowedRecords, (item) =>
-              attribute.model.toPublicJson(item)
-            );
+              const allowedRecords = await attribute.model.filterAllowedRecords(
+                {
+                  action,
+                  blueprint,
+                  records: fetchedRecords,
+                },
+                transactionContext
+              );
 
-            return attribute.model.transformOutput({
-              context,
-              output: safeRecords as any,
-              action,
-              blueprint,
-              args: transformedArgs,
+              const safeRecords = map(allowedRecords, (item) =>
+                attribute.model.toPublicJson(item)
+              );
+
+              return attribute.model.transformOutput(
+                {
+                  output: safeRecords as any,
+                  action,
+                  blueprint,
+                  args: transformedArgs,
+                },
+                transactionContext
+              );
             });
           },
         });
@@ -181,132 +194,148 @@ export default (model: Model<any>) => {
             const action = "read";
             const blueprint = "count";
 
-            const transformedArgs = await attribute.model
-              .transformArgs({
-                context,
-                action,
-                blueprint,
-                args: {
-                  ...args,
-                  filters: attribute.model.parsePrismaWhere(args?.filters),
-                },
-              })
-              .catch(() => {
-                return args;
-              });
-
-            let output = {
-              total: 0,
-              filtered: 0,
-            };
-
-            /**
-             * There are two different scenarios:
-             * 1. No `allowRecord` is defined, so no row-level permissions are applied
-             *    In this case, no records are filtered and Prisma `.count()` is used
-             *    This is more performant
-             * 2. Row-level permissions are applied
-             *    In this case, it is mandatory to use a `.findMany()` and apply `allowRecord`
-             *    This is waaay less performant
-             */
-
-            const isAllowRecordNeeded = await attribute.model
-              .isAllowRecordNeeded({
-                context,
-                action,
-                blueprint,
-              })
-              .catch((error: any) => {
-                log.error(error);
-                return true;
-              });
-
-            if (isAllowRecordNeeded) {
-              const allowRecordSelectFilter =
-                attribute.model.getAllowRecordSelectFilter();
-
-              // Case 1. Row-level permissions are applied
-              const allFetchedModels = await context.db[
-                attribute.model.prismaName
-              ]
-                .findMany({
-                  where: {
-                    [attribute.foreignAttributeName]: parent[model.primaryKey],
-                  },
-                  select: allowRecordSelectFilter,
-                })
-                .catch((e: any) => {
-                  throw e;
-                });
-
-              const allowedRecords = await attribute.model.filterAllowedRecords(
-                {
-                  context,
-                  action,
-                  blueprint,
-                  records: allFetchedModels,
-                }
-              );
-
-              const filteredFetchedRecords = await context.db[
-                attribute.model.prismaName
-              ]
-                .findMany({
-                  where: {
-                    ...transformedArgs?.filters,
-                    [attribute.foreignAttributeName]: parent[model.primaryKey],
-                  },
-                  select: allowRecordSelectFilter,
-                })
-                .catch((e: any) => {
-                  throw e;
-                });
-
-              const allowedFilteredRecords =
-                await attribute.model.filterAllowedRecords({
-                  context,
-                  action,
-                  blueprint,
-                  records: filteredFetchedRecords,
-                });
-
-              output = {
-                total: allowedRecords.length,
-                filtered: allowedFilteredRecords.length,
+            return await context.db.$transaction(async (trx) => {
+              const transactionContext = {
+                ...context,
+                db: trx,
               };
-            } else {
-              // Case 2. No row-level permissions
-              output = {
-                total: await context.db[attribute.model.prismaName]
-                  .count({
+
+              const transformedArgs = await attribute.model
+                .transformArgs(
+                  {
+                    action,
+                    blueprint,
+                    args: {
+                      ...args,
+                      filters: attribute.model.parsePrismaWhere(args?.filters),
+                    },
+                  },
+                  transactionContext
+                )
+                .catch(() => {
+                  return args;
+                });
+
+              let output = {
+                total: 0,
+                filtered: 0,
+              };
+
+              /**
+               * There are two different scenarios:
+               * 1. No `allowRecord` is defined, so no row-level permissions are applied
+               *    In this case, no records are filtered and Prisma `.count()` is used
+               *    This is more performant
+               * 2. Row-level permissions are applied
+               *    In this case, it is mandatory to use a `.findMany()` and apply `allowRecord`
+               *    This is waaay less performant
+               */
+
+              const isAllowRecordNeeded = await attribute.model
+                .isAllowRecordNeeded(
+                  {
+                    action,
+                    blueprint,
+                  },
+                  transactionContext
+                )
+                .catch((error: any) => {
+                  log.error(error);
+                  return true;
+                });
+
+              if (isAllowRecordNeeded) {
+                const allowRecordSelectFilter =
+                  attribute.model.getAllowRecordSelectFilter();
+
+                // Case 1. Row-level permissions are applied
+                const allFetchedModels = await trx[attribute.model.prismaName]
+                  .findMany({
                     where: {
                       [attribute.foreignAttributeName]:
                         parent[model.primaryKey],
                     },
+                    select: allowRecordSelectFilter,
                   })
                   .catch((e: any) => {
                     throw e;
-                  }),
-                filtered: await context.db[attribute.model.prismaName]
-                  .count({
+                  });
+
+                const allowedRecords =
+                  await attribute.model.filterAllowedRecords(
+                    {
+                      action,
+                      blueprint,
+                      records: allFetchedModels,
+                    },
+                    transactionContext
+                  );
+
+                const filteredFetchedRecords = await trx[
+                  attribute.model.prismaName
+                ]
+                  .findMany({
                     where: {
                       ...transformedArgs?.filters,
                       [attribute.foreignAttributeName]:
                         parent[model.primaryKey],
                     },
+                    select: allowRecordSelectFilter,
                   })
                   .catch((e: any) => {
                     throw e;
-                  }),
-              };
-            }
+                  });
 
-            return await attribute.model.transformOutput({
-              context,
-              output: output as any,
-              action,
-              blueprint,
-              args: transformedArgs,
+                const allowedFilteredRecords =
+                  await attribute.model.filterAllowedRecords(
+                    {
+                      action,
+                      blueprint,
+                      records: filteredFetchedRecords,
+                    },
+                    transactionContext
+                  );
+
+                output = {
+                  total: allowedRecords.length,
+                  filtered: allowedFilteredRecords.length,
+                };
+              } else {
+                // Case 2. No row-level permissions
+                output = {
+                  total: await trx[attribute.model.prismaName]
+                    .count({
+                      where: {
+                        [attribute.foreignAttributeName]:
+                          parent[model.primaryKey],
+                      },
+                    })
+                    .catch((e: any) => {
+                      throw e;
+                    }),
+                  filtered: await trx[attribute.model.prismaName]
+                    .count({
+                      where: {
+                        ...transformedArgs?.filters,
+                        [attribute.foreignAttributeName]:
+                          parent[model.primaryKey],
+                      },
+                    })
+                    .catch((e: any) => {
+                      throw e;
+                    }),
+                };
+              }
+
+              return await attribute.model.transformOutput(
+                {
+                  output: output as any,
+                  action,
+                  blueprint,
+                  args: transformedArgs,
+                },
+                transactionContext
+              );
             });
           },
         });

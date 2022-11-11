@@ -4,6 +4,7 @@ import { resolve } from "path";
 import { fixSequences } from "@/lib/prisma/fixSequences";
 import generatePrismaSchema from "@/lib/prisma/generatePrismaSchema";
 import initDefaultPrismaSchema from "@/lib/prisma/initDefaultPrismaSchema";
+import registerPrismaMiddleware from "@/lib/prisma/registerPrismaMiddleware";
 import transpile from "@/lib/utils/transpiler";
 import { PrismaClient } from "@prisma/client";
 
@@ -338,8 +339,17 @@ export class Apicult {
       environment: this.environment,
     };
 
+    let exitCalled = false;
+
     const onExitFn = async () => {
       log.debug("Executing `onStop` trigger...");
+
+      if (exitCalled) {
+        log.debug("Not executing `onStop` trigger as it was already called");
+        return;
+      }
+
+      exitCalled = true;
       await this.triggers.onStop(this.context);
 
       // Explicitly close PrismaClient when process exits
@@ -358,6 +368,9 @@ export class Apicult {
     process.on("unhandledRejection", this.triggers.onUnhandledRejection);
 
     this.server = new Server({ apicult: this });
+
+    // Register Prisma middleware for soft deletes and returning records
+    registerPrismaMiddleware(this);
 
     log.debug("Executing `onBeforeStart` trigger...");
     await this.triggers.onBeforeStart(this.context);

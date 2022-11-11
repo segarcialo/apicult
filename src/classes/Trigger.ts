@@ -17,48 +17,105 @@ export interface TriggerParams {
 }
 
 export class Trigger {
+  params: TriggerParams;
+
   constructor(params: TriggerParams) {
-    if (params.onBeforeStart) {
-      if (params.onBeforeStart) {
-        this.onBeforeStart = params.onBeforeStart;
-      }
-
-      if (params.onStart) {
-        this.onStart = params.onStart;
-      }
-
-      if (params.onStop) {
-        this.onStop = params.onStop;
-      }
-
-      if (params.onUnhandledRejection) {
-        this.onUnhandledRejection = params.onUnhandledRejection;
-      }
-
-      if (params.onUncaughtException) {
-        this.onUncaughtException = params.onUncaughtException;
-      }
-    }
+    this.params = params;
   }
 
   async onBeforeStart(context: Context) {
-    return;
+    if (this.params.onBeforeStart) {
+      await context.db
+        .$transaction(async (trx) => {
+          const transactionContext = {
+            ...context,
+            db: trx,
+          };
+
+          await this.params.onBeforeStart(transactionContext as any);
+        })
+        .catch((e) => {
+          throw e;
+        });
+    }
   }
 
   async onStart(context: Context) {
-    return;
+    if (this.params.onStart) {
+      await context.db
+        .$transaction(async (trx) => {
+          const transactionContext = {
+            ...context,
+            db: trx,
+          };
+
+          await this.params.onStart(transactionContext as any);
+        })
+        .catch((e) => {
+          throw e;
+        });
+    }
   }
 
   async onStop(context: Context) {
-    return;
+    if (this.params.onStop) {
+      await context.db
+        .$transaction(async (trx) => {
+          const transactionContext = {
+            ...context,
+            db: trx,
+          };
+
+          await this.params.onStop(transactionContext as any);
+        })
+        .catch((e) => {
+          throw e;
+        });
+    }
   }
 
   async onUnhandledRejection(event: any, context: Context): Promise<any> {
-    throw event;
+    if (this.params.onUnhandledRejection) {
+      return await context.db
+        .$transaction(async (trx) => {
+          const transactionContext = {
+            ...context,
+            db: trx,
+          };
+
+          await this.params.onUnhandledRejection(
+            event,
+            transactionContext as any
+          );
+        })
+        .catch((e) => {
+          throw e;
+        });
+    } else {
+      throw event;
+    }
   }
 
   async onUncaughtException(event: any, context: Context): Promise<any> {
-    throw event;
+    if (this.params.onUncaughtException) {
+      return await context.db
+        .$transaction(async (trx) => {
+          const transactionContext = {
+            ...context,
+            db: trx,
+          };
+
+          await this.params.onUncaughtException(
+            event,
+            transactionContext as any
+          );
+        })
+        .catch((e) => {
+          throw e;
+        });
+    } else {
+      throw event;
+    }
   }
 
   static getTrigger(apicult: Apicult) {

@@ -155,7 +155,14 @@ export class RestEndpoint<
   }
 
   async resolve(args: Args, context: Context) {
-    return this.params.resolve(args, context);
+    return await context.db.$transaction(async (trx) => {
+      const transactionContext = {
+        ...context,
+        db: trx,
+      };
+
+      return this.params.resolve(args, transactionContext as any);
+    });
   }
 
   registerMiddleware(apicult: Apicult) {

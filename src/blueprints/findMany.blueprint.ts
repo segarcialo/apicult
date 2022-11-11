@@ -49,44 +49,56 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
         },
 
         async resolve(_, args, context) {
-          const transformedArgs = await model.transformArgs({
-            context,
-            action,
-            blueprint: blueprintType,
-            args: {
-              ...args,
-              filters: model.parsePrismaWhere(args?.filters),
-            },
-          });
+          return await context.db.$transaction(async (trx) => {
+            const transactionContext = {
+              ...context,
+              db: trx,
+            };
+            const transformedArgs = await model.transformArgs(
+              {
+                action,
+                blueprint: blueprintType,
+                args: {
+                  ...args,
+                  filters: model.parsePrismaWhere(args?.filters),
+                },
+              },
+              transactionContext
+            );
 
-          const fetchedRecords = await context.db[model.prismaName]
-            .findMany({
-              skip: transformedArgs.skip || 0,
-              take: transformedArgs.take || 15,
-              orderBy: model.parsePrismaOrderBy(transformedArgs.sort),
-              where: transformedArgs.filters,
-            })
-            .catch((e: any) => {
-              throw e;
-            });
+            const fetchedRecords = await trx[model.prismaName]
+              .findMany({
+                skip: transformedArgs.skip || 0,
+                take: transformedArgs.take || 15,
+                orderBy: model.parsePrismaOrderBy(transformedArgs.sort),
+                where: transformedArgs.filters,
+              })
+              .catch((e: any) => {
+                throw e;
+              });
 
-          const allowedRecords = await model.filterAllowedRecords({
-            context,
-            action,
-            blueprint: blueprintType,
-            records: fetchedRecords,
-          });
+            const allowedRecords = await model.filterAllowedRecords(
+              {
+                action,
+                blueprint: blueprintType,
+                records: fetchedRecords,
+              },
+              transactionContext
+            );
 
-          const safeRecords = map(allowedRecords, (item) =>
-            model.toPublicJson(item)
-          );
+            const safeRecords = map(allowedRecords, (item) =>
+              model.toPublicJson(item)
+            );
 
-          return model.transformOutput({
-            context,
-            output: safeRecords as any,
-            action,
-            blueprint: blueprintType,
-            args: transformedArgs,
+            return model.transformOutput(
+              {
+                output: safeRecords as any,
+                action,
+                blueprint: blueprintType,
+                args: transformedArgs,
+              },
+              transactionContext
+            );
           });
         },
       });

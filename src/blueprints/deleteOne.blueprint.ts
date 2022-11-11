@@ -39,61 +39,88 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
           }),
         },
         async resolve(_, args, context) {
-          // Transform args to common filter format for `transformArgs`
-          const filters = {
-            [primaryKeyAttribute.name]: args[primaryKeyAttribute.name],
-          };
+          return await context.db.$transaction(async (trx) => {
+            const transactionContext = {
+              ...context,
+              db: trx,
+            };
 
-          const transformedArgs = await model.transformArgs({
-            context,
-            action,
-            blueprint: blueprintType,
-            args: { filters },
-          });
+            // Transform args to common filter format for `transformArgs`
+            const filters = {
+              [primaryKeyAttribute.name]: args[primaryKeyAttribute.name],
+            };
 
-          const fetchedRecord = await context.db[model.prismaName]
-            .findFirst({
-              where: transformedArgs.filters,
-              select: model.getAllowRecordSelectFilter(),
-            })
-            .catch((e: any) => {
-              throw e;
-            });
-
-          if (!fetchedRecord) {
-            throw badRequestGraphQLResponse();
-          }
-
-          const isAllowed = await model.allowRecord({
-            context,
-            action,
-            blueprint: blueprintType,
-            record: fetchedRecord,
-          });
-
-          if (!isAllowed) {
-            throw forbiddenGraphQLResponse();
-          }
-
-          const deletedRecord = await context.db[model.prismaName]
-            .delete({
-              where: {
-                [primaryKeyAttribute.name]:
-                  fetchedRecord[primaryKeyAttribute.name],
+            const transformedArgs = await model.transformArgs(
+              {
+                action,
+                blueprint: blueprintType,
+                args: { filters },
               },
-            })
-            .catch((e: any) => {
-              throw e;
-            });
+              transactionContext
+            );
 
-          const safeRecord = model.toPublicJson(deletedRecord);
+            const fetchedRecord = await trx[model.prismaName]
+              .findFirst({
+                where: transformedArgs.filters,
+                select: model.getAllowRecordSelectFilter(),
+              })
+              .catch((e: any) => {
+                throw e;
+              });
 
-          return model.transformOutput({
-            context,
-            output: safeRecord as any,
-            action,
-            blueprint: blueprintType,
-            args: transformedArgs,
+            if (!fetchedRecord) {
+              throw badRequestGraphQLResponse();
+            }
+
+            const isAllowed = await model.allowRecord(
+              {
+                action,
+                blueprint: blueprintType,
+                record: fetchedRecord,
+              },
+              transactionContext
+            );
+
+            if (!isAllowed) {
+              throw forbiddenGraphQLResponse();
+            }
+
+            const sanitizedRecord = await model.beforeDelete(
+              {
+                record: model.toJSON(fetchedRecord),
+              },
+              transactionContext
+            );
+
+            const deletedRecord = await trx[model.prismaName]
+              .delete({
+                where: {
+                  [primaryKeyAttribute.name]:
+                    sanitizedRecord[primaryKeyAttribute.name],
+                },
+              })
+              .catch((e: any) => {
+                throw e;
+              });
+
+            const sanitizedOutputRecord = await model.afterDelete(
+              {
+                record: model.toJSON(deletedRecord),
+              },
+              transactionContext
+            );
+
+            const safeRecord = model.toPublicJson(sanitizedOutputRecord);
+
+            return model.transformOutput(
+              {
+                output: safeRecord as any,
+                action,
+                blueprint: blueprintType,
+                args: transformedArgs,
+              },
+              transactionContext
+            );
           });
         },
       });

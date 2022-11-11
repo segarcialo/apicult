@@ -37,26 +37,39 @@ export default (controller: Controller<any, any>) => {
           {}
         ),
         async resolve(_, args, context) {
-          // Policies are already taken into account inside shieldRules
+          return await context.db.$transaction(async (trx) => {
+            const transactionContext = {
+              ...context,
+              db: trx,
+            };
+            // Policies are already taken into account inside shieldRules
 
-          // Args have to be sanitized to process file uploads and model types
-          const sanitizedArgs = await sanitizeControllerArgs({
-            controller,
-            args,
-            context,
-          });
+            // Args have to be sanitized to process file uploads and model types
+            const sanitizedArgs = await sanitizeControllerArgs({
+              controller,
+              args,
+              context: transactionContext,
+            });
 
-          const transformedArgs = await controller.transformArgs({
-            args: sanitizedArgs,
-            context,
-          });
+            const transformedArgs = await controller.transformArgs(
+              {
+                args: sanitizedArgs,
+              },
+              transactionContext
+            );
 
-          const output = await controller.resolve(transformedArgs, context);
+            const output = await controller.resolve(
+              transformedArgs,
+              transactionContext
+            );
 
-          return controller.transformOutput({
-            args: transformedArgs,
-            context,
-            output,
+            return controller.transformOutput(
+              {
+                args: transformedArgs,
+                output,
+              },
+              transactionContext
+            );
           });
         },
       });

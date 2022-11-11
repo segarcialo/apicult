@@ -65,7 +65,6 @@ interface ModelBlueprintResolverType {
 }
 
 export type ModelBrlueprintTransformBaseParams = {
-  readonly context: Context;
   readonly args: ModelArgs;
 };
 

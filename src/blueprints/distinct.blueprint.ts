@@ -54,43 +54,54 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
               }),
             },
             async resolve(parent, args, context) {
-              const transformedArgs = await model.transformArgs({
-                context,
-                action,
-                blueprint: blueprintType,
-                args: {
-                  ...args,
-                  filters: model.parsePrismaWhere(args?.filters),
-                },
-              });
+              return await context.db.$transaction(async (trx) => {
+                const transactionContext = {
+                  ...context,
+                  db: trx,
+                };
 
-              const fetchedRecords = await context.db[model.prismaName]
-                .findMany({
-                  where: transformedArgs.filters,
-                  orderBy: {
-                    [attribute.name]: transformedArgs.sort || "asc",
+                const transformedArgs = await model.transformArgs(
+                  {
+                    action,
+                    blueprint: blueprintType,
+                    args: {
+                      ...args,
+                      filters: model.parsePrismaWhere(args?.filters),
+                    },
                   },
-                  distinct: [attribute.name],
-                  select: {
-                    [attribute.name]: true,
+                  transactionContext
+                );
+
+                const fetchedRecords = await trx[model.prismaName]
+                  .findMany({
+                    where: transformedArgs.filters,
+                    orderBy: {
+                      [attribute.name]: transformedArgs.sort || "asc",
+                    },
+                    distinct: [attribute.name],
+                    select: {
+                      [attribute.name]: true,
+                    },
+                  })
+                  .catch((e: any) => {
+                    throw e;
+                  });
+
+                // Convert fetched records into an array of values
+                const output = map(
+                  fetchedRecords,
+                  (item) => item[attribute.name]
+                );
+
+                return model.transformOutput(
+                  {
+                    output: output as any,
+                    action,
+                    blueprint: blueprintType,
+                    args: transformedArgs,
                   },
-                })
-                .catch((e: any) => {
-                  throw e;
-                });
-
-              // Convert fetched records into an array of values
-              const output = map(
-                fetchedRecords,
-                (item) => item[attribute.name]
-              );
-
-              return model.transformOutput({
-                context,
-                output: output as any,
-                action,
-                blueprint: blueprintType,
-                args: transformedArgs,
+                  transactionContext
+                );
               });
             },
           });

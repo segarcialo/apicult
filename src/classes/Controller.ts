@@ -4,7 +4,7 @@ import getNexusControllerTypes from "@/lib/nexus/getNexusControllerTypes";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 import pascalCase from "@/lib/utils/pascalCase";
 
-import { Apicult, Context } from "./Apicult";
+import { Apicult, Context, log } from "./Apicult";
 import { ApicultError } from "./ApicultError";
 import {
   ControllerAttribute,
@@ -85,7 +85,10 @@ interface ControllerParams<Args, Output> {
    * @param {params.ControllerArgs} args Object containing all args passed by the user
    * @param {params.Context} context Apicult context with user data
    */
-  transformArgs?(params: ControllerTransformArgsParams<Args>): Promise<Args>;
+  transformArgs?(
+    params: ControllerTransformArgsParams<Args>,
+    context: Context
+  ): Promise<Args>;
 
   /**
    * Function to transform output of blueprints to apply row-level permissions.
@@ -96,7 +99,8 @@ interface ControllerParams<Args, Output> {
    * @param {params.Context} context Apicult context with user data
    */
   transformOutput?(
-    params: ControllerTransformOutputParams<Args, Output>
+    params: ControllerTransformOutputParams<Args, Output>,
+    context: Context
   ): Promise<Args>;
 }
 
@@ -104,13 +108,11 @@ type ControllerOperation = "Query" | "Mutation";
 
 export interface ControllerTransformArgsParams<Args> {
   args: Args;
-  context: Context;
 }
 
 export interface ControllerTransformOutputParams<Args, Output> {
   args: Args;
   output: Output;
-  context: Context;
 }
 
 /**
@@ -192,14 +194,6 @@ export class Controller<Args, Output> {
       },
       {}
     );
-
-    if (params.transformArgs) {
-      this.transformArgs = params.transformArgs;
-    }
-
-    if (params.transformOutput) {
-      this.transformOutput = params.transformOutput;
-    }
   }
 
   static getControllers(apicult: Apicult) {
@@ -243,14 +237,33 @@ export class Controller<Args, Output> {
   }
 
   async transformArgs(
-    params: ControllerTransformArgsParams<Args>
+    params: ControllerTransformArgsParams<Args>,
+    context: Context
   ): Promise<Args> {
+    if (this.params.transformArgs) {
+      return (
+        (await this.params
+          .transformArgs(params, context)
+          .catch((error: any) => {
+            log.error(error);
+            throw error;
+          })) || params.args
+      );
+    }
     return params.args;
   }
 
-  async transformOutput(
-    params: ControllerTransformOutputParams<Args, Output>
-  ): Promise<any> {
+  async transformOutput(params, context: Context) {
+    if (this.params.transformOutput) {
+      return (
+        (await this.params
+          .transformOutput(params, context)
+          .catch((error: any) => {
+            log.error(error);
+            throw error;
+          })) || params.output
+      );
+    }
     return params.output;
   }
 

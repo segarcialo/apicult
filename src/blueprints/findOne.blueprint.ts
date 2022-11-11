@@ -40,56 +40,69 @@ export async function resolve(params: ModelBlueprintResolveFnParams) {
     [primaryKeyAttribute.name]: args[primaryKeyAttribute.name],
   };
 
-  const transformedArgs = await model.transformArgs({
-    context,
-    action,
-    blueprint: blueprintType,
-    args: { filters },
-  });
+  return await context.db.$transaction(async (trx) => {
+    const transactionContext = {
+      ...context,
+      db: trx,
+    };
 
-  const fetchedRecord = await context.db[model.prismaName]
-    .findFirst({
-      where: transformedArgs.filters,
-      ...(!isEmpty(params.populate)
-        ? {
-            include: reduce(
-              params.populate,
-              (memo, item) => ({
-                ...memo,
-                [item]: true,
-              }),
-              {} as Record<string, boolean>
-            ),
-          }
-        : {}),
-    })
-    .catch((e: any) => {
-      throw e;
-    });
+    const transformedArgs = await model.transformArgs(
+      {
+        action,
+        blueprint: blueprintType,
+        args: { filters },
+      },
+      transactionContext as any
+    );
 
-  if (!fetchedRecord) {
-    throw notFoundError;
-  }
+    const fetchedRecord = await trx[model.prismaName]
+      .findFirst({
+        where: transformedArgs.filters,
+        ...(!isEmpty(params.populate)
+          ? {
+              include: reduce(
+                params.populate,
+                (memo, item) => ({
+                  ...memo,
+                  [item]: true,
+                }),
+                {} as Record<string, boolean>
+              ),
+            }
+          : {}),
+      })
+      .catch((e: any) => {
+        throw e;
+      });
 
-  const isAllowed = await model.allowRecord({
-    context,
-    action,
-    blueprint: blueprintType,
-    record: fetchedRecord,
-  });
+    if (!fetchedRecord) {
+      throw notFoundError;
+    }
 
-  if (!isAllowed) {
-    throw notFoundError;
-  }
+    const isAllowed = await model.allowRecord(
+      {
+        action,
+        blueprint: blueprintType,
+        record: fetchedRecord,
+      },
+      transactionContext as any
+    );
 
-  const safeRecord = model.toPublicJson(fetchedRecord);
+    if (!isAllowed) {
+      throw notFoundError;
+    }
 
-  return model.transformOutput({
-    context,
-    output: safeRecord as any,
-    action,
-    blueprint: blueprintType,
-    args: transformedArgs,
+    const safeRecord = model.toPublicJson(fetchedRecord);
+
+    return model.transformOutput(
+      {
+        output: safeRecord as any,
+        action,
+        blueprint: blueprintType,
+        args: transformedArgs,
+      },
+      transactionContext as any
+    );
   });
 }
 
