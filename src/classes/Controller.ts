@@ -159,10 +159,8 @@ export class Controller<Args, Output> {
       params.args,
       (memo, arg, argName) => {
         const controllerArg = new ControllerAttribute(
-          {
-            ...arg,
-            name: argName,
-          },
+          arg,
+          argName,
           this,
           "arg"
         );
@@ -179,10 +177,8 @@ export class Controller<Args, Output> {
       iterableOutputs,
       (memo, output, outputName) => {
         const controllerOutput = new ControllerAttribute(
-          {
-            ...output,
-            name: outputName,
-          },
+          output,
+          outputName,
           this,
           "output"
         );

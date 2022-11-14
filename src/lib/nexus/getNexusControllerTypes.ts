@@ -1,6 +1,8 @@
 import { each, reduce, times } from "lodash";
 import { arg, extendType, list, nonNull, nullable, objectType } from "nexus";
 
+import { File, log } from "@/main";
+
 import { sanitizeControllerArgs } from "./sanitizeNexusArgs";
 
 import type { Controller } from "@/classes/Controller";
@@ -62,6 +64,42 @@ export default (controller: Controller<any, any>) => {
               transformedArgs,
               transactionContext
             );
+
+            // Delete files if any has `deleteAfterResolving`
+
+            const deleteAfterResolvingFileArgs = reduce(
+              controller.args,
+              (memo, arg) => {
+                if (arg.deleteAfterResolving) {
+                  memo.push(arg.name);
+                }
+                return memo;
+              },
+              [] as string[]
+            );
+
+            for await (const argName of deleteAfterResolvingFileArgs) {
+              const fileArg = sanitizedArgs[argName] as File | undefined;
+
+              if (!fileArg || !fileArg?.path) {
+                continue;
+              }
+
+              const { path } = fileArg;
+
+              try {
+                await fileArg.delete();
+
+                log.info(
+                  `File from ${controller.operation} arg \`${controller.name}\`.\`${argName}\` deleted sucessfully after executing resolver: ${path}`
+                );
+              } catch (e) {
+                log.warn(
+                  `File from ${controller.operation} arg \`${controller.name}\`.\`${argName}\` could not be deleted after executing resolver: ${path}`
+                );
+                log.warn(e);
+              }
+            }
 
             return controller.transformOutput(
               {

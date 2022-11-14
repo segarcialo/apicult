@@ -1,6 +1,5 @@
-import { camelCase, endsWith, find, flatten } from "lodash";
+import { camelCase, endsWith, find, flatten, get, isUndefined } from "lodash";
 
-import { getChildrenPopulate } from "@/lib/utils/array";
 import pascalCase from "@/lib/utils/pascalCase";
 
 import { Apicult } from "./Apicult";
@@ -31,13 +30,6 @@ export type ControllerAttributeType =
   | "struct"
   | "struct[]";
 
-export type ControllerArgType = ControllerAttributeType;
-export type ControllerOutputType = Exclude<ControllerAttributeType, "file">;
-
-export type ControllerAttributeMetaType = "arg" | "output";
-export type ComputedControllerType<T extends ControllerAttributeMetaType> =
-  T extends "arg" ? ControllerArgType : ControllerOutputType;
-
 export type ModelIncludeOption = Record<string, boolean | any>;
 
 export type RecursiveModelIncludeOption = Record<
@@ -48,14 +40,32 @@ export type RecursiveModelIncludeOption = Record<
 /**
  * Input or output for a single Controller
  */
-export interface ControllerAttributeParams<
-  T extends ControllerAttributeMetaType
-> {
-  /**
-   * Custom name for the controller input or output.
-   */
-  name?: string;
 
+export type ControllerAttributeUnionParams =
+  | StringControllerAttributeParams
+  | JwtControllerAttributeParams
+  | StringArrayControllerAttributeParams
+  | NumberControllerAttributeParams
+  | BigIntControllerAttributeParams
+  | NumberArrayControllerAttributeParams
+  | BigIntArrayControllerAttributeParams
+  | BooleanControllerAttributeParams
+  | BooleanArrayControllerAttributeParams
+  | DatetimeControllerAttributeParams
+  | DatetimeArrayControllerAttributeParams
+  | JsonControllerAttributeParams
+  | ModelControllerAttributeParams
+  | ModelArrayControllerAttributeParams
+  | StructControllerAttributeParams
+  | StructArrayControllerAttributeParams;
+
+export type ControllerAttributeMetaType = "arg" | "output";
+export type ControllerAttributeParams<T extends ControllerAttributeMetaType> =
+  T extends "arg"
+    ? ControllerAttributeUnionParams | FileControllerAttributeParams
+    : ControllerAttributeUnionParams;
+
+export interface ControllerAttributeBaseParams {
   /**
    * Optional description of the field
    */
@@ -66,8 +76,6 @@ export interface ControllerAttributeParams<
    */
   required?: boolean;
 
-  type: ComputedControllerType<T>;
-
   /**
    * If set to `true`, attribute will be accessible via API
    * If set to `false`, it will not (same behavior as `private: true`)
@@ -76,64 +84,132 @@ export interface ControllerAttributeParams<
    * Defaults to `true`.
    */
   policies?: PolicyNamesList;
+}
 
-  /**
-   * List of MIME types accepted for uploads.
-   *
-   * Ignored if `type` is not set to `file`.
-   */
-  acceptedMimeTypes?: string[];
+export interface JwtControllerAttributeParams
+  extends ControllerAttributeBaseParams {
+  type: "jwt";
+}
 
-  /**
-   * List of MIME types ignored for uploads.
-   *
-   * Ignored if `type` is not set to `file` or if `acceptedMimeTypes` is set.
-   */
-  ignoredMimeTypes?: string[];
+export interface StringControllerAttributeParams
+  extends ControllerAttributeBaseParams {
+  type: "string";
+  example?: string;
+  defaultValue?: string;
+  options?: {
+    /**
+     * Actual value of the field
+     */
+    value: string;
+    /**
+     * Description for the value
+     */
+    description?: string;
+  }[];
+}
 
-  /**
-   * If set to `true`, the uploaded file will be saved into the filesystem
-   *
-   * Enable with caution, as it can be a security risk.
-   *
-   * Ignored if `type` is not set to `file`.
-   */
-  saveOnUpload?: boolean;
+export interface StringArrayControllerAttributeParams
+  extends ControllerAttributeBaseParams {
+  type: "string[]";
+  arrayDepth?: number;
+  example?: string[];
+  defaultValue?: string[];
+}
 
-  /**
-   * Directory to upload file. If none is set, default uploadDir will be used.
-   *
-   * Ignored if `type` is not set to `file`.
-   */
-  uploadDir?: string;
+export interface NumberControllerAttributeParams
+  extends ControllerAttributeBaseParams {
+  type: "integer" | "float";
+  example?: number;
+  defaultValue?: number;
+}
 
-  /**
-   * Upload file using hashed directory architecture.
-   *
-   * Defaults to `true` and ignored if `type` is not set to `file`.
-   */
-  uploadAsHashedDirectory?: boolean;
+export interface BigIntControllerAttributeParams
+  extends ControllerAttributeBaseParams {
+  type: "bigint";
+  example?: bigint | number;
+  defaultValue?: bigint | number;
+}
+
+export interface NumberArrayControllerAttributeParams
+  extends ControllerAttributeBaseParams {
+  type: "integer[]" | "float[]";
+  arrayDepth?: number;
+  example?: number[];
+  defaultValue?: number[];
+}
+
+export interface BigIntArrayControllerAttributeParams
+  extends ControllerAttributeBaseParams {
+  type: "bigint[]";
+  arrayDepth?: number;
+  example?: (bigint | number)[];
+  defaultValue?: (bigint | number)[];
+}
+
+export interface BooleanControllerAttributeParams
+  extends ControllerAttributeBaseParams {
+  type: "boolean";
+  example?: boolean;
+  defaultValue?: boolean;
+}
+
+export interface BooleanArrayControllerAttributeParams
+  extends ControllerAttributeBaseParams {
+  type: "boolean[]";
+  example?: boolean[];
+  defaultValue?: boolean[];
+}
+
+export interface DatetimeControllerAttributeParams
+  extends ControllerAttributeBaseParams {
+  type: "datetime";
+
+  example?: Date;
+  defaultValue?: Date;
+}
+
+export interface DatetimeArrayControllerAttributeParams
+  extends ControllerAttributeBaseParams {
+  type: "datetime[]";
+  example?: Date[];
+  defaultValue?: Date[];
+}
+
+export interface JsonControllerAttributeParams
+  extends ControllerAttributeBaseParams {
+  type: "json";
+  example?: Record<string, any>;
+  defaultValue?: Record<string, any>;
+}
+
+export interface ModelControllerAttributeParams
+  extends ControllerAttributeBaseParams {
+  type: "model";
 
   /**
    * Name of the associated Model
-   *
-   * Ignored if `type` is not set to `model`
    */
-  model?: string;
+  model: string;
 
   /**
    * Name of foreign attribute models to populate in Prisma calls when attribute is passed as `args`
-   *
-   * Ignored if `type` is not set to `model` or `struct`
    */
   populate?: string | string[];
+}
+
+export interface ModelArrayControllerAttributeParams
+  extends ControllerAttributeBaseParams {
+  type: "model[]";
 
   /**
-   * Name of the associated Struct
-   *
-   * Ignored if `type` is not set to `struct`
+   * Name of the associated Model
    */
-  struct?: string;
+  model: string;
+
+  /**
+   * Name of foreign attribute models to populate in Prisma calls when attribute is passed as `args`
+   */
+  populate?: string | string[];
 
   /**
    * Depth of the array. Defaults to `1`
@@ -145,6 +221,92 @@ export interface ControllerAttributeParams<
    */
   arrayDepth?: number;
 }
+
+export interface StructControllerAttributeParams
+  extends ControllerAttributeBaseParams {
+  type: "struct";
+
+  /**
+   * Name of the associated Struct
+   *
+   * Ignored if `type` is not set to `struct`
+   */
+  struct: string;
+
+  /**
+   * Name of foreign attribute models to populate in Prisma calls when attribute is passed as `args`
+   */
+  populate?: string | string[];
+}
+
+export interface StructArrayControllerAttributeParams
+  extends ControllerAttributeBaseParams {
+  type: "struct[]";
+
+  /**
+   * Name of the associated Struct
+   *
+   * Ignored if `type` is not set to `struct`
+   */
+  struct: string;
+
+  /**
+   * Name of foreign attribute models to populate in Prisma calls when attribute is passed as `args`
+   */
+  populate?: string | string[];
+
+  /**
+   * Depth of the array. Defaults to `1`
+   * Ignored if `type` does not end with `[]`.
+   * Only valid for scalar types
+   *
+   * Ie. An attribute with type `string[]` and `arrayDepth = 3`
+   * will be converted to `string[][][]`.
+   */
+  arrayDepth?: number;
+}
+
+export interface FileControllerAttributeParams
+  extends ControllerAttributeBaseParams {
+  type: "file";
+
+  /**
+   * List of MIME types accepted for uploads.
+   */
+  acceptedMimeTypes?: string[];
+
+  /**
+   * List of MIME types ignored for uploads.
+   */
+  ignoredMimeTypes?: string[];
+
+  /**
+   * If set to `true`, the uploaded file will be saved into the filesystem
+   *
+   * Enable with caution, as it can be a security risk.
+   */
+  saveOnUpload?: boolean;
+
+  /**
+   * Delete file after resolving the controller
+   *
+   * Ignored if `saveOnUpload: false`
+   */
+  deleteAfterResolving?: boolean;
+
+  /**
+   * Directory to upload file. If none is set, default uploadDir will be used.
+   */
+  uploadDir?: string;
+
+  /**
+   * Upload file using hashed directory architecture.
+   *
+   * Defaults to `true` and ignored if `type` is not set to `file`.
+   */
+  uploadAsHashedDirectory?: boolean;
+}
+
 /**
  * Input or output for a single Controller
  *
@@ -152,7 +314,7 @@ export interface ControllerAttributeParams<
  * @class ControllerAttribute
  */
 export class ControllerAttribute<T extends ControllerAttributeMetaType> {
-  params: ControllerAttributeParams<T>;
+  params: ControllerAttributeParams<"arg">;
   name: string;
   description: string;
   required: boolean;
@@ -166,9 +328,12 @@ export class ControllerAttribute<T extends ControllerAttributeMetaType> {
   isArray: boolean;
   arrayDepth: number;
   metaType: ControllerAttributeMetaType;
+  defaultValue: any;
+  hasDefaultValue: boolean;
 
   // uploads
   saveOnUpload: boolean;
+  deleteAfterResolving: boolean;
   uploadDir: string;
   uploadAsHashedDirectory: boolean;
   acceptedMimeTypes: string[];
@@ -176,6 +341,7 @@ export class ControllerAttribute<T extends ControllerAttributeMetaType> {
 
   constructor(
     params: ControllerAttributeParams<ControllerAttributeMetaType>,
+    name: string,
     controller: Controller<any, any>,
     metaType: ControllerAttributeMetaType
   ) {
@@ -183,23 +349,29 @@ export class ControllerAttribute<T extends ControllerAttributeMetaType> {
     this.controller = controller;
     this.metaType = metaType;
 
-    this.name = camelCase(params.name);
-    this.description = params.description || params.name;
-    this.required = params.required ?? true;
+    this.name = camelCase(name);
+    this.description = params.description || this.name;
+
+    this.defaultValue = get(params, "defaultValue") ?? undefined;
+    this.hasDefaultValue = !isUndefined(this.defaultValue);
+    this.required = params.required ?? !this.hasDefaultValue;
 
     this.isArray = endsWith(params.type, "[]");
-    this.arrayDepth = this.isArray ? params?.arrayDepth || 1 : 0;
+    this.arrayDepth = this.isArray ? get(params, "arrayDepth") || 1 : 0;
 
     this.type = (
       this.isArray ? params.type.slice(0, -2) : params.type
     ).toLowerCase() as ControllerAttributeType;
 
     if (this.type === "file") {
-      this.ignoredMimeTypes = params.ignoredMimeTypes;
-      this.acceptedMimeTypes = params.acceptedMimeTypes;
-      this.saveOnUpload = Boolean(params.saveOnUpload);
-      this.uploadDir = params.uploadDir;
-      this.uploadAsHashedDirectory = params.uploadAsHashedDirectory ?? true;
+      this.ignoredMimeTypes = get(params, "ignoredMimeTypes");
+      this.acceptedMimeTypes = get(params, "acceptedMimeTypes");
+      this.saveOnUpload = Boolean(get(params, "saveOnUpload"));
+      this.deleteAfterResolving =
+        this.saveOnUpload && Boolean(get(params, "deleteAfterResolving"));
+      this.uploadDir = get(params, "uploadDir");
+      this.uploadAsHashedDirectory =
+        get(params, "uploadAsHashedDirectory") ?? true;
     }
   }
 
@@ -213,7 +385,7 @@ export class ControllerAttribute<T extends ControllerAttributeMetaType> {
     if (this.type === "model") {
       this.model = find(
         apicult.models,
-        (model) => model.name === pascalCase(this.params.model)
+        (model) => model.name === pascalCase(get(this.params, "model"))
       );
       this.scalar = this.model
         ? this.model.attributes[this.model.primaryKey].scalar
@@ -223,7 +395,7 @@ export class ControllerAttribute<T extends ControllerAttributeMetaType> {
     if (this.type === "struct") {
       this.struct = find(
         apicult.structs,
-        (s) => s.name === pascalCase(this.params.struct)
+        (s) => s.name === pascalCase(get(this.params, "struct"))
       );
     }
 
@@ -231,8 +403,11 @@ export class ControllerAttribute<T extends ControllerAttributeMetaType> {
       this.uploadDir = this.uploadDir || apicult.uploadsDir;
     }
 
-    this.prismaInclude = this.params.populate
-      ? this.getRawPrismaInclude(flatten([this.params.populate]), apicult)
+    this.prismaInclude = get(this.params, "populate")
+      ? this.getRawPrismaInclude(
+          flatten([get(this.params, "populate")]),
+          apicult
+        )
       : undefined;
   }
 

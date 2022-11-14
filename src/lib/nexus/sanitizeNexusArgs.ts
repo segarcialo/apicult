@@ -115,7 +115,7 @@ export async function sanitizeControllerArgs(
     }
 
     // If none of the above, just return the value
-    sanitizedArgs[argName] = argValue || null;
+    sanitizedArgs[argName] = argValue || argDef.defaultValue || null;
   }
 
   return sanitizedArgs;

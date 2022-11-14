@@ -134,8 +134,7 @@ export interface StringModelAttributeParams extends ModelAttributeBaseParams {
   }[];
 }
 
-export interface PasswordModelAttributeBaseParams
-  extends ModelAttributeBaseParams {
+export interface PasswordModelAttributeParams extends ModelAttributeBaseParams {
   type: "password";
   private?: true;
 }
@@ -166,6 +165,12 @@ export interface NumberModelAttributeParams extends ModelAttributeBaseParams {
   defaultValue?: number;
 }
 
+export interface BigIntModelAttributeParams extends ModelAttributeBaseParams {
+  type: "bigint";
+  example?: bigint | number;
+  defaultValue?: bigint | number;
+}
+
 export interface SerialModelAttributeParams extends ModelAttributeBaseParams {
   type: "serial";
   required?: true;
@@ -173,10 +178,18 @@ export interface SerialModelAttributeParams extends ModelAttributeBaseParams {
 
 export interface NumberArrayModelAttributeParams
   extends ModelAttributeBaseParams {
-  type: "integer[]" | "float[]" | "bigint[]";
+  type: "integer[]" | "float[]";
   arrayDepth?: number;
   example?: number[];
   defaultValue?: number[];
+}
+
+export interface BigIntArrayModelAttributeParams
+  extends ModelAttributeBaseParams {
+  type: "bigint[]";
+  arrayDepth?: number;
+  example?: (bigint | number)[];
+  defaultValue?: (bigint | number)[];
 }
 
 export interface BooleanModelAttributeParams extends ModelAttributeBaseParams {
@@ -282,13 +295,15 @@ export interface ForeignModelAttributeParams extends ModelAttributeBaseParams {
 
 export type ModelAttributeParams =
   | StringModelAttributeParams
-  | PasswordModelAttributeBaseParams
+  | PasswordModelAttributeParams
   | UuidModelAttributeParams
   | CuidModelAttributeParams
   | JwtModelAttributeParams
   | StringArrayModelAttributeParams
   | NumberModelAttributeParams
+  | BigIntModelAttributeParams
   | NumberArrayModelAttributeParams
+  | BigIntArrayModelAttributeParams
   | SerialModelAttributeParams
   | BooleanModelAttributeParams
   | BooleanArrayModelAttributeParams
