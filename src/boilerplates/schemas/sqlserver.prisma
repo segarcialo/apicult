@@ -2,9 +2,10 @@
 datasource db {
   provider = "sqlserver"
   url      = env("DATABASE_URL")
+  schemas  = ["dbo"]
 }
 
 generator client {
   provider        = "prisma-client-js"
-  previewFeatures = ["fullTextSearch", "interactiveTransactions", "orderByNulls", "extendedWhereUnique", "fieldReference", "filteredRelationCount"]
+  previewFeatures = ["fullTextSearch", "interactiveTransactions", "orderByNulls", "extendedWhereUnique", "fieldReference", "filteredRelationCount", "multiSchema"]
 }

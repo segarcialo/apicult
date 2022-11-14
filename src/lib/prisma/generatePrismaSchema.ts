@@ -8,6 +8,7 @@ import {
   map,
   snakeCase,
   times,
+  uniq,
 } from "lodash";
 import { resolve } from "path";
 
@@ -81,6 +82,8 @@ export default (apicult: Apicult, verbose = false) => {
             // `// Possible values for ${model.name}.${attribute.name}`,
             `enum ${attribute.nexusEnumTypeName} {`,
             ...map(attribute.options, (option) => option.value),
+            `@@schema("${model.schemaName}")`,
+            ``,
             `}`,
           ].join("\n");
 
@@ -160,13 +163,21 @@ export default (apicult: Apicult, verbose = false) => {
           ].join("\n");
         }),
         `@@map("${model.tableName}")`,
+        `@@schema("${model.schemaName}")`,
         "}",
       ].join("\n");
     }
   );
 
+  const schemaNames = uniq(map(apicult.models, (m) => `"${m.schemaName}"`));
+
+  const prismaSchemaHeadersWithSchemas = prismaSchemaHeaders.replace(
+    `["public"]`,
+    `[${schemaNames.join(",")}]`
+  );
+
   const prismaSchemaContent = flattenDeep([
-    prismaSchemaHeaders,
+    prismaSchemaHeadersWithSchemas,
     ...scalarPrismaSchema,
     ...enumDefs,
     ...typeDefs,

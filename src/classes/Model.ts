@@ -80,6 +80,11 @@ export interface ModelParams<T> {
   tableName?: string;
 
   /**
+   * Name for the database schema of the model. Defaults to `public`.
+   */
+  schemaName?: string;
+
+  /**
    * Custom singular name for the model.
    *
    * This will be used by `createOne` and `findOne` blueprints and
@@ -337,6 +342,7 @@ export class Model<T extends ModelRecord> {
   prismaName: string;
   openApiName: string;
   tableName: string;
+  schemaName: string;
   pluralName: string;
   singularName: string;
   reverseAttributeName: string;
@@ -372,6 +378,7 @@ export class Model<T extends ModelRecord> {
 
     this.openApiName = `${this.name}Model`;
     this.tableName = params.tableName || snakeCase(this.name);
+    this.schemaName = params.schemaName || "public";
     this.singularName = camelCase(
       params.singularName || singular(this.name)
     ).trim();

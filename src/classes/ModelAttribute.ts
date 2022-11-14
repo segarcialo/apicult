@@ -359,7 +359,7 @@ export class ModelAttribute {
     this.columnName = params.columnName || snakeCase(params.name);
     this.model = model;
 
-    this.example = get(params, "example") || undefined;
+    this.example = get(params, "example") ?? undefined;
 
     this.description = params.description || this.name;
     this.deprecation = params.deprecated || null;
@@ -413,7 +413,7 @@ export class ModelAttribute {
     this.autoUpdatedAt =
       this.type === "datetime" && Boolean(get(params, "autoUpdatedAt"));
 
-    this.defaultValue = get(params, "defaultValue") || undefined;
+    this.defaultValue = get(params, "defaultValue") ?? undefined;
     this.hasDefaultValue = !isUndefined(this.defaultValue);
 
     /**
