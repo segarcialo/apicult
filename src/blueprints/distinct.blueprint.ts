@@ -8,6 +8,7 @@ import {
 } from "@/classes/ModelBlueprint";
 import { ModelCrudAction } from "@/classes/ModelCrud";
 import { RestEndpoint } from "@/classes/RestEndpoint";
+import { Apicult } from "@/main";
 
 export interface DistinctBlueprintTransformParams<T>
   extends ModelBrlueprintTransformBaseParams {
@@ -19,7 +20,7 @@ export interface DistinctBlueprintTransformParams<T>
 const action = "read" as ModelCrudAction;
 const blueprintType = "distinct" as ModelBlueprintType;
 
-export function getNexusTypeDefs(blueprint: ModelBlueprint) {
+export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
   const { model } = blueprint;
 
   const typeDefs = reduce(
@@ -54,55 +55,61 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
               }),
             },
             async resolve(parent, args, context) {
-              return await context.db.$transaction(async (trx) => {
-                const transactionContext = {
-                  ...context,
-                  db: trx,
-                };
+              return await context.db.$transaction(
+                async (trx) => {
+                  const transactionContext = {
+                    ...context,
+                    db: trx,
+                  };
 
-                const transformedArgs = await model.transformArgs(
-                  {
-                    action,
-                    blueprint: blueprintType,
-                    args: {
-                      ...args,
-                      filters: model.parsePrismaWhere(args?.filters),
+                  const transformedArgs = await model.transformArgs(
+                    {
+                      action,
+                      blueprint: blueprintType,
+                      args: {
+                        ...args,
+                        filters: model.parsePrismaWhere(args?.filters),
+                      },
                     },
-                  },
-                  transactionContext
-                );
+                    transactionContext
+                  );
 
-                const fetchedRecords = await trx[model.prismaName]
-                  .findMany({
-                    where: transformedArgs.filters,
-                    orderBy: {
-                      [attribute.name]: transformedArgs.sort || "asc",
+                  const fetchedRecords = await trx[model.prismaName]
+                    .findMany({
+                      where: transformedArgs.filters,
+                      orderBy: {
+                        [attribute.name]: transformedArgs.sort || "asc",
+                      },
+                      distinct: [attribute.name],
+                      select: {
+                        [attribute.name]: true,
+                      },
+                    })
+                    .catch((e: any) => {
+                      throw e;
+                    });
+
+                  // Convert fetched records into an array of values
+                  const output = map(
+                    fetchedRecords,
+                    (item) => item[attribute.name]
+                  );
+
+                  return model.transformOutput(
+                    {
+                      output: output as any,
+                      action,
+                      blueprint: blueprintType,
+                      args: transformedArgs,
                     },
-                    distinct: [attribute.name],
-                    select: {
-                      [attribute.name]: true,
-                    },
-                  })
-                  .catch((e: any) => {
-                    throw e;
-                  });
-
-                // Convert fetched records into an array of values
-                const output = map(
-                  fetchedRecords,
-                  (item) => item[attribute.name]
-                );
-
-                return model.transformOutput(
-                  {
-                    output: output as any,
-                    action,
-                    blueprint: blueprintType,
-                    args: transformedArgs,
-                  },
-                  transactionContext
-                );
-              });
+                    transactionContext
+                  );
+                },
+                {
+                  maxWait: apicult.prismaTransactionMaxWait,
+                  timeout: apicult.prismaTransactionTimeout,
+                }
+              );
             },
           });
         },

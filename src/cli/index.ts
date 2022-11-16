@@ -7,7 +7,7 @@ import { existsSync } from "fs";
 
 import {
   ApicultParameters,
-  DEFAULT_PERSIMON_PARAMETERS,
+  DEFAULT_APICULT_PARAMETERS,
   log,
 } from "@/classes/Apicult";
 import { LOG_LEVELS } from "@/classes/Log";
@@ -58,7 +58,7 @@ program
       "Environment in which the application may run"
     )
       .env("NODE_ENV")
-      .default(DEFAULT_PERSIMON_PARAMETERS.environment)
+      .default(DEFAULT_APICULT_PARAMETERS.environment)
   )
   .addOption(
     new Option(
@@ -71,13 +71,13 @@ program
   .addOption(
     new Option("-s, --seed", "Seed database on start with *.seed.{js|ts} files")
       .env("SEED")
-      .default(DEFAULT_PERSIMON_PARAMETERS.seed)
+      .default(DEFAULT_APICULT_PARAMETERS.seed)
   )
   .addOption(
     new Option("-p, --port <port>", "Port to listen for HTTP(s) requests")
       .argParser(intParser)
       .env("PORT")
-      .default(DEFAULT_PERSIMON_PARAMETERS.port)
+      .default(DEFAULT_APICULT_PARAMETERS.port)
   )
   .addOption(
     new Option(
@@ -85,7 +85,7 @@ program
       "JWT Secret for encrypting JWT tokens. Changing this will invalidate previous JWT tokens"
     )
       .env("JWT_SECRET")
-      .default(DEFAULT_PERSIMON_PARAMETERS.jwtSecret)
+      .default(DEFAULT_APICULT_PARAMETERS.jwtSecret)
   )
   .addOption(
     new Option(
@@ -105,7 +105,7 @@ program
       "Reset all serial sequences from database to the current number of rows in each table"
     )
       .env("FIX_SEQUENCES")
-      .default(DEFAULT_PERSIMON_PARAMETERS.fixSequences)
+      .default(DEFAULT_APICULT_PARAMETERS.fixSequences)
   )
   .addOption(
     new Option(
@@ -113,7 +113,7 @@ program
       "Directory where GraphQL and Prisma schemas will be generated"
     )
       .env("SCHEMA_DIR")
-      .default(DEFAULT_PERSIMON_PARAMETERS.schemaDir)
+      .default(DEFAULT_APICULT_PARAMETERS.schemaDir)
   )
   .addOption(
     new Option(
@@ -121,7 +121,7 @@ program
       "Directory where transpiled code will be generated"
     )
       .env("DIST_DIR")
-      .default(DEFAULT_PERSIMON_PARAMETERS.distDir)
+      .default(DEFAULT_APICULT_PARAMETERS.distDir)
   )
   .addOption(
     new Option(
@@ -129,7 +129,7 @@ program
       'Directory where source code is (default: "src")'
     )
       .env("SRC_DIR")
-      .default(DEFAULT_PERSIMON_PARAMETERS.srcDir)
+      .default(DEFAULT_APICULT_PARAMETERS.srcDir)
   )
   .addOption(
     new Option(
@@ -137,7 +137,7 @@ program
       "Directory where uploaded files will be stored"
     )
       .env("UPLOADS_DIR")
-      .default(DEFAULT_PERSIMON_PARAMETERS.uploadsDir)
+      .default(DEFAULT_APICULT_PARAMETERS.uploadsDir)
   )
   .addOption(
     new Option(
@@ -145,7 +145,7 @@ program
       "Directory where Prisma migration files will be generated"
     )
       .env("MIGRATIONS_DIR")
-      .default(DEFAULT_PERSIMON_PARAMETERS.migrationsDir)
+      .default(DEFAULT_APICULT_PARAMETERS.migrationsDir)
   )
   .addOption(
     new Option(
@@ -153,12 +153,12 @@ program
       "Directory where application logs will be stored"
     )
       .env("LOGS_DIR")
-      .default(DEFAULT_PERSIMON_PARAMETERS.logsDir)
+      .default(DEFAULT_APICULT_PARAMETERS.logsDir)
   )
   .addOption(
     new Option("--ts-config </path/to/config/dir>", "Path to tsconfig.json")
       .env("TS_CONFIG")
-      .default(DEFAULT_PERSIMON_PARAMETERS.tsConfig)
+      .default(DEFAULT_APICULT_PARAMETERS.tsConfig)
   )
   .addOption(
     new Option(
@@ -166,7 +166,7 @@ program
       "URL for GraphQL without preceding slash"
     )
       .env("GRAPHQL_ENDPOINT")
-      .default(DEFAULT_PERSIMON_PARAMETERS.graphqlEndpoint)
+      .default(DEFAULT_APICULT_PARAMETERS.graphqlEndpoint)
   )
   .addOption(
     new Option(
@@ -174,7 +174,7 @@ program
       "Url for Swagger without preceding slash"
     )
       .env("SWAGGER_ENDPOINT")
-      .default(DEFAULT_PERSIMON_PARAMETERS.swaggerEndpoint)
+      .default(DEFAULT_APICULT_PARAMETERS.swaggerEndpoint)
   )
   .addOption(
     new Option(
@@ -183,7 +183,25 @@ program
     )
       .argParser(intParser)
       .env("DEPTH_LIMIT")
-      .default(DEFAULT_PERSIMON_PARAMETERS.depthLimit)
+      .default(DEFAULT_APICULT_PARAMETERS.depthLimit)
+  )
+  .addOption(
+    new Option(
+      "--prisma-transaction-timeout <seconds>",
+      "Prisma transaction timeout for database operations. Transactions not resolved at this amount of seconds will throw"
+    )
+      .argParser(intParser)
+      .env("PRISMA_TRANSACTION_TIMEOUT")
+      .default(DEFAULT_APICULT_PARAMETERS.prismaTransactionTimeout)
+  )
+  .addOption(
+    new Option(
+      "--prisma-transaction-max-wait <seconds>",
+      "Prisma transaction max wait for database connection"
+    )
+      .argParser(intParser)
+      .env("PRISMA_TRANSACTION_MAX_WAIT")
+      .default(DEFAULT_APICULT_PARAMETERS.prismaTransactionMaxWait)
   )
   .action(async (options: Record<string, any>, { args }) =>
     executeCommand("start", options, args)
@@ -234,7 +252,7 @@ async function executeCommand(
   }
 
   const extendedOptions = {
-    ...DEFAULT_PERSIMON_PARAMETERS,
+    ...DEFAULT_APICULT_PARAMETERS,
     ...options,
   };
 
@@ -242,6 +260,12 @@ async function executeCommand(
     ...extendedOptions,
     port: safeNumber(extendedOptions.port),
     depthLimit: safeNumber(extendedOptions.depthLimit),
+    prismaTransactionTimeout: safeNumber(
+      extendedOptions.prismaTransactionTimeout
+    ),
+    prismaTransactionMaxWait: safeNumber(
+      extendedOptions.prismaTransactionMaxWait
+    ),
   } as ApicultParameters;
 
   const apicult = await init(parameters);

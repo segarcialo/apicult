@@ -1,13 +1,14 @@
 import { each, isUndefined, reduce, times } from "lodash";
 import { arg, extendType, list, nonNull, nullable, objectType } from "nexus";
 
-import { File, log } from "@/main";
+import { Apicult, File, log } from "@/main";
 
 import { sanitizeControllerArgs } from "./sanitizeNexusArgs";
 
 import type { Controller } from "@/classes/Controller";
 export default function getNexusControllerTypes(
-  controller: Controller<any, any>
+  controller: Controller<any, any>,
+  apicult: Apicult
 ) {
   const controllerTypeDef = extendType({
     type: controller.operation,
@@ -42,76 +43,82 @@ export default function getNexusControllerTypes(
           {}
         ),
         async resolve(_, args, context) {
-          return await context.db.$transaction(async (trx) => {
-            const transactionContext = {
-              ...context,
-              db: trx,
-            };
-            // Policies are already taken into account inside shieldRules
+          return await context.db.$transaction(
+            async (trx) => {
+              const transactionContext = {
+                ...context,
+                db: trx,
+              };
+              // Policies are already taken into account inside shieldRules
 
-            // Args have to be sanitized to process file uploads and model types
-            const sanitizedArgs = await sanitizeControllerArgs({
-              controller,
-              args,
-              context: transactionContext,
-            });
+              // Args have to be sanitized to process file uploads and model types
+              const sanitizedArgs = await sanitizeControllerArgs({
+                controller,
+                args,
+                context: transactionContext,
+              });
 
-            const transformedArgs = await controller.transformArgs(
-              {
-                args: sanitizedArgs,
-              },
-              transactionContext
-            );
+              const transformedArgs = await controller.transformArgs(
+                {
+                  args: sanitizedArgs,
+                },
+                transactionContext
+              );
 
-            const output = await controller.resolve(
-              transformedArgs,
-              transactionContext
-            );
+              const output = await controller.resolve(
+                transformedArgs,
+                transactionContext
+              );
 
-            // Delete files if any has `deleteAfterResolving`
+              // Delete files if any has `deleteAfterResolving`
 
-            const deleteAfterResolvingFileArgs = reduce(
-              controller.args,
-              (memo, arg) => {
-                if (arg.deleteAfterResolving) {
-                  memo.push(arg.name);
+              const deleteAfterResolvingFileArgs = reduce(
+                controller.args,
+                (memo, arg) => {
+                  if (arg.deleteAfterResolving) {
+                    memo.push(arg.name);
+                  }
+                  return memo;
+                },
+                [] as string[]
+              );
+
+              for await (const argName of deleteAfterResolvingFileArgs) {
+                const fileArg = sanitizedArgs[argName] as File | undefined;
+
+                if (!fileArg || !fileArg?.path) {
+                  continue;
                 }
-                return memo;
-              },
-              [] as string[]
-            );
 
-            for await (const argName of deleteAfterResolvingFileArgs) {
-              const fileArg = sanitizedArgs[argName] as File | undefined;
+                const { path } = fileArg;
 
-              if (!fileArg || !fileArg?.path) {
-                continue;
+                try {
+                  await fileArg.delete();
+
+                  log.debug(
+                    `File from ${controller.operation} arg \`${controller.name}\`.\`${argName}\` deleted sucessfully after executing resolver: ${path}`
+                  );
+                } catch (e) {
+                  log.warn(
+                    `File from ${controller.operation} arg \`${controller.name}\`.\`${argName}\` could not be deleted after executing resolver: ${path}`
+                  );
+                  log.warn(e);
+                }
               }
 
-              const { path } = fileArg;
-
-              try {
-                await fileArg.delete();
-
-                log.info(
-                  `File from ${controller.operation} arg \`${controller.name}\`.\`${argName}\` deleted sucessfully after executing resolver: ${path}`
-                );
-              } catch (e) {
-                log.warn(
-                  `File from ${controller.operation} arg \`${controller.name}\`.\`${argName}\` could not be deleted after executing resolver: ${path}`
-                );
-                log.warn(e);
-              }
+              return controller.transformOutput(
+                {
+                  args: transformedArgs,
+                  output,
+                },
+                transactionContext
+              );
+            },
+            {
+              maxWait: apicult.prismaTransactionMaxWait,
+              timeout: apicult.prismaTransactionTimeout,
             }
-
-            return controller.transformOutput(
-              {
-                args: transformedArgs,
-                output,
-              },
-              transactionContext
-            );
-          });
+          );
         },
       });
     },

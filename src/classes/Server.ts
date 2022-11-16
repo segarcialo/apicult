@@ -229,7 +229,6 @@ export class Server {
           log.debug(
             "Removing stacktrace of sent error as Apicult is in production mode"
           );
-
           return new GraphQLError(
             error?.message || GraphQLMessages.SERVER_ERROR,
             {

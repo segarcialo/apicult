@@ -148,6 +148,10 @@ export class Controller<Args, Output> {
   policies: PolicyList;
 
   nexusOutputTypeName: string;
+  nexusControllerTypeDefs: (
+    | NexusObjectTypeDef<string>
+    | NexusExtendTypeDef<string>
+  )[];
 
   constructor(
     operation: ControllerOperation,
@@ -236,6 +240,7 @@ export class Controller<Args, Output> {
 
   hydrate(apicult: Apicult) {
     this.policies = Policy.hydratePolicies(apicult, this.params.policies);
+    this.nexusControllerTypeDefs = getNexusControllerTypes(this, apicult);
   }
 
   getNexusTypeDefs(): (
@@ -245,7 +250,7 @@ export class Controller<Args, Output> {
   )[] {
     return [
       ...compact(flatten(map(this.args, (arg) => arg.getNexusTypeDefs()))),
-      ...getNexusControllerTypes(this),
+      ...this.nexusControllerTypeDefs,
     ];
   }
 

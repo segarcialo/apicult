@@ -4,13 +4,13 @@ import { arg, extendType, inputObjectType, list, nonNull } from "nexus";
 import { ModelCrudAction } from "@/classes/ModelCrud";
 import { forbiddenGraphQLResponse } from "@/classes/Responses";
 import { RestEndpoint } from "@/classes/RestEndpoint";
+import { Apicult } from "@/main";
 
 import type {
   ModelBlueprint,
   ModelBlueprintType,
   ModelBrlueprintTransformBaseParams,
 } from "@/classes/ModelBlueprint";
-
 export interface CreateOneBlueprintTransformParams<T>
   extends ModelBrlueprintTransformBaseParams {
   readonly action: "read";
@@ -21,7 +21,7 @@ export interface CreateOneBlueprintTransformParams<T>
 const action = "create" as ModelCrudAction;
 const blueprintType = "createOne" as ModelBlueprintType;
 
-export function getNexusTypeDefs(blueprint: ModelBlueprint) {
+export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
   const { model, inputTypeName } = blueprint;
 
   const inputTypeDef = inputObjectType({
@@ -69,95 +69,101 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
           }),
         },
         async resolve(_, args, context) {
-          return await context.db.$transaction(async (trx) => {
-            const transactionContext = {
-              ...context,
-              db: trx,
-            };
+          return await context.db.$transaction(
+            async (trx) => {
+              const transactionContext = {
+                ...context,
+                db: trx,
+              };
 
-            const transformedArgs = await model.transformArgs(
-              {
-                action,
-                blueprint: blueprintType,
-                args,
-              },
-              transactionContext
-            );
+              const transformedArgs = await model.transformArgs(
+                {
+                  action,
+                  blueprint: blueprintType,
+                  args,
+                },
+                transactionContext
+              );
 
-            const data = model.parsePrismaModel(transformedArgs.data);
+              const data = model.parsePrismaModel(transformedArgs.data);
 
-            let isAllowed = await model.allowRecord(
-              {
-                action,
-                blueprint: blueprintType,
-                record: data,
-              },
-              transactionContext
-            );
+              let isAllowed = await model.allowRecord(
+                {
+                  action,
+                  blueprint: blueprintType,
+                  record: data,
+                },
+                transactionContext
+              );
 
-            if (!isAllowed) {
-              throw forbiddenGraphQLResponse();
-            }
+              if (!isAllowed) {
+                throw forbiddenGraphQLResponse();
+              }
 
-            const sanitizedData = await model.beforeCreate(
-              {
-                record: data,
-              },
-              transactionContext
-            );
+              const sanitizedData = await model.beforeCreate(
+                {
+                  record: data,
+                },
+                transactionContext
+              );
 
-            const createdRecord = await trx[model.prismaName]
-              .create({
-                data: sanitizedData,
-              })
-              .catch((e: any) => {
-                throw e;
-              });
-
-            // Check again if the created record is allowed
-            // Otherwise, delete it like if nothing happened
-            isAllowed = await model.allowRecord(
-              {
-                action,
-                blueprint: blueprintType,
-                record: createdRecord,
-              },
-              transactionContext
-            );
-
-            if (!isAllowed) {
-              await trx[model.prismaName]
-                .delete({
-                  where: {
-                    [model.primaryKey]: createdRecord[model.primaryKey],
-                  },
+              const createdRecord = await trx[model.prismaName]
+                .create({
+                  data: sanitizedData,
                 })
                 .catch((e: any) => {
                   throw e;
                 });
 
-              throw forbiddenGraphQLResponse();
+              // Check again if the created record is allowed
+              // Otherwise, delete it like if nothing happened
+              isAllowed = await model.allowRecord(
+                {
+                  action,
+                  blueprint: blueprintType,
+                  record: createdRecord,
+                },
+                transactionContext
+              );
+
+              if (!isAllowed) {
+                await trx[model.prismaName]
+                  .delete({
+                    where: {
+                      [model.primaryKey]: createdRecord[model.primaryKey],
+                    },
+                  })
+                  .catch((e: any) => {
+                    throw e;
+                  });
+
+                throw forbiddenGraphQLResponse();
+              }
+
+              const sanitizedOutputRecord = await model.afterCreate(
+                {
+                  record: model.toJSON(createdRecord),
+                },
+                transactionContext
+              );
+
+              const safeRecord = model.toPublicJson(sanitizedOutputRecord);
+
+              return model.transformOutput(
+                {
+                  output: safeRecord as any,
+                  action,
+                  blueprint: blueprintType,
+                  args: transformedArgs,
+                },
+                transactionContext
+              );
+            },
+            {
+              maxWait: apicult.prismaTransactionMaxWait,
+              timeout: apicult.prismaTransactionTimeout,
             }
-
-            const sanitizedOutputRecord = await model.afterCreate(
-              {
-                record: model.toJSON(createdRecord),
-              },
-              transactionContext
-            );
-
-            const safeRecord = model.toPublicJson(sanitizedOutputRecord);
-
-            return model.transformOutput(
-              {
-                output: safeRecord as any,
-                action,
-                blueprint: blueprintType,
-                args: transformedArgs,
-              },
-              transactionContext
-            );
-          });
+          );
         },
       });
     },

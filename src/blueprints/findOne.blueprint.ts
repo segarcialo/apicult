@@ -11,6 +11,7 @@ import {
 } from "@/classes/Responses";
 import { RestEndpoint } from "@/classes/RestEndpoint";
 import { RestEndpointAttributeType } from "@/classes/RestEndpointAttribute";
+import { Apicult } from "@/main";
 
 import type {
   ModelBlueprint,
@@ -18,7 +19,6 @@ import type {
   ModelBlueprintType,
   ModelBrlueprintTransformBaseParams,
 } from "@/classes/ModelBlueprint";
-
 export interface FindOneBlueprintTransformParams<T>
   extends ModelBrlueprintTransformBaseParams {
   readonly action: "read";
@@ -29,7 +29,10 @@ export interface FindOneBlueprintTransformParams<T>
 const blueprintType = "findOne" as ModelBlueprintType;
 const action = "read" as ModelCrudAction;
 
-export async function resolve(params: ModelBlueprintResolveFnParams) {
+export async function resolve(
+  params: ModelBlueprintResolveFnParams,
+  apicult: Apicult
+) {
   const { args, context, blueprint, notFoundError } = params;
   const { model } = blueprint;
 
@@ -40,73 +43,79 @@ export async function resolve(params: ModelBlueprintResolveFnParams) {
     [primaryKeyAttribute.name]: args[primaryKeyAttribute.name],
   };
 
-  return await context.db.$transaction(async (trx) => {
-    const transactionContext = {
-      ...context,
-      db: trx,
-    };
+  return await context.db.$transaction(
+    async (trx) => {
+      const transactionContext = {
+        ...context,
+        db: trx,
+      };
 
-    const transformedArgs = await model.transformArgs(
-      {
-        action,
-        blueprint: blueprintType,
-        args: { filters },
-      },
-      transactionContext as any
-    );
+      const transformedArgs = await model.transformArgs(
+        {
+          action,
+          blueprint: blueprintType,
+          args: { filters },
+        },
+        transactionContext as any
+      );
 
-    const fetchedRecord = await trx[model.prismaName]
-      .findFirst({
-        where: transformedArgs.filters,
-        ...(!isEmpty(params.populate)
-          ? {
-              include: reduce(
-                params.populate,
-                (memo, item) => ({
-                  ...memo,
-                  [item]: true,
-                }),
-                {} as Record<string, boolean>
-              ),
-            }
-          : {}),
-      })
-      .catch((e: any) => {
-        throw e;
-      });
+      const fetchedRecord = await trx[model.prismaName]
+        .findFirst({
+          where: transformedArgs.filters,
+          ...(!isEmpty(params.populate)
+            ? {
+                include: reduce(
+                  params.populate,
+                  (memo, item) => ({
+                    ...memo,
+                    [item]: true,
+                  }),
+                  {} as Record<string, boolean>
+                ),
+              }
+            : {}),
+        })
+        .catch((e: any) => {
+          throw e;
+        });
 
-    if (!fetchedRecord) {
-      throw notFoundError;
+      if (!fetchedRecord) {
+        throw notFoundError;
+      }
+
+      const isAllowed = await model.allowRecord(
+        {
+          action,
+          blueprint: blueprintType,
+          record: fetchedRecord,
+        },
+        transactionContext as any
+      );
+
+      if (!isAllowed) {
+        throw notFoundError;
+      }
+
+      const safeRecord = model.toPublicJson(fetchedRecord);
+
+      return model.transformOutput(
+        {
+          output: safeRecord as any,
+          action,
+          blueprint: blueprintType,
+          args: transformedArgs,
+        },
+        transactionContext as any
+      );
+    },
+    {
+      maxWait: apicult.prismaTransactionMaxWait,
+      timeout: apicult.prismaTransactionTimeout,
     }
-
-    const isAllowed = await model.allowRecord(
-      {
-        action,
-        blueprint: blueprintType,
-        record: fetchedRecord,
-      },
-      transactionContext as any
-    );
-
-    if (!isAllowed) {
-      throw notFoundError;
-    }
-
-    const safeRecord = model.toPublicJson(fetchedRecord);
-
-    return model.transformOutput(
-      {
-        output: safeRecord as any,
-        action,
-        blueprint: blueprintType,
-        args: transformedArgs,
-      },
-      transactionContext as any
-    );
-  });
+  );
 }
 
-export function getNexusTypeDefs(blueprint: ModelBlueprint) {
+export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
   const { model } = blueprint;
 
   const primaryKeyAttribute = model.attributes[model.primaryKey];
@@ -124,14 +133,17 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
           }),
         },
         async resolve(_, args, context) {
-          return resolve({
-            args,
-            context,
-            blueprint,
-            forbiddenError: forbiddenGraphQLResponse(),
-            notFoundError: notFoundGraphQLResponse(),
-            populate: [],
-          });
+          return resolve(
+            {
+              args,
+              context,
+              blueprint,
+              forbiddenError: forbiddenGraphQLResponse(),
+              notFoundError: notFoundGraphQLResponse(),
+              populate: [],
+            },
+            apicult
+          );
         },
       });
     },
@@ -140,7 +152,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
   return [queryTypeDef];
 }
 
-export function getRestEndpoints(blueprint: ModelBlueprint) {
+export function getRestEndpoints(blueprint: ModelBlueprint, apicult: Apicult) {
   const { model } = blueprint;
 
   const primaryKeyAttribute = model.attributes[model.primaryKey];
@@ -195,14 +207,17 @@ export function getRestEndpoints(blueprint: ModelBlueprint) {
     },
 
     async resolve(args, context) {
-      const data = await resolve({
-        args,
-        context,
-        blueprint,
-        forbiddenError: forbiddenHttpResponse(),
-        notFoundError: notFoundHttpResponse(),
-        populate: args.populate,
-      });
+      const data = await resolve(
+        {
+          args,
+          context,
+          blueprint,
+          forbiddenError: forbiddenHttpResponse(),
+          notFoundError: notFoundHttpResponse(),
+          populate: args.populate,
+        },
+        apicult
+      );
 
       return { data };
     },

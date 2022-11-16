@@ -60,8 +60,14 @@ export interface ModelBlueprintResolveFnParams {
   populate: string[];
 }
 interface ModelBlueprintResolverType {
-  getNexusTypeDefs(blueprint: ModelBlueprint): NexusExtendTypeDef<string>[];
-  getRestEndpoints(blueprint: ModelBlueprint): RestEndpoint<any, any>[];
+  getNexusTypeDefs(
+    blueprint: ModelBlueprint,
+    apicult: Apicult
+  ): NexusExtendTypeDef<string>[];
+  getRestEndpoints(
+    blueprint: ModelBlueprint,
+    apicult: Apicult
+  ): RestEndpoint<any, any>[];
 }
 
 export type ModelBrlueprintTransformBaseParams = {
@@ -165,7 +171,7 @@ export class ModelBlueprint {
     if (typeof importedBlueprint.getNexusTypeDefs === "function") {
       this.getNexusTypeDefs = () => {
         try {
-          return importedBlueprint.getNexusTypeDefs(this);
+          return importedBlueprint.getNexusTypeDefs(this, apicult);
         } catch (e) {
           log.error(
             `Could not resolve GraphQL blueprint ${this.type} for model ${this.model.name}`
@@ -179,7 +185,7 @@ export class ModelBlueprint {
     if (typeof importedBlueprint.getRestEndpoints === "function") {
       this.getRestEndpoints = () => {
         try {
-          return importedBlueprint.getRestEndpoints(this);
+          return importedBlueprint.getRestEndpoints(this, apicult);
         } catch (e) {
           log.error(
             `Could not resolve Rest Endpoint blueprint ${this.type} for model ${this.model.name}`

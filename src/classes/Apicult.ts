@@ -66,6 +66,8 @@ export interface ApicultParameters {
   logLevel?: LogLevel;
   graphqlEndpoint: string;
   swaggerEndpoint: string;
+  prismaTransactionTimeout: number;
+  prismaTransactionMaxWait: number;
 }
 
 /**
@@ -80,7 +82,7 @@ export interface ApicultAuthenticatedUser {
   exp: Date;
 }
 
-export const DEFAULT_PERSIMON_PARAMETERS: ApicultParameters & {
+export const DEFAULT_APICULT_PARAMETERS: ApicultParameters & {
   createOnly: boolean;
 } = {
   environment: "development",
@@ -99,6 +101,8 @@ export const DEFAULT_PERSIMON_PARAMETERS: ApicultParameters & {
   createOnly: false,
   graphqlEndpoint: "graphql",
   swaggerEndpoint: "swagger",
+  prismaTransactionTimeout: 60,
+  prismaTransactionMaxWait: 20,
 };
 
 /**
@@ -165,6 +169,9 @@ export class Apicult {
   // Global JWT secret
   static jwtSecret: string;
 
+  prismaTransactionTimeout: number;
+  prismaTransactionMaxWait: number;
+
   // // Log
   // static log: Log;
 
@@ -212,6 +219,9 @@ export class Apicult {
     this.nodeModulesDir = resolve("node_modules");
     this.apicultDir = resolve(__dirname, "../");
     this.apicultNodeModulesDir = resolve(__dirname, "../../node_modules");
+
+    this.prismaTransactionTimeout = params.prismaTransactionTimeout * 1000;
+    this.prismaTransactionMaxWait = params.prismaTransactionMaxWait * 1000;
 
     log = Log.init(this, params.logLevel);
   }

@@ -2,7 +2,7 @@ import { each, isEmpty, map } from "lodash";
 
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 
-import { Apicult, DEFAULT_PERSIMON_PARAMETERS } from "./Apicult";
+import { Apicult, DEFAULT_APICULT_PARAMETERS } from "./Apicult";
 import { LogTransport, LogTransportParams } from "./LogTransport";
 
 export type LogLevel = keyof typeof LogLevelSeverity;
@@ -75,7 +75,7 @@ export class Log {
             params.intlLocale ||
             defaultTransport.intlLocale,
         },
-        apicult?.logsDir || DEFAULT_PERSIMON_PARAMETERS.logsDir
+        apicult?.logsDir || DEFAULT_APICULT_PARAMETERS.logsDir
       );
     });
 
@@ -90,7 +90,7 @@ export class Log {
             type: defaultTransport.type,
             intlLocale: params.intlLocale || defaultTransport.intlLocale,
           },
-          apicult?.logsDir || DEFAULT_PERSIMON_PARAMETERS.logsDir
+          apicult?.logsDir || DEFAULT_APICULT_PARAMETERS.logsDir
         ),
       ];
     }

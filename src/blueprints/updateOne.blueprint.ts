@@ -7,13 +7,13 @@ import {
   forbiddenGraphQLResponse,
 } from "@/classes/Responses";
 import { RestEndpoint } from "@/classes/RestEndpoint";
+import { Apicult } from "@/main";
 
 import type {
   ModelBlueprint,
   ModelBlueprintType,
   ModelBrlueprintTransformBaseParams,
 } from "@/classes/ModelBlueprint";
-
 export interface UpdateOneBlueprintTransformParams<T>
   extends ModelBrlueprintTransformBaseParams {
   readonly action: "update";
@@ -24,7 +24,7 @@ export interface UpdateOneBlueprintTransformParams<T>
 const action = "update" as ModelCrudAction;
 const blueprintType = "updateOne" as ModelBlueprintType;
 
-export function getNexusTypeDefs(blueprint: ModelBlueprint) {
+export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
   const { model, inputTypeName } = blueprint;
 
   const inputTypeDef = inputObjectType({
@@ -72,92 +72,98 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint) {
           }),
         },
         async resolve(_, args, context) {
-          return await context.db.$transaction(async (trx) => {
-            const transactionContext = {
-              ...context,
-              db: trx,
-            };
+          return await context.db.$transaction(
+            async (trx) => {
+              const transactionContext = {
+                ...context,
+                db: trx,
+              };
 
-            const filters = {
-              [primaryKeyAttribute.name]: args[primaryKeyAttribute.name],
-            };
+              const filters = {
+                [primaryKeyAttribute.name]: args[primaryKeyAttribute.name],
+              };
 
-            const transformedArgs = await model.transformArgs(
-              {
-                action,
-                blueprint: blueprintType,
-                args: {
-                  filters,
-                  data: args.data,
+              const transformedArgs = await model.transformArgs(
+                {
+                  action,
+                  blueprint: blueprintType,
+                  args: {
+                    filters,
+                    data: args.data,
+                  },
                 },
-              },
-              transactionContext as any
-            );
+                transactionContext as any
+              );
 
-            const data = model.parsePrismaModel(transformedArgs?.data);
+              const data = model.parsePrismaModel(transformedArgs?.data);
 
-            const fetchedRecord = await trx[model.prismaName].findFirst({
-              where: transformedArgs.filters,
-              select: model.getAllowRecordSelectFilter(),
-            });
-
-            if (!fetchedRecord) {
-              throw badRequestGraphQLResponse();
-            }
-
-            const isAllowed = await model.allowRecord(
-              {
-                action,
-                blueprint: blueprintType,
-                record: fetchedRecord,
-              },
-              transactionContext as any
-            );
-
-            if (!isAllowed) {
-              throw forbiddenGraphQLResponse();
-            }
-
-            const sanitizedData = await model.beforeUpdate(
-              {
-                changes: data,
-                record: model.toJSON(fetchedRecord),
-              },
-              transactionContext
-            );
-
-            const updatedRecord = await trx[model.prismaName]
-              .update({
-                where: {
-                  [primaryKeyAttribute.name]:
-                    fetchedRecord[primaryKeyAttribute.name],
-                },
-                data: sanitizedData,
-              })
-              .catch((e: any) => {
-                throw e;
+              const fetchedRecord = await trx[model.prismaName].findFirst({
+                where: transformedArgs.filters,
+                select: model.getAllowRecordSelectFilter(),
               });
 
-            const sanitizedRecord = await model.afterUpdate(
-              {
-                newRecord: model.toJSON(updatedRecord),
-                oldRecord: model.toJSON(fetchedRecord),
-              },
-              transactionContext
-            );
+              if (!fetchedRecord) {
+                throw badRequestGraphQLResponse();
+              }
 
-            const safeRecord = model.toPublicJson(sanitizedRecord);
+              const isAllowed = await model.allowRecord(
+                {
+                  action,
+                  blueprint: blueprintType,
+                  record: fetchedRecord,
+                },
+                transactionContext as any
+              );
 
-            return model.transformOutput(
-              {
-                output: safeRecord as any,
-                action,
-                blueprint: blueprintType,
-                args: transformedArgs,
-              },
-              transactionContext
-            );
-          });
+              if (!isAllowed) {
+                throw forbiddenGraphQLResponse();
+              }
+
+              const sanitizedData = await model.beforeUpdate(
+                {
+                  changes: data,
+                  record: model.toJSON(fetchedRecord),
+                },
+                transactionContext
+              );
+
+              const updatedRecord = await trx[model.prismaName]
+                .update({
+                  where: {
+                    [primaryKeyAttribute.name]:
+                      fetchedRecord[primaryKeyAttribute.name],
+                  },
+                  data: sanitizedData,
+                })
+                .catch((e: any) => {
+                  throw e;
+                });
+
+              const sanitizedRecord = await model.afterUpdate(
+                {
+                  newRecord: model.toJSON(updatedRecord),
+                  oldRecord: model.toJSON(fetchedRecord),
+                },
+                transactionContext
+              );
+
+              const safeRecord = model.toPublicJson(sanitizedRecord);
+
+              return model.transformOutput(
+                {
+                  output: safeRecord as any,
+                  action,
+                  blueprint: blueprintType,
+                  args: transformedArgs,
+                },
+                transactionContext
+              );
+            },
+            {
+              maxWait: apicult.prismaTransactionMaxWait,
+              timeout: apicult.prismaTransactionTimeout,
+            }
+          );
         },
       });
     },

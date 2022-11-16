@@ -73,6 +73,9 @@ export class RestEndpoint<
   output: Record<string, RestEndpointAttribute>;
   openApiTag: string;
 
+  prismaTransactionMaxWait: number;
+  prismaTransactionTimeout: number;
+
   static ignoredAttributes = ["__jwt"];
 
   constructor(params: RestEndpointParams<Args, Output>) {
@@ -103,16 +106,11 @@ export class RestEndpoint<
     this.args = reduce(
       params.args,
       (memo, arg, argName) => {
-        const endpointArg = new RestEndpointAttribute(
-          {
-            ...arg,
-            name: argName,
-          },
-          {
-            restEndpoint: this,
-            isUrlParam: includes(urlArgs, camelCase(argName)),
-          }
-        );
+        const endpointArg = new RestEndpointAttribute(arg, {
+          name: argName,
+          restEndpoint: this,
+          isUrlParam: includes(urlArgs, camelCase(argName)),
+        });
 
         return {
           ...memo,
@@ -122,19 +120,36 @@ export class RestEndpoint<
       {}
     );
 
+    /**
+     * Url args not present in params.args are generated as required strings
+     */
+
+    each(urlArgs, (urlArg) => {
+      if (has(this.args, urlArg)) {
+        return;
+      }
+
+      this.args[urlArg] = new RestEndpointAttribute(
+        {
+          type: "string",
+          required: true,
+        },
+        {
+          name: urlArg,
+          restEndpoint: this,
+          isUrlParam: true,
+        }
+      );
+    });
+
     this.output = reduce(
       params.output,
       (memo, output, outputName) => {
-        const endpointOutput = new RestEndpointAttribute(
-          {
-            ...output,
-            name: outputName,
-          },
-          {
-            restEndpoint: this,
-            isUrlParam: false,
-          }
-        );
+        const endpointOutput = new RestEndpointAttribute(output, {
+          name: outputName,
+          restEndpoint: this,
+          isUrlParam: false,
+        });
 
         return {
           ...memo,
@@ -155,17 +170,26 @@ export class RestEndpoint<
     each(this.output, (arg) => {
       arg.hydrate(apicult);
     });
+
+    this.prismaTransactionMaxWait = apicult.prismaTransactionMaxWait;
+    this.prismaTransactionTimeout = apicult.prismaTransactionTimeout;
   }
 
   async resolve(args: Args, context: Context) {
-    return await context.db.$transaction(async (trx) => {
-      const transactionContext = {
-        ...context,
-        db: trx,
-      };
+    return await context.db.$transaction(
+      async (trx) => {
+        const transactionContext = {
+          ...context,
+          db: trx,
+        };
 
-      return this.params.resolve(args, transactionContext as any);
-    });
+        return this.params.resolve(args, transactionContext as any);
+      },
+      {
+        maxWait: this.prismaTransactionMaxWait,
+        timeout: this.prismaTransactionTimeout,
+      }
+    );
   }
 
   registerMiddleware(apicult: Apicult) {

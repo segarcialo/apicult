@@ -61,11 +61,6 @@ export interface RestEndpointAttributeOption {
  */
 export interface RestEndpointAttributeParams {
   /**
-   * Custom name for the RestEndpoint input or output.
-   */
-  name?: string;
-
-  /**
    * Optional description of the field
    */
   description?: string;
@@ -120,11 +115,6 @@ export interface RestEndpointAttributeParams {
   arrayDepth?: number;
 
   /**
-   * Checks if this attribute can be found as part of the URL
-   */
-  url?: boolean;
-
-  /**
    * Possible value options the attribute can have.
    *
    * Ignored if `type` is not set to `string`.
@@ -140,6 +130,7 @@ export interface RestEndpointAttributeParams {
 }
 
 interface RestEndpointAdditionalParams {
+  name: string;
   isUrlParam: boolean;
   restEndpoint: RestEndpoint<any, any>;
 }
@@ -183,8 +174,8 @@ export class RestEndpointAttribute {
     this.params = params;
     this.restEndpoint = additionalParams.restEndpoint;
 
-    this.name = camelCase(params.name);
-    this.description = params.description || params.name;
+    this.name = camelCase(additionalParams.name);
+    this.description = params.description || this.name;
     this.required = params.required ?? true;
     this.example = params.example;
 

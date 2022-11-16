@@ -481,7 +481,7 @@ export class Model<T extends ModelRecord> {
     this.nexusSortEnumTypeName = pascalCase(`${this.name}_sort_enum`);
     this.nexusFilterInputTypeName = pascalCase(`${this.name}_filter_input`);
 
-    this.nexusModelTypeDefs = getNexusModelTypes(this);
+    this.nexusModelTypeDefs = getNexusModelTypes(this, apicult);
     this.nexusSortEnumTypeDef = getNexusSortEnumType(this);
     this.nexusFilterInputTypeDef = getNexusFilterInputType(this);
 

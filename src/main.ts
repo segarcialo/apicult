@@ -82,7 +82,7 @@ export {
   ApicultParameters,
   Context,
   ApicultAuthenticatedUser,
-  DEFAULT_PERSIMON_PARAMETERS,
+  DEFAULT_APICULT_PARAMETERS,
   log,
 } from "@/classes/Apicult";
 
