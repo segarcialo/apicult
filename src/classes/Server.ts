@@ -37,7 +37,11 @@ import { ApicultError } from "./ApicultError";
 import { Controller } from "./Controller";
 import { Model } from "./Model";
 import { ModelBlueprint } from "./ModelBlueprint";
-import { forbiddenGraphQLResponse, GraphQLMessages } from "./Responses";
+import {
+  forbiddenGraphQLResponse,
+  GraphQLMessages,
+  notFoundHttpResponse,
+} from "./Responses";
 import { Scalar } from "./Scalar";
 import { Struct } from "./Struct";
 
@@ -341,9 +345,13 @@ export class Server {
       // Landing
       this.app.use("/public", express.static(this.apicult.publicDir));
 
-      this.app.use("/", (req, res) =>
-        res.sendFile(resolve(this.apicult.publicDir, "index.html"))
-      );
+      this.app.use("/", (req, res) => {
+        if (req.path !== "/") {
+          return notFoundHttpResponse().send(res);
+        }
+
+        return res.sendFile(resolve(this.apicult.publicDir, "index.html"));
+      });
 
       // Generate HTML
       const htmlTemplateContent = readFileSync(
