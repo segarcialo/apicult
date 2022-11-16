@@ -93,7 +93,10 @@ export class RestEndpoint<
 
     let expressUrl = this.openApiUrl;
     each(urlArgs, (arg) => {
-      expressUrl = expressUrl.replace(new RegExp(`{${arg}}`, "gi"), `:${arg}`);
+      expressUrl = expressUrl.replace(
+        new RegExp(`({){1,}${arg}(}){1,}`, "gi"),
+        `:${arg}`
+      );
     });
     this.expressUrl = expressUrl;
 

@@ -1,21 +1,34 @@
-import { map } from "lodash";
+import { isEmpty, map } from "lodash";
 import { enumType } from "nexus";
 
-// lib
-import pascalCase from "@/lib/utils/pascalCase";
-
 // types
-import type { ModelAttribute } from "@/classes/ModelAttribute";
+import { ModelAttribute } from "@/classes/ModelAttribute";
 
-export default (attribute: ModelAttribute) =>
-  enumType({
-    name: pascalCase(`${attribute.model.name}_${attribute.name}_enum`),
+// lib
+
+import type { ControllerAttribute } from "@/classes/ControllerAttribute";
+
+export default function getNexusOptionsEnumType(
+  attribute: ModelAttribute | ControllerAttribute<"arg">
+) {
+  if (isEmpty(attribute.options) || !attribute.nexusEnumTypeName) {
+    return undefined;
+  }
+
+  const parentName =
+    attribute instanceof ModelAttribute
+      ? attribute.model.name
+      : attribute.controller.name;
+
+  return enumType({
+    name: attribute.nexusEnumTypeName,
     description:
       attribute.description ||
-      `Possible values for ${attribute.model.name}.${attribute.name}`,
+      `Possible values for ${parentName}.${attribute.name}`,
     members: map(attribute.options, (option) => ({
       name: option.value,
       value: option.value,
       description: option.description,
     })),
   });
+}

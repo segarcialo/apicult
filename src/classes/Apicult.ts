@@ -10,7 +10,6 @@ import { PrismaClient } from "@prisma/client";
 
 import { Controller } from "./Controller";
 import { Cron } from "./Cron";
-import { File } from "./File";
 import { Log, LogLevel } from "./Log";
 import { Model } from "./Model";
 import { Policy } from "./Policy";

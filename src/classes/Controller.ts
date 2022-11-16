@@ -1,4 +1,13 @@
-import { camelCase, each, first, map, merge, reduce } from "lodash";
+import {
+  camelCase,
+  compact,
+  each,
+  first,
+  flatten,
+  map,
+  merge,
+  reduce,
+} from "lodash";
 
 import getNexusControllerTypes from "@/lib/nexus/getNexusControllerTypes";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
@@ -12,7 +21,11 @@ import {
 } from "./ControllerAttribute";
 import { Policy, PolicyList, PolicyNamesList } from "./Policy";
 
-import type { NexusExtendTypeDef, NexusObjectTypeDef } from "nexus/dist/core";
+import type {
+  NexusEnumTypeDef,
+  NexusExtendTypeDef,
+  NexusObjectTypeDef,
+} from "nexus/dist/core";
 
 /**
  * Accepted parameters for creating a new Controller instance
@@ -228,8 +241,12 @@ export class Controller<Args, Output> {
   getNexusTypeDefs(): (
     | NexusObjectTypeDef<string>
     | NexusExtendTypeDef<string>
+    | NexusEnumTypeDef<string>
   )[] {
-    return getNexusControllerTypes(this);
+    return [
+      ...compact(flatten(map(this.args, (arg) => arg.getNexusTypeDefs()))),
+      ...getNexusControllerTypes(this),
+    ];
   }
 
   async transformArgs(

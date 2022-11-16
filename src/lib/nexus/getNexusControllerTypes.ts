@@ -1,4 +1,4 @@
-import { each, reduce, times } from "lodash";
+import { each, isUndefined, reduce, times } from "lodash";
 import { arg, extendType, list, nonNull, nullable, objectType } from "nexus";
 
 import { File, log } from "@/main";
@@ -6,20 +6,20 @@ import { File, log } from "@/main";
 import { sanitizeControllerArgs } from "./sanitizeNexusArgs";
 
 import type { Controller } from "@/classes/Controller";
-export default (controller: Controller<any, any>) => {
-  const controllerType = extendType({
+export default function getNexusControllerTypes(
+  controller: Controller<any, any>
+) {
+  const controllerTypeDef = extendType({
     type: controller.operation,
     definition(t) {
-      t.field(controller.name, {
+      t.nonNull.field(controller.name, {
         description: controller.description,
         type: controller.nexusOutputTypeName,
         args: reduce(
           controller.args,
           (memo, controllerArg) => {
             const commonArgParams = {
-              type: controllerArg.struct
-                ? controllerArg.struct.nexusInputTypeName
-                : controllerArg.scalar.nexusInputTypeName,
+              type: controllerArg.nexusInputTypeName,
               description: controllerArg.description,
             };
 
@@ -29,11 +29,14 @@ export default (controller: Controller<any, any>) => {
               argObj = list(argObj);
             });
 
+            // Not required if has defaultValue
             return {
               ...memo,
-              [controllerArg.name]: controllerArg.required
-                ? nonNull(argObj)
-                : nullable(argObj),
+              [controllerArg.name]:
+                controllerArg.required &&
+                isUndefined(controllerArg.defaultValue)
+                  ? nonNull(argObj)
+                  : nullable(argObj),
             };
           },
           {}
@@ -144,5 +147,5 @@ export default (controller: Controller<any, any>) => {
     },
   });
 
-  return [controllerType, outputTypeDef];
-};
+  return [controllerTypeDef, outputTypeDef];
+}

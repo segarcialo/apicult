@@ -1,6 +1,7 @@
 import { each, map, times } from "lodash";
 // dependencies
 import { arg, list, objectType } from "nexus";
+import { NexusEnumTypeDef, NexusInputObjectTypeDef } from "nexus/dist/core";
 
 import { log } from "@/classes/Apicult";
 import { ModelBlueprint } from "@/classes/ModelBlueprint";
@@ -10,10 +11,6 @@ import getNexusSortEnumType from "./getNexusSortEnumType";
 
 // types
 import type { Model } from "@/classes/Model";
-import type {
-  NexusInputObjectTypeDef,
-  NexusEnumTypeDef,
-} from "nexus/dist/core";
 export default (model: Model<any>) => {
   // Array to store Nexus filterInput definitions for filters reverse attributes
   const reverseTypeDefs: (
@@ -69,7 +66,7 @@ export default (model: Model<any>) => {
           // Attribute returning foreign model primary key as scalar
           tAttribute.field(attribute.foreignAttributeName, {
             ...attributeOptions,
-            type: attribute.foreignModelPrimaryKey.scalar.nexusOutputTypeName,
+            type: attribute.foreignModelPrimaryKey.nexusOutputTypeName,
           });
 
           return;
@@ -77,7 +74,7 @@ export default (model: Model<any>) => {
 
         tAttribute.field(attribute.name, {
           ...attributeOptions,
-          type: attribute.scalar.nexusOutputTypeName,
+          type: attribute.nexusOutputTypeName,
         });
       });
 

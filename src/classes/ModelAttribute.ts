@@ -122,16 +122,14 @@ export interface StringModelAttributeParams extends ModelAttributeBaseParams {
   type: "string";
   example?: string;
   defaultValue?: string;
-  options?: {
-    /**
-     * Actual value of the field
-     */
-    value: string;
-    /**
-     * Description for the value
-     */
-    description?: string;
-  }[];
+  options?: ModelAttributeOption[];
+
+  /**
+   * Name for the generated GraphQL Enum type
+   *
+   * Ignored if `options` is not set
+   */
+  enumTypeName?: string;
 }
 
 export interface PasswordModelAttributeParams extends ModelAttributeBaseParams {
@@ -351,6 +349,8 @@ export class ModelAttribute {
 
   // definitions and meta
   scalar: Scalar;
+  nexusInputTypeName: string;
+  nexusOutputTypeName: string;
   nexusEnumTypeName: string;
   nexusEnumTypeDef: NexusEnumTypeDef<string>;
 
@@ -460,8 +460,10 @@ export class ModelAttribute {
     this.options = isEmpty(computedOptions) ? undefined : computedOptions;
 
     if (this.options) {
+      this.nexusEnumTypeName =
+        get(params, "enumTypeName") ||
+        pascalCase(`${model.name}_${this.name}_Enum`);
       this.nexusEnumTypeDef = getNexusOptionsEnumType(this);
-      this.nexusEnumTypeName = this.nexusEnumTypeDef.name;
     }
 
     this.noCreateInput = Boolean(params?.noCreateInput);
@@ -522,6 +524,14 @@ export class ModelAttribute {
 
     // Set `scalar` based on `apicult.scalars`
     this.scalar = find(apicult.scalars, (s) => s.apicultType === scalarName);
+
+    this.nexusInputTypeName = this.options
+      ? this.nexusEnumTypeName
+      : this.scalar?.nexusInputTypeName;
+
+    this.nexusOutputTypeName = this.options
+      ? this.nexusEnumTypeName
+      : this.scalar?.nexusOutputTypeName;
 
     this.example = this.example ?? this.scalar.example;
 

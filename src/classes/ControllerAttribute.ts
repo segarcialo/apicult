@@ -1,5 +1,17 @@
-import { camelCase, endsWith, find, flatten, get, isUndefined } from "lodash";
+import {
+  camelCase,
+  compact,
+  endsWith,
+  find,
+  flatten,
+  get,
+  isEmpty,
+  isUndefined,
+  map,
+} from "lodash";
+import { NexusEnumTypeDef } from "nexus/dist/core";
 
+import getNexusOptionsEnumType from "@/lib/nexus/getNexusOptionsEnumType";
 import pascalCase from "@/lib/utils/pascalCase";
 
 import { Apicult } from "./Apicult";
@@ -65,6 +77,17 @@ export type ControllerAttributeParams<T extends ControllerAttributeMetaType> =
     ? ControllerAttributeUnionParams | FileControllerAttributeParams
     : ControllerAttributeUnionParams;
 
+export interface ControllerAttributeOption {
+  /**
+   * Actual value of the field
+   */
+  value: string;
+  /**
+   * Description for the value
+   */
+  description?: string;
+}
+
 export interface ControllerAttributeBaseParams {
   /**
    * Optional description of the field
@@ -96,16 +119,14 @@ export interface StringControllerAttributeParams
   type: "string";
   example?: string;
   defaultValue?: string;
-  options?: {
-    /**
-     * Actual value of the field
-     */
-    value: string;
-    /**
-     * Description for the value
-     */
-    description?: string;
-  }[];
+  options?: ControllerAttributeOption[];
+
+  /**
+   * Name for the generated GraphQL Enum input type
+   *
+   * Ignored if `options` is not set
+   */
+  enumTypeName?: string;
 }
 
 export interface StringArrayControllerAttributeParams
@@ -331,6 +352,12 @@ export class ControllerAttribute<T extends ControllerAttributeMetaType> {
   defaultValue: any;
   hasDefaultValue: boolean;
 
+  options: ControllerAttributeOption[];
+  nexusInputTypeName: string;
+  nexusOutputTypeName: string;
+  nexusEnumTypeName: string;
+  nexusEnumTypeDef: NexusEnumTypeDef<string>;
+
   // uploads
   saveOnUpload: boolean;
   deleteAfterResolving: boolean;
@@ -373,6 +400,23 @@ export class ControllerAttribute<T extends ControllerAttributeMetaType> {
       this.uploadAsHashedDirectory =
         get(params, "uploadAsHashedDirectory") ?? true;
     }
+
+    const computedOptions =
+      params.type === "string"
+        ? map(get(params, "options"), (option) => ({
+            value: option.value,
+            description: option.description || option.value,
+          }))
+        : undefined;
+
+    this.options = isEmpty(computedOptions) ? undefined : computedOptions;
+
+    if (this.options) {
+      this.nexusEnumTypeName =
+        get(params, "enumTypeName") ||
+        pascalCase(`${controller.name}_${this.name}_Enum`);
+      this.nexusEnumTypeDef = getNexusOptionsEnumType(this);
+    }
   }
 
   hydrate(apicult: Apicult) {
@@ -390,17 +434,27 @@ export class ControllerAttribute<T extends ControllerAttributeMetaType> {
       this.scalar = this.model
         ? this.model.attributes[this.model.primaryKey].scalar
         : this.scalar;
-    }
-
-    if (this.type === "struct") {
+      this.nexusInputTypeName = this.scalar.nexusInputTypeName;
+      this.nexusOutputTypeName = this.scalar.nexusOutputTypeName;
+    } else if (this.type === "struct") {
       this.struct = find(
         apicult.structs,
         (s) => s.name === pascalCase(get(this.params, "struct"))
       );
-    }
 
-    if (this.type === "file") {
-      this.uploadDir = this.uploadDir || apicult.uploadsDir;
+      this.nexusInputTypeName = this.struct.nexusInputTypeName;
+      this.nexusOutputTypeName = this.struct.nexusOutputTypeName;
+    } else {
+      if (this.type === "file") {
+        this.uploadDir = this.uploadDir || apicult.uploadsDir;
+      }
+      this.nexusInputTypeName = this.options
+        ? this.nexusEnumTypeName
+        : this.scalar.nexusInputTypeName;
+
+      this.nexusOutputTypeName = this.options
+        ? this.nexusEnumTypeName
+        : this.scalar.nexusOutputTypeName;
     }
 
     this.prismaInclude = get(this.params, "populate")
@@ -429,5 +483,9 @@ export class ControllerAttribute<T extends ControllerAttributeMetaType> {
     }
 
     return undefined;
+  }
+
+  getNexusTypeDefs(): NexusEnumTypeDef<any>[] {
+    return compact([this.nexusEnumTypeDef]);
   }
 }

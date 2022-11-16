@@ -1,4 +1,4 @@
-import { find, get, isEmpty, keys, lowerCase } from "lodash";
+import { filter, find, get, isEmpty, keys, lowerCase, reduce } from "lodash";
 
 import { Controller } from "@/classes/Controller";
 import { File } from "@/classes/File";
@@ -23,8 +23,18 @@ export async function sanitizeControllerArgs(
 
   const attributes = controller.args;
 
-  const sanitizedArgs: Record<string, any> = {};
   const argNames = keys(args);
+
+  const sanitizedArgs = reduce(
+    attributes,
+    (memo, arg) => {
+      if (arg.defaultValue !== undefined) {
+        return { ...memo, [arg.name]: arg.defaultValue };
+      }
+      return memo;
+    },
+    {} as Record<string, any>
+  );
 
   for (let i = 0; i < argNames.length; i++) {
     const argName = argNames[i];
@@ -115,7 +125,7 @@ export async function sanitizeControllerArgs(
     }
 
     // If none of the above, just return the value
-    sanitizedArgs[argName] = argValue || argDef.defaultValue || null;
+    sanitizedArgs[argName] = argValue || sanitizedArgs[argName] || null;
   }
 
   return sanitizedArgs;
