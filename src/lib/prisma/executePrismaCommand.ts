@@ -23,9 +23,9 @@ export default function executePrismaCommand(
     ? resolve(prismaSecondaryPath)
     : resolve(prismaPrimaryPath);
 
-  const command = `node ${prismaPath} ${params.command} --schema ${resolve(
+  const command = `node "${prismaPath}" "${params.command}" --schema "${resolve(
     params.apicult.prismaSchemaFile
-  )}`;
+  )}"`;
 
   executeCommand(command, params.verbose);
 }

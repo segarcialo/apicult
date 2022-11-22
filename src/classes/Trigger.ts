@@ -56,6 +56,8 @@ export class Trigger {
 
   async onStart(context: Context) {
     if (this.params.onStart) {
+      log.debug("Executing `onStart` trigger...");
+
       await context.db
         .$transaction(
           async (trx) => {

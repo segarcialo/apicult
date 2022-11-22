@@ -1,5 +1,6 @@
 import { allow } from "graphql-shield";
-import { camelCase, each, isEmpty, map, merge, reduce } from "lodash";
+import { compact, each, flatten, isEmpty, map, merge, reduce } from "lodash";
+import { NexusInputObjectTypeDef, NexusObjectTypeDef } from "nexus/dist/core";
 
 import getNexusStructTypes from "@/lib/nexus/getNexusStructTypes";
 import { getChildrenPopulate } from "@/lib/utils/array";
@@ -27,6 +28,10 @@ export class Struct {
 
   nexusInputTypeName: string;
   nexusOutputTypeName: string;
+  nexusStructTypeDefs: (
+    | NexusObjectTypeDef<string>
+    | NexusInputObjectTypeDef<string>
+  )[];
 
   constructor(params: StructParams) {
     this.params = params;
@@ -44,10 +49,8 @@ export class Struct {
       params.attributes || {},
       (memo, attribute, attributeName) => {
         const structAttribute = new StructAttribute(
-          {
-            ...attribute,
-            name: attributeName,
-          },
+          attribute,
+          attributeName,
           this
         );
 
@@ -61,9 +64,12 @@ export class Struct {
   }
 
   static getStructs(apicult: Apicult) {
-    const structs = <Struct[]>getFilesOfType([apicult.distDir], ["struct"]);
+    const structs = <Struct[]>(
+      getFilesOfType([apicult.distDir], ["struct", "structs"])
+    );
 
     each(structs, (struct) => {
+      struct.hydrate(apicult);
       each(struct.attributes, (attribute) => {
         attribute.hydrate(apicult, structs);
       });
@@ -72,8 +78,15 @@ export class Struct {
     return structs;
   }
 
+  hydrate(apicult: Apicult) {
+    this.nexusStructTypeDefs = getNexusStructTypes(this);
+  }
+
   getNexusTypeDefs() {
-    return getNexusStructTypes(this);
+    return [
+      ...compact(flatten(map(this.attributes, (a) => a.getNexusTypeDefs()))),
+      ...this.nexusStructTypeDefs,
+    ];
   }
 
   static getShieldRules(apicult: Apicult) {

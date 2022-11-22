@@ -93,6 +93,23 @@ interface ModelBlueprintConstructorParams {
   policies: PolicyList;
 }
 
+/**
+ * Save cached files from filesystem
+ */
+const cachedBlueprintFilesHashMap: Record<
+  ModelBlueprintType,
+  ModelBlueprintResolverType
+> = {
+  count: undefined,
+  createOne: undefined,
+  deleteOne: undefined,
+  distinct: undefined,
+  findFirst: undefined,
+  findMany: undefined,
+  findOne: undefined,
+  updateOne: undefined,
+};
+
 export class ModelBlueprint {
   params: ModelBlueprintConstructorParams;
   name: string;
@@ -161,12 +178,19 @@ export class ModelBlueprint {
   }
 
   hydrate(apicult: Apicult) {
-    const [importedBlueprint] =
+    const cachedFile = cachedBlueprintFilesHashMap[this.type];
+
+    const importedBlueprint =
+      cachedFile ||
       getFilesOfType<ModelBlueprintResolverType>(
         [apicult.apicultDir],
         ["blueprint"],
         [this.type.toString()]
-      ) || [];
+      )[0];
+
+    if (!cachedFile) {
+      cachedBlueprintFilesHashMap[this.type] = importedBlueprint;
+    }
 
     if (typeof importedBlueprint.getNexusTypeDefs === "function") {
       this.getNexusTypeDefs = () => {

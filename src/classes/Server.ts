@@ -101,10 +101,10 @@ export class Server {
    */
   getGraphQLShieldRules() {
     const rules = [
-      Controller.getShieldRules(this.apicult),
-      Model.getShieldRules(this.apicult),
       Scalar.getShieldRules(this.apicult),
+      Model.getShieldRules(this.apicult),
       Struct.getShieldRules(this.apicult),
+      Controller.getShieldRules(this.apicult),
     ];
 
     const computedRules = reduce(rules, (memo, rule) => merge(memo, rule), {});

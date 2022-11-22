@@ -1,10 +1,12 @@
 import { existsSync } from "fs";
 import klawSync from "klaw-sync";
-import { compact, endsWith, flatten, isEmpty, map, some } from "lodash";
+import { compact, endsWith, filter, flatten, isEmpty, map, some } from "lodash";
 import { basename } from "path";
 
 import { log } from "@/classes/Apicult";
 import { Log } from "@/classes/Log";
+
+const cachedFilesHashMap: Record<string, string[]> = {};
 
 export default function getFilesOfType<T = any>(
   dirs: string[],
@@ -22,40 +24,60 @@ export default function getFilesOfType<T = any>(
 
   const pattern = `${filenamesPattern}.${typesPattern}.js`;
 
-  // Dirty thing to do here, I know
-  // If log is not initialized yet, create a new one to log the first execution
+  /**
+   * Dirty thing to do here, I know
+   * If log is not initialized yet, create a new one to log the first execution
+   */
   const safeLog = log || new Log();
 
+  /**
+   * For each specified dir in `dirs`, cache all files for further readings
+   * Do not use klawSync `filter` option to cache all files
+   */
+
   const foundFiles = flatten(
-    map(dirs, (dir) =>
-      existsSync(dir)
+    map(dirs, (dir) => {
+      const cachedFiles = cachedFilesHashMap[dir];
+
+      if (cachedFiles) {
+        return cachedFiles;
+      }
+
+      const allFiles = existsSync(dir)
         ? klawSync(dir, {
             traverseAll: true,
             nodir: true,
-            filter: ({ path }) =>
-              some(types, (t) => {
-                if (!isEmpty(filenames)) {
-                  return some(
-                    filenames,
-                    (filename) => basename(path) === `${filename}.${t}.js`
-                  );
-                }
-
-                return endsWith(path, `.${t}.js`);
-              }),
           })
-        : []
-    )
+        : [];
+
+      const sanitizedFilePaths = map(allFiles, (item) => item.path);
+      cachedFilesHashMap[dir] = sanitizedFilePaths;
+
+      return sanitizedFilePaths;
+    })
   );
+
+  const filteredFiles = filter(foundFiles, (path) => {
+    return some(types, (t) => {
+      if (isEmpty(filenames)) {
+        return endsWith(basename(path), `.${t}.js`);
+      }
+
+      return some(
+        filenames,
+        (filename) => basename(path) === `${filename}.${t}.js`
+      );
+    });
+  });
 
   const requiredFiles = compact(
     flatten(
-      map(foundFiles, (file) => {
+      map(filteredFiles, (path) => {
         try {
-          const requiredFile = require(file.path);
+          const requiredFile = require(path);
           return requiredFile?.default || requiredFile;
         } catch (e) {
-          log.error(`Error trying to load ${file.path}`);
+          log.error(`Error trying to load ${path}`);
           log.error(e);
           return;
         }
@@ -64,9 +86,9 @@ export default function getFilesOfType<T = any>(
   ) as T[];
 
   safeLog.trace(
-    `Found ${
-      requiredFiles.length
-    } files with the pattern ${pattern} in ${dirs.join(", ")}`
+    `Found ${requiredFiles.length} files with pattern ${pattern} in ${dirs.join(
+      ", "
+    )}`
   );
 
   return requiredFiles;

@@ -386,18 +386,34 @@ export class Apicult {
 
     // Starts the actual HTTP(s) server
     log.debug("Starting servers...");
+    try {
+      await this.server.start().catch((e) => {
+        throw e;
+      });
 
-    await this.server.start();
+      await fixSequences(this).catch((e) => {
+        throw e;
+      });
 
-    await fixSequences(this);
-    await Seed.seedData(this);
-    await fixSequences(this);
-    await Cron.startJobs(this);
+      await Seed.seedData(this).catch((e) => {
+        throw e;
+      });
 
-    log.debug("Executing `onStart` trigger...");
-    await this.triggers.onStart(this.context);
+      await fixSequences(this).catch((e) => {
+        throw e;
+      });
 
-    this.server.printWelcomeMessage();
+      Cron.startJobs(this);
+
+      await this.triggers.onStart(this.context).catch((e) => {
+        throw e;
+      });
+
+      this.server.printWelcomeMessage();
+    } catch (e) {
+      log.error(e);
+      throw e;
+    }
   }
 
   getErrors(silent = false) {

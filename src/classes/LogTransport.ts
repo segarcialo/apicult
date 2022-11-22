@@ -141,11 +141,11 @@ export class LogTransport {
 
     return Intl.DateTimeFormat(this.intlLocale, {
       year: "numeric",
-      month: "numeric",
-      day: "numeric",
-      hour: "numeric",
-      minute: "numeric",
-      second: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
       fractionalSecondDigits: 3,
       hourCycle: "h24",
     } as Intl.DateTimeFormatOptions & { fractionalSecondDigits: number })

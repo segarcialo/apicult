@@ -442,6 +442,10 @@ export class ControllerAttribute<T extends ControllerAttributeMetaType> {
         (s) => s.name === pascalCase(get(this.params, "struct"))
       );
 
+      if (!this.struct) {
+        throw new Error(`Struct ${get(this.params, "struct")} does not exist`);
+      }
+
       this.nexusInputTypeName = this.struct.nexusInputTypeName;
       this.nexusOutputTypeName = this.struct.nexusOutputTypeName;
     } else {

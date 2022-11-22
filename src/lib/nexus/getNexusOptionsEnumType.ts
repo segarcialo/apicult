@@ -3,22 +3,27 @@ import { enumType } from "nexus";
 
 // types
 import { ModelAttribute } from "@/classes/ModelAttribute";
+import { StructAttribute } from "@/classes/StructAttribute";
 
 // lib
-
 import type { ControllerAttribute } from "@/classes/ControllerAttribute";
 
 export default function getNexusOptionsEnumType(
-  attribute: ModelAttribute | ControllerAttribute<"arg">
+  attribute: ModelAttribute | ControllerAttribute<"arg"> | StructAttribute
 ) {
   if (isEmpty(attribute.options) || !attribute.nexusEnumTypeName) {
     return undefined;
   }
 
-  const parentName =
-    attribute instanceof ModelAttribute
-      ? attribute.model.name
-      : attribute.controller.name;
+  let parentName: string;
+
+  if (attribute instanceof ModelAttribute) {
+    parentName = attribute.model.name;
+  } else if (attribute instanceof StructAttribute) {
+    parentName = attribute._struct.name;
+  } else {
+    parentName = attribute.controller.name;
+  }
 
   return enumType({
     name: attribute.nexusEnumTypeName,
