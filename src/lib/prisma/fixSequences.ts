@@ -48,15 +48,20 @@ type QuerySetValResult = {
   setval: number;
 }[];
 
-export async function fixSequences(apicult: Apicult) {
+export async function fixSequences(apicult: Apicult, force?: boolean) {
   if (!apicult.fixSequences) {
     log.debug("No sequences will be fixed as `fixSequences` is `false`");
     return;
   }
 
-  if (alreadyFixed) {
+  if (alreadyFixed && !force) {
     log.trace("Sequences were already fixed, so will not be fixed again.");
     return;
+  }
+  if (alreadyFixed && force) {
+    log.trace(
+      "Sequences were already fixed, but they are forced to be fixed again."
+    );
   }
 
   const { context } = apicult;

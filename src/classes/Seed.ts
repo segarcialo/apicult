@@ -82,6 +82,7 @@ export class Seed {
         (memo, attribute) => {
           if (
             attribute.type === "model" &&
+            !attribute.isArray &&
             attribute.foreignModel.name !== this.model.name
           ) {
             const isDependency = attribute.required;

@@ -1,4 +1,4 @@
-import { each, map, times } from "lodash";
+import { each, isEmpty, map, times } from "lodash";
 // dependencies
 import { arg, list, objectType } from "nexus";
 import { NexusEnumTypeDef, NexusInputObjectTypeDef } from "nexus/dist/core";
@@ -43,7 +43,7 @@ export default (model: Model<any>, apicult: Apicult) => {
         });
 
         // Define attribute based on foreign model if type === 'model'
-        if (attribute.type === "model") {
+        if (attribute.type === "model" && !attribute.isArray) {
           // Attribute returning foreign model
           tAttribute.field(attribute.name, {
             ...attributeOptions,
@@ -72,9 +72,45 @@ export default (model: Model<any>, apicult: Apicult) => {
           return;
         }
 
+        if (attribute.type === "model" && attribute.isArray) {
+          // Attribute returning an array of models
+          t.nonNull.list.field(attribute.name, {
+            ...attributeOptions,
+            type: attribute.foreignModel.name,
+            resolve(parent, _, context) {
+              const pkArray = parent[attribute.foreignAttributeName];
+
+              if (isEmpty(pkArray)) {
+                return [];
+              }
+
+              return Promise.all(
+                map(pkArray, (item) => {
+                  return context.db[
+                    attribute.foreignModel.prismaName
+                  ].findUnique({
+                    where: {
+                      [attribute.foreignModelPrimaryKey.name]: item,
+                    },
+                  });
+                })
+              );
+            },
+          });
+
+          // Attribute returning an array of primary keys
+          t.nonNull.list.field(attribute.foreignAttributeName, {
+            ...attributeOptions,
+            type: attribute.foreignModelPrimaryKey.nexusOutputTypeName,
+          });
+
+          return;
+        }
+
         tAttribute.field(attribute.name, {
           ...attributeOptions,
           type: attribute.nexusOutputTypeName,
+          description: `Count of associated ${attribute.model.name} models via ${attribute.model.name}.${attribute.name}`,
         });
       });
 
@@ -188,7 +224,7 @@ export default (model: Model<any>, apicult: Apicult) => {
         // List of associated attributes returning a Count model instead of a Model list
         t.nonNull.field(attribute.foreignReverseCountAttributeName, {
           type: ModelBlueprint.countOutputTypeName,
-          description: `Count of associated ${attribute.model.name} models via ${attribute.model.name}.${attribute.name}`,
+          description: `Count of associated ${attribute.foreignModelName} models via ${attribute.model.name}.${attribute.name}`,
           args: {
             filters: arg({
               type: filterInputTypeDef,

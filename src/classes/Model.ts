@@ -532,13 +532,32 @@ export class Model<T extends ModelRecord> {
     return reduce(
       data,
       (memo, value, key) => {
-        const attribute = this.attributes[key];
+        /**
+         * Attribute can be in the type of attribute.name or attribute.foreignAttributeName
+         * in case of a model or model[]
+         */
+        const attribute = find(
+          this.attributes,
+          (a) =>
+            a.name === key ||
+            a.foreignAttributeName === key ||
+            a.columnName === key
+        );
 
         if (!attribute) {
           return memo;
         }
 
-        if (attribute.type === "model") {
+        if (attribute.type === "model" && attribute.isArray) {
+          return {
+            ...memo,
+            [attribute.foreignAttributeName]: map(value, (item) =>
+              attribute.foreignModelPrimaryKey.serialize(item)
+            ),
+          };
+        }
+
+        if (attribute.type === "model" && !attribute.isArray) {
           return {
             ...memo,
             [attribute.foreignAttributeName]:

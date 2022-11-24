@@ -399,7 +399,7 @@ export class Apicult {
         throw e;
       });
 
-      await fixSequences(this).catch((e) => {
+      await fixSequences(this, this.seed).catch((e) => {
         throw e;
       });
 

@@ -39,7 +39,7 @@ export default (apicult: Apicult, verbose = false) => {
   const attributeConfig: PrismaAttributeConfig[] = flattenDeep(
     map(apicult.models, (model) =>
       map(model.attributes, (attribute): PrismaAttributeConfig[] => {
-        if (attribute.type === "model") {
+        if (attribute.type === "model" && !attribute.isArray) {
           const relationName = `${snakeCase(model.tableName)}__${snakeCase(
             attribute.columnName
           )}`;
@@ -63,7 +63,10 @@ export default (apicult: Apicult, verbose = false) => {
               type: `${attribute.foreignModelPrimaryKey.scalar.prismaType}${
                 attribute.required ? "" : "?"
               }`,
-              decorators: compact([attribute.getPrismaDefaultDecorator()]),
+              decorators: compact([
+                attribute.getPrismaDefaultDecorator(),
+                `@map("${snakeCase(attribute.foreignAttributeName)}")`,
+              ]),
             },
             {
               name: attribute.foreignReverseAttributeName,
@@ -72,6 +75,18 @@ export default (apicult: Apicult, verbose = false) => {
               type: `${model.name}[]`,
               decorators: [`@relation("${relationName}")`],
               reverse: true,
+            },
+          ];
+        }
+
+        if (attribute.type === "model" && attribute.isArray) {
+          return [
+            {
+              name: attribute.foreignAttributeName,
+              description: attribute.description,
+              type: `${attribute.foreignModelPrimaryKey.scalar.prismaType}[]`,
+              decorators: [`@map("${attribute.columnName}")`],
+              model: attribute.model.name,
             },
           ];
         }

@@ -36,8 +36,7 @@ export async function sanitizeControllerArgs(
     {} as Record<string, any>
   );
 
-  for (let i = 0; i < argNames.length; i++) {
-    const argName = argNames[i];
+  for await (const argName of argNames) {
     const argValue = args[argName];
     const argDef = find(attributes, (attribute) => attribute.name === argName);
 

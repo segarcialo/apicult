@@ -26,7 +26,6 @@ import { Policy, PolicyList, PolicyNamesList } from "./Policy";
 import type { NexusEnumTypeDef } from "nexus/dist/core";
 import type { Model } from "./Model";
 import type { Scalar } from "./Scalar";
-
 export type ModelAttributeType =
   | "string"
   | "string[]"
@@ -40,6 +39,7 @@ export type ModelAttributeType =
   | "datetime[]"
   | "json"
   | "model"
+  | "model[]"
   | "password"
   | "uuid"
   | "cuid"
@@ -244,8 +244,6 @@ export interface ForeignModelAttributeParams extends ModelAttributeBaseParams {
    * Name of the relation column in the database for `model` type attributes.
    * Defaults to attribute name in snake_case + primary key of the foreign model.
    *
-   * Ignored if `type` is not set to `model`.
-   *
    * Example:
    *
    * Model `Ticket` has an attribute `author` pointing to `User`:
@@ -291,6 +289,23 @@ export interface ForeignModelAttributeParams extends ModelAttributeBaseParams {
   privateReverseAttribute?: boolean;
 }
 
+export interface ForeignModelArrayAttributeParams
+  extends ModelAttributeBaseParams {
+  type: "model[]";
+
+  /**
+   * Name of the Model the key of type `model` refers to.
+   */
+  model: string;
+
+  /**
+   * Name of the attribute for the associated count relation.
+   * Defaults to a pluralized camelCased version of the model + "Count"
+   *
+   */
+  countAttributeName?: string;
+}
+
 export type ModelAttributeParams =
   | StringModelAttributeParams
   | PasswordModelAttributeParams
@@ -308,7 +323,8 @@ export type ModelAttributeParams =
   | DatetimeModelAttributeParams
   | DatetimeArrayModelAttributeParams
   | JsonModelAttributeParams
-  | ForeignModelAttributeParams;
+  | ForeignModelAttributeParams
+  | ForeignModelArrayAttributeParams;
 
 export class ModelAttribute {
   // meta info
@@ -342,6 +358,8 @@ export class ModelAttribute {
   foreignAttributeName: string;
   foreignModel: Model<any>;
   foreignModelPrimaryKey: ModelAttribute;
+  foreignModelArrayCountAttributeName: string;
+  relationAttributeName: string;
 
   foreignReverseAttributeName: string;
   foreignReverseCountAttributeName: string;
@@ -396,6 +414,12 @@ export class ModelAttribute {
         camelCase(`${this.foreignReverseAttributeName}_count`);
       this.privateReverseAttribute =
         Boolean(params.privateReverseAttribute) || false;
+    } else if (params.type === "model[]") {
+      this.type = "model";
+      this.foreignModelName = pascalCase(params.model.trim());
+      this.foreignModelArrayCountAttributeName = camelCase(
+        params.countAttributeName || `${this.name}_count`
+      );
     } else {
       this.type = (
         this.isArray ? params.type.slice(0, -2) : params.type
@@ -466,8 +490,14 @@ export class ModelAttribute {
       this.nexusEnumTypeDef = getNexusOptionsEnumType(this);
     }
 
-    this.noCreateInput = Boolean(params?.noCreateInput);
-    this.noUpdateInput = Boolean(params?.noUpdateInput);
+    this.noCreateInput =
+      Boolean(params?.noCreateInput) ||
+      this.private ||
+      (this.isPrimaryKey && this.autoIncrement);
+    this.noUpdateInput =
+      Boolean(params?.noUpdateInput) ||
+      this.private ||
+      (this.isPrimaryKey && this.autoIncrement);
     this.noDistinct =
       this.private || this.type === "model" || this.autoIncrement;
   }
@@ -510,12 +540,16 @@ export class ModelAttribute {
         foreignModel.attributes[foreignModel.primaryKey];
       this.foreignAttributeName =
         get(this.params, "relationAttributeName") ||
-        snakeCase(`${this.name}_${this.foreignModelPrimaryKey.name}`);
+        `${this.name}_${this.foreignModelPrimaryKey.name}`;
+
+      if (this.isArray) {
+        this.columnName =
+          this.params.columnName || snakeCase(this.foreignAttributeName);
+      }
 
       // If reverse attribute needs to be exposed in the API,
       // add it to `foreignReverseAttributes` of the foreign model
-
-      if (!this.privateReverseAttribute) {
+      if (!this.privateReverseAttribute && !this.isArray) {
         foreignModel.foreignReverseAttributes.push(this);
       }
 
@@ -584,6 +618,7 @@ export class ModelAttribute {
         [this.name]: rules,
         // If type === 'model' pointing to the same model, add reverse foreign attribute here
         ...(this.type === "model" &&
+        !this.isArray &&
         !this.privateReverseAttribute &&
         this.foreignModel.name === this.model.name
           ? {
@@ -601,6 +636,7 @@ export class ModelAttribute {
       },
       // If type === 'model' pointing to another model
       ...(this.type === "model" &&
+      !this.isArray &&
       !this.privateReverseAttribute &&
       this.foreignModel.name !== this.model.name
         ? {

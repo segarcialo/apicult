@@ -33,6 +33,10 @@ export default (model: Model<any>, ignoredAttribute?: string) =>
          * }
          */
         if (attribute.type === "model") {
+          if (attribute.isArray) {
+            return;
+          }
+
           const foreignScalar = attribute.foreignModelPrimaryKey.scalar;
 
           // First, provide a filter for the foreign model's PK

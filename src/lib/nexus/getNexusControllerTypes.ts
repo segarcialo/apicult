@@ -3,7 +3,7 @@ import { arg, extendType, list, nonNull, nullable, objectType } from "nexus";
 
 import { Apicult, File, log } from "@/main";
 
-import { sanitizeControllerArgs } from "./sanitizeNexusArgs";
+import { sanitizeControllerArgs } from "./sanitizeControllerArgs";
 
 import type { Controller } from "@/classes/Controller";
 export default function getNexusControllerTypes(

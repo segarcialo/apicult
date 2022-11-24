@@ -7,6 +7,7 @@ import {
   forbiddenGraphQLResponse,
 } from "@/classes/Responses";
 import { RestEndpoint } from "@/classes/RestEndpoint";
+import { checkModelArgConsistency } from "@/lib/nexus/checkModelArgConsistency";
 import { Apicult } from "@/main";
 
 import type {
@@ -78,6 +79,12 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
                 ...context,
                 db: trx,
               };
+
+              await checkModelArgConsistency({
+                args: args.data,
+                context: transactionContext,
+                model,
+              });
 
               const filters = {
                 [primaryKeyAttribute.name]: args[primaryKeyAttribute.name],

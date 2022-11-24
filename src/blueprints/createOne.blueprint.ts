@@ -4,6 +4,7 @@ import { arg, extendType, inputObjectType, list, nonNull } from "nexus";
 import { ModelCrudAction } from "@/classes/ModelCrud";
 import { forbiddenGraphQLResponse } from "@/classes/Responses";
 import { RestEndpoint } from "@/classes/RestEndpoint";
+import { checkModelArgConsistency } from "@/lib/nexus/checkModelArgConsistency";
 import { Apicult } from "@/main";
 
 import type {
@@ -75,6 +76,12 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
                 ...context,
                 db: trx,
               };
+
+              await checkModelArgConsistency({
+                args: args.data,
+                context: transactionContext,
+                model,
+              });
 
               const transformedArgs = await model.transformArgs(
                 {
