@@ -1,4 +1,4 @@
-import { filter, find, get, isEmpty, keys, lowerCase, reduce } from "lodash";
+import { find, get, isEmpty, keys, lowerCase, map, reduce } from "lodash";
 
 import { Controller } from "@/classes/Controller";
 import { File } from "@/classes/File";
@@ -42,6 +42,24 @@ export async function sanitizeControllerArgs(
 
     // If it's a file, it needs to be processed as a File instance
     if (argDef.type === "file") {
+      if (argDef.isArray) {
+        sanitizedArgs[argName] = await Promise.all(
+          map(argValue, async (file) => {
+            return (
+              (await File.process(file, {
+                acceptedMimeTypes: argDef.acceptedMimeTypes,
+                ignoredMimeTypes: argDef.ignoredMimeTypes,
+                save: argDef.saveOnUpload,
+                folder: argDef.uploadDir,
+                hashedDirectory: argDef.uploadAsHashedDirectory,
+              })) || null
+            );
+          })
+        );
+
+        continue;
+      }
+
       sanitizedArgs[argName] =
         (await File.process(argValue, {
           acceptedMimeTypes: argDef.acceptedMimeTypes,

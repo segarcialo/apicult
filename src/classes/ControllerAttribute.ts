@@ -34,6 +34,7 @@ export type ControllerAttributeType =
   | "datetime[]"
   | "json"
   | "file"
+  | "file[]"
   | "bigint"
   | "bigint[]"
   | "jwt"
@@ -74,7 +75,10 @@ export type ControllerAttributeUnionParams =
 export type ControllerAttributeMetaType = "arg" | "output";
 export type ControllerAttributeParams<T extends ControllerAttributeMetaType> =
   T extends "arg"
-    ? ControllerAttributeUnionParams | FileControllerAttributeParams
+    ?
+        | ControllerAttributeUnionParams
+        | FileControllerAttributeParams
+        | FileArrayControllerAttributeParams
     : ControllerAttributeUnionParams;
 
 export interface ControllerAttributeOption {
@@ -290,6 +294,47 @@ export interface StructArrayControllerAttributeParams
 export interface FileControllerAttributeParams
   extends ControllerAttributeBaseParams {
   type: "file";
+
+  /**
+   * List of MIME types accepted for uploads.
+   */
+  acceptedMimeTypes?: string[];
+
+  /**
+   * List of MIME types ignored for uploads.
+   */
+  ignoredMimeTypes?: string[];
+
+  /**
+   * If set to `true`, the uploaded file will be saved into the filesystem
+   *
+   * Enable with caution, as it can be a security risk.
+   */
+  saveOnUpload?: boolean;
+
+  /**
+   * Delete file after resolving the controller
+   *
+   * Ignored if `saveOnUpload: false`
+   */
+  deleteAfterResolving?: boolean;
+
+  /**
+   * Directory to upload file. If none is set, default uploadDir will be used.
+   */
+  uploadDir?: string;
+
+  /**
+   * Upload file using hashed directory architecture.
+   *
+   * Defaults to `true` and ignored if `type` is not set to `file`.
+   */
+  uploadAsHashedDirectory?: boolean;
+}
+
+export interface FileArrayControllerAttributeParams
+  extends ControllerAttributeBaseParams {
+  type: "file[]";
 
   /**
    * List of MIME types accepted for uploads.

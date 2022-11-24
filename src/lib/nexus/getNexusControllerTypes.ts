@@ -1,7 +1,7 @@
-import { each, isUndefined, reduce, times } from "lodash";
+import { each, flatten, isUndefined, reduce, times } from "lodash";
 import { arg, extendType, list, nonNull, nullable, objectType } from "nexus";
 
-import { Apicult, File, log } from "@/main";
+import { Apicult, ControllerAttribute, File, log } from "@/main";
 
 import { sanitizeControllerArgs } from "./sanitizeControllerArgs";
 
@@ -72,37 +72,54 @@ export default function getNexusControllerTypes(
 
               // Delete files if any has `deleteAfterResolving`
 
-              const deleteAfterResolvingFileArgs = reduce(
+              const deleteAfterResolvingFiles = reduce(
                 controller.args,
                 (memo, arg) => {
-                  if (arg.deleteAfterResolving) {
-                    memo.push(arg.name);
+                  if (!arg.deleteAfterResolving) {
+                    return memo;
                   }
-                  return memo;
+
+                  // Array of files
+                  const fileItem = {
+                    arg,
+                    files: flatten([sanitizedArgs[arg.name]]),
+                  };
+
+                  return [...memo, fileItem];
                 },
-                [] as string[]
+                [] as { arg: ControllerAttribute<"arg">; files: File[] }[]
               );
 
-              for await (const argName of deleteAfterResolvingFileArgs) {
-                const fileArg = sanitizedArgs[argName] as File | undefined;
+              for await (const { files, arg } of deleteAfterResolvingFiles) {
+                let index = -1;
+                for await (const file of files) {
+                  index++;
+                  if (!file.path) {
+                    continue;
+                  }
 
-                if (!fileArg || !fileArg?.path) {
-                  continue;
-                }
+                  const { path } = file;
 
-                const { path } = fileArg;
+                  try {
+                    await file.delete();
 
-                try {
-                  await fileArg.delete();
+                    const sanitizedArgName = arg.isArray
+                      ? `${controller.name}.${arg.name}[${index}]`
+                      : `${controller.name}.${arg.name}`;
 
-                  log.debug(
-                    `File from ${controller.operation} arg \`${controller.name}\`.\`${argName}\` deleted sucessfully after executing resolver: ${path}`
-                  );
-                } catch (e) {
-                  log.warn(
-                    `File from ${controller.operation} arg \`${controller.name}\`.\`${argName}\` could not be deleted after executing resolver: ${path}`
-                  );
-                  log.warn(e);
+                    log.debug(
+                      `File from ${controller.operation} arg ${sanitizedArgName} deleted sucessfully after executing resolver: ${path}`
+                    );
+                  } catch (e) {
+                    const sanitizedArgName = arg.isArray
+                      ? `${controller.name}.${arg.name}[${index}]`
+                      : `${controller.name}.${arg.name}`;
+
+                    log.warn(
+                      `File from ${controller.operation} arg ${sanitizedArgName} could not be deleted after executing resolver: ${path}`
+                    );
+                    log.warn(e);
+                  }
                 }
               }
 
