@@ -38,6 +38,7 @@ export interface LogParams {
   format?: LogFormat;
   separator?: string;
   intlLocale?: string;
+  lineBreak?: string;
 }
 
 const defaultTransport = {
@@ -47,6 +48,8 @@ const defaultTransport = {
   separator: ":",
   type: "console",
   intlLocale: "en-EN",
+  // Auto-detect platform to set default linebreak
+  lineBreak: process.platform === "win32" ? "\r\n" : "\n",
 } as LogTransportParams;
 
 export class Log {
@@ -74,6 +77,7 @@ export class Log {
             transport.intlLocale ||
             params.intlLocale ||
             defaultTransport.intlLocale,
+          lineBreak: params.lineBreak || defaultTransport.lineBreak,
         },
         apicult?.logsDir || DEFAULT_APICULT_PARAMETERS.logsDir
       );
@@ -148,6 +152,12 @@ export class Log {
         "Log behaviour might be inconsistent. Please, make sure there is only one single `(log|logs).config.(js|ts)` file."
       );
     }
+
+    const stringLineBreak = process.platform === "win32" ? "\\r\\n" : "\\n";
+
+    logInstance.debug(
+      `Default linebreak for logs set to \`${stringLineBreak}\` as detected platform is \`${process.platform}\``
+    );
 
     return logInstance;
   }

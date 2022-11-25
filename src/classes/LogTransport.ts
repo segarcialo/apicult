@@ -33,6 +33,7 @@ export interface LogTransportParams {
   format?: LogFormat;
   separator?: string;
   intlLocale?: string;
+  lineBreak?: string;
 }
 
 export interface LogOptions {
@@ -60,6 +61,7 @@ export class LogTransport {
   type: LogTransportType;
   dir: string;
   intlLocale: string;
+  lineBreak: string;
 
   constructor(params: LogTransportParams, dir: string) {
     this.params = params;
@@ -71,6 +73,7 @@ export class LogTransport {
     this.type = params.type;
     this.intlLocale = params.intlLocale;
     this.level = params.level;
+    this.lineBreak = params.lineBreak;
   }
 
   getFilePath(options: LogOptions) {
@@ -121,10 +124,10 @@ export class LogTransport {
 
     let text = map((safePayload || "").split("\n"), (row) => {
       return [prefix, row].join(" ");
-    }).join("\n");
+    }).join(this.lineBreak);
 
     if (this.type === "file") {
-      text = `${text}\n`;
+      text = `${text}${this.lineBreak}`;
     }
 
     if (this.colors == "line") {
