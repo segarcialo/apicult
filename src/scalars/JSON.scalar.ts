@@ -1,6 +1,5 @@
-import { Kind } from "graphql/language";
+import { GraphQLJSONObject } from "graphql-type-json";
 import { isObject } from "lodash";
-import { scalarType } from "nexus";
 
 import { Scalar } from "@/classes/Scalar";
 import { stringify } from "@/lib/utils/object";
@@ -8,29 +7,7 @@ import { stringify } from "@/lib/utils/object";
 export default new Scalar({
   apicultType: "json",
 
-  nexusType: scalarType({
-    name: "JSON",
-
-    asNexusMethod: "json",
-
-    description: "JSON custom scalar type",
-
-    parseValue(value: any) {
-      return JSON.parse(value);
-    },
-
-    serialize(value) {
-      return stringify(value);
-    },
-
-    parseLiteral(ast: any) {
-      if (ast.kind === Kind.STRING) {
-        return JSON.parse(ast.value);
-      }
-
-      return null;
-    },
-  }),
+  nexusType: GraphQLJSONObject,
 
   prismaType: "Json",
 

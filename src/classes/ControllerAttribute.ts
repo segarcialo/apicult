@@ -33,6 +33,7 @@ export type ControllerAttributeType =
   | "datetime"
   | "datetime[]"
   | "json"
+  | "json[]"
   | "file"
   | "file[]"
   | "bigint"
@@ -67,6 +68,7 @@ export type ControllerAttributeUnionParams =
   | DatetimeControllerAttributeParams
   | DatetimeArrayControllerAttributeParams
   | JsonControllerAttributeParams
+  | JsonArrayControllerAttributeParams
   | ModelControllerAttributeParams
   | ModelArrayControllerAttributeParams
   | StructControllerAttributeParams
@@ -205,6 +207,14 @@ export interface JsonControllerAttributeParams
   type: "json";
   example?: Record<string, any>;
   defaultValue?: Record<string, any>;
+}
+
+interface JsonArrayControllerAttributeParams
+  extends ControllerAttributeBaseParams {
+  type: "json[]";
+  arrayDepth?: number;
+  example?: Record<string, any>[];
+  defaultValue?: Record<string, any>[];
 }
 
 export interface ModelControllerAttributeParams

@@ -1,7 +1,7 @@
 {
   "name": "apicult",
   "description": "Framework for easy API development",
-  "version": "0.13.2",
+  "version": "0.14.0",
   "author": {
     "name": "Baitic",
     "url": "https://baitic.com"
@@ -31,6 +31,7 @@
     "graphql-middleware": "^6.1.32",
     "graphql-scalars": "^1.18.0",
     "graphql-shield": "^7.5.0",
+    "graphql-type-json": "^0.3.2",
     "graphql-upload": "^13.0.0",
     "https": "^1.0.0",
     "json-bigint-patch": "^0.0.8",
