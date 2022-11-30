@@ -880,7 +880,10 @@ export class Model<T extends ModelRecord> {
 
     each(apicult.models, (model) => {
       each(model.attributes, (attribute) => {
-        if (attribute.type === "model" && attribute.model?.name === this.name) {
+        if (
+          attribute.type === "model" &&
+          attribute.foreignModel?.name === this.name
+        ) {
           foundAttributes.push(attribute);
         }
       });

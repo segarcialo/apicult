@@ -318,7 +318,7 @@ export async function sanitizeStructArg(params: SanitizeStructArgParams) {
     }
 
     // If none of the above, just return the value
-    sanitizedArgs[argName] = argValue || null;
+    sanitizedArgs[argName] = argValue ?? null;
   }
 
   return sanitizedArgs;
