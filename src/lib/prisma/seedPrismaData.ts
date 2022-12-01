@@ -1,8 +1,10 @@
 import {
+  clone,
   each,
   filter,
   find,
   isEmpty,
+  isEqual,
   map,
   padEnd,
   reduce,
@@ -14,6 +16,9 @@ import { Apicult, log } from "@/classes/Apicult";
 import { ApicultError } from "@/main";
 
 import type { Seed } from "@/classes/Seed";
+
+const MAX_SEED_SORT_ITERATIONS = 3;
+
 export default async function seedPrismaData(apicult: Apicult) {
   let longestModelNameLength = 15;
 
@@ -33,7 +38,7 @@ export default async function seedPrismaData(apicult: Apicult) {
     [] as Seed[]
   );
 
-  seeds = sortSeedsByDependencies(seeds);
+  seeds = recursiveSortSeeds(seeds);
 
   log.trace(`Seed order: ${map(seeds, (s) => s.model.name).join(", ")}`);
 
@@ -102,8 +107,23 @@ export default async function seedPrismaData(apicult: Apicult) {
  * Sort the Seed array by its foreign model dependencies,
  * so no seed will be inserted before its foreign models, avoiding
  * a foreign key contraint error
+ *
+ * This function accepts an index as second parameter to get
+ * how many times function has been called
  */
-function sortSeedsByDependencies(seeds: Seed[]) {
+function recursiveSortSeeds(seeds: Seed[], i = 1) {
+  if (i > MAX_SEED_SORT_ITERATIONS) {
+    log.trace(
+      `Max number of iterations for recursive seed sorting exceeded (${MAX_SEED_SORT_ITERATIONS}). Seeds might have inconsistencies.`
+    );
+    return seeds;
+  }
+
+  log.trace(`Recursive seed sorting iteration = ${i}`);
+
+  const isLastIteration = i === MAX_SEED_SORT_ITERATIONS;
+  const previousSeeds = clone(seeds);
+
   // Put seeds without dependencies first
   const seedsWithoutDependencies = sortBy(
     filter(
@@ -112,12 +132,9 @@ function sortSeedsByDependencies(seeds: Seed[]) {
     ),
     (s) => s.model.name
   );
-  const seedsWithDependencies = sortBy(
-    filter(
-      seeds,
-      (s) => !isEmpty(s.dependencies) || !isEmpty(s.nullableDependencies)
-    ),
-    (s) => s.model.name
+  const seedsWithDependencies = filter(
+    seeds,
+    (s) => !isEmpty(s.dependencies) || !isEmpty(s.nullableDependencies)
   );
 
   // If no dependencies, return the seed array in ascending alphabetic order
@@ -128,10 +145,11 @@ function sortSeedsByDependencies(seeds: Seed[]) {
   // Register seed model relation inconsistency errors if any
   let totalErrors: string[] = [];
 
-  // Sort seeds depending on dependencies
-  // Seeds must be after their dependencies but before their dependants
-  // If a seed A is a dependency of B and B is a nullable dependency of A, A goes first
-
+  /**
+   * Sort seeds depending on dependencies
+   * Seeds must be after their dependencies but before their dependants
+   * If a seed A is a dependency of B and B is a nullable dependency of A, A goes first
+   */
   const allSortedSeeds = reduce(
     seedsWithDependencies,
     (sortedSeeds, nextSeed) => {
@@ -148,18 +166,18 @@ function sortSeedsByDependencies(seeds: Seed[]) {
       const computedPosition = reduce(
         sortedSeeds,
         (currentPosition, sortedSeed, i) => {
-          const sortedIsDependant = Boolean(
+          const sortedIsDependantOnCurrent = Boolean(
             find(sortedSeed.dependencies, (d) => d.name === nextSeed.model.name)
           );
 
-          const sortedIsNullableDependant = Boolean(
+          const sortedIsNullableDependantOnCurrent = Boolean(
             find(
               sortedSeed.nullableDependencies,
               (d) => d.name === nextSeed.model.name
             )
           );
 
-          const sortedIsDependency = Boolean(
+          const currentIsDependantOnSorted = Boolean(
             find(nextSeed.dependencies, (d) => d.name === sortedSeed.model.name)
           );
 
@@ -172,16 +190,16 @@ function sortSeedsByDependencies(seeds: Seed[]) {
 
           // If no relation from one another, position is left as is
           if (
-            !sortedIsDependant &&
-            !sortedIsNullableDependant &&
-            !sortedIsDependency
+            !sortedIsDependantOnCurrent &&
+            !sortedIsNullableDependantOnCurrent &&
+            !currentIsDependantOnSorted
           ) {
             return currentPosition;
           }
 
           // If sorted seed is a dependency of next seed, at least next must be after it
           lastDependencyPosition =
-            sortedIsDependency && lastDependencyPosition < i
+            currentIsDependantOnSorted && lastDependencyPosition < i
               ? i
               : lastDependencyPosition;
 
@@ -192,12 +210,13 @@ function sortSeedsByDependencies(seeds: Seed[]) {
 
           // If sorted seed is dependant on next seed, at least next must be before it
           lastDependantPosition =
-            sortedIsDependant && lastDependantPosition > i
+            sortedIsDependantOnCurrent && lastDependantPosition > i
               ? i
               : lastDependantPosition;
 
           lastNullableDependantPosition =
-            sortedIsNullableDependant && lastNullableDependantPosition > i
+            sortedIsNullableDependantOnCurrent &&
+            lastNullableDependantPosition > i
               ? i
               : lastNullableDependantPosition;
 
@@ -205,9 +224,12 @@ function sortSeedsByDependencies(seeds: Seed[]) {
           if (lastDependencyPosition > lastDependantPosition) {
             const dependencyModel = sortedSeeds[lastDependencyPosition].model;
             const dependantModel = sortedSeeds[lastDependantPosition].model;
-            errors.push(
-              `Seeds for model ${nextSeed.model.name} cannot be inserted before ${dependencyModel.name} and after ${dependantModel.name}`
-            );
+
+            if (isLastIteration) {
+              errors.push(
+                `Seeds for model ${nextSeed.model.name} cannot be inserted before ${dependencyModel.name} and after ${dependantModel.name}`
+              );
+            }
 
             return currentPosition;
           }
@@ -240,6 +262,7 @@ function sortSeedsByDependencies(seeds: Seed[]) {
     seedsWithoutDependencies as Seed[]
   );
 
+  // Errors only pop if not at last iteration
   if (!isEmpty(totalErrors)) {
     each(totalErrors, (error) => {
       log.error(`* ${error}`);
@@ -247,5 +270,16 @@ function sortSeedsByDependencies(seeds: Seed[]) {
     return process.exit(0);
   }
 
-  return allSortedSeeds;
+  /**
+   * If sorted seeds are at the same order than last iteration, return them.
+   * Otherwise, iterate again
+   */
+  const isSameOrderThanPrevious = isEqual(
+    map(previousSeeds, (s) => s.model.name),
+    map(allSortedSeeds, (s) => s.model.name)
+  );
+
+  return isSameOrderThanPrevious
+    ? allSortedSeeds
+    : recursiveSortSeeds(allSortedSeeds, i + 1);
 }

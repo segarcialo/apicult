@@ -412,7 +412,7 @@ export class Apicult {
       this.server.printWelcomeMessage();
     } catch (e) {
       log.error(e);
-      throw e;
+      process.exit(0);
     }
   }
 
