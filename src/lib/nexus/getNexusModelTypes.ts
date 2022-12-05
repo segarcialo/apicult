@@ -118,7 +118,7 @@ export default (model: Model<any>, apicult: Apicult) => {
       each(model.foreignReverseAttributes, (attribute) => {
         const filterInputTypeDef = getNexusFilterInputType(
           attribute.model,
-          attribute.name
+          attribute
         );
 
         const sortEnumTypeDef = getNexusSortEnumType(

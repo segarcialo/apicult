@@ -33,7 +33,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
         description: `Count ${model.name} records`,
         args: {
           filters: arg({
-            type: model.nexusFilterInputTypeName,
+            type: model.getNexusFilterInputTypeName(),
             description: `Result filtering criteria`,
           }),
         },

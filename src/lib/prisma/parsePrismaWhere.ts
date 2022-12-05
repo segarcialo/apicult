@@ -1,16 +1,36 @@
-import { isEmpty, merge, reduce, startsWith } from "lodash";
+import { has, isEmpty, map, merge, omit, reduce, startsWith } from "lodash";
 
 import type { Model } from "@/classes/Model";
 
 export default function parsePrismaWhere(
   model: Model<any>,
-  filters: any = {},
+  filters: Record<string, any> = {},
   insensitive: boolean
 ) {
   if (isEmpty(filters)) {
     return {};
   }
 
+  /**
+   * Filter object can come with an OR clause, being an array of filters
+   */
+  if (has(filters, "OR")) {
+    return {
+      ...reduceFilters(model, omit(filters, "OR"), insensitive),
+      OR: map(filters.OR || [], (filter) =>
+        reduceFilters(model, filter, insensitive)
+      ),
+    };
+  }
+
+  return reduceFilters(model, filters, insensitive);
+}
+
+function reduceFilters(
+  model: Model<any>,
+  filters: Record<string, any>,
+  insensitive: boolean
+) {
   return reduce(
     filters,
     (memo, filter, displayAttributeName) => {

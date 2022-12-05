@@ -43,7 +43,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
             description: `Result sorting criteria. Defaults to "${model.primaryKey}_asc"`,
           }),
           filters: arg({
-            type: model.nexusFilterInputTypeName,
+            type: model.getNexusFilterInputTypeName(),
             description: `Result filtering criteria`,
           }),
         },
@@ -55,6 +55,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
                 ...context,
                 db: trx,
               };
+
               const transformedArgs = await model.transformArgs(
                 {
                   action,

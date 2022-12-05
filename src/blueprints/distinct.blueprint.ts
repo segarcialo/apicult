@@ -45,7 +45,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
             args: {
               filters: nullable(
                 arg({
-                  type: model.nexusFilterInputTypeName,
+                  type: model.getNexusFilterInputTypeName(),
                   description: `Result filtering criteria`,
                 })
               ),

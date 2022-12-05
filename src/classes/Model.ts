@@ -354,7 +354,6 @@ export class Model<T extends ModelRecord> {
   crud: Record<ModelCrudAction, ModelCrud>;
   nexusSortEnumTypeName: string;
   nexusSortEnumTypeDef: NexusEnumTypeDef<string>;
-  nexusFilterInputTypeName: string;
   nexusFilterInputTypeDef: NexusInputObjectTypeDef<string>;
   nexusModelTypeName: string;
   nexusModelTypeDefs: (
@@ -479,8 +478,6 @@ export class Model<T extends ModelRecord> {
   hydrate(apicult: Apicult) {
     this.nexusModelTypeName = this.name;
     this.nexusSortEnumTypeName = pascalCase(`${this.name}_sort_enum`);
-    this.nexusFilterInputTypeName = pascalCase(`${this.name}_filter_input`);
-
     this.nexusModelTypeDefs = getNexusModelTypes(this, apicult);
     this.nexusSortEnumTypeDef = getNexusSortEnumType(this);
     this.nexusFilterInputTypeDef = getNexusFilterInputType(this);
@@ -508,6 +505,22 @@ export class Model<T extends ModelRecord> {
         [this.primaryKey] as string[]
       );
     }
+  }
+
+  getNexusFilterInputTypeName(attribute?: ModelAttribute) {
+    return pascalCase(
+      attribute
+        ? `${this.name}_without_${attribute.name}_filter_input`
+        : `${this.name}_filter_input`
+    );
+  }
+
+  getNexusFilterAttributeInputTypeName(attribute?: ModelAttribute) {
+    return pascalCase(
+      attribute
+        ? `${this.name}_without_${attribute.name}_attribute_filter_input`
+        : `${this.name}_attribute_filter_input`
+    );
   }
 
   getNexusTypeDefs() {

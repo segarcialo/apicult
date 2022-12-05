@@ -39,7 +39,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
             description: `Result sorting criteria. Defaults to "${model.primaryKey}_asc"`,
           }),
           filters: arg({
-            type: model.nexusFilterInputTypeName,
+            type: model.getNexusFilterInputTypeName(),
             description: `Result filtering criteria`,
           }),
         },

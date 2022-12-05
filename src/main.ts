@@ -71,7 +71,6 @@ export {
   EncodeJwtOptions,
   DecodeJwtOptions,
 } from "@/lib/crypto/jwt";
-export { mergeFilters } from "@/lib/utils/mergeFilters";
 
 export { File, FileConfig, FileInterface, FileParams } from "@/classes/File";
 
