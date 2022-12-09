@@ -37,7 +37,7 @@ export default function getNexusFilterInputType(
       });
 
       // Add an OR filter
-      t.nullable.list.nullable.field({
+      t.nullable.list.nonNull.field({
         name: "OR",
         description: ignoredAttribute
           ? `Possible OR attribute filters for ${model.name} without ${model.name}.${ignoredAttribute}`

@@ -1,6 +1,7 @@
-import { each } from "lodash";
+import { each, isEmpty, isEqual, merge, reduce } from "lodash";
 import { arg, extendType, inputObjectType, list, nonNull } from "nexus";
 
+import { Apicult, log } from "@/classes/Apicult";
 import { ModelCrudAction } from "@/classes/ModelCrud";
 import {
   badRequestGraphQLResponse,
@@ -8,7 +9,6 @@ import {
 } from "@/classes/Responses";
 import { RestEndpoint } from "@/classes/RestEndpoint";
 import { checkModelArgConsistency } from "@/lib/nexus/checkModelArgConsistency";
-import { Apicult } from "@/main";
 
 import type {
   ModelBlueprint,
@@ -126,10 +126,47 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
                 throw forbiddenGraphQLResponse();
               }
 
+              /**
+               * Check which changes are different from the actual record value.
+               * If there are no real changes, do not perform mutation and return the
+               * old record as is.
+               */
+              const sanitizedChanges = reduce(
+                data,
+                (memo, val, key) => {
+                  if (!isEqual(val, fetchedRecord[key])) {
+                    memo[key] = val;
+                  }
+
+                  return memo;
+                },
+                {} as typeof data
+              );
+
+              if (isEmpty(sanitizedChanges)) {
+                log.trace(
+                  `Requested updateOne mutation for model ${model.name} has no real changes and no action on database will be performed.`
+                );
+                const safeRecord = model.toPublicJson(fetchedRecord);
+
+                return model.transformOutput(
+                  {
+                    output: safeRecord as any,
+                    action,
+                    blueprint: blueprintType,
+                    args: transformedArgs,
+                  },
+                  transactionContext
+                );
+              }
+
+              const oldRecord = model.toJSON(fetchedRecord);
+
               const sanitizedData = await model.beforeUpdate(
                 {
-                  changes: data,
-                  record: model.toJSON(fetchedRecord),
+                  changes: sanitizedChanges,
+                  oldRecord: oldRecord,
+                  newRecord: merge(oldRecord, sanitizedChanges),
                 },
                 transactionContext
               );

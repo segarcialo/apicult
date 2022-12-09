@@ -292,7 +292,8 @@ export interface ModelAfterCreateParams<T> {
   record: T;
 }
 export interface ModelBeforeUpdateParams<T> {
-  record: T;
+  oldRecord: T;
+  newRecord: T;
   changes: Partial<T>;
 }
 
