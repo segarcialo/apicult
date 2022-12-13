@@ -584,53 +584,31 @@ export class ModelAttribute {
     return compact([this.nexusEnumTypeDef]);
   }
 
-  getShieldRules(additionalOrPolicies: PolicyList[]) {
+  getShieldRules() {
     if (this.private) {
       return {};
     }
 
-    // Computed regular attribute rules without further references from other models/controllers
-
-    let attributePolicies = Policy.mergePolicies(
-      this.policies,
-      this.model.crud.read.policies
-    );
-
-    if (this.type === "model") {
-      attributePolicies = Policy.mergePolicies(
-        attributePolicies,
-        this.foreignModel.crud.read.policies
-      );
-    }
-
-    const attributeRules = Policy.toPolicyRules(attributePolicies);
-
-    // Rules taking into account computed rules + additionalOrPolicies
-    const rules = isEmpty(additionalOrPolicies)
-      ? attributeRules
-      : or(
-          attributeRules,
-          ...map(additionalOrPolicies, (p) => Policy.toPolicyRules(p))
-        );
+    const attributeRules = Policy.toPolicyRules(this.policies);
 
     return {
       [this.model.name]: {
-        [this.name]: rules,
+        [this.name]: attributeRules,
         // If type === 'model' pointing to the same model, add reverse foreign attribute here
         ...(this.type === "model" &&
         !this.isArray &&
         !this.privateReverseAttribute &&
         this.foreignModel.name === this.model.name
           ? {
-              [this.foreignReverseAttributeName]: rules,
-              [this.foreignReverseCountAttributeName]: rules,
+              [this.foreignReverseAttributeName]: attributeRules,
+              [this.foreignReverseCountAttributeName]: attributeRules,
             }
           : {}),
 
         // Foreign attribute name `${attribute_name}_${foreignAttribute_pkName}`
         ...(this.type === "model"
           ? {
-              [this.foreignAttributeName]: rules,
+              [this.foreignAttributeName]: attributeRules,
             }
           : {}),
       },
@@ -641,8 +619,8 @@ export class ModelAttribute {
       this.foreignModel.name !== this.model.name
         ? {
             [this.foreignModel.name]: {
-              [this.foreignReverseAttributeName]: rules,
-              [this.foreignReverseCountAttributeName]: rules,
+              [this.foreignReverseAttributeName]: attributeRules,
+              [this.foreignReverseCountAttributeName]: attributeRules,
             },
           }
         : {}),

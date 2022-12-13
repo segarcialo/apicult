@@ -622,47 +622,22 @@ export class Model<T extends ModelRecord> {
 
   static getShieldRules(apicult: Apicult) {
     // Merge rules from all sources
-    // There is a special edge-case where models can be denied but an associated model
-    // with a type: model attribute can point to the denied model.
-    // In this case, the model is allowed with an OR clause
+    // Models as is are always true. Policy control is applied on queries/mutations
 
     const rules = map(apicult.models, (model) => {
-      // Check if current model is referenced by another model
-      const foreignRefModels = filter(
-        apicult.models,
-        (m) =>
-          m.name !== model.name &&
-          some(
-            m.attributes,
-            (a) => a.type === "model" && a.foreignModel.name === model.name
-          )
-      );
-
-      // Check if current model is referenced by another controller
-      const foreignRefControllers = filter(apicult.controllers, (c) =>
-        some(c.output, (o) => o.type === "model" && o.model.name === model.name)
-      );
-
-      // Get policies for referenced models/controllers to pass down to model attribute getShield method
-      const additionalOrPolicies = uniq([
-        ...map(foreignRefModels, (m) => m.crud.read.policies),
-        ...map(foreignRefControllers, (c) => c.policies),
-      ]);
-
       const modelRules = reduce(
         model.attributes,
-        (memo, attribute) =>
-          merge(memo, attribute.getShieldRules(additionalOrPolicies)),
+        (memo, attribute) => merge(memo, attribute.getShieldRules()),
         {}
       );
 
-      const crudRules = reduce(
+      const blueprintRules = reduce(
         model.crud,
         (memo, crud) => merge(memo, crud.getShieldRules()),
         {}
       );
 
-      return merge(modelRules, crudRules);
+      return merge(modelRules, blueprintRules);
     });
 
     return reduce(rules, (memo, rule) => merge(memo, rule), {});

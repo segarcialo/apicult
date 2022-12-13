@@ -17,7 +17,7 @@ export interface SeedOptions {
   skipDuplicates?: boolean;
 }
 
-export interface SeedParams {
+export interface SeedParams<T> {
   /**
    * Name of the model
    */
@@ -31,7 +31,7 @@ export interface SeedParams {
   /**
    * Array of data objects to seed
    */
-  data: any[];
+  data: T[];
 
   /**
    * If `true`, data will not be seeded
@@ -39,8 +39,8 @@ export interface SeedParams {
   disabled?: boolean;
 }
 
-export class Seed {
-  params: SeedParams;
+export class Seed<T = Record<string, any>> {
+  params: SeedParams<T>;
   model: Model<any>;
   options: SeedOptions;
   data: any[];
@@ -48,7 +48,7 @@ export class Seed {
   nullableDependencies: Model<any>[] = [];
   disabled: boolean;
 
-  constructor(params: SeedParams) {
+  constructor(params: SeedParams<T>) {
     this.params = params;
     this.options = merge(
       { truncate: false, skipDuplicates: true },

@@ -11,7 +11,10 @@ import { compact, find, first, isEmpty, map, reduce } from "lodash";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 
 import { Apicult, Context, log } from "./Apicult";
-import { forbiddenGraphQLResponse } from "./Responses";
+import {
+  forbiddenGraphQLResponse,
+  unauthorizedGraphQLResponse,
+} from "./Responses";
 
 export type PolicyList = Policy[] | boolean;
 
@@ -73,14 +76,13 @@ export class Policy {
   name: string;
   description: string;
   cache: PolicyCache;
-  error: GraphQLError;
   rule: GraphQLShieldRule;
 
   constructor(params: PolicyParams) {
     this.name = params.name;
     this.description = params.description || params.name;
 
-    this.error = params.error || forbiddenGraphQLResponse();
+    params.error || forbiddenGraphQLResponse();
 
     this.cache = params.cache || "no_cache";
     this.resolve = params.resolve;
@@ -90,11 +92,19 @@ export class Policy {
     })(async (...args) => {
       const isAllowed = await this.resolve(...args);
 
+      const context = args[2];
+
       if (isAllowed) {
         return true;
       }
 
-      throw this.error;
+      // Throw Unauthorized if not allowed and no session
+      if (!isAllowed && !context?.session) {
+        throw params.error || unauthorizedGraphQLResponse();
+      }
+
+      // Throw forbidden elsewhere
+      throw params.error || forbiddenGraphQLResponse();
     });
   }
 

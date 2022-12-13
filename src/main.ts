@@ -134,3 +134,5 @@ export {
 } from "@/classes/LogTransport";
 
 export { Trigger, TriggerParams, TriggerResolveFn } from "@/classes/Trigger";
+
+export { Nullable } from "@/lib/interfaces/Nullable";

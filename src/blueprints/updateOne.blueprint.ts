@@ -1,4 +1,4 @@
-import { each, isEmpty, isEqual, merge, reduce } from "lodash";
+import { each, isEmpty, isEqual, reduce } from "lodash";
 import { arg, extendType, inputObjectType, list, nonNull } from "nexus";
 
 import { Apicult, log } from "@/classes/Apicult";
@@ -15,6 +15,7 @@ import type {
   ModelBlueprintType,
   ModelBrlueprintTransformBaseParams,
 } from "@/classes/ModelBlueprint";
+
 export interface UpdateOneBlueprintTransformParams<T>
   extends ModelBrlueprintTransformBaseParams {
   readonly action: "update";
@@ -161,12 +162,16 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
               }
 
               const oldRecord = model.toJSON(fetchedRecord);
+              const virtualNewRecord = model.toJSON({
+                ...oldRecord,
+                ...sanitizedChanges,
+              });
 
               const sanitizedData = await model.beforeUpdate(
                 {
                   changes: sanitizedChanges,
                   oldRecord: oldRecord,
-                  newRecord: merge(oldRecord, sanitizedChanges),
+                  newRecord: virtualNewRecord,
                 },
                 transactionContext
               );
