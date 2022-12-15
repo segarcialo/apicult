@@ -75,7 +75,7 @@ export async function fixSequences(apicult: Apicult, force?: boolean) {
     })) as QueryListResult;
 
   if (isEmpty(queryListResult)) {
-    log.debug("No sequences found in database");
+    log.trace("No sequences found in database");
     return;
   }
 

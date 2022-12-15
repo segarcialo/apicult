@@ -19,6 +19,7 @@ export enum LogLevelConsoleMethod {
   info = "info",
   warn = "warn",
   error = "error",
+  panic = "error",
   silent = "error", // Needed for type checking but never used
 }
 
@@ -49,6 +50,7 @@ const chalkFn: Record<LogLevel, Chalk> = {
   info: chalk.cyan,
   warn: chalk.yellow,
   error: chalk.magenta,
+  panic: chalk.bgMagenta,
   silent: chalk.black,
 };
 

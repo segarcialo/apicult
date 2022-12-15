@@ -29,6 +29,7 @@ import { resolve } from "path";
 import swaggerUi from "swagger-ui-express";
 
 import apolloLogPlugin from "@/lib/apollo/apolloLogPlugin";
+import downloadPrismaMirrorFile from "@/lib/prisma/downloadPrismaMirrorFile";
 import { stringify } from "@/lib/utils/object";
 import { enhanceContext, enhanceReq } from "@/lib/utils/reqUtils";
 
@@ -85,12 +86,17 @@ export class Server {
   port: number;
   httpServer: HttpServer;
   graphQLServer: ApolloServer<ExpressContext>;
+  prismaMirrorApp: Express;
+  prismaMirrorServer: HttpServer;
   apicult: Apicult;
+  isPrismaMirrorStarted: boolean;
 
   constructor(params: ServerParams) {
-    this.app = express();
     this.apicult = params.apicult;
     this.port = this.apicult.port;
+    this.app = express();
+    this.prismaMirrorApp = express();
+    this.isPrismaMirrorStarted = false;
 
     const protocol = this.apicult.https ? "https" : "http";
     this.url = `${protocol}://localhost:${this.port}`;
@@ -201,6 +207,11 @@ export class Server {
     // Apply file upload middleware for GraphQL
     // TODO Config for maxFileSize and maxFiles
     this.app.use(graphqlUploadExpress());
+
+    this.app.use((err, req, res, next) => {
+      log.error(err?.stack);
+      next(err);
+    });
 
     const schema = this.generateGraphQLSchema();
     const shieldRules = this.getGraphQLShieldRules();
@@ -403,5 +414,74 @@ export class Server {
       log.info(` └── REST Sandbox (Swagger)`);
       log.info(`      └── ${this.url}/${this.apicult.swaggerEndpoint}`);
     }
+  }
+
+  async startPrismaMirrorServer(apicult: Apicult) {
+    // If a mirror is defined, do not start localhost mirror server
+    if (apicult.prismaEnginesMirror) {
+      return;
+    }
+
+    if (this.isPrismaMirrorStarted) {
+      log.trace(
+        "Prisma Engines mirror already started, so it will not be started again."
+      );
+      return;
+    }
+
+    this.prismaMirrorApp.use((err, req, res, next) => {
+      log.error(err?.stack);
+      next(err);
+    });
+
+    this.prismaMirrorApp.get("*", async (req, res) => {
+      const safeSubPath = req.url[0] === "/" ? req.url.slice(1) : req.url;
+      log.trace(`Received Prisma Engines mirror request to ${req.url}`);
+      const file = await downloadPrismaMirrorFile(apicult, safeSubPath);
+
+      return res.download(file);
+    });
+
+    process.env.PRISMA_ENGINES_MIRROR = `http://localhost:${apicult.prismaEnginesMirrorPort}`;
+    this.prismaMirrorServer = createHTTPServer(this.prismaMirrorApp);
+
+    await new Promise<void>((resolve) =>
+      this.prismaMirrorServer.listen(
+        { port: apicult.prismaEnginesMirrorPort },
+        () => {
+          log.trace(
+            `Prisma Engines mirror server started on ${process.env.PRISMA_ENGINES_MIRROR}`
+          );
+          this.isPrismaMirrorStarted = true;
+          return resolve();
+        }
+      )
+    );
+  }
+
+  async stopPrismaMirrorServer() {
+    if (!this.isPrismaMirrorStarted) {
+      log.trace(
+        "Prisma Engines mirror not started, so it will not be stopped."
+      );
+      return;
+    }
+
+    return new Promise<void>((resolve, reject) => {
+      try {
+        this.prismaMirrorServer.close(() => {
+          log.trace(
+            `Prisma Engine mirror server stopped on ${process.env.PRISMA_ENGINES_MIRROR}`
+          );
+          this.isPrismaMirrorStarted = false;
+          return resolve();
+        });
+      } catch (err) {
+        log.error(
+          `Could not stop Prisma Engine irror server on ${process.env.PRISMA_ENGINES_MIRROR}`
+        );
+        reject(err);
+      }
+    });
   }
 }

@@ -24,8 +24,9 @@ export default async function transpile(apicult: Apicult): Promise<void> {
 
   // check for aliases in the source code to pass them as build options to esbuild
   // for now, only aliases from tsconfig.json are supported
-  log.trace(`Transpilation source: ${source}`);
-  log.trace(`Transpilation destination: ${destination}`);
+  log.trace("Project code will be transpiled to commonjs targeting ES2016:");
+  log.trace(`\t* Transpilation source: ${source}`);
+  log.trace(`\t* Transpilation destination: ${destination}`);
 
   const aliases = getAliasesFromTsConfig(apicult);
 
@@ -50,6 +51,7 @@ export default async function transpile(apicult: Apicult): Promise<void> {
       outdir: destination,
       platform: "node",
       format: "cjs",
+      target: "ES2016",
       plugins: [commonjs()],
       // No bundle! This is important, as bundle tries to resolve broken aliases
       bundle: false,
@@ -89,9 +91,11 @@ export function getAliasesFromTsConfig(apicult: Apicult) {
 
   if (existsSync(tsConfigFilePath)) {
     try {
-      log.trace(`Transpilation tsconfig.json: ${tsConfigFilePath}`);
+      log.trace(`\t* Transpilation tsconfig.json: ${tsConfigFilePath}`);
 
       const tsConfigContent = requireJSON(tsConfigFilePath);
+
+      log.trace(`Resolved path aliases for code transpilation:`);
 
       aliases = reduce(
         tsConfigContent?.compilerOptions?.paths || {},
@@ -112,7 +116,7 @@ export function getAliasesFromTsConfig(apicult: Apicult) {
             ? aliasName.slice(0, -1)
             : aliasName;
 
-          log.trace(`Alias ${sanitizedAliasName} -> ${sanitizedDestPath}`);
+          log.trace(`\t* ${sanitizedAliasName} -> ${sanitizedDestPath}`);
 
           return {
             ...memo,

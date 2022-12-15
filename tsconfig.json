@@ -5,7 +5,7 @@
     "preserveConstEnums": true,
     "sourceMap": false,
     "esModuleInterop": true,
-    "target": "ESNext",
+    "target": "ES2016",
     "types": ["node"],
     "moduleResolution": "Node",
     "declaration": true,
@@ -15,7 +15,7 @@
     "newLine": "lf",
     "resolveJsonModule": true,
     "skipLibCheck": true,
-    "lib": ["es6", "ESNext.BigInt"],
+    "lib": ["es6", "es2016", "ESNext.BigInt"],
     "baseUrl": "./",
     "paths": {
       "@/*": ["./src/*"]

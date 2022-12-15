@@ -34,8 +34,8 @@ export default function (): ApolloServerPlugin {
       const logPrefix = `Op ${operationId} :`;
 
       if (!isIgnored) {
-        log.debug(`${logPrefix} Query : ${query}`);
-        log.debug(`${logPrefix} Variables : ${stringify(variables)}`);
+        log.trace(`${logPrefix} Query : ${query}`);
+        log.trace(`${logPrefix} Variables : ${stringify(variables)}`);
       }
 
       return {

@@ -29,7 +29,10 @@ const prismaSchemaHeaders = readFileSync(
   resolve(__dirname, "../../boilerplates/schemas/postgresql.prisma")
 ).toString();
 
-export default (apicult: Apicult, verbose = false) => {
+export default async function generatePrismaSchema(
+  apicult: Apicult,
+  verbose = false
+) {
   const enumDefs: string[] = [];
 
   const scalarPrismaSchema = compact(
@@ -202,5 +205,10 @@ export default (apicult: Apicult, verbose = false) => {
   writeFileSync(apicult.prismaSchemaFile, prismaSchemaContent.join("\n"));
 
   // Formats this prismaSchemaFile
-  executePrismaCommand({ apicult, verbose, command: "format" });
-};
+  await executePrismaCommand({
+    apicult,
+    verbose,
+    command: "format",
+    args: [],
+  });
+}

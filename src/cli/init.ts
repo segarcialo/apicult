@@ -3,7 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from "fs";
 import { resolve } from "path";
 
 // classes
-import { Apicult, log } from "@/classes/Apicult";
+import { Apicult } from "@/classes/Apicult";
 import copyPrismaDotModulesFolder, {
   existsDotPrismaFolder,
   isPrismaClientInitialized,
@@ -25,15 +25,6 @@ export default async (params: ApicultCliParameters) => {
 
   await apicult.initialize();
 
-  log.debug(`# of models = ${apicult.models.length}`);
-  log.debug(`# of controllers = ${apicult.controllers.length}`);
-  log.debug(`# of cron jobs = ${apicult.cronJobs.length}`);
-  log.debug(`# of rest endpoints = ${apicult.restEndpoints.length}`);
-  log.debug(`# of policies = ${apicult.policies.length}`);
-  log.debug(`# of seeds = ${apicult.seeds.length}`);
-  log.debug(`# of structs = ${apicult.structs.length}`);
-  log.debug(`# of scalars = ${apicult.scalars.length}`);
-
   const hashFilePath = resolve(apicult.distDir, ".md5");
   let oldPrismaSchema: string = undefined;
 
@@ -53,7 +44,12 @@ export default async (params: ApicultCliParameters) => {
     !isPrismaClientInitialized(apicult) ||
     oldPrismaSchema !== newPrismaSchema
   ) {
-    executePrismaCommand({ apicult, verbose, command: "generate" });
+    await executePrismaCommand({
+      apicult,
+      verbose,
+      command: "generate",
+      args: [],
+    });
     copyPrismaDotModulesFolder(apicult);
 
     writeFileSync(hashFilePath, newPrismaSchema);

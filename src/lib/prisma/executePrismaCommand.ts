@@ -1,7 +1,3 @@
-// const getPrismaCommand = (command: string) =>
-//   `node ./node_modules/prisma/build ${command} --schema ./.apicult/schema.prisma`;
-// `node ./node_modules/apicult/node_modules/prisma/build ${command} --schema ./.apicult/schema.prisma`;
-
 import { existsSync } from "fs-extra";
 import { resolve } from "path";
 
@@ -13,21 +9,34 @@ const prismaSecondaryPath = "./node_modules/apicult/node_modules/prisma/build";
 
 export interface ExecutePrismaCommandParams {
   command: string;
+  args: string[];
   verbose: boolean;
   apicult: Apicult;
 }
-export default function executePrismaCommand(
+export default async function executePrismaCommand(
   params: ExecutePrismaCommandParams
 ) {
   const prismaPath = existsSync(resolve(prismaSecondaryPath))
     ? resolve(prismaSecondaryPath)
     : resolve(prismaPrimaryPath);
 
-  const command = `node "${prismaPath}" ${params.command} --schema "${resolve(
-    params.apicult.prismaSchemaFile
-  )}"`;
+  const command = [
+    prismaPath,
+    ...params.command.split(" "),
+    ...params.args,
+    "--schema",
+    resolve(params.apicult.prismaSchemaFile),
+  ];
 
-  executeCommand(command, params.verbose);
+  await params.apicult.startPrismaMirrorServer();
+
+  await executeCommand({
+    command,
+    apicult: params.apicult,
+    verbose: params.verbose,
+  });
+
+  await params.apicult.stopPrismaMirrorServer();
 }
 
 export function existsPrismaFolder() {

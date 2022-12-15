@@ -8,11 +8,14 @@ import { Log } from "@/classes/Log";
 
 const cachedFilesHashMap: Record<string, string[]> = {};
 
+let index = 0;
+
 export default function getFilesOfType<T = any>(
   dirs: string[],
   types: string[],
   filenames: string[] = []
 ) {
+  index++;
   const typesPattern = types.length > 1 ? `(${types.join("|")})` : types[0];
   let filenamesPattern = "*";
 
@@ -29,6 +32,11 @@ export default function getFilesOfType<T = any>(
    * If log is not initialized yet, create a new one to log the first execution
    */
   const safeLog = log || new Log();
+
+  // Print titles on second iteration, as first is to get triggers
+  if (index === 2) {
+    safeLog.trace(`Loaded entity files from ${dirs.join(", ")}:`);
+  }
 
   /**
    * For each specified dir in `dirs`, cache all files for further readings
@@ -85,11 +93,7 @@ export default function getFilesOfType<T = any>(
     )
   ) as T[];
 
-  safeLog.trace(
-    `Found ${requiredFiles.length} files with pattern ${pattern} in ${dirs.join(
-      ", "
-    )}`
-  );
+  safeLog.trace(`\t* ${requiredFiles.length} files with pattern ${pattern}`);
 
   return requiredFiles;
 }

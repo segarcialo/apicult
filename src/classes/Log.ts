@@ -14,17 +14,19 @@ export const LOG_LEVELS: LogLevel[] = [
   "info",
   "warn",
   "error",
+  "panic",
   "silent",
 ];
 
 export enum LogLevelSeverity {
   silent = 0,
-  error = 1,
-  warn = 2,
-  info = 3,
-  verbose = 4,
-  debug = 5,
-  trace = 6,
+  panic = 1,
+  error = 2,
+  warn = 3,
+  info = 4,
+  verbose = 5,
+  debug = 6,
+  trace = 7,
 }
 
 export type LogFormat = "json" | "plain";
@@ -124,6 +126,10 @@ export class Log {
 
   error(payload?: any) {
     each(this.logTransports, (transport) => transport.write(payload, "error"));
+  }
+
+  panic(payload?: any) {
+    each(this.logTransports, (transport) => transport.write(payload, "panic"));
   }
 
   static init(apicult: Apicult, defaultLevel: LogLevel) {

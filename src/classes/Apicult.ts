@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, readFileSync } from "fs";
+import { each, keys } from "lodash";
 import { resolve } from "path";
 
 import { fixSequences } from "@/lib/prisma/fixSequences";
@@ -60,6 +61,7 @@ export interface ApicultParameters {
   schemaDir: string;
   uploadsDir: string;
   migrationsDir: string;
+  cacheDir: string;
   logsDir: string;
   tsConfig: string;
   environment: string;
@@ -68,6 +70,9 @@ export interface ApicultParameters {
   swaggerEndpoint: string;
   prismaTransactionTimeout: number;
   prismaTransactionMaxWait: number;
+  nodeBin?: string;
+  prismaEnginesMirror?: string;
+  prismaEnginesMirrorPort?: number;
 }
 
 /**
@@ -92,6 +97,7 @@ export const DEFAULT_APICULT_PARAMETERS: ApicultParameters & {
   fixSequences: false,
   schemaDir: "node_modules/.apicult/schemas",
   distDir: "node_modules/.apicult/dist",
+  cacheDir: "node_modules/.apicult/cache",
   srcDir: "src",
   uploadsDir: "uploads",
   migrationsDir: "migrations",
@@ -103,6 +109,9 @@ export const DEFAULT_APICULT_PARAMETERS: ApicultParameters & {
   swaggerEndpoint: "swagger",
   prismaTransactionTimeout: 60,
   prismaTransactionMaxWait: 20,
+  prismaEnginesMirror: undefined,
+  prismaEnginesMirrorPort: 2001,
+  nodeBin: undefined,
 };
 
 /**
@@ -138,6 +147,7 @@ export class Apicult {
   migrationsDir: string;
   logsDir: string;
   apicultDir: string;
+  cacheDir: string;
   tsConfig: string;
   nodeModulesDir: string;
   apicultNodeModulesDir: string;
@@ -145,6 +155,9 @@ export class Apicult {
   graphqlSchemaFile: string;
   prismaSchemaFile: string;
   openApiSchemaFile: string;
+  nodeBin: string;
+  prismaEnginesMirror: string;
+  prismaEnginesMirrorPort: number;
 
   packageJsonFile: string;
   packageJsonContent: PackageJsonContent;
@@ -206,6 +219,7 @@ export class Apicult {
     this.srcDir = resolve(params.srcDir);
     this.schemaDir = resolve(params.schemaDir);
     this.distDir = resolve(params.distDir);
+    this.cacheDir = resolve(params.cacheDir);
     this.uploadsDir = resolve(params.uploadsDir);
     this.migrationsDir = resolve(params.migrationsDir);
     this.logsDir = resolve(params.logsDir);
@@ -223,7 +237,27 @@ export class Apicult {
     this.prismaTransactionTimeout = params.prismaTransactionTimeout * 1000;
     this.prismaTransactionMaxWait = params.prismaTransactionMaxWait * 1000;
 
+    this.prismaEnginesMirrorPort = params?.prismaEnginesMirrorPort;
+    this.prismaEnginesMirror = params?.prismaEnginesMirror;
+
     log = Log.init(this, params.logLevel);
+
+    log.trace("Apicult started with the following parameters:");
+
+    each(keys(params), (key) => {
+      log.trace(`\t* ${key}: ${params[key]}`);
+    });
+
+    this.nodeBin = params?.nodeBin
+      ? resolve(__dirname, params.nodeBin)
+      : "node";
+
+    if (params?.nodeBin && !existsSync(this.nodeBin)) {
+      log.panic(`Node binary does not exist on ${this.nodeBin}`);
+      process.exit(1);
+    }
+
+    this.server = new Server({ apicult: this });
   }
 
   /**
@@ -267,52 +301,59 @@ export class Apicult {
      */
     initDefaultPrismaSchema(this);
 
-    generatePrismaSchema(this);
+    await generatePrismaSchema(this);
   }
 
   initDirectories() {
+    log.trace("Checked Apicult directories:");
+
     if (existsSync(this.logsDir)) {
-      log.debug(`Logs directory ${this.logsDir} already exists`);
+      log.trace(`\t* Logs: ${this.logsDir} (exists)`);
     } else {
       mkdirSync(this.logsDir, { recursive: true });
-      log.debug(`Logs directory ${this.logsDir} created succesfully`);
+      log.trace(`\t* Logs: ${this.logsDir} (created)`);
     }
 
     if (existsSync(this.srcDir)) {
-      log.debug(`Source directory ${this.srcDir} already exists`);
+      log.trace(`\t* Sources: ${this.srcDir} (exists)`);
     } else {
       mkdirSync(this.srcDir, { recursive: true });
-      log.debug(`Source directory ${this.srcDir} created succesfully`);
+      log.trace(`\t* Sources: ${this.srcDir} (created)`);
     }
 
     if (existsSync(this.schemaDir)) {
-      log.debug(`Schema directory ${this.schemaDir} already exists`);
+      log.trace(`\t* Schemas: ${this.schemaDir} (exists)`);
     } else {
       mkdirSync(this.schemaDir, { recursive: true });
-      log.debug(`Schema directory ${this.schemaDir} created succesfully`);
+      log.trace(`\t* Schemas: ${this.schemaDir} (created)`);
+    }
+
+    if (existsSync(this.cacheDir)) {
+      log.trace(`\t* Cache: ${this.cacheDir} (exists)`);
+    } else {
+      mkdirSync(this.cacheDir, { recursive: true });
+      log.trace(`\t* Cache: ${this.cacheDir} (created)`);
     }
 
     if (existsSync(this.distDir)) {
-      log.debug(`Dist directory ${this.distDir} already exists`);
+      log.trace(`\t* Dist: ${this.distDir} (exists)`);
     } else {
       mkdirSync(this.distDir, { recursive: true });
-      log.debug(`Dist directory ${this.distDir} created succesfully`);
+      log.trace(`\t* Dist: ${this.distDir} (created)`);
     }
 
     if (existsSync(this.uploadsDir)) {
-      log.debug(`Uploads directory ${this.uploadsDir} already exists`);
+      log.trace(`\t* Uploads: ${this.uploadsDir} (exists)`);
     } else {
       mkdirSync(this.uploadsDir, { recursive: true });
-      log.debug(`Uploads directory ${this.uploadsDir} created succesfully`);
+      log.trace(`\t* Uploads: ${this.uploadsDir} (created)`);
     }
 
     if (existsSync(this.migrationsDir)) {
-      log.debug(`Migrations directory ${this.migrationsDir} already exists`);
+      log.trace(`\t* Migrations: ${this.migrationsDir} (exists)`);
     } else {
       mkdirSync(this.migrationsDir, { recursive: true });
-      log.debug(
-        `Migrations directory ${this.migrationsDir} created succesfully`
-      );
+      log.trace(`\t* Migrations: ${this.migrationsDir} (created)`);
     }
   }
 
@@ -324,7 +365,7 @@ export class Apicult {
         this.packageJsonContent.description = this.packageJsonContent.name;
       }
     } catch {
-      log.error(`Cannot read file ${this.packageJsonFile}`);
+      log.panic(`Cannot read file ${this.packageJsonFile}`);
       process.exit(1);
     }
   }
@@ -364,6 +405,7 @@ export class Apicult {
       // Explicitly close PrismaClient when process exits
       // https://www.prisma.io/docs/concepts/components/prisma-client/working-with-prismaclient/connection-management
       this.context.db.$disconnect();
+
       log.info();
       log.info("🔌 Database client disconnected");
       log.info("👋 Thanks for using Apicult. Bye!");
@@ -375,9 +417,6 @@ export class Apicult {
     process.on("SIGUSR2", onExitFn);
     process.on("uncaughtException", this.triggers.onUncaughtException);
     process.on("unhandledRejection", this.triggers.onUnhandledRejection);
-
-    this.server = new Server({ apicult: this });
-
     // Register Prisma middleware for soft deletes and returning records
     registerPrismaMiddleware(this);
 
@@ -411,7 +450,7 @@ export class Apicult {
 
       this.server.printWelcomeMessage();
     } catch (e) {
-      log.error(e);
+      log.panic(e);
       process.exit(0);
     }
   }
@@ -422,6 +461,14 @@ export class Apicult {
     this.hasErrors = modelErrors;
 
     return this.hasErrors;
+  }
+
+  async startPrismaMirrorServer() {
+    await this.server.startPrismaMirrorServer(this);
+  }
+
+  async stopPrismaMirrorServer() {
+    await this.server.stopPrismaMirrorServer();
   }
 }
 

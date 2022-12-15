@@ -19,10 +19,11 @@ export default async function deploy(
   copySync(apicult.migrationsDir, dest, { overwrite: true, recursive: true });
 
   try {
-    executePrismaCommand({
+    await executePrismaCommand({
       command: "migrate deploy",
       apicult,
       verbose: true,
+      args: [],
     });
   } catch (e) {
     log.error(e);

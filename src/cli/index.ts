@@ -3,12 +3,10 @@
 // dependencies
 import { Command, Option } from "commander";
 import { config as loadEnv } from "dotenv";
-import { existsSync } from "fs";
 
 import {
   ApicultParameters,
   DEFAULT_APICULT_PARAMETERS,
-  log,
 } from "@/classes/Apicult";
 import { LOG_LEVELS } from "@/classes/Log";
 import { intParser } from "@/lib/utils/commander";
@@ -17,13 +15,14 @@ import deploy from "./actions/deploy";
 import patch from "./actions/patch";
 import prisma from "./actions/prisma.js";
 import start from "./actions/start";
+import studio from "./actions/studio";
 import init from "./init";
 
 const packageJson = require("../../package.json");
 
 const program = new Command(packageJson.name);
 
-type ApicultCommand = "start" | "prisma" | "patch" | "deploy";
+type ApicultCommand = "start" | "prisma" | "patch" | "deploy" | "studio";
 
 export interface ApicultCliParameters extends ApicultParameters {
   createOnly?: boolean;
@@ -203,17 +202,76 @@ program
       .env("PRISMA_TRANSACTION_MAX_WAIT")
       .default(DEFAULT_APICULT_PARAMETERS.prismaTransactionMaxWait)
   )
-  .action(async (options: Record<string, any>, { args }) =>
-    executeCommand("start", options, args)
+  .addOption(
+    new Option(
+      "--node-bin <path/to/node/bin>",
+      "Path to Node binary if using portable Node or a non-default installation"
+    )
+      .env("NODE_BIN")
+      .default(DEFAULT_APICULT_PARAMETERS.nodeBin)
+  )
+  .addOption(
+    new Option(
+      "--prisma-engines-mirror <http://prisma-engines-mirror.url>",
+      "Custom Prisma Engines Mirror URL"
+    )
+      .env("PRISMA_ENGINES_MIRROR")
+      .default(DEFAULT_APICULT_PARAMETERS.prismaEnginesMirror)
+  )
+
+  .addOption(
+    new Option(
+      "--prisma-engines-mirror-port <port>",
+      "Local Prisma Engines Mirror Port to use in case no PRISMA_ENGINES_MIRROR is defined"
+    )
+      .argParser(intParser)
+      .env("PRISMA_ENGINES_MIRROR_PORT")
+      .default(DEFAULT_APICULT_PARAMETERS.prismaEnginesMirrorPort)
+  )
+  .action(
+    async (options: Record<string, any>, { args }) =>
+      await executeCommand("start", options, args)
   );
 
 // Prisma command
 program
   .command("prisma")
   .description("🔼 Uses underlying Prisma client (use at your own risk!)")
-  .option("-s, --schema </path/to/prisma.schema>", "Path to schema.prisma file")
-  .action(async (options: Record<string, any>, { args }) =>
-    executeCommand("prisma", options, args)
+  .addOption(
+    new Option(
+      "-s, --schema </path/to/prisma.schema>",
+      "Path to schema.prisma file"
+    )
+  )
+  .addOption(
+    new Option(
+      "--node-bin <path/to/node/bin>",
+      "Path to Node binary if using portable Node or a non-default installation"
+    )
+      .env("NODE_BIN")
+      .default(DEFAULT_APICULT_PARAMETERS.nodeBin)
+  )
+  .addOption(
+    new Option(
+      "--prisma-engines-mirror <http://prisma-engines-mirror.url>",
+      "Custom Prisma Engines Mirror URL"
+    )
+      .env("PRISMA_ENGINES_MIRROR")
+      .default(DEFAULT_APICULT_PARAMETERS.prismaEnginesMirror)
+  )
+
+  .addOption(
+    new Option(
+      "--prisma-engines-mirror-port <port>",
+      "Local Prisma Engines Mirror Port to use in case no PRISMA_ENGINES_MIRROR is defined"
+    )
+      .argParser(intParser)
+      .env("PRISMA_ENGINES_MIRROR_PORT")
+      .default(DEFAULT_APICULT_PARAMETERS.prismaEnginesMirrorPort)
+  )
+  .action(
+    async (options: Record<string, any>, { args }) =>
+      await executeCommand("prisma", options, args)
   );
 
 program
@@ -226,8 +284,34 @@ program
       false
     )
   )
-  .action(async (options: Record<string, any>, { args }) =>
-    executeCommand("patch", options, args)
+  .addOption(
+    new Option(
+      "--node-bin <path/to/node/bin>",
+      "Path to Node binary if using portable Node or a non-default installation"
+    )
+      .env("NODE_BIN")
+      .default(DEFAULT_APICULT_PARAMETERS.nodeBin)
+  )
+  .addOption(
+    new Option(
+      "--prisma-engines-mirror <http://prisma-engines-mirror.url>",
+      "Custom Prisma Engines Mirror URL"
+    )
+      .env("PRISMA_ENGINES_MIRROR")
+      .default(DEFAULT_APICULT_PARAMETERS.prismaEnginesMirror)
+  )
+  .addOption(
+    new Option(
+      "--prisma-engines-mirror-port <port>",
+      "Local Prisma Engines Mirror Port to use in case no PRISMA_ENGINES_MIRROR is defined"
+    )
+      .argParser(intParser)
+      .env("PRISMA_ENGINES_MIRROR_PORT")
+      .default(DEFAULT_APICULT_PARAMETERS.prismaEnginesMirrorPort)
+  )
+  .action(
+    async (options: Record<string, any>, { args }) =>
+      await executeCommand("patch", options, args)
   );
 
 program
@@ -235,8 +319,42 @@ program
   .description(
     "🎢 Deploys all SQL statements to the current database (use for production)"
   )
-  .action(async (options: Record<string, any>, { args }) =>
-    executeCommand("deploy", options, args)
+  .addOption(
+    new Option(
+      "--node-bin <path/to/node/bin>",
+      "Path to Node binary if using portable Node or a non-default installation"
+    )
+      .env("NODE_BIN")
+      .default(DEFAULT_APICULT_PARAMETERS.nodeBin)
+  )
+  .addOption(
+    new Option(
+      "--prisma-engines-mirror <http://prisma-engines-mirror.url>",
+      "Custom Prisma Engines Mirror URL"
+    )
+      .env("PRISMA_ENGINES_MIRROR")
+      .default(DEFAULT_APICULT_PARAMETERS.prismaEnginesMirror)
+  )
+  .addOption(
+    new Option(
+      "--prisma-engines-mirror-port <port>",
+      "Local Prisma Engines Mirror Port to use in case no PRISMA_ENGINES_MIRROR is defined"
+    )
+      .argParser(intParser)
+      .env("PRISMA_ENGINES_MIRROR_PORT")
+      .default(DEFAULT_APICULT_PARAMETERS.prismaEnginesMirrorPort)
+  )
+  .action(
+    async (options: Record<string, any>, { args }) =>
+      await executeCommand("deploy", options, args)
+  );
+
+program
+  .command("studio")
+  .description("🧪 Executes Prisma Studio web database editor")
+  .action(
+    async (options: Record<string, any>, { args }) =>
+      await executeCommand("studio", options, args)
   );
 
 program.parse();
@@ -246,11 +364,6 @@ async function executeCommand(
   options: Record<string, any>,
   args: string[] = []
 ): Promise<void> {
-  if (!existsSync("./src")) {
-    log.error("⚠ Please, make sure all your code is in your `src` folder.");
-    return process.exit(0);
-  }
-
   const extendedOptions = {
     ...DEFAULT_APICULT_PARAMETERS,
     ...options,
@@ -266,6 +379,9 @@ async function executeCommand(
     prismaTransactionMaxWait: safeNumber(
       extendedOptions.prismaTransactionMaxWait
     ),
+    prismaEnginesMirrorPort: safeNumber(
+      extendedOptions.prismaEnginesMirrorPort
+    ),
   } as ApicultParameters;
 
   const apicult = await init(parameters);
@@ -279,6 +395,9 @@ async function executeCommand(
 
     case "deploy":
       return deploy(apicult, parameters, args);
+
+    case "studio":
+      return studio(apicult, parameters, args);
 
     case "prisma":
       return prisma(apicult, parameters, args);

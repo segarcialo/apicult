@@ -134,7 +134,6 @@ export interface StringModelAttributeParams extends ModelAttributeBaseParams {
 
 export interface PasswordModelAttributeParams extends ModelAttributeBaseParams {
   type: "password";
-  private?: true;
 }
 
 export interface UuidModelAttributeParams extends ModelAttributeBaseParams {
@@ -434,10 +433,8 @@ export class ModelAttribute {
     }
 
     this.private =
-      Boolean(params.private) ||
-      this.type === "password" ||
-      this.type === "jwt" ||
-      (typeof params.policies === "boolean" && !params.policies);
+      Boolean(params.private) ??
+      (this.type === "password" || this.type === "jwt");
 
     this.unique = Boolean(this.unique);
 
@@ -490,14 +487,8 @@ export class ModelAttribute {
       this.nexusEnumTypeDef = getNexusOptionsEnumType(this);
     }
 
-    this.noCreateInput =
-      Boolean(params?.noCreateInput) ||
-      this.private ||
-      (this.isPrimaryKey && this.autoIncrement);
-    this.noUpdateInput =
-      Boolean(params?.noUpdateInput) ||
-      this.private ||
-      (this.isPrimaryKey && this.autoIncrement);
+    this.noCreateInput = Boolean(params?.noCreateInput) ?? this.autoIncrement;
+    this.noUpdateInput = Boolean(params?.noUpdateInput) ?? this.autoIncrement;
     this.noDistinct =
       this.private || this.type === "model" || this.autoIncrement;
   }

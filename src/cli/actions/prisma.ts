@@ -8,9 +8,10 @@ export default async function prisma(
   args: string[]
 ) {
   try {
-    executePrismaCommand({
+    await executePrismaCommand({
       apicult,
-      command: args.join(" "),
+      command: "",
+      args,
       verbose: true,
     });
   } catch (e) {

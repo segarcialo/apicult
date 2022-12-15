@@ -1,4 +1,5 @@
 import { copySync } from "fs-extra";
+import { trim } from "lodash";
 import { resolve } from "path";
 
 import { Apicult, log } from "@/classes/Apicult";
@@ -21,12 +22,12 @@ export default async function patch(
     recursive: true,
   });
 
-  const commandParams = params?.createOnly ? "--create-only" : "";
   try {
-    executePrismaCommand({
+    await executePrismaCommand({
       apicult,
       verbose: true,
-      command: `migrate dev ${commandParams}`,
+      command: "migrate dev",
+      args: params?.createOnly ? ["--create-only"] : [],
     });
 
     /**
