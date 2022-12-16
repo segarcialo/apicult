@@ -71,7 +71,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
               const fetchedRecords = await trx[model.prismaName]
                 .findMany({
                   skip: transformedArgs.skip || 0,
-                  take: transformedArgs.take || 15,
+                  take: transformedArgs.take || 100,
                   orderBy: model.parsePrismaOrderBy(transformedArgs.sort),
                   where: transformedArgs.filters,
                 })
