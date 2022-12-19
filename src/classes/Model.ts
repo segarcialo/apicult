@@ -15,9 +15,7 @@ import {
   omit,
   reduce,
   snakeCase,
-  some,
   startsWith,
-  uniq,
 } from "lodash";
 // dependencies
 import { plural, singular } from "pluralize";

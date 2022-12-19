@@ -180,8 +180,11 @@ export default (model: Model<any>, apicult: Apicult) => {
                     orderBy: attribute.model.parsePrismaOrderBy(args.sort),
                     where: {
                       ...transformedArgs?.filters,
-                      [attribute.foreignAttributeName]:
-                        parent[model.primaryKey],
+                      [attribute.foreignAttributeName]: attribute.isArray
+                        ? {
+                            has: parent[model.primaryKey],
+                          }
+                        : parent[model.primaryKey],
                     },
                   })
                   .catch((e: any): any[] => {
@@ -296,8 +299,9 @@ export default (model: Model<any>, apicult: Apicult) => {
                   const allFetchedModels = await trx[attribute.model.prismaName]
                     .findMany({
                       where: {
-                        [attribute.foreignAttributeName]:
-                          parent[model.primaryKey],
+                        [attribute.foreignAttributeName]: attribute.isArray
+                          ? { has: parent[model.primaryKey] }
+                          : parent[model.primaryKey],
                       },
                       select: allowRecordSelectFilter,
                     })
@@ -321,8 +325,9 @@ export default (model: Model<any>, apicult: Apicult) => {
                     .findMany({
                       where: {
                         ...transformedArgs?.filters,
-                        [attribute.foreignAttributeName]:
-                          parent[model.primaryKey],
+                        [attribute.foreignAttributeName]: attribute.isArray
+                          ? { has: parent[model.primaryKey] }
+                          : parent[model.primaryKey],
                       },
                       select: allowRecordSelectFilter,
                     })
@@ -350,8 +355,9 @@ export default (model: Model<any>, apicult: Apicult) => {
                     total: await trx[attribute.model.prismaName]
                       .count({
                         where: {
-                          [attribute.foreignAttributeName]:
-                            parent[model.primaryKey],
+                          [attribute.foreignAttributeName]: attribute.isArray
+                            ? { has: parent[model.primaryKey] }
+                            : parent[model.primaryKey],
                         },
                       })
                       .catch((e: any) => {
@@ -361,8 +367,9 @@ export default (model: Model<any>, apicult: Apicult) => {
                       .count({
                         where: {
                           ...transformedArgs?.filters,
-                          [attribute.foreignAttributeName]:
-                            parent[model.primaryKey],
+                          [attribute.foreignAttributeName]: attribute.isArray
+                            ? { has: parent[model.primaryKey] }
+                            : parent[model.primaryKey],
                         },
                       })
                       .catch((e: any) => {

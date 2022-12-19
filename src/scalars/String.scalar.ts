@@ -12,34 +12,59 @@ export default new Scalar({
     description: "Possible advanced filters for a String value",
     definition(t) {
       t.nullable.string("contains", {
-        description: "Checks if value contains a given string",
+        description: "Checks if value contains a given value",
       });
       t.nullable.string("notContains", {
-        description: "Checks if value does not contain a given string",
+        description: "Checks if value does not contain a given value",
       });
       t.nullable.string("equals", {
-        description: "Checks if value equals a given string",
+        description: "Checks if value equals a given value",
       });
       t.nullable.string("notEquals", {
-        description: "Checks if value does not equal a given string",
+        description: "Checks if value does not equal a given value",
       });
       t.nullable.string("startsWith", {
-        description: "Checks if value starts with a given string",
+        description: "Checks if value starts with a given value",
       });
       t.nullable.string("notStartsWith", {
-        description: "Checks if value does not start with a given string",
+        description: "Checks if value does not start with a given value",
       });
       t.nullable.string("endsWith", {
-        description: "Checks if value ends with a given string",
+        description: "Checks if value ends with a given value",
       });
       t.nullable.string("notEndsWith", {
-        description: "Checks if value does not end with a given string",
+        description: "Checks if value does not end with a given value",
       });
       t.nullable.list.string("in", {
         description: "Checks if value is contained in a given array",
       });
       t.nullable.list.string("notIn", {
         description: "Checks if value is not contained in a given array",
+      });
+    },
+  }),
+
+  nexusFilterArrayType: inputObjectType({
+    name: "StringArrayFilterInput",
+    description: "Possible advanced filters for a String[] value",
+    definition(t) {
+      t.nullable.string("has", {
+        description: "Checks if the array has a given value",
+      });
+      t.nullable.list.string("hasEvery", {
+        description: "Checks if the array has all given values",
+      });
+      t.nullable.list.string("hasSome", {
+        description: "Checks if the array has any of the given values",
+      });
+      t.nullable.list.string("equals", {
+        description: "Checks if the array is exactly as the given array",
+      });
+      t.nullable.boolean("isEmpty", {
+        description: "Checks if the array is empty",
+      });
+      t.nullable.boolean("isSet", {
+        description: "Checks if the array is not a `undefined` or `null`",
       });
     },
   }),
@@ -57,6 +82,11 @@ export default new Scalar({
     notEndsWith: "endsWith",
     in: "in",
     notIn: "in",
+    has: "has",
+    hasEvery: "hasEvery",
+    hasSome: "hasSome",
+    isEmpty: "isEmpty",
+    isSet: "isSet",
   },
 
   openApiType: "string",

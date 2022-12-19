@@ -18,32 +18,32 @@ export default new Scalar({
       t.nullable.field({
         name: "equals",
         type: "BigInt",
-        description: "Checks if value equals a given number",
+        description: "Checks if value equals a given value",
       });
       t.nullable.field({
         name: "notEquals",
         type: "BigInt",
-        description: "Checks if value does not equal a given number",
+        description: "Checks if value does not equal a given value",
       });
       t.nullable.field({
         name: "greaterThan",
         type: "BigInt",
-        description: "Checks if value is greater than a given number",
+        description: "Checks if value is greater than a given value",
       });
       t.nullable.field({
         name: "greaterThanOrEqual",
         type: "BigInt",
-        description: "Checks if value is greater than or equal a given number",
+        description: "Checks if value is greater than or equal a given value",
       });
       t.nullable.field({
         name: "lowerThan",
         type: "BigInt",
-        description: "Checks if value is lower than a given number",
+        description: "Checks if value is lower than a given value",
       });
       t.nullable.field({
         name: "lowerThanOrEqual",
         type: "BigInt",
-        description: "Checks if value is lower than or equal a given number",
+        description: "Checks if value is lower than or equal a given value",
       });
       t.nullable.list.field({
         name: "in",
@@ -54,6 +54,39 @@ export default new Scalar({
         name: "notIn",
         type: "BigInt",
         description: "Checks if value is not contained in a given array",
+      });
+    },
+  }),
+
+  nexusFilterArrayType: inputObjectType({
+    name: "BigIntArrayFilterInput",
+    description: "Possible advanced filters for a BigInt[] value",
+    definition(t) {
+      t.nullable.field({
+        name: "has",
+        type: "BigInt",
+        description: "Checks if the array has a given value",
+      });
+      t.nullable.list.field({
+        name: "hasEvery",
+        type: "BigInt",
+        description: "Checks if the array has all given values",
+      });
+      t.nullable.list.field({
+        name: "hasSome",
+        type: "BigInt",
+        description: "Checks if the array has any of the given values",
+      });
+      t.nullable.list.field({
+        name: "equals",
+        type: "BigInt",
+        description: "Checks if the array is exactly as the given array",
+      });
+      t.nullable.boolean("isEmpty", {
+        description: "Checks if the array is empty",
+      });
+      t.nullable.boolean("isSet", {
+        description: "Checks if the array is not a `undefined` or `null`",
       });
     },
   }),
@@ -69,6 +102,11 @@ export default new Scalar({
     lowerThanOrEqual: "lte",
     in: "in",
     notIn: "in",
+    has: "has",
+    hasEvery: "hasEvery",
+    hasSome: "hasSome",
+    isEmpty: "isEmpty",
+    isSet: "isSet",
   },
 
   openApiType: "integer",

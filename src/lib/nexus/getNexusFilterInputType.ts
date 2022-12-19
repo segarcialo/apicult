@@ -80,22 +80,28 @@ function computeFilterFields({
      * }
      */
     if (attribute.type === "model") {
-      if (attribute.isArray) {
-        return;
-      }
-
       const foreignScalar = attribute.foreignModelPrimaryKey.scalar;
 
       // First, provide a filter for the foreign model's PK
-      if (
-        !isEmpty(foreignScalar.prismaFilters) &&
-        foreignScalar.nexusFilterTypeName
-      ) {
-        t.nullable.field({
-          name: attribute.name,
-          description: `Filters records where ${attribute.foreignModel.name}.${attribute.foreignModelPrimaryKey.name} (meaning ${model.name}.${attribute.name}) meets certain parameters`,
-          type: foreignScalar.nexusFilterTypeName,
-        });
+      if (!isEmpty(foreignScalar.prismaFilters)) {
+        if (attribute.isArray && foreignScalar.nexusFilterArrayTypeName) {
+          t.nullable.field({
+            // name: attribute.name,
+            name: attribute.foreignAttributeName,
+            description: `Filters records where ${attribute.foreignModel.name}.${attribute.foreignModelPrimaryKey.name} (meaning ${model.name}.${attribute.name}) meets certain parameters`,
+            type: foreignScalar.nexusFilterArrayTypeName,
+          });
+
+          return;
+        }
+
+        if (!attribute.isArray && foreignScalar.nexusFilterTypeName) {
+          t.nullable.field({
+            name: attribute.name,
+            description: `Filters records where ${attribute.foreignModel.name}.${attribute.foreignModelPrimaryKey.name} (meaning ${model.name}.${attribute.name}) meets certain parameters`,
+            type: foreignScalar.nexusFilterTypeName,
+          });
+        }
       }
 
       // Then, iterate over the whole foreign model to provide further filters

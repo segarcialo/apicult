@@ -37,38 +37,70 @@ export default new Scalar({
       t.nullable.field({
         name: "equals",
         type: "DateTime",
-        description: "Checks if a datetime equals a given datetime",
+        description: "Checks if a datetime equals a given value",
       });
 
       t.nullable.field({
         name: "notEquals",
         type: "DateTime",
-        description: "Checks if a datetime equals a given datetime",
+        description: "Checks if a datetime equals a given value",
       });
 
       t.nullable.field({
         name: "before",
         type: "DateTime",
-        description: "Checks if a datetime is before a given datetime",
+        description: "Checks if a datetime is before a given value",
       });
 
       t.nullable.field({
         name: "after",
         type: "DateTime",
-        description: "Checks if a datetime is after a given datetime",
+        description: "Checks if a datetime is after a given value",
       });
 
       t.nullable.field({
         name: "beforeOrEqual",
         type: "DateTime",
-        description:
-          "Checks if a datetime is before or equals a given datetime",
+        description: "Checks if a datetime is before or equals a given value",
       });
 
       t.nullable.field({
         name: "afterOrEqual",
         type: "DateTime",
-        description: "Checks if a datetime is after or equals a given datetime",
+        description: "Checks if a datetime is after or equals a given value",
+      });
+    },
+  }),
+
+  nexusFilterArrayType: inputObjectType({
+    name: "DateTimeArrayFilterInput",
+    description: "Possible advanced filters for a DateTime[] value",
+    definition(t) {
+      t.nullable.field({
+        name: "has",
+        type: "DateTime",
+        description: "Checks if the array has a given value",
+      });
+      t.nullable.list.field({
+        name: "hasEvery",
+        type: "DateTime",
+        description: "Checks if the array has all given values",
+      });
+      t.nullable.list.field({
+        name: "hasSome",
+        type: "DateTime",
+        description: "Checks if the array has any of the given values",
+      });
+      t.nullable.list.field({
+        name: "equals",
+        type: "DateTime",
+        description: "Checks if the array is exactly as the given array",
+      });
+      t.nullable.boolean("isEmpty", {
+        description: "Checks if the array is empty",
+      });
+      t.nullable.boolean("isSet", {
+        description: "Checks if the array is not a `undefined` or `null`",
       });
     },
   }),
@@ -82,6 +114,11 @@ export default new Scalar({
     after: "gt",
     beforeOrEqual: "gte",
     afterOrEqual: "bte",
+    has: "has",
+    hasEvery: "hasEvery",
+    hasSome: "hasSome",
+    isEmpty: "isEmpty",
+    isSet: "isSet",
   },
 
   openApiType: "string",

@@ -52,15 +52,23 @@ function reduceFilters(
        * Nested filters are detected by the use of underscores (`_`) in the name
        */
 
-      // Case 1:
-      if (attribute.type === "model" && !foreignNestedAttributeName) {
+      // // Case 1
+      // if (attribute.type === "model" && attribute.isArray) {
+      //   fieldName = attribute.foreignAttributeName
+      // }
+
+      // Case 2
+      if (
+        attribute.type === "model" &&
+        (attribute.isArray || !foreignNestedAttributeName)
+      ) {
         fieldName = attribute.foreignAttributeName;
         fieldType = attribute.foreignModelPrimaryKey.type;
         prismaFilters = attribute.foreignModelPrimaryKey.scalar.prismaFilters;
       }
 
-      // Case 2 + 3
-      if (attribute.type === "model" && foreignNestedAttributeName) {
+      // Case 3 + 4
+      else if (attribute.type === "model" && foreignNestedAttributeName) {
         const foreignAttribute =
           attribute.foreignModel.attributes[foreignNestedAttributeName];
 
@@ -69,7 +77,7 @@ function reduceFilters(
         prismaFilters = foreignAttribute.scalar.prismaFilters;
         fieldName = foreignAttribute.name;
 
-        // case 3
+        // case 4
         if (foreignAttribute.type === "model") {
           const foreignDepth2Attribute =
             foreignAttribute.foreignModelPrimaryKey;

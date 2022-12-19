@@ -1,4 +1,3 @@
-import { or } from "graphql-shield";
 // dependencies
 import {
   camelCase,
@@ -38,6 +37,7 @@ export type ModelAttributeType =
   | "datetime"
   | "datetime[]"
   | "json"
+  | "json[]"
   | "model"
   | "model[]"
   | "password"
@@ -303,6 +303,26 @@ export interface ForeignModelArrayAttributeParams
    *
    */
   countAttributeName?: string;
+
+  /**
+   * Name of the attribute for the associated foreign model reverse count relation.
+   * Defaults to a pluralized camelCased version of the model + "Count"
+   *
+   */
+  reverseCountAttributeName?: string;
+
+  /**
+   * Name of the attribute for the associated foreign model reverse relation.
+   * Defaults to a pluralized camelCased version of the model.
+   *
+   */
+  reverseAttributeName?: string;
+
+  /**
+   * If set to `true`, the associated model attribute reverse relation will be private and hence not exposed to the API.
+   * Defaults to `false`.
+   */
+  privateReverseAttribute?: boolean;
 }
 
 export type ModelAttributeParams =
@@ -403,7 +423,7 @@ export class ModelAttribute {
     if (params.type === "cuid") {
       this.cuid = true;
       this.type = "string";
-    } else if (params.type === "model") {
+    } else if (params.type === "model" || params.type === "model[]") {
       this.type = "model";
       this.foreignModelName = pascalCase(params.model.trim());
       this.foreignReverseAttributeName =
@@ -413,12 +433,6 @@ export class ModelAttribute {
         camelCase(`${this.foreignReverseAttributeName}_count`);
       this.privateReverseAttribute =
         Boolean(params.privateReverseAttribute) || false;
-    } else if (params.type === "model[]") {
-      this.type = "model";
-      this.foreignModelName = pascalCase(params.model.trim());
-      this.foreignModelArrayCountAttributeName = camelCase(
-        params.countAttributeName || `${this.name}_count`
-      );
     } else {
       this.type = (
         this.isArray ? params.type.slice(0, -2) : params.type
@@ -540,7 +554,7 @@ export class ModelAttribute {
 
       // If reverse attribute needs to be exposed in the API,
       // add it to `foreignReverseAttributes` of the foreign model
-      if (!this.privateReverseAttribute && !this.isArray) {
+      if (!this.privateReverseAttribute) {
         foreignModel.foreignReverseAttributes.push(this);
       }
 
@@ -587,7 +601,6 @@ export class ModelAttribute {
         [this.name]: attributeRules,
         // If type === 'model' pointing to the same model, add reverse foreign attribute here
         ...(this.type === "model" &&
-        !this.isArray &&
         !this.privateReverseAttribute &&
         this.foreignModel.name === this.model.name
           ? {
@@ -605,7 +618,6 @@ export class ModelAttribute {
       },
       // If type === 'model' pointing to another model
       ...(this.type === "model" &&
-      !this.isArray &&
       !this.privateReverseAttribute &&
       this.foreignModel.name !== this.model.name
         ? {
