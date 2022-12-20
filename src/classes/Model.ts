@@ -141,6 +141,16 @@ export interface ModelParams<T> {
   softDelete?: boolean;
 
   /**
+   * If set to `true`, auto-generated blueprint mutations will have an arg called
+   * `unsafeNonTransactionalMutation: Boolean` that will enable execution without a DB transaction.
+   * This will auto-commit all changes written to database and will not rollback if the process
+   * throws an error.
+   *
+   * Use at your own risk!
+   */
+  allowUnsafeNonTransactionalMutations?: boolean;
+
+  /**
    * Function to transform inputs of blueprints.
    * Useful for applying row-level permissions.
    * Returned object will be forwarded to blueprint as `args`
@@ -298,6 +308,7 @@ export interface ModelBeforeUpdateParams<T> {
 export interface ModelAfterUpdateParams<T> {
   newRecord: T;
   oldRecord: T;
+  changes: Partial<T>;
 }
 
 export interface ModelBeforeDeleteParams<T> {
@@ -364,12 +375,15 @@ export class Model<T extends ModelRecord> {
   seed: Seed;
   softDelete: boolean;
   allowRecordAttributes: string[];
+  allowUnsafeNonTransactionalMutations: boolean;
 
   constructor(params: ModelParams<T>) {
     this.params = params;
     this.description = (params.description || params.name).trim();
     this.primaryKey = camelCase(params.primaryKey).trim();
     this.softDelete = params.softDelete ?? false;
+    this.allowUnsafeNonTransactionalMutations =
+      params?.allowUnsafeNonTransactionalMutations ?? false;
 
     this.name = pascalCase(params.name.trim());
     this.prismaName = camelCase(this.name);

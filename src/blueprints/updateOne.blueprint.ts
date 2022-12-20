@@ -1,5 +1,13 @@
 import { each, isEmpty, isEqual, reduce } from "lodash";
-import { arg, extendType, inputObjectType, list, nonNull } from "nexus";
+import {
+  arg,
+  booleanArg,
+  extendType,
+  inputObjectType,
+  list,
+  nonNull,
+  nullable,
+} from "nexus";
 
 import { Apicult, log } from "@/classes/Apicult";
 import { ModelCrudAction } from "@/classes/ModelCrud";
@@ -72,13 +80,25 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
             type: nonNull(inputTypeName),
             description: `${model.name} record to update`,
           }),
+          ...(model.allowUnsafeNonTransactionalMutations
+            ? {
+                unsafeNonTransactionalMutation: nullable(
+                  booleanArg({
+                    description:
+                      "If set to `true`, auto-generated blueprint mutations will have an arg called `unsafeNonTransactionalMutation: Boolean` that will enable execution without a DB transaction. This will auto-commit all changes written to database and will not rollback if the process throws an error.\nUse at your own risk!",
+                  })
+                ),
+              }
+            : {}),
         },
         async resolve(_, args, context) {
           return await context.db.$transaction(
             async (trx) => {
+              const db = args.unsafeNonTransactionalMutation ? context.db : trx;
+
               const transactionContext = {
                 ...context,
-                db: trx,
+                db,
               };
 
               await checkModelArgConsistency({
@@ -105,7 +125,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
 
               const data = model.parsePrismaModel(transformedArgs?.data);
 
-              const fetchedRecord = await trx[model.prismaName].findFirst({
+              const fetchedRecord = await db[model.prismaName].findFirst({
                 where: transformedArgs.filters,
                 select: model.getAllowRecordSelectFilter(),
               });
@@ -176,7 +196,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
                 transactionContext
               );
 
-              const updatedRecord = await trx[model.prismaName]
+              const updatedRecord = await db[model.prismaName]
                 .update({
                   where: {
                     [primaryKeyAttribute.name]:
@@ -192,6 +212,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
                 {
                   newRecord: model.toJSON(updatedRecord),
                   oldRecord: model.toJSON(fetchedRecord),
+                  changes: sanitizedChanges,
                 },
                 transactionContext
               );

@@ -1,4 +1,4 @@
-import { arg, extendType, nonNull } from "nexus";
+import { arg, booleanArg, extendType, nonNull, nullable } from "nexus";
 
 import { ModelCrudAction } from "@/classes/ModelCrud";
 import {
@@ -37,13 +37,25 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
           [primaryKeyAttribute.name]: arg({
             type: nonNull(primaryKeyAttribute.scalar.nexusInputTypeName),
           }),
+          ...(model.allowUnsafeNonTransactionalMutations
+            ? {
+                unsafeNonTransactionalMutation: nullable(
+                  booleanArg({
+                    description:
+                      "If set to `true`, auto-generated blueprint mutations will have an arg called `unsafeNonTransactionalMutation: Boolean` that will enable execution without a DB transaction. This will auto-commit all changes written to database and will not rollback if the process throws an error.\nUse at your own risk!",
+                  })
+                ),
+              }
+            : {}),
         },
         async resolve(_, args, context) {
           return await context.db.$transaction(
             async (trx) => {
+              const db = args.unsafeNonTransactionalMutation ? context.db : trx;
+
               const transactionContext = {
                 ...context,
-                db: trx,
+                db,
               };
 
               // Transform args to common filter format for `transformArgs`
@@ -60,7 +72,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
                 transactionContext
               );
 
-              const fetchedRecord = await trx[model.prismaName]
+              const fetchedRecord = await db[model.prismaName]
                 .findFirst({
                   where: transformedArgs.filters,
                   select: model.getAllowRecordSelectFilter(),
@@ -93,7 +105,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
                 transactionContext
               );
 
-              const deletedRecord = await trx[model.prismaName]
+              const deletedRecord = await db[model.prismaName]
                 .delete({
                   where: {
                     [primaryKeyAttribute.name]:

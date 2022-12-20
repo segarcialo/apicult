@@ -1,5 +1,13 @@
 import { each } from "lodash";
-import { arg, extendType, inputObjectType, list, nonNull } from "nexus";
+import {
+  arg,
+  booleanArg,
+  extendType,
+  inputObjectType,
+  list,
+  nonNull,
+  nullable,
+} from "nexus";
 
 import { ModelCrudAction } from "@/classes/ModelCrud";
 import { forbiddenGraphQLResponse } from "@/classes/Responses";
@@ -68,13 +76,25 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
             type: nonNull(inputTypeName),
             description: `New ${model.name} record to create`,
           }),
+          ...(model.allowUnsafeNonTransactionalMutations
+            ? {
+                unsafeNonTransactionalMutation: nullable(
+                  booleanArg({
+                    description:
+                      "If set to `true`, auto-generated blueprint mutations will have an arg called `unsafeNonTransactionalMutation: Boolean` that will enable execution without a DB transaction. This will auto-commit all changes written to database and will not rollback if the process throws an error.\nUse at your own risk!",
+                  })
+                ),
+              }
+            : {}),
         },
         async resolve(_, args, context) {
           return await context.db.$transaction(
             async (trx) => {
+              const db = args.unsafeNonTransactionalMutation ? context.db : trx;
+
               const transactionContext = {
                 ...context,
-                db: trx,
+                db,
               };
 
               await checkModelArgConsistency({
@@ -114,7 +134,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
                 transactionContext
               );
 
-              const createdRecord = await trx[model.prismaName]
+              const createdRecord = await db[model.prismaName]
                 .create({
                   data: sanitizedData,
                 })
@@ -134,7 +154,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
               );
 
               if (!isAllowed) {
-                await trx[model.prismaName]
+                await db[model.prismaName]
                   .delete({
                     where: {
                       [model.primaryKey]: createdRecord[model.primaryKey],

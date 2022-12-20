@@ -29,6 +29,7 @@ import { Trigger } from "./Trigger";
  */
 export interface Context {
   db: PrismaClient;
+  unsafeNonTransactionalDb: PrismaClient;
   environment: string;
   req?: any;
   session?: any;
@@ -384,8 +385,11 @@ export class Apicult {
       return;
     }
 
+    const prismaClient = new PrismaClient();
+
     this.context = {
-      db: new PrismaClient(),
+      db: prismaClient,
+      unsafeNonTransactionalDb: prismaClient,
       environment: this.environment,
     };
 
