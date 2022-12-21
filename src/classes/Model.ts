@@ -52,6 +52,7 @@ export type ModelRecord = Record<string, any>;
 
 // export type ModelArgs = Record<string, any>;
 
+export type ModelDeleteMode = "restrict" | "cascade" | "soft";
 export interface ModelArgs {
   filters?: Record<string, any>;
   data?: any;
@@ -133,12 +134,12 @@ export interface ModelParams<T> {
   policies: Record<ModelCrudAction, PolicyNamesList> | PolicyNamesList;
 
   /**
-   * If set to `true`, delete actions such as `context.db.delete` and `context.db.deleteMany`
-   * will not delete the record in database, but to update a `deletedAt` attribute
-   *
-   * Defaults to `true`
+   * Delete behaviour (defaults to `restrict`):
+   * - `restrict`: Do not allow records to be deleted if they are foreign keys of another table
+   * - `cascade`: Delete record and records in other tables that point to this record
+   * - `soft`: Do not delete record from table, but add a new column `deletedAt` and update the date
    */
-  softDelete?: boolean;
+  deleteMode?: "restrict" | "cascade" | "soft";
 
   /**
    * If set to `true`, auto-generated blueprint mutations will have an arg called
@@ -373,7 +374,7 @@ export class Model<T extends ModelRecord> {
   )[];
   foreignReverseAttributes: ModelAttribute[] = [];
   seed: Seed;
-  softDelete: boolean;
+  deleteMode: ModelDeleteMode;
   allowRecordAttributes: string[];
   allowUnsafeNonTransactionalMutations: boolean;
 
@@ -381,7 +382,7 @@ export class Model<T extends ModelRecord> {
     this.params = params;
     this.description = (params.description || params.name).trim();
     this.primaryKey = camelCase(params.primaryKey).trim();
-    this.softDelete = params.softDelete ?? false;
+    this.deleteMode = params?.deleteMode || ("restrict" as ModelDeleteMode);
     this.allowUnsafeNonTransactionalMutations =
       params?.allowUnsafeNonTransactionalMutations ?? false;
 
@@ -417,7 +418,7 @@ export class Model<T extends ModelRecord> {
     );
 
     // If model has `softDelete` enabled, create also private `deletedAt` attribute
-    if (this.softDelete) {
+    if (this.deleteMode === "soft") {
       this.attributes = {
         ...this.attributes,
         deletedAt: new ModelAttribute(

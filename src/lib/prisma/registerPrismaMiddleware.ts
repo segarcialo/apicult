@@ -20,7 +20,7 @@ export default function registerPrismaMiddleware(apicult: Apicult) {
     switch (params.action) {
       // If deleting a soft delete model, change `delete` for `update` with a new `deletedAt` value
       case "delete":
-        if (foundModel.softDelete) {
+        if (foundModel.deleteMode === "soft") {
           params.action = "update";
           params.args = merge(params.args, {
             data: { deletedAt: new Date() },
@@ -29,7 +29,7 @@ export default function registerPrismaMiddleware(apicult: Apicult) {
         break;
 
       case "deleteMany":
-        if (foundModel.softDelete) {
+        if (foundModel.deleteMode === "soft") {
           params.action = "updateMany";
           params.args = merge(params.args, {
             data: { deletedAt: new Date() },

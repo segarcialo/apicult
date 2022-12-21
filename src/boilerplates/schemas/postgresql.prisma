@@ -7,5 +7,5 @@ datasource db {
 
 generator client {
   provider        = "prisma-client-js"
-  previewFeatures = ["fullTextSearch", "interactiveTransactions", "orderByNulls", "extendedWhereUnique", "fieldReference", "filteredRelationCount", "multiSchema"]
+  previewFeatures = ["fullTextSearch", "orderByNulls", "extendedWhereUnique", "fieldReference", "filteredRelationCount", "multiSchema"]
 }

@@ -47,6 +47,21 @@ export default async function generatePrismaSchema(
             attribute.columnName
           )}`;
 
+          const relationDecoratorItems = [
+            `name: "${relationName}"`,
+            `fields: [${attribute.foreignAttributeName}]`,
+            `references: [${attribute.foreignModelPrimaryKey.name}]`,
+            `onUpdate: Cascade`,
+          ];
+
+          if (model.deleteMode === "cascade") {
+            relationDecoratorItems.push(`onDelete: Cascade`);
+          }
+
+          if (model.deleteMode === "restrict") {
+            relationDecoratorItems.push(`onDelete: Restrict`);
+          }
+
           return [
             {
               name: attribute.name,
@@ -55,9 +70,7 @@ export default async function generatePrismaSchema(
               type: `${attribute.foreignModel.name}${
                 attribute.required ? "" : "?"
               }`,
-              decorators: [
-                `@relation(name: "${relationName}", fields: [${attribute.foreignAttributeName}], references: [${attribute.foreignModelPrimaryKey.name}])`,
-              ],
+              decorators: [`@relation(${relationDecoratorItems.join(", ")})`],
             },
             {
               name: attribute.foreignAttributeName,
