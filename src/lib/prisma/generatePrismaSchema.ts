@@ -54,11 +54,11 @@ export default async function generatePrismaSchema(
             `onUpdate: Cascade`,
           ];
 
-          if (model.deleteMode === "cascade") {
+          if (attribute.foreignModel.deleteMode === "cascade") {
             relationDecoratorItems.push(`onDelete: Cascade`);
           }
 
-          if (model.deleteMode === "restrict") {
+          if (attribute.foreignModel.deleteMode === "restrict") {
             relationDecoratorItems.push(`onDelete: Restrict`);
           }
 
