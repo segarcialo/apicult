@@ -181,16 +181,47 @@ export class Server {
     return openApiSchema;
   }
 
+  checkHttpsCertificates() {
+    if (!this.apicult.https) {
+      log.warn(
+        "No SSL certificates were provided. Insecure HTTP server will be started."
+      );
+      return;
+    }
+
+    if (this.apicult.sslCert && !existsSync(this.apicult.sslCert)) {
+      log.panic(
+        `Provided SSL certificate file does not exist: ${this.apicult.sslCert}`
+      );
+      process.exit(1);
+    }
+
+    if (this.apicult.sslKey && !existsSync(this.apicult.sslKey)) {
+      log.panic(
+        `Provided SSL certificate key does not exist: ${this.apicult.sslKey}`
+      );
+      process.exit(1);
+    }
+
+    log.trace(
+      "Secure HTTPS server will be started with provided certificate files:"
+    );
+    log.trace(`\t* Cert file: ${this.apicult.sslCert}`);
+    log.trace(`\t* Cert key: ${this.apicult.sslKey}`);
+  }
+
   /**
    * Start the server!
    */
   async start() {
+    await this.checkHttpsCertificates();
+
     this.httpServer = this.apicult.https
       ? // HTTPS server
         createHTTPSServer(
           {
-            key: this.apicult.sslKey,
-            cert: this.apicult.sslCert,
+            key: readFileSync(this.apicult.sslKey, "utf8"),
+            cert: readFileSync(this.apicult.sslCert, "utf8"),
           },
           this.app
         )
@@ -400,6 +431,15 @@ export class Server {
         "as non-production mode is potentially insecure and will expose sensitive API data."
       );
     }
+
+    if (this.apicult.isProduction && !this.apicult.https) {
+      log.warn("😱 Insecure HTTP server is running in production!");
+      log.warn(
+        "\tProvide SSL Certificate files to Apicult to run a secure HTTPS server!"
+      );
+      log.warn("\tRun `yarn apicult start --help` for more information.");
+    }
+
     log.info();
     log.info(`🟢 Server is ready to accept connections. Enjoy your API! 🐝`);
 
@@ -478,7 +518,7 @@ export class Server {
         });
       } catch (err) {
         log.error(
-          `Could not stop Prisma Engine irror server on ${process.env.PRISMA_ENGINES_MIRROR}`
+          `Could not stop Prisma Engine mirror server on ${process.env.PRISMA_ENGINES_MIRROR}`
         );
         reject(err);
       }

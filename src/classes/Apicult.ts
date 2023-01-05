@@ -211,11 +211,15 @@ export class Apicult {
     this.tsConfig = resolve(params.tsConfig);
     Apicult.jwtSecret = params.jwtSecret;
 
-    if (params.sslCert && params.sslKey) {
-      this.https = true;
-      this.sslCert = readFileSync(resolve(params.sslCert)).toString();
-      this.sslKey = readFileSync(resolve(params.sslKey)).toString();
+    if (params.sslCert) {
+      this.sslCert = resolve(params.sslCert);
     }
+
+    if (params.sslKey) {
+      this.sslKey = resolve(params.sslKey);
+    }
+
+    this.https = Boolean(this.sslCert) && Boolean(this.sslKey);
 
     this.srcDir = resolve(params.srcDir);
     this.schemaDir = resolve(params.schemaDir);
@@ -249,9 +253,7 @@ export class Apicult {
       log.trace(`\t* ${key}: ${params[key]}`);
     });
 
-    this.nodeBin = params?.nodeBin
-      ? resolve(__dirname, params.nodeBin)
-      : "node";
+    this.nodeBin = params?.nodeBin ? resolve(params.nodeBin) : "node";
 
     if (params?.nodeBin && !existsSync(this.nodeBin)) {
       log.panic(`Node binary does not exist on ${this.nodeBin}`);

@@ -89,14 +89,14 @@ program
   .addOption(
     new Option(
       "-c, --ssl-cert </path/to/cert>",
-      "Path to SSL certificate for HTTPS. Use in conjunction with `-k | --ssl-key`"
-    ).env("SSL_KEY")
+      "Path to SSL certificate for HTTPS. Use in conjunction with `-k | --ssl-cert`"
+    ).env("SSL_CERT")
   )
   .addOption(
     new Option(
       "-k, --ssl-key </path/to/key>",
-      "Path to SSL key for HTTPS. Use in conjunction with `-c | --ssl-cert`"
-    ).env("SSL_CERT")
+      "Path to SSL key for HTTPS. Use in conjunction with `-c | --ssl-key`"
+    ).env("SSL_KEY")
   )
   .addOption(
     new Option(
