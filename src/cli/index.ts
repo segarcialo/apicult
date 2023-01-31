@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 
 // dependencies
+import { spawn } from "child_process";
 import { Command, Option } from "commander";
-import { config as loadEnv } from "dotenv";
 
 import {
   ApicultParameters,
   DEFAULT_APICULT_PARAMETERS,
+  log,
 } from "@/classes/Apicult";
 import { LOG_LEVELS } from "@/classes/Log";
 import { intParser } from "@/lib/utils/commander";
@@ -228,7 +229,7 @@ program
   )
   .action(
     async (options: Record<string, any>, { args }) =>
-      await executeCommand("start", options, args)
+      await startCommand("start", options, args)
   )
 
   .addOption(
@@ -276,7 +277,7 @@ program
   )
   .action(
     async (options: Record<string, any>, { args }) =>
-      await executeCommand("prisma", options, args)
+      await startCommand("prisma", options, args)
   )
   .addOption(
     new Option("--max-old-space-size <MB>", "Limit Node.js RAM memory usage")
@@ -286,7 +287,7 @@ program
   )
   .action(
     async (options: Record<string, any>, { args }) =>
-      await executeCommand("prisma", options, args)
+      await startCommand("prisma", options, args)
   );
 
 program
@@ -332,7 +333,7 @@ program
   )
   .action(
     async (options: Record<string, any>, { args }) =>
-      await executeCommand("patch", options, args)
+      await startCommand("patch", options, args)
   );
 
 program
@@ -373,7 +374,7 @@ program
   )
   .action(
     async (options: Record<string, any>, { args }) =>
-      await executeCommand("deploy", options, args)
+      await startCommand("deploy", options, args)
   );
 
 program
@@ -387,12 +388,12 @@ program
   )
   .action(
     async (options: Record<string, any>, { args }) =>
-      await executeCommand("studio", options, args)
+      await startCommand("studio", options, args)
   );
 
 program.parse();
 
-async function executeCommand(
+async function startCommand(
   command: ApicultCommand,
   options: Record<string, any>,
   args: string[] = []
@@ -418,26 +419,54 @@ async function executeCommand(
     maxOldSpaceSize: safeNumber(extendedOptions.maxOldSpaceSize),
   } as ApicultParameters;
 
+  log.debug(`Executing \`${command}\` command...`);
+
   const apicult = await init(parameters);
+  let doRetry = false;
 
   switch (command) {
     case "start":
-      return start(apicult, parameters, args);
+      doRetry = await start(apicult, parameters, args);
+      break;
 
     case "patch":
-      return patch(apicult, parameters, args);
+      doRetry = await patch(apicult, parameters, args);
+      break;
 
     case "deploy":
-      return deploy(apicult, parameters, args);
+      doRetry = await deploy(apicult, parameters, args);
+      break;
 
     case "studio":
-      return studio(apicult, parameters, args);
+      doRetry = await studio(apicult, parameters, args);
+      break;
 
     case "prisma":
-      return prisma(apicult, parameters, args);
+      doRetry = await prisma(apicult, parameters, args);
+      break;
+  }
+
+  if (doRetry) {
+    log.info(`Taking a deep breath and reexecuting \`${command}\` command...`);
+
+    return reexecuteCommand().catch((e) => {
+      log.error(e);
+    });
   }
 }
 
 function safeNumber(value: number | string) {
   return typeof value === "number" ? value : parseInt(value, 10) || 0;
+}
+
+async function reexecuteCommand() {
+  return new Promise<void>((resolve, reject) => {
+    const child = spawn(process.argv[0], process.argv.slice(1), {
+      stdio: "inherit",
+    });
+
+    child.on("error", reject);
+
+    child.on("close", resolve);
+  });
 }

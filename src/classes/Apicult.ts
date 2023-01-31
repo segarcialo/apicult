@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync } from "fs";
+import { existsSync, mkdirSync } from "fs";
 import { each, keys } from "lodash";
 import { resolve } from "path";
 
@@ -278,6 +278,12 @@ export class Apicult {
     // Read package.json
     this.loadPackageJson();
 
+    /**
+     * Ensure a Prisma schema exists
+     * Only creates the schema if none exists
+     */
+    initDefaultPrismaSchema(this);
+
     // Transpile user code
     await transpile(this);
 
@@ -301,12 +307,6 @@ export class Apicult {
     ];
     this.cronJobs = Cron.getCronJobs(this);
     this.triggers = Trigger.getTrigger(this);
-
-    /**
-     * Ensure a Prisma schema exists
-     * Only creates the schema if none exists
-     */
-    initDefaultPrismaSchema(this);
 
     await generatePrismaSchema(this);
   }

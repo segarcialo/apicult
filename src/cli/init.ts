@@ -19,8 +19,6 @@ import { ApicultCliParameters } from "./";
 export default async (params: ApicultCliParameters) => {
   const { verbose } = params;
 
-  // Initialize a Apicult client just to generate the Prisma schema
-  // and to get folder directories to transpilate user's code
   const apicult = new Apicult(params);
 
   await apicult.initialize();
@@ -42,6 +40,8 @@ export default async (params: ApicultCliParameters) => {
     !existsPrismaFolder() ||
     !existsDotPrismaFolder(apicult) ||
     !isPrismaClientInitialized(apicult) ||
+    !oldPrismaSchema ||
+    !newPrismaSchema ||
     oldPrismaSchema !== newPrismaSchema
   ) {
     await executePrismaCommand({

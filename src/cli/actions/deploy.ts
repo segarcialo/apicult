@@ -28,4 +28,6 @@ export default async function deploy(
   } catch (e) {
     log.error(e);
   }
+
+  return false;
 }
