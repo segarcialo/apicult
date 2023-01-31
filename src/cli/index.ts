@@ -29,8 +29,6 @@ export interface ApicultCliParameters extends ApicultParameters {
   verbose?: boolean;
 }
 
-loadEnv();
-
 // Commander Docs: https://www.npmjs.com/package/commander
 
 // Metadata
@@ -231,6 +229,13 @@ program
   .action(
     async (options: Record<string, any>, { args }) =>
       await executeCommand("start", options, args)
+  )
+
+  .addOption(
+    new Option("--max-old-space-size <MB>", "Limit Node.js RAM memory usage")
+      .argParser(intParser)
+      .env("MAX_OLD_SPACE_SIZE")
+      .default(DEFAULT_APICULT_PARAMETERS.maxOldSpaceSize)
   );
 
 // Prisma command
@@ -272,6 +277,16 @@ program
   .action(
     async (options: Record<string, any>, { args }) =>
       await executeCommand("prisma", options, args)
+  )
+  .addOption(
+    new Option("--max-old-space-size <MB>", "Limit Node.js RAM memory usage")
+      .argParser(intParser)
+      .env("MAX_OLD_SPACE_SIZE")
+      .default(DEFAULT_APICULT_PARAMETERS.maxOldSpaceSize)
+  )
+  .action(
+    async (options: Record<string, any>, { args }) =>
+      await executeCommand("prisma", options, args)
   );
 
 program
@@ -309,6 +324,12 @@ program
       .env("PRISMA_ENGINES_MIRROR_PORT")
       .default(DEFAULT_APICULT_PARAMETERS.prismaEnginesMirrorPort)
   )
+  .addOption(
+    new Option("--max-old-space-size <MB>", "Limit Node.js RAM memory usage")
+      .argParser(intParser)
+      .env("MAX_OLD_SPACE_SIZE")
+      .default(DEFAULT_APICULT_PARAMETERS.maxOldSpaceSize)
+  )
   .action(
     async (options: Record<string, any>, { args }) =>
       await executeCommand("patch", options, args)
@@ -336,6 +357,12 @@ program
       .default(DEFAULT_APICULT_PARAMETERS.prismaEnginesMirror)
   )
   .addOption(
+    new Option("--max-old-space-size <MB>", "Limit Node.js RAM memory usage")
+      .argParser(intParser)
+      .env("MAX_OLD_SPACE_SIZE")
+      .default(DEFAULT_APICULT_PARAMETERS.maxOldSpaceSize)
+  )
+  .addOption(
     new Option(
       "--prisma-engines-mirror-port <port>",
       "Local Prisma Engines Mirror Port to use in case no PRISMA_ENGINES_MIRROR is defined"
@@ -352,6 +379,12 @@ program
 program
   .command("studio")
   .description("🧪 Executes Prisma Studio web database editor")
+  .addOption(
+    new Option("--max-old-space-size <MB>", "Limit Node.js RAM memory usage")
+      .argParser(intParser)
+      .env("MAX_OLD_SPACE_SIZE")
+      .default(DEFAULT_APICULT_PARAMETERS.maxOldSpaceSize)
+  )
   .action(
     async (options: Record<string, any>, { args }) =>
       await executeCommand("studio", options, args)
@@ -382,6 +415,7 @@ async function executeCommand(
     prismaEnginesMirrorPort: safeNumber(
       extendedOptions.prismaEnginesMirrorPort
     ),
+    maxOldSpaceSize: safeNumber(extendedOptions.maxOldSpaceSize),
   } as ApicultParameters;
 
   const apicult = await init(parameters);

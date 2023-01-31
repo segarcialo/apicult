@@ -1,6 +1,6 @@
 import { find, merge } from "lodash";
 
-import { Apicult } from "@/classes/Apicult";
+import { Apicult, log } from "@/classes/Apicult";
 
 /**
  * Creates a new Prisma Client for `context.db` and sets soft delete and lifecycle middlewares for models
@@ -42,7 +42,10 @@ export default function registerPrismaMiddleware(apicult: Apicult) {
         break;
     }
 
-    const result = await next(params);
+    const result = await next(params).catch((err) => {
+      log.error(err);
+      throw err;
+    });
 
     return result;
   });

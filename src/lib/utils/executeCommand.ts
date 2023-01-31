@@ -16,6 +16,10 @@ export default async function executeCommand({
 }: ExecuteCommandParams) {
   const sanitizedCommand = flatten([command]);
 
+  if (apicult.maxOldSpaceSize) {
+    sanitizedCommand.unshift(`--max-old-space-size=${apicult.maxOldSpaceSize}`);
+  }
+
   log.trace(`Executing command in ${verbose ? "verbose" : "silent"} mode:`);
   log.trace(`\t"${apicult.nodeBin}" ${sanitizedCommand.join(" ")}`);
 
