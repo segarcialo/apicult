@@ -1,8 +1,3 @@
-import {
-  ApolloServerPluginDrainHttpServer,
-  ApolloServerPluginLandingPageDisabled,
-} from "apollo-server-core";
-import { ApolloServer, ExpressContext } from "apollo-server-express";
 import chalk from "chalk";
 import express, { json, raw, urlencoded } from "express";
 import { existsSync, readFileSync, writeFileSync } from "fs";
@@ -32,8 +27,12 @@ import apolloLogPlugin from "@/lib/apollo/apolloLogPlugin";
 import downloadPrismaMirrorFile from "@/lib/prisma/downloadPrismaMirrorFile";
 import { stringify } from "@/lib/utils/object";
 import { enhanceContext, enhanceReq } from "@/lib/utils/reqUtils";
+import { ApolloServer } from "@apollo/server";
+import { expressMiddleware } from "@apollo/server/express4";
+import { ApolloServerPluginDrainHttpServer } from "@apollo/server/plugin/drainHttpServer";
+import { ApolloServerPluginLandingPageProductionDefault } from "@apollo/server/plugin/landingPage/default";
 
-import { Apicult, log } from "./Apicult";
+import { Apicult, Context, log } from "./Apicult";
 import { ApicultError } from "./ApicultError";
 import { Controller } from "./Controller";
 import { Model } from "./Model";
@@ -85,7 +84,7 @@ export class Server {
   app: Express;
   port: number;
   httpServer: HttpServer;
-  graphQLServer: ApolloServer<ExpressContext>;
+  graphQLServer: ApolloServer<Context>;
   prismaMirrorApp: Express;
   prismaMirrorServer: HttpServer;
   apicult: Apicult;
@@ -248,7 +247,7 @@ export class Server {
     const shieldRules = this.getGraphQLShieldRules();
 
     // Create the Apollo Server instance and apply shield rules
-    this.graphQLServer = new ApolloServer({
+    this.graphQLServer = new ApolloServer<Context>({
       cache: "bounded",
 
       schema: applyMiddleware(
@@ -261,9 +260,7 @@ export class Server {
         })
       ),
 
-      debug: !this.apicult.isProduction,
-
-      formatError: (error) => {
+      formatError: (error: any) => {
         // TODO https://www.apollographql.com/docs/apollo-server/data/errors
 
         // Create a new Server Error without stacktrace when in production
@@ -312,10 +309,6 @@ export class Server {
         return sanitizedError;
       },
 
-      context: ({ req, res }) => {
-        return enhanceContext(this.apicult.context, req);
-      },
-
       plugins: compact([
         ApolloServerPluginDrainHttpServer({ httpServer: this.httpServer }),
 
@@ -331,7 +324,7 @@ export class Server {
         }) as any,
 
         this.apicult.isProduction
-          ? ApolloServerPluginLandingPageDisabled()
+          ? ApolloServerPluginLandingPageProductionDefault()
           : null,
 
         apolloLogPlugin,
@@ -344,11 +337,21 @@ export class Server {
 
     await this.graphQLServer.start();
 
-    this.graphQLServer.applyMiddleware({
-      app: this.app,
-      path: `/${this.apicult.graphqlEndpoint}`,
-      // cors: corsConfiguration,
-    });
+    // this.graphQLServer.applyMiddleware({
+    //   app: this.app,
+    //   path: `/${this.apicult.graphqlEndpoint}`,
+    //   // cors: corsConfiguration,
+    // });
+
+    this.app.use(
+      `/${this.apicult.graphqlEndpoint}`,
+      json(),
+      expressMiddleware(this.graphQLServer, {
+        context: async ({ req }) => {
+          return enhanceContext(this.apicult.context, req);
+        },
+      })
+    );
   }
 
   async startHttpServer() {

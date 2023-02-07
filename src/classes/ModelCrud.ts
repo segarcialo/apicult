@@ -20,6 +20,10 @@ export interface ModelCrudParams {
   policies: PolicyNamesList;
 }
 
+export type ModelCrudPolicies =
+  | Record<ModelCrudAction, PolicyNamesList>
+  | PolicyNamesList;
+
 export class ModelCrud {
   params: ModelCrudParams;
   model: Model<any>;

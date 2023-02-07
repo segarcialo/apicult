@@ -37,7 +37,7 @@ import {
   ModelBlueprintTransformParams,
   ModelBlueprintType,
 } from "./ModelBlueprint";
-import { ModelCrud, ModelCrudAction } from "./ModelCrud";
+import { ModelCrud, ModelCrudAction, ModelCrudPolicies } from "./ModelCrud";
 import { PolicyNamesList } from "./Policy";
 import { RestEndpoint } from "./RestEndpoint";
 import { Seed } from "./Seed";
@@ -131,7 +131,7 @@ export interface ModelParams<T> {
   /**
    * Configuration for the automated Apicult CRUD blueprints
    */
-  policies: Record<ModelCrudAction, PolicyNamesList> | PolicyNamesList;
+  policies: ModelCrudPolicies;
 
   /**
    * Delete behaviour (defaults to `restrict`):

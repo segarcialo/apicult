@@ -1,7 +1,7 @@
 {
   "name": "apicult",
   "description": "Framework for easy API development",
-  "version": "0.23.3",
+  "version": "0.24.0",
   "author": {
     "name": "Baitic",
     "url": "https://baitic.com"
@@ -10,10 +10,9 @@
   "license": "MIT",
   "homepage": "https://baitic.com",
   "dependencies": {
+    "@apollo/server": "^4.3.3",
     "@hyrious/esbuild-plugin-commonjs": "^0.2.1",
     "@prisma/client": "4.9.0",
-    "apollo-server-core": "^3.10.2",
-    "apollo-server-express": "^3.10.2",
     "apollo-server-plugin-base": "^3.6.3",
     "bcryptjs": "^2.4.3",
     "chalk": "4",

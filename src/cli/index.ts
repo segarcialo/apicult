@@ -3,6 +3,7 @@
 // dependencies
 import { spawn } from "child_process";
 import { Command, Option } from "commander";
+import { config as loadEnv } from "dotenv";
 
 import {
   ApicultParameters,
@@ -18,6 +19,8 @@ import prisma from "./actions/prisma.js";
 import start from "./actions/start";
 import studio from "./actions/studio";
 import init from "./init";
+
+loadEnv();
 
 const packageJson = require("../../package.json");
 
@@ -217,7 +220,6 @@ program
       .env("PRISMA_ENGINES_MIRROR")
       .default(DEFAULT_APICULT_PARAMETERS.prismaEnginesMirror)
   )
-
   .addOption(
     new Option(
       "--prisma-engines-mirror-port <port>",
