@@ -1,0 +1,5 @@
+{
+  "blueprints": {
+    "unsafe_transactional_mutation_arg_description": "If set to `true`, auto-generated blueprint mutations will have an arg called `unsafeNonTransactionalMutation: Boolean` that will enable execution without a DB transaction. This will auto-commit all changes written to database and will not rollback if the process throws an error.\nUse at your own risk!"
+  }
+}
