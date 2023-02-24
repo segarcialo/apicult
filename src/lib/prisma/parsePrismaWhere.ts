@@ -42,6 +42,7 @@ function reduceFilters(
       let fieldType = attribute.type;
       let prismaFilters = attribute.scalar.prismaFilters;
       let foreignFieldName: string = null;
+      let options = attribute.options;
 
       /**
        * If attribute is a model, three case-scenarios can occur:
@@ -52,11 +53,6 @@ function reduceFilters(
        * Nested filters are detected by the use of underscores (`_`) in the name
        */
 
-      // // Case 1
-      // if (attribute.type === "model" && attribute.isArray) {
-      //   fieldName = attribute.foreignAttributeName
-      // }
-
       // Case 2
       if (
         attribute.type === "model" &&
@@ -65,6 +61,7 @@ function reduceFilters(
         fieldName = attribute.foreignAttributeName;
         fieldType = attribute.foreignModelPrimaryKey.type;
         prismaFilters = attribute.foreignModelPrimaryKey.scalar.prismaFilters;
+        options = attribute.foreignModel[fieldName]?.options;
       }
 
       // Case 3 + 4
@@ -76,6 +73,7 @@ function reduceFilters(
         fieldType = foreignAttribute.type;
         prismaFilters = foreignAttribute.scalar.prismaFilters;
         fieldName = foreignAttribute.name;
+        options = foreignAttribute.options;
 
         // case 4
         if (foreignAttribute.type === "model") {
@@ -85,6 +83,7 @@ function reduceFilters(
           fieldType = foreignDepth2Attribute.type;
           prismaFilters = foreignDepth2Attribute.scalar.prismaFilters;
           fieldName = `${foreignAttribute.name}_${foreignDepth2Attribute.name}`;
+          options = foreignDepth2Attribute.options;
         }
       }
 
@@ -103,7 +102,7 @@ function reduceFilters(
           let prismaFilter = {
             [fieldName]: {
               ...(memoItem[fieldName] || {}),
-              ...(insensitive && fieldType === "string" && !attribute.options
+              ...(insensitive && fieldType === "string" && isEmpty(options)
                 ? { mode: "insensitive" }
                 : {}),
               [prismaFilters[criteria]]: value,
