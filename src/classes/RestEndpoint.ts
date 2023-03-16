@@ -253,7 +253,7 @@ export class RestEndpoint<
 
         return successHttpResponse(output).send(res);
       } catch (e) {
-        throw new ApicultError(e).graphQLError;
+        throw new ApicultError(e).restError;
       }
     };
 
