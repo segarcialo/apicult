@@ -4,15 +4,12 @@
  * but rewritten to use Apicult log
  */
 
-import {
-  ApolloServerPlugin,
-  GraphQLRequestListener,
-} from "apollo-server-plugin-base";
 import { each, includes } from "lodash";
 
 import { log } from "@/classes/Apicult";
 import { stringify } from "@/lib/utils/object";
 import { randomNumericString } from "@/lib/utils/string";
+import { ApolloServerPlugin, GraphQLRequestListener } from "@apollo/server";
 
 const IGNORED_OPS = ["IntrospectionQuery"];
 
@@ -53,7 +50,7 @@ export default function (): ApolloServerPlugin {
             );
           });
         },
-      } as GraphQLRequestListener;
+      } as GraphQLRequestListener<any>;
     },
   };
 }
