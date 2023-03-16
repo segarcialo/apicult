@@ -9,7 +9,7 @@ import {
 import { ModelCrudAction } from "@/classes/ModelCrud";
 import { RestEndpoint } from "@/classes/RestEndpoint";
 
-export interface CountBlueprintTransformParams<T>
+export interface CountBlueprintTransformParams
   extends ModelBrlueprintTransformBaseParams {
   readonly action: "read";
   readonly blueprint: "count";

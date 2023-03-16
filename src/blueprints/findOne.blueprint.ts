@@ -1,5 +1,5 @@
 import { isEmpty, reduce } from "lodash";
-import { arg, extendType, nonNull } from "nexus";
+import { arg, booleanArg, extendType, nonNull, nullable } from "nexus";
 
 import { ModelAttributeOption } from "@/classes/ModelAttribute";
 import { ModelCrudAction } from "@/classes/ModelCrud";
@@ -11,6 +11,7 @@ import {
 } from "@/classes/Responses";
 import { RestEndpoint } from "@/classes/RestEndpoint";
 import { RestEndpointAttributeType } from "@/classes/RestEndpointAttribute";
+import translate from "@/lib/utils/locales";
 import { Apicult } from "@/main";
 
 import type {
@@ -29,92 +30,6 @@ export interface FindOneBlueprintTransformParams<T>
 const blueprintType = "findOne" as ModelBlueprintType;
 const action = "read" as ModelCrudAction;
 
-export async function resolve(
-  params: ModelBlueprintResolveFnParams,
-  apicult: Apicult
-) {
-  const { args, context, blueprint, notFoundError } = params;
-  const { model } = blueprint;
-
-  const primaryKeyAttribute = model.attributes[model.primaryKey];
-
-  // Transform args to common filter format for `transformArgs`
-  const filters = {
-    [primaryKeyAttribute.name]: args[primaryKeyAttribute.name],
-  };
-
-  return await context.db.$transaction(
-    async (trx) => {
-      const transactionContext = {
-        ...context,
-        db: trx,
-      };
-
-      const transformedArgs = await model.transformArgs(
-        {
-          action,
-          blueprint: blueprintType,
-          args: { filters },
-        },
-        transactionContext as any
-      );
-
-      const fetchedRecord = await trx[model.prismaName]
-        .findFirst({
-          where: transformedArgs.filters,
-          ...(!isEmpty(params.populate)
-            ? {
-                include: reduce(
-                  params.populate,
-                  (memo, item) => ({
-                    ...memo,
-                    [item]: true,
-                  }),
-                  {} as Record<string, boolean>
-                ),
-              }
-            : {}),
-        })
-        .catch((e: any) => {
-          throw e;
-        });
-
-      if (!fetchedRecord) {
-        throw notFoundError;
-      }
-
-      const isAllowed = await model.allowRecord(
-        {
-          action,
-          blueprint: blueprintType,
-          record: fetchedRecord,
-        },
-        transactionContext as any
-      );
-
-      if (!isAllowed) {
-        throw notFoundError;
-      }
-
-      const safeRecord = model.toPublicJson(fetchedRecord);
-
-      return model.transformOutput(
-        {
-          output: safeRecord as any,
-          action,
-          blueprint: blueprintType,
-          args: transformedArgs,
-        },
-        transactionContext as any
-      );
-    },
-    {
-      maxWait: apicult.prismaTransactionMaxWait,
-      timeout: apicult.prismaTransactionTimeout,
-    }
-  );
-}
-
 export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
   const { model } = blueprint;
 
@@ -131,18 +46,38 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
             type: nonNull(primaryKeyAttribute.scalar.nexusInputTypeName),
             description: `${model.name} identifier (${primaryKeyAttribute.name})`,
           }),
+          ...(model.allowUnsafeNonTransactionalMutations
+            ? {
+                unsafeNonTransactionalMutation: nullable(
+                  booleanArg({
+                    description: translate(
+                      "blueprints:unsafe_transactional_mutation_arg_description"
+                    ),
+                  })
+                ),
+              }
+            : {}),
         },
         async resolve(_, args, context) {
-          return resolve(
-            {
-              args,
-              context,
-              blueprint,
-              forbiddenError: forbiddenGraphQLResponse(),
-              notFoundError: notFoundGraphQLResponse(),
-              populate: [],
+          return await context.db.$transaction(
+            async (trx) => {
+              const db = args.unsafeNonTransactionalMutation ? context.db : trx;
+
+              const data = await resolve({
+                args,
+                context: { ...context, db },
+                blueprint,
+                forbiddenError: forbiddenGraphQLResponse(),
+                notFoundError: notFoundGraphQLResponse(),
+                populate: args.populate,
+              });
+
+              return data;
             },
-            apicult
+            {
+              maxWait: apicult.prismaTransactionMaxWait,
+              timeout: apicult.prismaTransactionTimeout,
+            }
           );
         },
       });
@@ -207,19 +142,96 @@ export function getRestEndpoints(blueprint: ModelBlueprint, apicult: Apicult) {
     },
 
     async resolve(args, context) {
-      const data = await resolve(
-        {
-          args,
-          context,
-          blueprint,
-          forbiddenError: forbiddenHttpResponse(),
-          notFoundError: notFoundHttpResponse(),
-          populate: args.populate,
-        },
-        apicult
-      );
+      return await context.db.$transaction(
+        async (trx) => {
+          const db = args.unsafeNonTransactionalMutation ? context.db : trx;
 
-      return { data };
+          const data = await resolve({
+            args,
+            context: { ...context, db },
+            blueprint,
+            forbiddenError: forbiddenHttpResponse(),
+            notFoundError: notFoundHttpResponse(),
+            populate: args.populate,
+          });
+
+          return { data };
+        },
+        {
+          maxWait: apicult.prismaTransactionMaxWait,
+          timeout: apicult.prismaTransactionTimeout,
+        }
+      );
     },
   });
+}
+
+export async function resolve(params: ModelBlueprintResolveFnParams) {
+  const { args, context, blueprint, notFoundError } = params;
+  const { model } = blueprint;
+
+  const primaryKeyAttribute = model.attributes[model.primaryKey];
+
+  // Transform args to common filter format for `transformArgs`
+  const filters = {
+    [primaryKeyAttribute.name]: args[primaryKeyAttribute.name],
+  };
+
+  const transformedArgs = await model.transformArgs(
+    {
+      action,
+      blueprint: blueprintType,
+      args: { filters },
+    },
+    context
+  );
+
+  const fetchedRecord = await context.db[model.prismaName]
+    .findFirst({
+      where: transformedArgs.filters,
+      ...(!isEmpty(params.populate)
+        ? {
+            include: reduce(
+              params.populate,
+              (memo, item) => ({
+                ...memo,
+                [item]: true,
+              }),
+              {} as Record<string, boolean>
+            ),
+          }
+        : {}),
+    })
+    .catch((e: any) => {
+      throw e;
+    });
+
+  if (!fetchedRecord) {
+    throw notFoundError;
+  }
+
+  const isAllowed = await model.allowRecord(
+    {
+      action,
+      blueprint: blueprintType,
+      record: fetchedRecord,
+    },
+    context
+  );
+
+  if (!isAllowed) {
+    throw notFoundError;
+  }
+
+  const safeRecord = model.toPublicJson(fetchedRecord);
+
+  return await model.transformOutput(
+    {
+      output: safeRecord as any,
+      action,
+      blueprint: blueprintType,
+      args: transformedArgs,
+    },
+    context
+  );
 }

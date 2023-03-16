@@ -75,7 +75,7 @@ export type ModelBrlueprintTransformBaseParams = {
 };
 
 export type ModelBlueprintTransformParams<T> =
-  | CountBlueprintTransformParams<T>
+  | CountBlueprintTransformParams
   | CreateOneBlueprintTransformParams<T>
   | DeleteOneBlueprintTransformParams<T>
   | DistinctBlueprintTransformParams<T>
