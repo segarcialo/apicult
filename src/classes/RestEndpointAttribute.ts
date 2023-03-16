@@ -40,7 +40,8 @@ export type RestEndpointAttributeType =
   | "model[]"
   | "bigint"
   | "bigint[]"
-  | "jwt";
+  | "jwt"
+  | "json";
 
 /**
  * Possible values a string with restricted values can have
