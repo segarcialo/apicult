@@ -4,6 +4,7 @@
 import { spawn } from "child_process";
 import { Command, Option } from "commander";
 import { config as loadEnv } from "dotenv";
+import { flatten, map, uniq } from "lodash";
 
 import {
   ApicultParameters,
@@ -229,16 +230,21 @@ program
       .env("PRISMA_ENGINES_MIRROR_PORT")
       .default(DEFAULT_APICULT_PARAMETERS.prismaEnginesMirrorPort)
   )
-  .action(
-    async (options: Record<string, any>, { args }) =>
-      await startCommand("start", options, args)
-  )
-
   .addOption(
     new Option("--max-old-space-size <MB>", "Limit Node.js RAM memory usage")
       .argParser(intParser)
       .env("MAX_OLD_SPACE_SIZE")
       .default(DEFAULT_APICULT_PARAMETERS.maxOldSpaceSize)
+  )
+  .addOption(
+    new Option(
+      "--cors-allowed-origins <http[s]://origin1:port1[,http[s]://origin2:port2]...]>",
+      "Comma-separated allowed CORS origins. Defaults to none in production and `*` in otherwise"
+    ).env("CORS_ALLOWED_ORIGINS")
+  )
+  .action(
+    async (options: Record<string, any>, { args }) =>
+      await startCommand("start", options, args)
   );
 
 // Prisma command
@@ -419,6 +425,13 @@ async function startCommand(
       extendedOptions.prismaEnginesMirrorPort
     ),
     maxOldSpaceSize: safeNumber(extendedOptions.maxOldSpaceSize),
+    corsAllowedOrigins: options.corsAllowedOrigins
+      ? uniq(
+          map(flatten([options.corsAllowedOrigins.split(",")]), (item) =>
+            item.trim()
+          )
+        )
+      : undefined,
   } as ApicultParameters;
 
   log.debug(`Executing \`${command}\` command...`);

@@ -75,6 +75,7 @@ export interface ApicultParameters {
   prismaEnginesMirror?: string;
   prismaEnginesMirrorPort?: number;
   maxOldSpaceSize?: number;
+  corsAllowedOrigins?: string[];
 }
 
 /**
@@ -115,6 +116,7 @@ export const DEFAULT_APICULT_PARAMETERS: ApicultParameters & {
   prismaEnginesMirrorPort: 2001,
   nodeBin: undefined,
   maxOldSpaceSize: 0,
+  corsAllowedOrigins: undefined,
 };
 
 /**
@@ -133,6 +135,7 @@ export class Apicult {
   depthLimit: number;
   isProduction: boolean;
   maxOldSpaceSize: number;
+  corsAllowedOrigins?: string[];
 
   graphqlEndpoint: string;
   swaggerEndpoint: string;
@@ -204,6 +207,7 @@ export class Apicult {
     this.environment = params.environment;
     this.isProduction = this.environment === "production";
     process.env.NODE_ENV = this.environment;
+    this.corsAllowedOrigins = params.corsAllowedOrigins;
 
     this.maxOldSpaceSize = params.maxOldSpaceSize;
     this.graphqlEndpoint = params.graphqlEndpoint;

@@ -1,4 +1,5 @@
 import chalk from "chalk";
+import cors from "cors";
 import express, { json, raw, urlencoded } from "express";
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import { GraphQLError } from "graphql";
@@ -89,6 +90,7 @@ export class Server {
   prismaMirrorServer: HttpServer;
   apicult: Apicult;
   isPrismaMirrorStarted: boolean;
+  corsOrigin: string;
 
   constructor(params: ServerParams) {
     this.apicult = params.apicult;
@@ -99,6 +101,26 @@ export class Server {
 
     const protocol = this.apicult.https ? "https" : "http";
     this.url = `${protocol}://localhost:${this.port}`;
+
+    // Compute Cors
+    this.corsOrigin = this.apicult.corsAllowedOrigins?.join(",");
+
+    if (!this.apicult.corsAllowedOrigins) {
+      if (this.apicult.isProduction) {
+        log.info(
+          `No allowed CORS origin was specified. Any request from a different origin will be rejected as environment is set to \`production\`.`
+        );
+      } else {
+        log.warn(
+          `No allowed CORS origin was specified. Requests from any origin will be accepted as it is a non-production environment.`
+        );
+        this.corsOrigin = "*";
+      }
+    }
+
+    this.app.use(
+      cors<cors.CorsRequest>({ origin: this.corsOrigin, credentials: true })
+    );
   }
 
   /**
@@ -250,6 +272,8 @@ export class Server {
     this.graphQLServer = new ApolloServer<Context>({
       cache: "bounded",
 
+      csrfPrevention: true,
+
       schema: applyMiddleware(
         schema,
         shield(shieldRules, {
@@ -327,7 +351,7 @@ export class Server {
           ? ApolloServerPluginLandingPageProductionDefault()
           : null,
 
-        apolloLogPlugin,
+        apolloLogPlugin(),
       ]),
 
       validationRules: [depthLimit(this.apicult.depthLimit)],
@@ -336,12 +360,6 @@ export class Server {
     });
 
     await this.graphQLServer.start();
-
-    // this.graphQLServer.applyMiddleware({
-    //   app: this.app,
-    //   path: `/${this.apicult.graphqlEndpoint}`,
-    //   // cors: corsConfiguration,
-    // });
 
     this.app.use(
       `/${this.apicult.graphqlEndpoint}`,
@@ -456,6 +474,15 @@ export class Server {
       log.info(` │`);
       log.info(` └── REST Sandbox (Swagger)`);
       log.info(`      └── ${this.url}/${this.apicult.swaggerEndpoint}`);
+    }
+
+    log.info();
+    if (this.corsOrigin === "*") {
+      log.info(`Allowed origins: *`);
+    } else if (!this.corsOrigin) {
+      log.info(`Allowed origins: none`);
+    } else {
+      log.info(`Allowed origins: ${this.corsOrigin.split(",").join(", ")}`);
     }
   }
 

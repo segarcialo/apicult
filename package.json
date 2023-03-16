@@ -1,7 +1,7 @@
 {
   "name": "apicult",
   "description": "Framework for easy API development",
-  "version": "0.24.0",
+  "version": "0.25.0",
   "author": {
     "name": "Baitic",
     "url": "https://baitic.com"
@@ -13,11 +13,11 @@
     "@apollo/server": "^4.3.3",
     "@hyrious/esbuild-plugin-commonjs": "^0.2.1",
     "@prisma/client": "4.9.0",
-    "apollo-server-plugin-base": "^3.6.3",
     "bcryptjs": "^2.4.3",
     "chalk": "4",
     "cjs-module-lexer": "^1.2.2",
     "commander": "^9.2.0",
+    "cors": "^2.8.5",
     "cron": "^2.0.0",
     "cronstrue": "^2.4.0",
     "dotenv": "^16.0.1",
@@ -47,6 +47,7 @@
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.2",
+    "@types/cors": "^2.8.13",
     "@types/cron": "^2.0.0",
     "@types/express": "^4.17.13",
     "@types/express-jwt": "^6.0.2",
