@@ -277,7 +277,7 @@ export class Server {
       schema: applyMiddleware(
         schema,
         shield(shieldRules, {
-          allowExternalErrors: !this.apicult.isProduction,
+          allowExternalErrors: this.apicult.allowExternalErrors,
           fallbackRule: deny,
           fallbackError: forbiddenGraphQLResponse(),
           debug: !this.apicult.isProduction,

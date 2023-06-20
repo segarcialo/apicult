@@ -76,6 +76,7 @@ export interface ApicultParameters {
   prismaEnginesMirrorPort?: number;
   maxOldSpaceSize?: number;
   corsAllowedOrigins?: string[];
+  allowExternalErrors?: boolean;
 }
 
 /**
@@ -117,6 +118,7 @@ export const DEFAULT_APICULT_PARAMETERS: ApicultParameters & {
   nodeBin: undefined,
   maxOldSpaceSize: 0,
   corsAllowedOrigins: undefined,
+  allowExternalErrors: false,
 };
 
 /**
@@ -192,6 +194,8 @@ export class Apicult {
   prismaTransactionTimeout: number;
   prismaTransactionMaxWait: number;
 
+  allowExternalErrors: boolean;
+
   // // Log
   // static log: Log;
 
@@ -252,6 +256,9 @@ export class Apicult {
 
     this.prismaEnginesMirrorPort = params?.prismaEnginesMirrorPort;
     this.prismaEnginesMirror = params?.prismaEnginesMirror;
+
+    this.allowExternalErrors =
+      params?.allowExternalErrors ?? !this.isProduction;
 
     log = Log.init(this, params.logLevel);
 

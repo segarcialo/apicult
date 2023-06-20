@@ -242,6 +242,14 @@ program
       "Comma-separated allowed CORS origins. Defaults to none in production and `*` in otherwise"
     ).env("CORS_ALLOWED_ORIGINS")
   )
+  .addOption(
+    new Option(
+      "--allow-external-errors",
+      "Allow external errors when in production mode. If set to `false`, all errors will be sent as Server Error"
+    )
+      .env("ALLOW_EXTERNAL_ERRORS")
+      .default(DEFAULT_APICULT_PARAMETERS.allowExternalErrors)
+  )
   .action(
     async (options: Record<string, any>, { args }) =>
       await startCommand("start", options, args)
