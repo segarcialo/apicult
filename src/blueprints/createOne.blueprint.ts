@@ -200,11 +200,18 @@ export async function resolve(params: ModelBlueprintResolveFnParams) {
 
   const data = model.parsePrismaModel(transformedArgs.data);
 
+  const sanitizedData = await model.beforeCreate(
+    {
+      record: data,
+    },
+    context
+  );
+
   let isAllowed = await model.allowRecord(
     {
       action,
       blueprint: blueprintType,
-      record: data,
+      record: sanitizedData,
     },
     context
   );
@@ -212,13 +219,6 @@ export async function resolve(params: ModelBlueprintResolveFnParams) {
   if (!isAllowed) {
     throw forbiddenError;
   }
-
-  const sanitizedData = await model.beforeCreate(
-    {
-      record: data,
-    },
-    context
-  );
 
   const createdRecord = await context.db[model.prismaName]
     .create({
