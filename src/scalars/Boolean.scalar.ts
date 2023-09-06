@@ -14,6 +14,9 @@ export default new Scalar({
       t.nullable.boolean("equals", {
         description: "Checks if value equals a given value",
       });
+      t.nullable.boolean("notEquals", {
+        description: "Checks if value does not equal a given value",
+      });
     },
   }),
 
@@ -46,6 +49,7 @@ export default new Scalar({
 
   prismaFilters: {
     equals: "equals",
+    notEquals: "equals",
     has: "has",
     hasEvery: "hasEvery",
     hasSome: "hasSome",
