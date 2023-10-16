@@ -77,6 +77,7 @@ export interface ApicultParameters {
   maxOldSpaceSize?: number;
   corsAllowedOrigins?: string[];
   allowExternalErrors?: boolean;
+  postgresqlExtensions?: string[];
 }
 
 /**
@@ -119,6 +120,7 @@ export const DEFAULT_APICULT_PARAMETERS: ApicultParameters & {
   maxOldSpaceSize: 0,
   corsAllowedOrigins: undefined,
   allowExternalErrors: false,
+  postgresqlExtensions: [],
 };
 
 /**
@@ -182,6 +184,9 @@ export class Apicult {
   structs: Struct[];
   cronJobs: Cron[];
   triggers: Trigger;
+
+  // PostgreSQL
+  postgresqlExtensions: string[];
 
   // Certs
   https = false;
@@ -256,6 +261,8 @@ export class Apicult {
 
     this.prismaEnginesMirrorPort = params?.prismaEnginesMirrorPort;
     this.prismaEnginesMirror = params?.prismaEnginesMirror;
+
+    this.postgresqlExtensions = params?.postgresqlExtensions || [];
 
     this.allowExternalErrors =
       params?.allowExternalErrors ?? !this.isProduction;

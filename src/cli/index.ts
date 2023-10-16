@@ -250,6 +250,13 @@ program
       .env("ALLOW_EXTERNAL_ERRORS")
       .default(DEFAULT_APICULT_PARAMETERS.allowExternalErrors)
   )
+  .addOption(
+    new Option(
+      "--postgresql-extensions <extension 1>[,<extension 2>[...,<extension N>]]",
+      "PostgreSQL extensions to enable"
+    ).env("POSTGRESQL_EXTENSIONS")
+    // .default(DEFAULT_APICULT_PARAMETERS.postgresqlExtensions)
+  )
   .action(
     async (options: Record<string, any>, { args }) =>
       await startCommand("start", options, args)
@@ -347,6 +354,13 @@ program
       .env("MAX_OLD_SPACE_SIZE")
       .default(DEFAULT_APICULT_PARAMETERS.maxOldSpaceSize)
   )
+
+  .addOption(
+    new Option(
+      "--postgresql-extensions <extension 1>[,<extension 2>[...,<extension N>]]",
+      "PostgreSQL extensions to enable"
+    ).env("POSTGRESQL_EXTENSIONS")
+  )
   .action(
     async (options: Record<string, any>, { args }) =>
       await startCommand("patch", options, args)
@@ -414,9 +428,14 @@ async function startCommand(
   options: Record<string, any>,
   args: string[] = []
 ): Promise<void> {
+  const postgresqlExtensions: string[] =
+    options?.postgresqlExtensions?.split(",")?.map((item) => item.trim()) ||
+    DEFAULT_APICULT_PARAMETERS.postgresqlExtensions;
+
   const extendedOptions = {
     ...DEFAULT_APICULT_PARAMETERS,
     ...options,
+    postgresqlExtensions,
   };
 
   const parameters = {

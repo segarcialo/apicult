@@ -1,5 +1,5 @@
 // dependencies
-import { readFileSync, writeFileSync } from "fs";
+import { writeFileSync } from "fs";
 import {
   compact,
   find,
@@ -10,7 +10,8 @@ import {
   times,
   uniq,
 } from "lodash";
-import { resolve } from "path";
+
+import postgresqlPrismaHeaderJson from "@/boilerplates/schemas/postgresql.json";
 
 import executePrismaCommand from "./executePrismaCommand";
 
@@ -24,10 +25,6 @@ interface PrismaAttributeConfig {
   decorators: string[];
   reverse?: boolean;
 }
-
-const prismaSchemaHeaders = readFileSync(
-  resolve(__dirname, "../../boilerplates/schemas/postgresql.prisma")
-).toString();
 
 export default async function generatePrismaSchema(
   apicult: Apicult,
@@ -200,15 +197,13 @@ export default async function generatePrismaSchema(
     }
   );
 
-  const schemaNames = uniq(map(apicult.models, (m) => `"${m.schemaName}"`));
-
-  const prismaSchemaHeadersWithSchemas = prismaSchemaHeaders.replace(
-    `["public"]`,
-    `[${schemaNames.join(",")}]`
-  );
+  const prismaSchemaHeaders = getPrismaSchemaHeaders({
+    schemas: uniq(apicult.models.map((model) => model.schemaName)),
+    extensions: apicult.postgresqlExtensions,
+  });
 
   const prismaSchemaContent = flattenDeep([
-    prismaSchemaHeadersWithSchemas,
+    prismaSchemaHeaders,
     ...scalarPrismaSchema,
     ...enumDefs,
     ...typeDefs,
@@ -224,4 +219,41 @@ export default async function generatePrismaSchema(
     command: "format",
     args: [],
   });
+}
+
+interface GetSchemaPrismaHeadersParams {
+  schemas: string[];
+  extensions: string[];
+}
+
+function getPrismaSchemaHeaders(params: Partial<GetSchemaPrismaHeadersParams>) {
+  const { db, client } = postgresqlPrismaHeaderJson;
+
+  const computedSchemas = params.schemas?.map((schema) => `"${schema}"`) || [];
+
+  const computedExtensions = params.extensions || [];
+
+  const clientHeader = [
+    `${client.__keyword} ${client.__name} {`,
+    `${client.__provider} = ${client.provider}`,
+    `${client.__previewFeatures} = ${client.previewFeatures}`,
+    `}`,
+  ].join("\n");
+
+  const dbHeader = [
+    `${db.__keyword} ${db.__name} {`,
+    `${db.__provider} = ${db.provider}`,
+    `${db.__url} = ${db.url}`,
+    `${db.__schemas} = ${
+      computedSchemas.length ? `[${computedSchemas.join(", ")}]` : db.schemas
+    }`,
+    `${db.__extensions} = ${
+      computedExtensions.length
+        ? `[${computedExtensions.join(", ")}]`
+        : db.extensions
+    }`,
+    `}`,
+  ].join("\n");
+
+  return [clientHeader, dbHeader].join("\n\n");
 }

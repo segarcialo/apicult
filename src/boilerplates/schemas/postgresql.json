@@ -1,0 +1,22 @@
+{
+  "db": {
+    "__keyword": "datasource",
+    "__name": "db",
+    "__provider": "provider",
+    "provider": "\"postgresql\"",
+    "__url": "url",
+    "url": "env(\"DATABASE_URL\")",
+    "__schemas": "schemas",
+    "schemas": "[\"public\"]",
+    "__extensions": "extensions",
+    "extensions": "[]"
+  },
+  "client": {
+    "__keyword": "generator",
+    "__name": "client",
+    "__provider": "provider",
+    "provider": "\"prisma-client-js\"",
+    "__previewFeatures": "previewFeatures",
+    "previewFeatures": "[\"fullTextSearch\", \"multiSchema\", \"fullTextIndex\", \"views\", \"postgresqlExtensions\"]"
+  }
+}
