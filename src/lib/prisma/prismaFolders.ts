@@ -6,7 +6,7 @@
  */
 
 import { existsSync, readFileSync } from "fs";
-import { copySync } from "fs-extra";
+import { symlinkSync } from "fs-extra";
 import { includes } from "lodash";
 import { resolve } from "path";
 
@@ -14,25 +14,31 @@ import { Apicult } from "@/classes/Apicult";
 
 const notInitializedMessage = "@prisma/client did not initialize yet";
 
-export default function copyPrismaDotModulesFolder(apicult: Apicult) {
-  copySync(
-    resolve(apicult.nodeModulesDir, ".prisma"),
-    resolve(apicult.apicultNodeModulesDir, ".prisma"),
-    { overwrite: true, recursive: true }
-  );
-}
+export function linkPrismaFolders(apicult: Apicult) {
+  if (!existsSync(resolve(apicult.apicultNodeModulesDir, ".prisma"))) {
+    symlinkSync(
+      resolve(apicult.nodeModulesDir, ".prisma"),
+      resolve(apicult.apicultNodeModulesDir, ".prisma")
+    );
+  }
 
-export function existsDotPrismaFolder(apicult: Apicult) {
-  return (
-    existsSync(resolve(apicult.nodeModulesDir, ".prisma")) &&
-    existsSync(resolve(apicult.apicultNodeModulesDir, ".prisma"))
-  );
+  if (!existsSync(resolve(apicult.nodeModulesDir, "prisma"))) {
+    symlinkSync(
+      resolve(apicult.apicultNodeModulesDir, "prisma"),
+      resolve(apicult.nodeModulesDir, "prisma")
+    );
+  }
+
+  if (!existsSync(resolve(apicult.nodeModulesDir, "@prisma"))) {
+    symlinkSync(
+      resolve(apicult.apicultNodeModulesDir, "@prisma"),
+      resolve(apicult.nodeModulesDir, "@prisma")
+    );
+  }
 }
 
 export function isPrismaClientInitialized(apicult: Apicult) {
-  if (!existsDotPrismaFolder(apicult)) {
-    return false;
-  }
+  linkPrismaFolders(apicult);
 
   try {
     const apicultDotPrismaIndex = resolve(

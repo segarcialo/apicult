@@ -1,15 +1,11 @@
-// dependencies
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import { resolve } from "path";
 
 // classes
 import { Apicult } from "@/classes/Apicult";
-import copyPrismaDotModulesFolder, {
-  existsDotPrismaFolder,
-  isPrismaClientInitialized,
-} from "@/lib/prisma/copyPrismaModulesFolder";
 // utils
-import executePrismaCommand, { existsPrismaFolder } from "@/lib/prisma/executePrismaCommand";
+import executePrismaCommand from "@/lib/prisma/executePrismaCommand";
+import { linkPrismaFolders } from "@/lib/prisma/prismaFolders";
 import { hashFile } from "@/lib/utils/hash";
 
 import { ApicultCliParameters } from "./";
@@ -22,6 +18,8 @@ export default async (params: ApicultCliParameters) => {
   const apicult = new Apicult(params);
 
   await apicult.initialize();
+
+  linkPrismaFolders(apicult);
 
   const hashFilePath = resolve(apicult.distDir, ".md5");
   let oldPrismaSchema: string = undefined;
@@ -37,9 +35,6 @@ export default async (params: ApicultCliParameters) => {
   const newPrismaSchema = (await hashFile(apicult.prismaSchemaFile)) || "";
 
   if (
-    !existsPrismaFolder() ||
-    !existsDotPrismaFolder(apicult) ||
-    !isPrismaClientInitialized(apicult) ||
     !oldPrismaSchema ||
     !newPrismaSchema ||
     oldPrismaSchema !== newPrismaSchema
@@ -50,7 +45,6 @@ export default async (params: ApicultCliParameters) => {
       command: "generate",
       args: [],
     });
-    copyPrismaDotModulesFolder(apicult);
 
     writeFileSync(hashFilePath, newPrismaSchema);
   }
