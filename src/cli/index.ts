@@ -12,6 +12,7 @@ import {
   log,
 } from "@/classes/Apicult";
 import { LOG_LEVELS } from "@/classes/Log";
+import { isPrismaClientInitialized } from "@/lib/prisma/prismaFolders";
 import { intParser } from "@/lib/utils/commander";
 
 import deploy from "./actions/deploy";
@@ -464,6 +465,14 @@ async function startCommand(
   log.debug(`Executing \`${command}\` command...`);
 
   const apicult = await init(parameters);
+
+  // If `apicult` is null, Prisma Client is not initialized and it has to be reexecuted
+  if (!apicult) {
+    return reexecuteCommand().catch((e) => {
+      log.error(e);
+    });
+  }
+
   let doRetry = false;
 
   switch (command) {

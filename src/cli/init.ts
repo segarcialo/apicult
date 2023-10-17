@@ -1,32 +1,31 @@
-import { existsSync, readFileSync, writeFileSync } from "fs";
-import { resolve } from "path";
+import { existsSync, readFileSync, writeFileSync } from "fs-extra";
 
 // classes
 import { Apicult } from "@/classes/Apicult";
 // utils
 import executePrismaCommand from "@/lib/prisma/executePrismaCommand";
-import { linkPrismaFolders } from "@/lib/prisma/prismaFolders";
+import {
+  isPrismaClientInitialized,
+  linkPrismaFolders,
+} from "@/lib/prisma/prismaFolders";
 import { hashFile } from "@/lib/utils/hash";
 
 import { ApicultCliParameters } from "./";
 
 // const nodeModulesPrismaSchema = "node_modules/.prisma/client/schema.prisma";
 
-export default async (params: ApicultCliParameters) => {
+export default async function init(params: ApicultCliParameters) {
   const { verbose } = params;
-
   const apicult = new Apicult(params);
-
   await apicult.initialize();
 
   linkPrismaFolders(apicult);
 
-  const hashFilePath = resolve(apicult.distDir, ".md5");
   let oldPrismaSchema: string = undefined;
 
-  if (existsSync(hashFilePath)) {
+  if (existsSync(apicult.hashFile)) {
     try {
-      oldPrismaSchema = readFileSync(hashFilePath).toString();
+      oldPrismaSchema = readFileSync(apicult.hashFile).toString();
     } catch {
       oldPrismaSchema = undefined;
     }
@@ -35,6 +34,7 @@ export default async (params: ApicultCliParameters) => {
   const newPrismaSchema = (await hashFile(apicult.prismaSchemaFile)) || "";
 
   if (
+    !isPrismaClientInitialized(apicult) ||
     !oldPrismaSchema ||
     !newPrismaSchema ||
     oldPrismaSchema !== newPrismaSchema
@@ -46,8 +46,9 @@ export default async (params: ApicultCliParameters) => {
       args: [],
     });
 
-    writeFileSync(hashFilePath, newPrismaSchema);
+    writeFileSync(apicult.hashFile, newPrismaSchema);
+    return undefined;
   }
 
   return apicult;
-};
+}

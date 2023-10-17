@@ -14,7 +14,9 @@ import { Apicult } from "@/classes/Apicult";
 
 const notInitializedMessage = "@prisma/client did not initialize yet";
 
-export function linkPrismaFolders(apicult: Apicult) {
+export function linkPrismaFolders(
+  apicult: Pick<Apicult, "nodeModulesDir" | "apicultNodeModulesDir">
+) {
   if (!existsSync(resolve(apicult.apicultNodeModulesDir, ".prisma"))) {
     symlinkSync(
       resolve(apicult.nodeModulesDir, ".prisma"),
@@ -37,7 +39,9 @@ export function linkPrismaFolders(apicult: Apicult) {
   }
 }
 
-export function isPrismaClientInitialized(apicult: Apicult) {
+export function isPrismaClientInitialized(
+  apicult: Pick<Apicult, "nodeModulesDir" | "apicultNodeModulesDir">
+) {
   linkPrismaFolders(apicult);
 
   try {

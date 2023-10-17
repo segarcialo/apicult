@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync } from "fs";
 import { each, keys } from "lodash";
-import { resolve } from "path";
+import { dirname, resolve } from "path";
 
 import { fixSequences } from "@/lib/prisma/fixSequences";
 import generatePrismaSchema from "@/lib/prisma/generatePrismaSchema";
@@ -163,6 +163,7 @@ export class Apicult {
   nodeModulesDir: string;
   apicultNodeModulesDir: string;
   publicDir: string;
+  hashFile: string;
   graphqlSchemaFile: string;
   prismaSchemaFile: string;
   openApiSchemaFile: string;
@@ -226,6 +227,7 @@ export class Apicult {
     this.fixSequences = params.fixSequences;
     this.depthLimit = params.depthLimit;
     this.tsConfig = resolve(params.tsConfig);
+
     Apicult.jwtSecret = params.jwtSecret;
 
     if (params.sslCert) {
@@ -246,14 +248,15 @@ export class Apicult {
     this.migrationsDir = resolve(params.migrationsDir);
     this.logsDir = resolve(params.logsDir);
     this.publicDir = resolve(__dirname, "../public");
+    this.hashFile = resolve(dirname(this.distDir), "md5");
 
     this.graphqlSchemaFile = resolve(this.schemaDir, "schema.graphql");
     this.prismaSchemaFile = resolve(this.schemaDir, "schema.prisma");
     this.openApiSchemaFile = resolve(this.schemaDir, "openapi.json");
     this.packageJsonFile = resolve("package.json");
 
-    this.nodeModulesDir = resolve("node_modules");
     this.apicultDir = resolve(__dirname, "../");
+    this.nodeModulesDir = resolve("node_modules");
     this.apicultNodeModulesDir = resolve(__dirname, "../../node_modules");
 
     this.prismaTransactionTimeout = params.prismaTransactionTimeout * 1000;
