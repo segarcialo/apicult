@@ -5,6 +5,7 @@ import {
   NexusObjectTypeDef,
   NexusScalarTypeDef,
 } from "nexus/dist/core";
+import { basename } from "node:path";
 
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 
@@ -12,7 +13,6 @@ import { Model } from "./Model";
 
 import type { Apicult } from "./Apicult";
 import type { GraphQLScalarType } from "graphql";
-
 // https://swagger.io/docs/specification/data-models/data-types/
 export type OpenApiType =
   | "string"
@@ -139,7 +139,15 @@ export class Scalar {
   }
 
   static getScalars(apicult: Apicult) {
-    return <Scalar[]>getFilesOfType([apicult.apicultDir], ["scalar"]);
+    return <Scalar[]>getFilesOfType({
+      dirs: [apicult.apicultDir],
+      types: ["scalar"],
+      serializeName(object) {
+        const baseName = basename(object.__filePath);
+        const fileName = baseName.split(".");
+        return fileName ? fileName[0] : baseName;
+      },
+    });
   }
 
   getNexusTypeDefs() {

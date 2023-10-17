@@ -1,3 +1,4 @@
+import chalk from "chalk";
 import { build } from "esbuild";
 import {
   copy,
@@ -25,8 +26,8 @@ export default async function transpile(apicult: Apicult): Promise<void> {
   // check for aliases in the source code to pass them as build options to esbuild
   // for now, only aliases from tsconfig.json are supported
   log.trace("Project code will be transpiled to commonjs targeting ES2016:");
-  log.trace(`\t* Transpilation source: ${source}`);
-  log.trace(`\t* Transpilation destination: ${destination}`);
+  log.trace(`\tSource ${chalk.dim(`-> ${source}`)}`);
+  log.trace(`\tDestination ${chalk.dim(`-> ${destination}`)}`);
 
   const aliases = getAliasesFromTsConfig(apicult);
 
@@ -91,7 +92,7 @@ export function getAliasesFromTsConfig(apicult: Apicult) {
 
   if (existsSync(tsConfigFilePath)) {
     try {
-      log.trace(`\t* Transpilation tsconfig.json: ${tsConfigFilePath}`);
+      log.trace(`\ttsconfig.json: ${chalk.dim(`-> ${tsConfigFilePath}`)}`);
 
       const tsConfigContent = requireJSON(tsConfigFilePath);
 
@@ -116,7 +117,9 @@ export function getAliasesFromTsConfig(apicult: Apicult) {
             ? aliasName.slice(0, -1)
             : aliasName;
 
-          log.trace(`\t* ${sanitizedAliasName} -> ${sanitizedDestPath}`);
+          log.trace(
+            `\t${sanitizedAliasName} ${chalk.dim(`-> ${sanitizedDestPath}`)}`
+          );
 
           return {
             ...memo,

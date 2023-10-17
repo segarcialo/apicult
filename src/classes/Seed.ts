@@ -127,7 +127,13 @@ export class Seed<T = Record<string, any>> {
   }
 
   static getSeeds(apicult: Apicult) {
-    const seeds: Seed[] = getFilesOfType([apicult.distDir], ["seed", "seeds"]);
+    const seeds: Seed[] = getFilesOfType({
+      dirs: [apicult.distDir],
+      types: ["seed", "seeds"],
+      serializeName(object) {
+        return object.model.name;
+      },
+    });
 
     each(seeds, (seed) => seed.hydrate(apicult));
 

@@ -135,7 +135,14 @@ export class Log {
   static init(apicult: Apicult, defaultLevel: LogLevel) {
     const logs = [
       // Check for 'log.config.ts'
-      ...getFilesOfType<Log>([apicult.distDir], ["config"], ["log"]),
+      ...getFilesOfType<Log>({
+        dirs: [apicult.distDir],
+        types: ["config"],
+        filenames: ["log"],
+        serializeName() {
+          return `Log`;
+        },
+      }),
     ];
 
     if (logs.length === 0) {

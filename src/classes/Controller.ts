@@ -210,10 +210,13 @@ export class Controller<Args, Output> {
   }
 
   static getControllers(apicult: Apicult) {
-    const controllers = getFilesOfType<Controller<any, any>>(
-      [apicult.distDir],
-      ["query", "mutation"]
-    );
+    const controllers = getFilesOfType<Controller<any, any>>({
+      dirs: [apicult.distDir],
+      types: ["query", "mutation"],
+      serializeName(object) {
+        return object.name;
+      },
+    });
 
     each(controllers, (controller) => {
       each(controller.args, (arg) => {

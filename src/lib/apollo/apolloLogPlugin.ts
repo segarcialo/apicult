@@ -4,6 +4,8 @@
  * but rewritten to use Apicult log
  */
 
+import chalk from "chalk";
+import { format } from "graphql-formatter";
 import { each, includes } from "lodash";
 
 import { log } from "@/classes/Apicult";
@@ -23,16 +25,15 @@ export default function (): ApolloServerPlugin {
         context.request.operationName || ""
       );
 
-      const query = context.request.query
-        ?.replace(/\n/g, " ")
-        .replace(/\r/g, "");
+      const query = format(context.request.query);
       const variables = context.request.variables;
 
-      const logPrefix = `Op ${operationId} :`;
-
+      const logPrefix = `Op #${operationId}`;
       if (!isIgnored) {
-        log.trace(`${logPrefix} Query : ${query}`);
-        log.trace(`${logPrefix} Variables : ${stringify(variables)}`);
+        log.debug(chalk.underline(`${logPrefix} Body`));
+        log.debug(query);
+        log.debug(chalk.underline(`${logPrefix} Variables`));
+        log.debug(stringify(variables));
       }
 
       return {
@@ -40,14 +41,13 @@ export default function (): ApolloServerPlugin {
           if (isIgnored) {
             return;
           }
-
           log.debug(
-            `${logPrefix} Response : ${errors.length} error(s) encountered`
+            `${chalk.underline(`${logPrefix} Response`)}: ${
+              errors.length
+            } error(s) encountered`
           );
           each(errors, (error, i) => {
-            log.error(
-              `${logPrefix} Response : Error #${i + 1}: ${stringify(error)}`
-            );
+            log.error(`Error #${i + 1}: ${stringify(error)}`);
           });
         },
       } as GraphQLRequestListener<any>;

@@ -263,9 +263,13 @@ export class RestEndpoint<
   }
 
   static getRestEndpoints(apicult: Apicult) {
-    const restEndpoints = <RestEndpoint<any, any>[]>(
-      getFilesOfType([apicult.distDir], ["rest"])
-    );
+    const restEndpoints = <RestEndpoint<any, any>[]>getFilesOfType({
+      dirs: [apicult.distDir],
+      types: ["rest"],
+      serializeName(object) {
+        return object.name;
+      },
+    });
 
     each(restEndpoints, (endpoint) => {
       endpoint.hydrate(apicult);

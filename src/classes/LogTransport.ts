@@ -117,12 +117,9 @@ export class LogTransport {
     // Show date + level in every line of the payload
     // Otherwise, there will be lines without it and would look weird
 
-    const prefix = [
-      coloredDate,
-      this.separator,
-      coloredLevel,
-      this.separator,
-    ].join(" ");
+    const prefix = chalk.dim(
+      [coloredDate, this.separator, coloredLevel, this.separator].join(" ")
+    );
 
     let text = map((safePayload || "").split("\n"), (row) => {
       return [prefix, row].join(" ");

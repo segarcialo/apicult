@@ -40,11 +40,12 @@ export function stringify(payload: any) {
     }
 
     if (!safePayload || safePayload === "[object Object]") {
-      safePayload = JSON.stringify(payload);
+      // safePayload = JSON.stringify(payload);
+      safePayload = JSON.stringify(payload, null, `\t`);
     }
 
     return safePayload;
   } catch {
-    return fastSafeStringify(payload);
+    return fastSafeStringify(payload, null, `\t`);
   }
 }

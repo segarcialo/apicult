@@ -64,9 +64,13 @@ export class Struct {
   }
 
   static getStructs(apicult: Apicult) {
-    const structs = <Struct[]>(
-      getFilesOfType([apicult.distDir], ["struct", "structs"])
-    );
+    const structs = <Struct[]>getFilesOfType({
+      dirs: [apicult.distDir],
+      types: ["struct", "structs"],
+      serializeName(object) {
+        return object.name;
+      },
+    });
 
     each(structs, (struct) => {
       struct.hydrate(apicult);

@@ -1,3 +1,4 @@
+import chalk from "chalk";
 import { spawn } from "child_process";
 import { flatten } from "lodash";
 
@@ -20,8 +21,9 @@ export default async function executeCommand({
     sanitizedCommand.unshift(`--max-old-space-size=${apicult.maxOldSpaceSize}`);
   }
 
-  log.trace(`Executing command in ${verbose ? "verbose" : "silent"} mode:`);
-  log.trace(`\t"${apicult.nodeBin}" ${sanitizedCommand.join(" ")}`);
+  log.trace(`Executing command in ${verbose ? "verbose" : "silent"} mode...`);
+  const logCommand = `"${apicult.nodeBin}" ${sanitizedCommand.join(" ")}`;
+  log.trace(chalk.dim(`\t${logCommand}`));
 
   return new Promise<void>((resolve, reject) => {
     const child = spawn(

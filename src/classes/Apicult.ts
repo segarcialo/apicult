@@ -1,3 +1,4 @@
+import chalk from "chalk";
 import { existsSync, mkdirSync } from "fs";
 import { each, keys } from "lodash";
 import { dirname, resolve } from "path";
@@ -272,10 +273,10 @@ export class Apicult {
 
     log = Log.init(this, params.logLevel);
 
-    log.trace("Apicult started with the following parameters:");
+    log.trace("Apicult started with parameters:");
 
     each(keys(params), (key) => {
-      log.trace(`\t* ${key}: ${params[key]}`);
+      log.trace(`\t${key} ${chalk.dim(`-> ${params[key]}`)}`);
     });
 
     this.nodeBin = params?.nodeBin ? resolve(params.nodeBin) : "node";
@@ -333,55 +334,26 @@ export class Apicult {
   }
 
   initDirectories() {
-    log.trace("Checked Apicult directories:");
+    log.trace("Initialized Apicult directories:");
 
-    if (existsSync(this.logsDir)) {
-      log.trace(`\t* Logs: ${this.logsDir} (exists)`);
-    } else {
-      mkdirSync(this.logsDir, { recursive: true });
-      log.trace(`\t* Logs: ${this.logsDir} (created)`);
-    }
+    const dirs = {
+      Logs: this.logsDir,
+      Sources: this.srcDir,
+      Schemas: this.schemaDir,
+      Cache: this.cacheDir,
+      Dist: this.distDir,
+      Uploads: this.uploadsDir,
+      Migrations: this.migrationsDir,
+    };
 
-    if (existsSync(this.srcDir)) {
-      log.trace(`\t* Sources: ${this.srcDir} (exists)`);
-    } else {
-      mkdirSync(this.srcDir, { recursive: true });
-      log.trace(`\t* Sources: ${this.srcDir} (created)`);
-    }
+    for (const [name, dirPath] of Object.entries(dirs)) {
+      if (existsSync(dirPath)) {
+        log.trace(`\t${name} ${chalk.dim(`(exists) -> ${dirPath}`)}`);
+        continue;
+      }
 
-    if (existsSync(this.schemaDir)) {
-      log.trace(`\t* Schemas: ${this.schemaDir} (exists)`);
-    } else {
-      mkdirSync(this.schemaDir, { recursive: true });
-      log.trace(`\t* Schemas: ${this.schemaDir} (created)`);
-    }
-
-    if (existsSync(this.cacheDir)) {
-      log.trace(`\t* Cache: ${this.cacheDir} (exists)`);
-    } else {
-      mkdirSync(this.cacheDir, { recursive: true });
-      log.trace(`\t* Cache: ${this.cacheDir} (created)`);
-    }
-
-    if (existsSync(this.distDir)) {
-      log.trace(`\t* Dist: ${this.distDir} (exists)`);
-    } else {
-      mkdirSync(this.distDir, { recursive: true });
-      log.trace(`\t* Dist: ${this.distDir} (created)`);
-    }
-
-    if (existsSync(this.uploadsDir)) {
-      log.trace(`\t* Uploads: ${this.uploadsDir} (exists)`);
-    } else {
-      mkdirSync(this.uploadsDir, { recursive: true });
-      log.trace(`\t* Uploads: ${this.uploadsDir} (created)`);
-    }
-
-    if (existsSync(this.migrationsDir)) {
-      log.trace(`\t* Migrations: ${this.migrationsDir} (exists)`);
-    } else {
-      mkdirSync(this.migrationsDir, { recursive: true });
-      log.trace(`\t* Migrations: ${this.migrationsDir} (created)`);
+      mkdirSync(dirPath, { recursive: true });
+      log.trace(`${name} ${chalk.dim(`(created) -> ${dirPath}`)}`);
     }
   }
 

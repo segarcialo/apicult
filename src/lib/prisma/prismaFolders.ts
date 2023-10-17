@@ -24,6 +24,13 @@ export function linkPrismaFolders(
     );
   }
 
+  if (!existsSync(resolve(apicult.nodeModulesDir, ".prisma"))) {
+    symlinkSync(
+      resolve(apicult.apicultNodeModulesDir, ".prisma"),
+      resolve(apicult.nodeModulesDir, ".prisma")
+    );
+  }
+
   if (!existsSync(resolve(apicult.nodeModulesDir, "prisma"))) {
     symlinkSync(
       resolve(apicult.apicultNodeModulesDir, "prisma"),

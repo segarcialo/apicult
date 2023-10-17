@@ -1,3 +1,4 @@
+import chalk from "chalk";
 import { CronJob } from "cron";
 import cronstrue from "cronstrue";
 import { each, filter, isEmpty } from "lodash";
@@ -76,7 +77,13 @@ export class Cron {
   }
 
   static getCronJobs(apicult: Apicult) {
-    const cronJobs = getFilesOfType<Cron>([apicult.distDir], ["cron"]);
+    const cronJobs = getFilesOfType<Cron>({
+      dirs: [apicult.distDir],
+      types: ["cron"],
+      serializeName(object) {
+        return object.name;
+      },
+    });
 
     each(cronJobs, (cronJob) => {
       cronJob.hydrate(apicult);
@@ -89,21 +96,27 @@ export class Cron {
     const enabledCronJobs = filter(apicult.cronJobs, (c) => !c.disabled);
 
     if (isEmpty(enabledCronJobs)) {
-      log.verbose(`🕑 No cron jobs detected`);
+      log.verbose(`🕑 No cron jobs`);
       return;
     }
 
-    log.info(`🕑 ${apicult.cronJobs.length} cron jobs detected:`);
+    log.info(
+      chalk.bold(
+        `🕑 ${apicult.cronJobs.length} cron job${
+          apicult.cronJobs.length > 1 ? "s" : ""
+        }:`
+      )
+    );
 
-    each(enabledCronJobs, (c) => {
-      c.cronJob.start();
+    each(enabledCronJobs, (job) => {
+      job.cronJob.start();
 
-      const translation = cronstrue.toString(c.schedule, {
+      const translation = cronstrue.toString(job.schedule, {
         use24HourTimeFormat: true,
         verbose: true,
       });
 
-      log.info(`\t${c.name} — ${translation}`);
+      log.info(`\t${job.name} ${chalk.dim(`-> ${translation}`)}`);
     });
   }
 }

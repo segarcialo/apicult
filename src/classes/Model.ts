@@ -459,7 +459,13 @@ export class Model<T extends ModelRecord> {
   static getModels(apicult: Apicult) {
     const models = [
       // Client models
-      ...getFilesOfType<Model<any>>([apicult.distDir], ["model"]),
+      ...getFilesOfType<Model<any>>({
+        dirs: [apicult.distDir],
+        types: ["model"],
+        serializeName(object) {
+          return object.name;
+        },
+      }),
       // Scalar models (i.e. __File)
       ...compact(map(apicult.scalars, (s) => s.model)),
     ];

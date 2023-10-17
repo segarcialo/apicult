@@ -1,6 +1,7 @@
 import { GraphQLError } from "graphql";
 import { camelCase, reduce } from "lodash";
 import { enumType, objectType } from "nexus";
+import { basename } from "node:path";
 
 import { CountBlueprintTransformParams } from "@/blueprints/count.blueprint";
 import { CreateOneBlueprintTransformParams } from "@/blueprints/createOne.blueprint";
@@ -182,11 +183,16 @@ export class ModelBlueprint {
 
     const importedBlueprint =
       cachedFile ||
-      getFilesOfType<ModelBlueprintResolverType>(
-        [apicult.apicultDir],
-        ["blueprint"],
-        [this.type.toString()]
-      )[0];
+      getFilesOfType<ModelBlueprintResolverType>({
+        dirs: [apicult.apicultDir],
+        types: ["blueprint"],
+        filenames: [this.type.toString()],
+        serializeName(object) {
+          const baseName = basename(object.__filePath);
+          const fileName = baseName.split(".");
+          return fileName ? fileName[0] : baseName;
+        },
+      })[0];
 
     if (!cachedFile) {
       cachedBlueprintFilesHashMap[this.type] = importedBlueprint;

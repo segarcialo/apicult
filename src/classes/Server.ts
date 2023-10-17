@@ -1,14 +1,11 @@
 import chalk from "chalk";
 import cors from "cors";
 import express, { json, raw, urlencoded } from "express";
-import { existsSync, readFileSync, writeFileSync } from "fs";
 import { GraphQLError } from "graphql";
 import depthLimit from "graphql-depth-limit";
 import { applyMiddleware } from "graphql-middleware";
 import { deny, shield } from "graphql-shield";
 import { graphqlUploadExpress } from "graphql-upload";
-import { createServer as createHTTPServer } from "http";
-import { createServer as createHTTPSServer } from "https";
 import {
   compact,
   each,
@@ -21,6 +18,9 @@ import {
   template,
 } from "lodash";
 import { makeSchema, nullabilityGuardPlugin } from "nexus";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { createServer as createHTTPServer } from "node:http";
+import { createServer as createHTTPSServer } from "node:https";
 import { resolve } from "path";
 import swaggerUi from "swagger-ui-express";
 
@@ -441,39 +441,66 @@ export class Server {
 
   printWelcomeMessage() {
     log.info();
-    log.info(`🔨 Environment: ${chalk.bold(this.apicult.environment)}`);
+    log.info(
+      `🔨 Environment: ${chalk.underline.bold(this.apicult.environment)}`
+    );
     log.info();
 
     if (!this.apicult.isProduction) {
       log.warn(
-        "⚠️  Please, make sure you set environment to `production` when deploying to production,"
+        "⚠️  Make sure you set environment to `production` when deploying to production,"
       );
       log.warn(
-        "as non-production mode is potentially insecure and will expose sensitive API data."
+        `as non-production mode is ${chalk.underline(
+          "potentially insecure"
+        )} and will expose sensitive API data.`
       );
     }
 
     if (this.apicult.isProduction && !this.apicult.https) {
-      log.warn("😱 Insecure HTTP server is running in production!");
+      log.warn(
+        `😱 ${chalk.underline(
+          "Insecure"
+        )} HTTP server is running in production!`
+      );
       log.warn(
         "\tProvide SSL Certificate files to Apicult to run a secure HTTPS server!"
       );
-      log.warn("\tRun `yarn apicult start --help` for more information.");
+      log.warn(
+        `\tRun \`${chalk.bold(
+          `yarn apicult start --help`
+        )}\` for more information.`
+      );
     }
 
     log.info();
-    log.info(`🟢 Server is ready to accept connections. Enjoy your API! 🐝`);
+    log.info(
+      `💚 Server is ready to accept connections at ${chalk.underline(
+        this.url
+      )}. Enjoy your API! 🐝`
+    );
 
     if (!this.apicult.isProduction) {
-      log.info(` │`);
-      log.info(` ├── Landing page`);
-      log.info(` │    └── ${this.url}`);
-      log.info(` │`);
-      log.info(` ├── GraphQL Sandbox (Apollo Studio)`);
-      log.info(` │    └── ${this.url}/${this.apicult.graphqlEndpoint}`);
-      log.info(` │`);
-      log.info(` └── REST Sandbox (Swagger)`);
-      log.info(`      └── ${this.url}/${this.apicult.swaggerEndpoint}`);
+      // log.info(` │`);
+      // log.info(` ├── Landing page`);
+      // log.info(` │    └── ${this.url}`);
+      // log.info(` │`);
+      // log.info(` ├── GraphQL Sandbox (Apollo Studio)`);
+      // log.info(` │    └── ${this.url}/${this.apicult.graphqlEndpoint}`);
+      // log.info(` │`);
+      // log.info(` └── REST Sandbox (Swagger)`);
+      // log.info(`      └── ${this.url}/${this.apicult.swaggerEndpoint}`);
+      log.info(`\t🏠 Home ${chalk.dim(`-> ${this.url}`)}`);
+      log.info(
+        `\t🚀 Apollo Studio (GraphQL Sandbox) ${chalk.dim(
+          `->  ${this.url}/${this.apicult.graphqlEndpoint}`
+        )}`
+      );
+      log.info(
+        `\t🟢 Swagger (REST Sandbox) ${chalk.dim(
+          `-> ${this.url}/${this.apicult.swaggerEndpoint}`
+        )}`
+      );
     }
 
     log.info();
@@ -520,7 +547,9 @@ export class Server {
         { port: apicult.prismaEnginesMirrorPort },
         () => {
           log.trace(
-            `Prisma Engines mirror server started on ${process.env.PRISMA_ENGINES_MIRROR}`
+            `Prisma Engines mirror server started ${chalk.dim(
+              `-> ${process.env.PRISMA_ENGINES_MIRROR}`
+            )}`
           );
           this.isPrismaMirrorStarted = true;
           return resolve();
@@ -541,7 +570,9 @@ export class Server {
       try {
         this.prismaMirrorServer.close(() => {
           log.trace(
-            `Prisma Engine mirror server stopped on ${process.env.PRISMA_ENGINES_MIRROR}`
+            `Prisma Engine mirror stopped ${chalk.dim(
+              `-> ${process.env.PRISMA_ENGINES_MIRROR}`
+            )}`
           );
           this.isPrismaMirrorStarted = false;
           return resolve();

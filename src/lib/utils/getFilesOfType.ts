@@ -1,7 +1,8 @@
+import chalk from "chalk";
 import { existsSync } from "fs";
 import klawSync from "klaw-sync";
 import { compact, endsWith, filter, flatten, isEmpty, map, some } from "lodash";
-import { basename } from "path";
+import { basename, relative } from "path";
 
 import { log } from "@/classes/Apicult";
 import { Log } from "@/classes/Log";
@@ -10,11 +11,19 @@ const cachedFilesHashMap: Record<string, string[]> = {};
 
 let index = 0;
 
+export interface GetFilesOfTypeParams<T> {
+  dirs: string[];
+  types: string[];
+  filenames?: string[];
+  serializeName: (object: T & { __filePath: string }) => string;
+}
+
 export default function getFilesOfType<T = any>(
-  dirs: string[],
-  types: string[],
-  filenames: string[] = []
+  params: GetFilesOfTypeParams<T>
 ) {
+  const { dirs, types } = params;
+  const filenames = params.filenames || [];
+
   index++;
   const typesPattern = types.length > 1 ? `(${types.join("|")})` : types[0];
   let filenamesPattern = "*";
@@ -35,14 +44,13 @@ export default function getFilesOfType<T = any>(
 
   // Print titles on second iteration, as first is to get triggers
   if (index === 2) {
-    safeLog.trace(`Loaded entity files from ${dirs.join(", ")}:`);
+    safeLog.trace(`Loaded Apicult entities from project:`);
   }
 
   /**
    * For each specified dir in `dirs`, cache all files for further readings
    * Do not use klawSync `filter` option to cache all files
    */
-
   const foundFiles = flatten(
     map(dirs, (dir) => {
       const cachedFiles = cachedFilesHashMap[dir];
@@ -78,12 +86,24 @@ export default function getFilesOfType<T = any>(
     });
   });
 
+  const requiredFilePaths: string[] = [];
+
   const requiredFiles = compact(
     flatten(
       map(filteredFiles, (path) => {
         try {
           const requiredFile = require(path);
-          return requiredFile?.default || requiredFile;
+          const sanitizedRequiredFile = requiredFile?.default || requiredFile;
+
+          // One single file can require multiple objects
+          // One item to `requiredFilePaths` is pushed for every object
+          if (Array.isArray(sanitizedRequiredFile)) {
+            requiredFilePaths.push(...sanitizedRequiredFile.map(() => path));
+          } else {
+            requiredFilePaths.push(path);
+          }
+
+          return sanitizedRequiredFile;
         } catch (e) {
           log.error(`Error trying to load ${path}`);
           log.error(e);
@@ -93,7 +113,31 @@ export default function getFilesOfType<T = any>(
     )
   ) as T[];
 
-  safeLog.trace(`\t* ${requiredFiles.length} files with pattern ${pattern}`);
+  const logFileCount = chalk.bold(
+    `${requiredFiles.length} file${requiredFiles.length !== 1 ? "s" : ""}`
+  );
+
+  const logFilePattern = chalk.bold.underline(pattern);
+
+  safeLog.trace(
+    `\t${logFileCount} with pattern ${logFilePattern}${
+      requiredFiles.length > 0 ? ":" : ""
+    }`
+  );
+
+  requiredFiles.forEach((requiredFile, i) => {
+    const filePath = requiredFilePaths[i];
+    const serializedName = params.serializeName({
+      ...requiredFile,
+      __filePath: filePath,
+    });
+
+    const relativeFilePath = relative(dirs[0], filePath);
+
+    safeLog.trace(
+      `\t\t${serializedName} ${chalk.dim(`-> ${relativeFilePath}`)}`
+    );
+  });
 
   return requiredFiles;
 }

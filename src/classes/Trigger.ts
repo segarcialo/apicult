@@ -160,11 +160,14 @@ export class Trigger {
 
   static getTrigger(apicult: Apicult) {
     const triggers = [
-      ...getFilesOfType<Trigger>(
-        [apicult.distDir],
-        ["config"],
-        ["trigger", "triggers"]
-      ),
+      ...getFilesOfType<Trigger>({
+        dirs: [apicult.distDir],
+        types: ["config"],
+        filenames: ["trigger", "triggers"],
+        serializeName() {
+          return `Triggers`;
+        },
+      }),
     ];
 
     if (triggers.length === 0) {

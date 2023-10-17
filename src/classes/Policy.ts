@@ -119,7 +119,13 @@ export class Policy {
   }
 
   static getPolicies(apicult: Apicult) {
-    return <Policy[]>getFilesOfType([apicult.distDir], ["policy"]);
+    return <Policy[]>getFilesOfType({
+      dirs: [apicult.distDir],
+      types: ["policy"],
+      serializeName(object) {
+        return object.name;
+      },
+    });
   }
 
   static hydratePolicies(
