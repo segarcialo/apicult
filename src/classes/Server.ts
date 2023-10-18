@@ -16,6 +16,7 @@ import {
   merge,
   reduce,
   template,
+  uniq,
 } from "lodash";
 import { makeSchema, nullabilityGuardPlugin } from "nexus";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -31,7 +32,10 @@ import { enhanceContext, enhanceReq } from "@/lib/utils/reqUtils";
 import { ApolloServer } from "@apollo/server";
 import { expressMiddleware } from "@apollo/server/express4";
 import { ApolloServerPluginDrainHttpServer } from "@apollo/server/plugin/drainHttpServer";
-import { ApolloServerPluginLandingPageProductionDefault } from "@apollo/server/plugin/landingPage/default";
+import {
+  ApolloServerPluginLandingPageLocalDefault,
+  ApolloServerPluginLandingPageProductionDefault,
+} from "@apollo/server/plugin/landingPage/default";
 
 import { Apicult, Context, log } from "./Apicult";
 import { ApicultError } from "./ApicultError";
@@ -90,7 +94,7 @@ export class Server {
   prismaMirrorServer: HttpServer;
   apicult: Apicult;
   isPrismaMirrorStarted: boolean;
-  corsOrigin: string;
+  corsOrigins: string[];
 
   constructor(params: ServerParams) {
     this.apicult = params.apicult;
@@ -103,23 +107,64 @@ export class Server {
     this.url = `${protocol}://localhost:${this.port}`;
 
     // Compute Cors
-    this.corsOrigin = this.apicult.corsAllowedOrigins?.join(",");
+    this.corsOrigins = uniq(
+      compact([
+        "localhost",
+        "127.0.0.1",
+        ...(this.apicult.isProduction
+          ? undefined
+          : ["https://studio.apollographql.com"]),
+        ...(this.apicult.corsAllowedOrigins || []),
+      ])
+    );
 
-    if (!this.apicult.corsAllowedOrigins) {
-      if (this.apicult.isProduction) {
-        log.info(
-          `No allowed CORS origin was specified. Any request from a different origin will be rejected as environment is set to \`production\`.`
-        );
-      } else {
-        log.warn(
-          `No allowed CORS origin was specified. Requests from any origin will be accepted as it is a non-production environment.`
-        );
-        this.corsOrigin = "*";
-      }
-    }
+    // if (!this.apicult.corsAllowedOrigins) {
+    //   if (this.apicult.isProduction) {
+    //     log.info(
+    //       `No allowed CORS origins were specified. Any request from a different origin will be rejected as environment is set to \`production\`.`
+    //     );
+    //   } else {
+    //     log.warn(
+    //       `No allowed CORS origins were specified. Requests from any origin will be accepted as it is a non-production environment.`
+    //     );
+    //     this.corsOrigin = "*";
+    //   }
+    // }
+
+    // if (this.corsOrigins.length === 0) {
+    //   this.corsOrigins = this.apicult.isProduction ? [] : [];
+    // }
 
     this.app.use(
-      cors<cors.CorsRequest>({ origin: this.corsOrigin, credentials: true })
+      cors<cors.CorsRequest>({
+        origin: (origin, callback) => {
+          if (this.corsOrigins.includes("*")) {
+            return callback(null, true);
+          }
+
+          const hostname = origin ? new URL(origin).hostname : "localhost";
+
+          if (
+            this.corsOrigins.includes(hostname) ||
+            this.corsOrigins.includes(origin)
+          ) {
+            log.trace(
+              `Accepted request from allowed origin: ${chalk.underline(
+                origin || hostname
+              )}`
+            );
+            return callback(null, true);
+          }
+
+          log.trace(
+            `Rejected request from ${chalk.underline(
+              "not"
+            )} allowed origin: ${chalk.underline(origin || hostname)}`
+          );
+          return callback(null, false);
+        },
+        optionsSuccessStatus: 200, // some legacy browsers (IE11, various SmartTVs) choke on 204
+      })
     );
   }
 
@@ -349,7 +394,7 @@ export class Server {
 
         this.apicult.isProduction
           ? ApolloServerPluginLandingPageProductionDefault()
-          : null,
+          : ApolloServerPluginLandingPageLocalDefault(),
 
         apolloLogPlugin(),
       ]),
@@ -448,7 +493,7 @@ export class Server {
 
     if (!this.apicult.isProduction) {
       log.warn(
-        "⚠️  Make sure you set environment to `production` when deploying to production,"
+        "💣 Make sure you set environment to `production` when deploying to production,"
       );
       log.warn(
         `as non-production mode is ${chalk.underline(
@@ -504,12 +549,15 @@ export class Server {
     }
 
     log.info();
-    if (this.corsOrigin === "*") {
-      log.info(`Allowed origins: *`);
-    } else if (!this.corsOrigin) {
-      log.info(`Allowed origins: none`);
+    if (this.corsOrigins.includes("*")) {
+      log.info(`Allowed CORS origins: *`);
+    } else if (this.corsOrigins.length === 0) {
+      log.info(`Allowed CORS origins: none`);
     } else {
-      log.info(`Allowed origins: ${this.corsOrigin.split(",").join(", ")}`);
+      log.info(`Allowed CORS origins:`);
+      this.corsOrigins.forEach((origin) => {
+        log.info(`\t${origin}`);
+      });
     }
   }
 

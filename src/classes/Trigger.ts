@@ -181,7 +181,7 @@ export class Trigger {
         "⚠️  More than one `(trigger|triggers).config.(js|ts)` files detected!"
       );
       log.warn(
-        "Trigger behaviour might be inconsistent. Please, make sure there is only one single `(trigger|triggers).config.(js|ts)` file."
+        "Trigger behaviour might be inconsistent. Make sure there is only one single `(trigger|triggers).config.(js|ts)` file."
       );
     }
 

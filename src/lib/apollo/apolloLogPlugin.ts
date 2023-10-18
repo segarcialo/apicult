@@ -5,36 +5,33 @@
  */
 
 import chalk from "chalk";
-import { format } from "graphql-formatter";
-import { each, includes } from "lodash";
 
 import { log } from "@/classes/Apicult";
 import { stringify } from "@/lib/utils/object";
 import { randomNumericString } from "@/lib/utils/string";
 import { ApolloServerPlugin, GraphQLRequestListener } from "@apollo/server";
 
-const IGNORED_OPS = ["IntrospectionQuery"];
+const MAX_BODY_LENGTH = 1000;
 
 export default function (): ApolloServerPlugin {
   return {
     async requestDidStart(context) {
       const operationId = randomNumericString(5);
 
-      const isIgnored = includes(
-        IGNORED_OPS,
-        context.request.operationName || ""
-      );
+      const isIgnored = context.request.query.length > MAX_BODY_LENGTH;
 
-      const query = format(context.request.query);
+      const query = isIgnored
+        ? `Long operation \`${context.request.operationName}\` with body length of ${context.request.query.length} characters\nOnly bodies of less than ${MAX_BODY_LENGTH} characters will be shown`
+        : context.request.query;
+
       const variables = context.request.variables;
 
       const logPrefix = `Op #${operationId}`;
-      if (!isIgnored) {
-        log.debug(chalk.underline(`${logPrefix} Body`));
-        log.debug(query);
-        log.debug(chalk.underline(`${logPrefix} Variables`));
-        log.debug(stringify(variables));
-      }
+
+      log.debug(chalk.underline(`${logPrefix} Body`));
+      log.debug(query);
+      log.debug(chalk.underline(`${logPrefix} Variables`));
+      log.debug(stringify(variables) || "{}");
 
       return {
         didEncounterErrors({ errors }) {
@@ -46,7 +43,7 @@ export default function (): ApolloServerPlugin {
               errors.length
             } error(s) encountered`
           );
-          each(errors, (error, i) => {
+          errors.forEach((error, i) => {
             log.error(`Error #${i + 1}: ${stringify(error)}`);
           });
         },

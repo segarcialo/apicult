@@ -162,7 +162,7 @@ export class Log {
         "⚠️  More than one `(log|logs).config.(js|ts)` files detected!"
       );
       logInstance.warn(
-        "Log behaviour might be inconsistent. Please, make sure there is only one single `(log|logs).config.(js|ts)` file."
+        "Log behaviour might be inconsistent. Make sure there is only one single `(log|logs).config.(js|ts)` file."
       );
     }
 
