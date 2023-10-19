@@ -1,7 +1,8 @@
 import { has, isEmpty, map, merge, omit, reduce, startsWith } from "lodash";
 
-import type { Model } from "@/classes/Model";
+import { ModelAttribute } from "@/classes/ModelAttribute";
 
+import type { Model } from "@/classes/Model";
 export default function parsePrismaWhere(
   model: Model<any>,
   filters: Record<string, any> = {},
@@ -34,58 +35,19 @@ function reduceFilters(
   return reduce(
     filters,
     (memo, filter, displayAttributeName) => {
-      const [attributeName, foreignNestedAttributeName] =
-        displayAttributeName.split("_");
-      const attribute = model.attributes[attributeName];
+      const attributeNames = displayAttributeName.split("_");
 
-      let fieldName = attribute.name;
-      let fieldType = attribute.type;
-      let prismaFilters = attribute.scalar.prismaFilters;
-      let foreignFieldName: string = null;
-      let options = attribute.options;
+      // Find the `real` attribute to filter. It can be a deep nested attribute
+      const endAttribute = attributeNames.reduce(
+        (lastAttribute, attributeName) => {
+          const nextModel = lastAttribute?.foreignModel || model;
+          const nextAttribute = nextModel.attributes[attributeName];
+          return nextAttribute;
+        },
+        undefined as ModelAttribute
+      );
 
-      /**
-       * If attribute is a model, three case-scenarios can occur:
-       * 1. Filter is just a plain ${attributeName} filter where it filters by PK
-       * 2. Filter is a depth 1 nested filter with ${attributeName}_${foreignAttribute}
-       * 3. Filter is a pseudo-depth 2 nested filter with ${attributeName}_${foreignAttributeName}(_${foreignAttribute2Name})
-       *
-       * Nested filters are detected by the use of underscores (`_`) in the name
-       */
-
-      // Case 2
-      if (
-        attribute.type === "model" &&
-        (attribute.isArray || !foreignNestedAttributeName)
-      ) {
-        fieldName = attribute.foreignAttributeName;
-        fieldType = attribute.foreignModelPrimaryKey.type;
-        prismaFilters = attribute.foreignModelPrimaryKey.scalar.prismaFilters;
-        options = attribute.foreignModel[fieldName]?.options;
-      }
-
-      // Case 3 + 4
-      else if (attribute.type === "model" && foreignNestedAttributeName) {
-        const foreignAttribute =
-          attribute.foreignModel.attributes[foreignNestedAttributeName];
-
-        foreignFieldName = attribute.name;
-        fieldType = foreignAttribute.type;
-        prismaFilters = foreignAttribute.scalar.prismaFilters;
-        fieldName = foreignAttribute.name;
-        options = foreignAttribute.options;
-
-        // case 4
-        if (foreignAttribute.type === "model") {
-          const foreignDepth2Attribute =
-            foreignAttribute.foreignModelPrimaryKey;
-
-          fieldType = foreignDepth2Attribute.type;
-          prismaFilters = foreignDepth2Attribute.scalar.prismaFilters;
-          fieldName = `${foreignAttribute.name}_${foreignDepth2Attribute.name}`;
-          options = foreignDepth2Attribute.options;
-        }
-      }
+      const prismaFilters = endAttribute.scalar.prismaFilters;
 
       if (!prismaFilters) {
         return memo;
@@ -100,9 +62,11 @@ function reduceFilters(
 
           // Core filter criteria
           let prismaFilter = {
-            [fieldName]: {
-              ...(memoItem[fieldName] || {}),
-              ...(insensitive && fieldType === "string" && isEmpty(options)
+            [endAttribute.name]: {
+              ...(memoItem[endAttribute.name] || {}),
+              ...(insensitive &&
+              endAttribute.type === "string" &&
+              isEmpty(endAttribute.options)
                 ? { mode: "insensitive" }
                 : {}),
               [prismaFilters[criteria]]: value,
@@ -116,12 +80,15 @@ function reduceFilters(
               }
             : prismaFilter;
 
-          // Wrapper for foreign nested criteria
-          prismaFilter = foreignFieldName
-            ? {
-                [foreignFieldName]: prismaFilter,
-              }
-            : prismaFilter;
+          // Wrapper for nested criteria
+          attributeNames
+            .slice(0, -1)
+            .reverse()
+            .forEach((attributeName) => {
+              prismaFilter = {
+                [attributeName]: prismaFilter,
+              };
+            });
 
           return merge(memoItem, prismaFilter);
         },

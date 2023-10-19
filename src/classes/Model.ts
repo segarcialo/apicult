@@ -527,18 +527,25 @@ export class Model<T extends ModelRecord> {
     }
   }
 
-  getNexusFilterInputTypeName(attribute?: ModelAttribute) {
+  getNexusFilterInputTypeName(ignoredAttributes: ModelAttribute[] = []) {
+    const attributeNames = ignoredAttributes.map((item) => item.name);
     return pascalCase(
-      attribute
-        ? `${this.name}_without_${attribute.name}_filter_input`
+      ignoredAttributes.length
+        ? `${this.name}_without_${attributeNames.join("_")}_filter_input`
         : `${this.name}_filter_input`
     );
   }
 
-  getNexusFilterAttributeInputTypeName(attribute?: ModelAttribute) {
+  getNexusFilterAttributeInputTypeName(
+    ignoredAttributes: ModelAttribute[] = []
+  ) {
+    const attributeNames = ignoredAttributes.map((item) => item.name);
+
     return pascalCase(
-      attribute
-        ? `${this.name}_without_${attribute.name}_attribute_filter_input`
+      ignoredAttributes.length
+        ? `${this.name}_without_${attributeNames.join(
+            "_"
+          )}_attribute_filter_input`
         : `${this.name}_attribute_filter_input`
     );
   }

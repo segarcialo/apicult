@@ -41,6 +41,10 @@ export default new Scalar({
       t.nullable.list.string("notIn", {
         description: "Checks if value is not contained in a given array",
       });
+      t.nullable.string("search", {
+        description:
+          "Checks if a value matches a given value using full text search",
+      });
     },
   }),
 
@@ -87,6 +91,7 @@ export default new Scalar({
     hasSome: "hasSome",
     isEmpty: "isEmpty",
     isSet: "isSet",
+    search: "search",
   },
 
   openApiType: "string",

@@ -4,43 +4,57 @@ import { InputDefinitionBlock } from "nexus/dist/core";
 
 import { ModelAttribute } from "@/classes/ModelAttribute";
 
+// const MAX_FILTER_DEPTH = 5;
+
 import type { Model } from "@/classes/Model";
 export default function getNexusFilterInputType(
   model: Model<any>,
-  ignoredAttribute?: ModelAttribute
+  ignoredAttributes: ModelAttribute[] = []
 ) {
+  const ignoredAttributeNames = ignoredAttributes.map(
+    (item) => `${model.name}.${item}`
+  );
+
   const attributesFilterTypeDef = inputObjectType({
-    name: model.getNexusFilterAttributeInputTypeName(ignoredAttribute),
-    description: ignoredAttribute
-      ? `Possible attribute filters for ${model.name} without ${model.name}.${ignoredAttribute}`
+    name: model.getNexusFilterAttributeInputTypeName(ignoredAttributes),
+    description: ignoredAttributes.length
+      ? `Possible attribute filters for ${
+          model.name
+        } without ${ignoredAttributeNames.join(", ")}`
       : `Possible attribute filters for ${model.name}`,
     definition(t) {
       computeFilterFields({
         model,
-        ignoredAttribute,
         t,
+        ignoredAttributes,
+        visitedAttributes: [],
       });
     },
   });
 
   const outputFilterTypeDef = inputObjectType({
-    name: model.getNexusFilterInputTypeName(ignoredAttribute),
-    description: ignoredAttribute
-      ? `Possible filters for ${model.name} without ${model.name}.${ignoredAttribute}`
+    name: model.getNexusFilterInputTypeName(ignoredAttributes),
+    description: ignoredAttributes.length
+      ? `Possible filters for ${
+          model.name
+        } without ${ignoredAttributeNames.join(", ")}`
       : `Possible filters for ${model.name}`,
     definition(t) {
       // Add individual AND filters for all attributes
       computeFilterFields({
         model,
-        ignoredAttribute,
         t,
+        ignoredAttributes,
+        visitedAttributes: [],
       });
 
       // Add an OR filter
       t.nullable.list.nonNull.field({
         name: "OR",
-        description: ignoredAttribute
-          ? `Possible OR attribute filters for ${model.name} without ${model.name}.${ignoredAttribute}`
+        description: ignoredAttributeNames.length
+          ? `Possible OR attribute filters for ${
+              model.name
+            } without ${ignoredAttributeNames.join(", ")}`
           : `Possible OR attribute filters for ${model.name}`,
         type: attributesFilterTypeDef,
       });
@@ -52,17 +66,21 @@ export default function getNexusFilterInputType(
 
 interface ComputeFilterFieldsParams {
   model: Model<any>;
-  ignoredAttribute?: ModelAttribute;
   t: InputDefinitionBlock<string>;
+  ignoredAttributes: ModelAttribute[];
+  visitedAttributes: ModelAttribute[];
 }
 
-function computeFilterFields({
-  model,
-  ignoredAttribute,
-  t,
-}: ComputeFilterFieldsParams) {
+function computeFilterFields(params: ComputeFilterFieldsParams) {
+  const { model, t, ignoredAttributes, visitedAttributes } = params;
+  const ignoredAttributeNames = ignoredAttributes.map((item) => item.name);
+
+  // if (count > MAX_FILTER_DEPTH) {
+  //   return;
+  // }
+
   each(model.attributes, (attribute) => {
-    if (attribute.private || attribute.name === ignoredAttribute?.name) {
+    if (attribute.private || ignoredAttributeNames.includes(attribute.name)) {
       return;
     }
 
@@ -74,7 +92,7 @@ function computeFilterFields({
      * input TicketFilterInput {
      *     id: IntegerFilterInput
      *     subject: StringFilterInput
-     *     user: StringFilterInput   <--- Same as user_${pk}
+     *     user_id: StringFilterInput
      *     user_name: StringFilterInput
      *     user_email: StringFilterInput
      * }
@@ -86,9 +104,14 @@ function computeFilterFields({
       if (!isEmpty(foreignScalar.prismaFilters)) {
         if (attribute.isArray && foreignScalar.nexusFilterArrayTypeName) {
           t.nullable.field({
-            // name: attribute.name,
-            name: attribute.foreignAttributeName,
-            description: `Filters records where ${attribute.foreignModel.name}.${attribute.foreignModelPrimaryKey.name} (meaning ${model.name}.${attribute.name}) meets certain parameters`,
+            name: getAttributeFilterName(
+              attribute.foreignAttributeName,
+              params
+            ),
+            description: `Filters records where ${getAttributeFilterDescriptionName(
+              `${attribute.foreignModel.name}.${attribute.foreignModelPrimaryKey.name}`,
+              params
+            )} meets certain parameters`,
             type: foreignScalar.nexusFilterArrayTypeName,
           });
 
@@ -96,57 +119,41 @@ function computeFilterFields({
         }
 
         if (!attribute.isArray && foreignScalar.nexusFilterTypeName) {
+          // If it refers to a model of a visited attribute, filter is not applied to prevent infinite loops
+          const isLoop = visitedAttributes.some(
+            (visitedAttribute) =>
+              visitedAttribute.model.name === attribute.foreignModel.name
+          );
+
+          if (isLoop) {
+            return;
+          }
+
           t.nullable.field({
-            name: attribute.name,
-            description: `Filters records where ${attribute.foreignModel.name}.${attribute.foreignModelPrimaryKey.name} (meaning ${model.name}.${attribute.name}) meets certain parameters`,
+            name: getAttributeFilterName(
+              attribute.foreignAttributeName,
+              params
+            ),
+            description: `Filters records where ${getAttributeFilterDescriptionName(
+              `${attribute.foreignModel.name}.${attribute.foreignModelPrimaryKey.name}`,
+              params
+            )} meets certain parameters`,
             type: foreignScalar.nexusFilterTypeName,
           });
         }
       }
 
-      // Then, iterate over the whole foreign model to provide further filters
-      each(attribute.foreignModel.attributes, (foreignAttribute) => {
-        // Ignore private attributes
-        if (foreignAttribute.private) {
-          return;
-        }
+      // model: Model<any>;
+      // t: InputDefinitionBlock<string>;
+      // ignoredAttributes: ModelAttribute[];
+      //     visitedAttributes: ModelAttribute[];
 
-        // Only allow depth = 1 attributes and ID for a pseudo-depth 2 level
-        if (foreignAttribute.type === "model") {
-          const foreignDepth2Pk = foreignAttribute.foreignModelPrimaryKey;
-
-          if (
-            !isEmpty(foreignDepth2Pk.scalar.prismaFilters) &&
-            foreignDepth2Pk.scalar.nexusFilterTypeName
-          ) {
-            // Register the filter twice with different name: with and without _${pk} suffix
-            t.nullable.field({
-              name: `${attribute.name}_${foreignAttribute.name}`,
-              description: `Filters records where ${attribute.foreignModel.name}.${foreignAttribute.name}.${foreignDepth2Pk.name} (meaning ${model.name}.${attribute.name}.${foreignAttribute.name}) meets certain parameters`,
-              type: foreignAttribute.scalar.nexusFilterTypeName,
-            });
-
-            t.nullable.field({
-              name: `${attribute.name}_${foreignAttribute.name}_${foreignDepth2Pk.name}`,
-              description: `Filters records where ${attribute.foreignModel.name}.${foreignAttribute.name}.${foreignDepth2Pk.name} (meaning ${model.name}.${attribute.name}.${foreignAttribute.name}) meets certain parameters`,
-              type: foreignAttribute.scalar.nexusFilterTypeName,
-            });
-          }
-          return;
-        }
-
-        if (
-          !isEmpty(foreignAttribute.scalar.prismaFilters) &&
-          foreignAttribute.scalar.nexusFilterTypeName
-        ) {
-          t.nullable.field({
-            name: `${attribute.name}_${foreignAttribute.name}`,
-            description: `Filters records where ${attribute.foreignModel.name}.${foreignAttribute.name} (meaning ${model.name}.${attribute.name}) meets certain parameters`,
-            type: foreignAttribute.scalar.nexusFilterTypeName,
-          });
-        }
+      computeFilterFields({
+        model: attribute.foreignModel,
+        t,
+        visitedAttributes: [...visitedAttributes, attribute],
+        ignoredAttributes: [],
       });
-
       return;
     }
 
@@ -155,10 +162,35 @@ function computeFilterFields({
       attribute.scalar.nexusFilterTypeName
     ) {
       t.nullable.field({
-        name: attribute.name,
-        description: `Filters records where ${model.name}.${attribute.name} meets certain parameters`,
+        name: getAttributeFilterName(attribute.name, params),
+        description: `Filters records where ${getAttributeFilterDescriptionName(
+          `${model.name}.${attribute.name}`,
+          params
+        )} meets certain parameters`,
         type: attribute.scalar.nexusFilterTypeName,
       });
     }
   });
+}
+
+function getAttributeFilterName(
+  name: string,
+  params: Omit<ComputeFilterFieldsParams, "t">
+) {
+  const visitedAttributeNames = params.visitedAttributes.map(
+    (item) => item.name
+  );
+  return [...visitedAttributeNames, name].join("_");
+}
+
+function getAttributeFilterDescriptionName(
+  name: string,
+  params: Omit<ComputeFilterFieldsParams, "t">
+) {
+  const [firstVisitedAttribute] = params.visitedAttributes;
+  const originalModel = firstVisitedAttribute?.model || params.model;
+  const visitedAttributeNames = params.visitedAttributes.map(
+    (item) => item.name
+  );
+  return [originalModel.name, ...visitedAttributeNames, name].join(".");
 }

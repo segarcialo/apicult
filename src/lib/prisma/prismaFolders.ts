@@ -17,32 +17,31 @@ const notInitializedMessage = "@prisma/client did not initialize yet";
 export function linkPrismaFolders(
   apicult: Pick<Apicult, "nodeModulesDir" | "apicultNodeModulesDir">
 ) {
-  if (!existsSync(resolve(apicult.apicultNodeModulesDir, ".prisma"))) {
-    symlinkSync(
-      resolve(apicult.nodeModulesDir, ".prisma"),
-      resolve(apicult.apicultNodeModulesDir, ".prisma")
-    );
+  createSymlink(
+    resolve(apicult.nodeModulesDir, ".prisma"),
+    resolve(apicult.apicultNodeModulesDir, ".prisma"),
+    true
+  );
+
+  // createSymlink(
+  //   resolve(apicult.nodeModulesDir, "prisma"),
+  //   resolve(apicult.apicultNodeModulesDir, "prisma")
+  // );
+
+  createSymlink(
+    resolve(apicult.nodeModulesDir, "@prisma"),
+    resolve(apicult.apicultNodeModulesDir, "@prisma"),
+    true
+  );
+}
+
+function createSymlink(from: string, to: string, backwards?: boolean) {
+  if (existsSync(from) && !existsSync(to)) {
+    symlinkSync(from, to);
   }
 
-  if (!existsSync(resolve(apicult.nodeModulesDir, ".prisma"))) {
-    symlinkSync(
-      resolve(apicult.apicultNodeModulesDir, ".prisma"),
-      resolve(apicult.nodeModulesDir, ".prisma")
-    );
-  }
-
-  if (!existsSync(resolve(apicult.nodeModulesDir, "prisma"))) {
-    symlinkSync(
-      resolve(apicult.apicultNodeModulesDir, "prisma"),
-      resolve(apicult.nodeModulesDir, "prisma")
-    );
-  }
-
-  if (!existsSync(resolve(apicult.nodeModulesDir, "@prisma"))) {
-    symlinkSync(
-      resolve(apicult.apicultNodeModulesDir, "@prisma"),
-      resolve(apicult.nodeModulesDir, "@prisma")
-    );
+  if (backwards) {
+    return createSymlink(to, from);
   }
 }
 
