@@ -1,4 +1,13 @@
-import { has, isEmpty, map, merge, omit, reduce, startsWith } from "lodash";
+import {
+  has,
+  isEmpty,
+  last,
+  map,
+  merge,
+  omit,
+  reduce,
+  startsWith,
+} from "lodash";
 
 import { ModelAttribute } from "@/classes/ModelAttribute";
 
@@ -37,17 +46,29 @@ function reduceFilters(
     (memo, filter, displayAttributeName) => {
       const attributeNames = displayAttributeName.split("_");
 
+      let isLastAttributeFound = false;
       // Find the `real` attribute to filter. It can be a deep nested attribute
-      const endAttribute = attributeNames.reduce(
-        (lastAttribute, attributeName) => {
-          const nextModel = lastAttribute?.foreignModel || model;
+      const attributes = attributeNames.reduce(
+        (attributeList, attributeName) => {
+          if (isLastAttributeFound) {
+            return attributeList;
+          }
+
+          const nextModel = last(attributeList)?.foreignModel || model;
           const nextAttribute = nextModel.attributes[attributeName];
-          return nextAttribute;
+
+          if (nextAttribute.type === "model" && nextAttribute.isArray) {
+            isLastAttributeFound = true;
+          }
+
+          return [...attributeList, nextAttribute];
         },
-        undefined as ModelAttribute
+        [] as ModelAttribute[]
       );
 
-      const prismaFilters = endAttribute.scalar.prismaFilters;
+      const lastAttribute = last(attributes);
+
+      const prismaFilters = lastAttribute?.scalar?.prismaFilters;
 
       if (!prismaFilters) {
         return memo;
@@ -60,13 +81,18 @@ function reduceFilters(
             return;
           }
 
+          const prismaAttributeName =
+            lastAttribute.type === "model" && lastAttribute.isArray
+              ? lastAttribute.foreignAttributeName
+              : lastAttribute.name;
+
           // Core filter criteria
           let prismaFilter = {
-            [endAttribute.name]: {
-              ...(memoItem[endAttribute.name] || {}),
+            [prismaAttributeName]: {
+              ...(memoItem[lastAttribute.name] || {}),
               ...(insensitive &&
-              endAttribute.type === "string" &&
-              isEmpty(endAttribute.options)
+              lastAttribute.type === "string" &&
+              isEmpty(lastAttribute.options)
                 ? { mode: "insensitive" }
                 : {}),
               [prismaFilters[criteria]]: value,
@@ -81,12 +107,12 @@ function reduceFilters(
             : prismaFilter;
 
           // Wrapper for nested criteria
-          attributeNames
+          attributes
             .slice(0, -1)
             .reverse()
-            .forEach((attributeName) => {
+            .forEach((attribute) => {
               prismaFilter = {
-                [attributeName]: prismaFilter,
+                [attribute.name]: prismaFilter,
               };
             });
 

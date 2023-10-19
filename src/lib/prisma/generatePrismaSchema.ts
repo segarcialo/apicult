@@ -255,5 +255,5 @@ function getPrismaSchemaHeaders(params: Partial<GetSchemaPrismaHeadersParams>) {
     `}`,
   ].join("\n");
 
-  return [clientHeader, dbHeader].join("\n\n");
+  return [dbHeader, clientHeader].join("\n\n");
 }
