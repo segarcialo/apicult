@@ -3,14 +3,75 @@ import { CronJob } from "cron";
 import cronstrue from "cronstrue";
 import { each, filter, isEmpty } from "lodash";
 
+import { NumericRange } from "@/lib/interfaces/NumericRange";
+import { parseCronScheduleObject } from "@/lib/utils/cron";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 
 import { Apicult, Context, log } from "./Apicult";
 
+export const CRON_SCHEDULE_WEEK_DAY_NAMES = [
+  "sunday",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday",
+] as const;
+
+export const CRON_SCHEDULE_MONTH_NAMES = [
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december",
+] as const;
+
+export type CronScheduleEvery = "*";
+export type CronScheduleSecondsEnum = NumericRange<0, 59>;
+export type CronScheduleMinutesEnum = NumericRange<0, 59>;
+export type CronScheduleHoursEnum = NumericRange<0, 24>;
+export type CronScheduleDaysEnum = NumericRange<0, 31>;
+export type CronScheduleWeekDaysEnum = NumericRange<0, 7>;
+export type CronScheduleWeekDaysNamesEnum =
+  typeof CRON_SCHEDULE_WEEK_DAY_NAMES[number];
+export type CronScheduleMonthsEnum = NumericRange<1, 12>;
+export type CronScheduleMonthsNamesEnum =
+  typeof CRON_SCHEDULE_MONTH_NAMES[number];
+
+type CronScheduleParam<T> =
+  | T
+  | T[]
+  | CronScheduleEvery
+  | {
+      every?: T;
+      range?: [T, T];
+    };
+
+export interface CronScheduleParams {
+  seconds?: CronScheduleParam<CronScheduleSecondsEnum>;
+  minutes?: CronScheduleParam<CronScheduleMinutesEnum>;
+  hours?: CronScheduleParam<CronScheduleHoursEnum>;
+  days?: CronScheduleParam<CronScheduleDaysEnum>;
+  weekDays?:
+    | CronScheduleParam<CronScheduleWeekDaysEnum>
+    | CronScheduleParam<CronScheduleWeekDaysNamesEnum>;
+  months?:
+    | CronScheduleParam<CronScheduleMonthsEnum>
+    | CronScheduleParam<CronScheduleMonthsNamesEnum>;
+}
 export interface CronParams {
   name: string;
   description?: string;
-  schedule: string;
+  schedule: string | CronScheduleParams;
   timeout?: number;
   timezone?: string;
   runOnInit?: boolean;
@@ -36,7 +97,7 @@ export class Cron {
   constructor(params: CronParams) {
     this.name = params.name;
     this.description = params.description;
-    this.schedule = params.schedule;
+    this.schedule = parseCronScheduleObject(params.schedule);
     this.timeout = params.timeout;
     this.timezone = params.timezone;
     this.disabled = Boolean(params.disabled);
