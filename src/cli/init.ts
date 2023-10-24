@@ -2,13 +2,13 @@ import { existsSync, readFileSync, writeFileSync } from "fs-extra";
 
 // classes
 import { Apicult } from "@/classes/Apicult";
+import { hashFile } from "@/lib/crypto/hash";
 // utils
 import executePrismaCommand from "@/lib/prisma/executePrismaCommand";
 import {
   isPrismaClientInitialized,
   linkPrismaFolders,
 } from "@/lib/prisma/prismaFolders";
-import { hashFile } from "@/lib/utils/hash";
 
 import { ApicultCliParameters } from "./";
 
