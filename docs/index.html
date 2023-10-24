@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Apicult Docs</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="description" content="Description" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, minimum-scale=1.0"
+    />
+
+    <!-- Darklight theme -->
+    <link
+      rel="stylesheet"
+      href="//cdn.jsdelivr.net/npm/docsify-darklight-theme@latest/dist/style.min.css"
+      title="docsify-darklight-theme"
+      type="text/css"
+    />
+
+    <!-- Custom styles -->
+    <style>
+      article {
+        max-width: 1500px !important;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div data-app id="main">Please wait...</div>
+
+    <script>
+      window.$docsify = {
+        name: "Apicult Docs",
+
+        // See https://docsify.js.org/#/configuration?id=repo
+        repo: "https://gitlab.baitic.com/baitic/baitic-framework/apicult-0",
+
+        // See https://docsify.js.org/#/quickstart?id=loading-dialog
+        el: "#main",
+
+        // See https://docsify.js.org/#/cover
+        coverpage: "_coverpage.md",
+        // onlyCover: true,
+
+        // See https://docsify.js.org/#/more-pages?id=table-of-contents
+        loadSidebar: "_sidebar.md",
+        subMaxLevel: 2,
+
+        // See https://docsify.js.org/#/configuration?id=nativeemoji
+        nativeEmoji: false,
+
+        // See https://docsify.js.org/#/configuration?id=auto2top
+        auto2top: false,
+
+        // See https://docsify.js.org/#/configuration?id=logo
+        logo: "/_media/apicult_color_mini_logo.png",
+
+        // See https://docsify.js.org/#/custom-navbar?id=markdown
+        loadNavbar: true,
+
+        // See https://docsify.js.org/#/configuration?id=mergenavbar
+        mergeNavbar: true,
+
+        // See https://alertbox.github.io/docsify-footer/#/quick-start?id=add-the-plugin
+        loadFooter: "_footer.md",
+
+        // See https://docsify.js.org/#/configuration?id=notfoundpage
+        notFoundPage: "_404.md",
+
+        // See https://jhildenbiddle.github.io/docsify-tabs/#/?id=installation
+        tabs: {
+          persist: true,
+          sync: true,
+          theme: "material",
+          tabComments: true,
+          tabHeadings: true,
+        },
+
+        // See https://github.com/Sujaykumarh/docsify-plugin-title?tab=readme-ov-file#-configuration
+        customPageTitle: {
+          prefix: false,
+          suffix: "Apicult Docs",
+          separator: "|",
+          debug: false,
+        },
+      };
+    </script>
+
+    <!-- Docsify v4 -->
+    <script src="//cdn.jsdelivr.net/npm/docsify@4"></script>
+
+    <!-- Darklight theme -->
+    <script
+      src="//cdn.jsdelivr.net/npm/docsify-darklight-theme@latest/dist/index.min.js"
+      type="text/javascript"
+    ></script>
+
+    <!-- Custom page title plugin -->
+    <script src="//cdn.jsdelivr.net/npm/@sujaykumarh/docsify-plugin-title@2.x/dist/plugin.min.js"></script>
+
+    <!-- Search plugin -->
+    <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/plugins/search.js"></script>
+
+    <!-- Zoom image plugin -->
+    <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/plugins/zoom-image.min.js"></script>
+
+    <!-- Custom footer plugin-->
+    <script src="//cdn.jsdelivr.net/npm/@alertbox/docsify-footer/dist/docsify-footer.min.js"></script>
+
+    <!-- Copy to clipboard plugin -->
+    <script src="//cdn.jsdelivr.net/npm/docsify-copy-code/dist/docsify-copy-code.min.js"></script>
+
+    <!-- Tabs plugin -->
+    <script src="https://cdn.jsdelivr.net/npm/docsify-tabs@1"></script>
+
+    <!-- Prism plugin (code syntax highlighter) for additional languages: -->
+    <!-- Typescript, JSON, Bash, GraphQL -->
+    <script src="//unpkg.com/prismjs/components/prism-typescript.min.js"></script>
+    <script src="//unpkg.com/prismjs/components/prism-json.min.js"></script>
+    <script src="//unpkg.com/prismjs/components/prism-bash.min.js"></script>
+    <script src="//unpkg.com/prismjs/components/prism-graphql.min.js"></script>
+  </body>
+</html>
