@@ -1,6 +1,6 @@
 import { copySync } from "fs-extra";
 import { includes } from "lodash";
-import { resolve } from "path";
+import { resolve } from "node:path";
 
 import { Apicult, log } from "@/classes/Apicult";
 import { ApicultCliParameters } from "@/cli";

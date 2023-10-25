@@ -5,10 +5,10 @@
  * Only necessary when developing Apicult with a `yarn link`
  */
 
-import { existsSync, readFileSync } from "fs";
 import { symlinkSync } from "fs-extra";
 import { includes } from "lodash";
-import { resolve } from "path";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 import { Apicult } from "@/classes/Apicult";
 

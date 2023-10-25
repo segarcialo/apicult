@@ -1,5 +1,3 @@
-// dependencies
-import { writeFileSync } from "fs";
 import {
   compact,
   find,
@@ -10,6 +8,8 @@ import {
   times,
   uniq,
 } from "lodash";
+// dependencies
+import { writeFileSync } from "node:fs";
 
 import postgresqlPrismaHeaderJson from "@/boilerplates/schemas/postgresql.json";
 

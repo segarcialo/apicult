@@ -1,5 +1,5 @@
 import { existsSync } from "fs-extra";
-import { resolve } from "path";
+import { resolve } from "node:path";
 
 import { Apicult } from "@/classes/Apicult";
 import executeCommand from "@/lib/utils/executeCommand";

@@ -1,3 +1,5 @@
+import { mkdirSync } from "fs-extra";
+import { each, includes, isArray, isEmpty, map } from "lodash";
 import {
   createWriteStream,
   existsSync,
@@ -5,11 +7,9 @@ import {
   rmdirSync,
   rmSync,
   statSync,
-} from "fs";
-import { mkdirSync } from "fs-extra";
-import { each, includes, isArray, isEmpty, map } from "lodash";
+} from "node:fs";
+import { extname, relative, resolve } from "node:path";
 import { ReadableStream } from "node:stream/web";
-import { extname, relative, resolve } from "path";
 import { finished } from "stream/promises";
 
 import { randomString } from "@/lib/utils/string";

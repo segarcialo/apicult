@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from "fs";
 import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 
 export function hashMd5(plain: string) {
   return createHash("md5").update(plain).digest("hex");

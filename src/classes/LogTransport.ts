@@ -1,8 +1,8 @@
 import chalk, { Chalk } from "chalk";
-import { appendFileSync, existsSync } from "fs";
 import { mkdirSync } from "fs-extra";
 import { map, trim } from "lodash";
-import { dirname, resolve } from "path";
+import { appendFileSync, existsSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 
 import { stringify } from "@/lib/utils/object";
 

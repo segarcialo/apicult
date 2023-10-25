@@ -10,7 +10,6 @@
 
 const { resolve, extname, dirname, relative } = require("path");
 
-const klawSync = require("klaw-sync");
 const { each, isEmpty, startsWith } = require("lodash");
 const { writeFileSync, readFileSync } = require("fs");
 const { copySync } = require("fs-extra");
@@ -20,6 +19,8 @@ const extensionsRegExp = new RegExp(`^.(${extensions.join("|")})$`);
 
 const srcFolder = resolve(__dirname, "../src");
 const distFolder = resolve(__dirname, "../dist");
+
+const { klawSync } = require(resolve(distFolder, "lib/utils/klawSync.js"));
 
 /**
  * Crawl through all dist files and replace all aliases to relative paths

@@ -1,6 +1,6 @@
-import { existsSync } from "fs";
 import { copySync } from "fs-extra";
-import { resolve } from "path";
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 
 import boilerplateSchemaFiles from "@/boilerplates/schemas";
 import { Apicult } from "@/classes/Apicult";

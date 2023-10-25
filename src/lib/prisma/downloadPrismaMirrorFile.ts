@@ -1,6 +1,6 @@
-import { createWriteStream, existsSync, mkdirSync } from "fs";
 import { get as httpsGet } from "https";
-import { basename, dirname, resolve } from "path";
+import { createWriteStream, existsSync, mkdirSync } from "node:fs";
+import { basename, dirname, resolve } from "node:path";
 
 import { Apicult, log } from "@/main";
 

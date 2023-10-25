@@ -22,7 +22,7 @@ import { makeSchema, nullabilityGuardPlugin } from "nexus";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer as createHTTPServer } from "node:http";
 import { createServer as createHTTPSServer } from "node:https";
-import { resolve } from "path";
+import { resolve } from "node:path";
 import swaggerUi from "swagger-ui-express";
 
 import apolloLogPlugin from "@/lib/apollo/apolloLogPlugin";

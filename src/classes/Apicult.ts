@@ -1,7 +1,7 @@
 import chalk from "chalk";
-import { existsSync, mkdirSync } from "fs";
 import { each, keys } from "lodash";
-import { dirname, resolve } from "path";
+import { existsSync, mkdirSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 
 import { fixSequences } from "@/lib/prisma/fixSequences";
 import generatePrismaSchema from "@/lib/prisma/generatePrismaSchema";

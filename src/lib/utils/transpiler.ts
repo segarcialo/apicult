@@ -7,11 +7,12 @@ import {
   removeSync,
   writeFileSync,
 } from "fs-extra";
-import klawSync from "klaw-sync";
 import { each, endsWith, first, flattenDeep, map, reduce } from "lodash";
-import { extname, resolve } from "path";
+import { extname, resolve } from "node:path";
 
 import { Apicult, log } from "@/classes/Apicult";
+
+import { klawSync } from "./klawSync";
 
 const requireJSON = require("json-easy-strip");
 

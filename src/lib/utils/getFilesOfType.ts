@@ -1,11 +1,11 @@
 import chalk from "chalk";
-import { existsSync } from "fs";
-import klawSync from "klaw-sync";
 import { compact, endsWith, filter, flatten, isEmpty, map, some } from "lodash";
-import { basename, relative } from "path";
+import { existsSync } from "node:fs";
+import { basename, relative } from "node:path";
 
 import { log } from "@/classes/Apicult";
 import { Log } from "@/classes/Log";
+import { klawSync } from "@/lib/utils/klawSync";
 
 const cachedFilesHashMap: Record<string, string[]> = {};
 
