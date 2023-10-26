@@ -16,7 +16,7 @@ export function parseCronScheduleObject(params: CronParams["schedule"]) {
   }
 
   return [
-    cronScheduleParamToString(params.seconds),
+    cronScheduleParamToString(params.seconds, [], "0"),
     cronScheduleParamToString(params.minutes),
     cronScheduleParamToString(params.hours),
     cronScheduleParamToString(params.days),
@@ -33,10 +33,11 @@ export function parseCronScheduleObject(params: CronParams["schedule"]) {
 
 function cronScheduleParamToString(
   param?: CronScheduleParams[keyof CronScheduleParams],
-  dictionary: string[] = []
+  dictionary: string[] = [],
+  defaultValue = "*"
 ) {
   if (!param) {
-    return "*";
+    return defaultValue;
   }
 
   if (isNumber(param)) {
@@ -54,7 +55,7 @@ function cronScheduleParamToString(
   }
 
   if (isObject(param)) {
-    let value = "*";
+    let value = defaultValue;
 
     if (param.range) {
       const from = isString(param.range[0])

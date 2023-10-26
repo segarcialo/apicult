@@ -112,7 +112,7 @@ export class Server {
         "localhost",
         "127.0.0.1",
         ...(this.apicult.isProduction
-          ? undefined
+          ? []
           : ["https://studio.apollographql.com"]),
         ...(this.apicult.corsAllowedOrigins || []),
       ])
