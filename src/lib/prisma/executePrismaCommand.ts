@@ -16,9 +16,9 @@ export interface ExecutePrismaCommandParams {
 export default async function executePrismaCommand(
   params: ExecutePrismaCommandParams
 ) {
-  const prismaPath = existsSync(resolve(prismaSecondaryPath))
-    ? resolve(prismaSecondaryPath)
-    : resolve(prismaPrimaryPath);
+  const prismaPath = existsSync(resolve(prismaPrimaryPath))
+    ? resolve(prismaPrimaryPath)
+    : resolve(prismaSecondaryPath);
 
   const command = [
     prismaPath,
@@ -34,6 +34,7 @@ export default async function executePrismaCommand(
     command,
     apicult: params.apicult,
     verbose: params.verbose,
+    name: params.command,
   });
 
   await params.apicult.stopPrismaMirrorServer();

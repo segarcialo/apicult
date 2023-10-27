@@ -7,6 +7,8 @@ import { fixSequences } from "@/lib/prisma/fixSequences";
 import generatePrismaSchema from "@/lib/prisma/generatePrismaSchema";
 import initDefaultPrismaSchema from "@/lib/prisma/initDefaultPrismaSchema";
 import registerPrismaMiddleware from "@/lib/prisma/registerPrismaMiddleware";
+import addAsyncExitHook from "@/lib/utils/cleanup";
+import { childProcesses } from "@/lib/utils/executeCommand";
 import transpile from "@/lib/utils/transpiler";
 import { PrismaClient } from "@prisma/client";
 
@@ -212,7 +214,7 @@ export class Apicult {
    * Initializes a new Apicult instance
    */
   constructor(params?: ApicultParameters) {
-    // Initialize log to output start up info
+    this.setCleanupHandlers();
 
     this.port = params.port;
     this.environment = params.environment;
@@ -330,6 +332,9 @@ export class Apicult {
     this.cronJobs = Cron.getCronJobs(this);
     this.triggers = Trigger.getTrigger(this);
 
+    process.on("uncaughtException", this.triggers.onUncaughtException);
+    process.on("unhandledRejection", this.triggers.onUnhandledRejection);
+
     await generatePrismaSchema(this);
   }
 
@@ -392,34 +397,6 @@ export class Apicult {
       environment: this.environment,
     };
 
-    let exitCalled = false;
-
-    const onExitFn = async () => {
-      log.debug("Executing `onStop` trigger...");
-
-      if (exitCalled) {
-        log.debug("Not executing `onStop` trigger as it was already called");
-        return;
-      }
-
-      exitCalled = true;
-      await this.triggers.onStop(this.context);
-
-      // Explicitly close PrismaClient when process exits
-      // https://www.prisma.io/docs/concepts/components/prisma-client/working-with-prismaclient/connection-management
-      this.context.db.$disconnect();
-
-      log.info();
-      log.info("🔌 Database client disconnected");
-      log.info("👋 Thanks for using Apicult. Bye!");
-    };
-
-    process.on("exit", onExitFn);
-    process.on("SIGINT", onExitFn);
-    process.on("SIGUSR1", onExitFn);
-    process.on("SIGUSR2", onExitFn);
-    process.on("uncaughtException", this.triggers.onUncaughtException);
-    process.on("unhandledRejection", this.triggers.onUnhandledRejection);
     // Register Prisma middleware for soft deletes and returning records
     registerPrismaMiddleware(this);
 
@@ -472,6 +449,58 @@ export class Apicult {
 
   async stopPrismaMirrorServer() {
     await this.server.stopPrismaMirrorServer();
+  }
+
+  async setCleanupHandlers() {
+    let onBeforeExitCalled = false;
+
+    const onBeforeExitFn = async () => {
+      if (onBeforeExitCalled) {
+        return;
+      }
+
+      onBeforeExitCalled = true;
+
+      if (this.triggers) {
+        log.debug("Executing `onStop` trigger...");
+        await this.triggers.onStop(this.context);
+      }
+
+      // Explicitly close PrismaClient when process exits
+      // https://www.prisma.io/docs/concepts/components/prisma-client/working-with-prismaclient/connection-management
+      if (this.context?.db) {
+        this.context.db.$disconnect();
+        log.debug("🔌 Database client disconnected");
+      }
+
+      const childProcessesList = Object.values(childProcesses);
+
+      if (childProcessesList.length === 0) {
+        log.debug(`🌼 There are no child processes to kill`);
+      }
+
+      for await (const child of childProcessesList) {
+        const success = child.process.kill();
+
+        if (success) {
+          log.debug(
+            `🔪 Successfully killed child process \`${child.name}\` with PID #${process.pid}`
+          );
+        } else {
+          log.error(
+            `❌ Could not kill child process \`${child.name}\` with PID ${process.pid}`
+          );
+        }
+      }
+
+      log.info("👋 Thanks for using Apicult. Bye!");
+
+      process.kill(process.pid);
+    };
+
+    addAsyncExitHook((err, callback) => {
+      onBeforeExitFn().finally(callback);
+    });
   }
 }
 

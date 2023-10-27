@@ -12,7 +12,6 @@ import {
   log,
 } from "@/classes/Apicult";
 import { LOG_LEVELS } from "@/classes/Log";
-import { isPrismaClientInitialized } from "@/lib/prisma/prismaFolders";
 import { intParser } from "@/lib/utils/commander";
 
 import deploy from "./actions/deploy";

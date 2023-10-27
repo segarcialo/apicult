@@ -550,11 +550,11 @@ export class Server {
 
     log.info();
     if (this.corsOrigins.includes("*")) {
-      log.info(`🛡️ Allowed CORS origins: ${chalk.magenta.bold("any")}`);
+      log.info(`🛡️  Allowed CORS origins: ${chalk.magenta.bold("any")}`);
     } else if (this.corsOrigins.length === 0) {
-      log.info(`🛡️ Allowed CORS origins: ${chalk.green.bold("none")}`);
+      log.info(`🛡️  Allowed CORS origins: ${chalk.green.bold("none")}`);
     } else {
-      log.info(`🛡️ Allowed CORS origins:`);
+      log.info(`🛡️  Allowed CORS origins:`);
       this.corsOrigins.forEach((origin) => {
         log.info(`\t${origin}`);
       });

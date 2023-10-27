@@ -1,6 +1,6 @@
 /**
  * Klaw-sync function to traverse all files.
- * Based on https://github.com/manidlou/node-klaw-sync/blob/master/klaw-sync.js
+ * Credits: https://github.com/manidlou/node-klaw-sync/blob/master/klaw-sync.js
  */
 
 import { readdirSync, Stats, statSync } from "node:fs";

@@ -131,7 +131,7 @@ export class Seed<T = Record<string, any>> {
       dirs: [apicult.distDir],
       types: ["seed", "seeds"],
       serializeName(object) {
-        return object.model.name;
+        return object.params.model;
       },
     });
 
