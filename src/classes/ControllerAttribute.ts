@@ -1,18 +1,8 @@
-import {
-  camelCase,
-  compact,
-  endsWith,
-  find,
-  flatten,
-  get,
-  isEmpty,
-  isUndefined,
-  map,
-} from "lodash";
+import { endsWith, find, get, isEmpty, isUndefined, map } from "lodash";
 import { NexusEnumTypeDef } from "nexus/dist/core";
 
 import getNexusOptionsEnumType from "@/lib/nexus/getNexusOptionsEnumType";
-import pascalCase from "@/lib/utils/pascalCase";
+import { camelCase, compact, flatten, pascalCase } from "@/lib/utils/lodash";
 
 import { Apicult } from "./Apicult";
 import { Policy, PolicyList, PolicyNamesList } from "./Policy";
@@ -518,7 +508,7 @@ export class ControllerAttribute<T extends ControllerAttributeMetaType> {
 
     this.prismaInclude = get(this.params, "populate")
       ? this.getRawPrismaInclude(
-          flatten([get(this.params, "populate")]),
+          flatten<any>([get(this.params, "populate")]),
           apicult
         )
       : undefined;

@@ -1,11 +1,11 @@
 import { allow } from "graphql-shield";
-import { compact, each, flatten, isEmpty, map, merge, reduce } from "lodash";
+import { isEmpty, map, merge, reduce } from "lodash";
 import { NexusInputObjectTypeDef, NexusObjectTypeDef } from "nexus/dist/core";
 
 import getNexusStructTypes from "@/lib/nexus/getNexusStructTypes";
-import { getChildrenPopulate } from "@/lib/utils/array";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
-import pascalCase from "@/lib/utils/pascalCase";
+import { compact, flatten, pascalCase } from "@/lib/utils/lodash";
+import { getChildrenPopulate } from "@/lib/utils/populate";
 
 import { Apicult } from "./Apicult";
 import { StructAttribute } from "./StructAttribute";
@@ -72,9 +72,9 @@ export class Struct {
       },
     });
 
-    each(structs, (struct) => {
+    structs.forEach((struct) => {
       struct.hydrate(apicult);
-      each(struct.attributes, (attribute) => {
+      Object.values(struct.attributes).forEach((attribute) => {
         attribute.hydrate(apicult, structs);
       });
     });
@@ -88,7 +88,9 @@ export class Struct {
 
   getNexusTypeDefs() {
     return [
-      ...compact(flatten(map(this.attributes, (a) => a.getNexusTypeDefs()))),
+      ...compact(
+        flatten(Object.values(this.attributes).map((a) => a.getNexusTypeDefs()))
+      ),
       ...this.nexusStructTypeDefs,
     ];
   }
@@ -105,7 +107,7 @@ export class Struct {
   }
 
   getRawPrismaInclude(populate: string[], apicult: Apicult) {
-    if (isEmpty(populate)) {
+    if (!populate.length) {
       return undefined;
     }
 

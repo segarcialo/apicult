@@ -8,7 +8,7 @@ import {
   reduce,
 } from "lodash";
 
-import pascalCase from "@/lib/utils/pascalCase";
+import { pascalCase } from "@/lib/utils/lodash";
 
 import { ModelAttribute } from "./ModelAttribute";
 

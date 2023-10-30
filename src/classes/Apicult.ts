@@ -7,8 +7,8 @@ import { fixSequences } from "@/lib/prisma/fixSequences";
 import generatePrismaSchema from "@/lib/prisma/generatePrismaSchema";
 import initDefaultPrismaSchema from "@/lib/prisma/initDefaultPrismaSchema";
 import registerPrismaMiddleware from "@/lib/prisma/registerPrismaMiddleware";
-import addAsyncExitHook from "@/lib/utils/cleanup";
 import { childProcesses } from "@/lib/utils/executeCommand";
+import addAsyncExitHook from "@/lib/utils/process";
 import transpile from "@/lib/utils/transpiler";
 import { PrismaClient } from "@prisma/client";
 

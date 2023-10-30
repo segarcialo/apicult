@@ -2,7 +2,7 @@ import { GraphQLJSONObject } from "graphql-type-json";
 import { isObject } from "lodash";
 
 import { Scalar } from "@/classes/Scalar";
-import { stringify } from "@/lib/utils/object";
+import { stringify } from "@/lib/utils/stringify";
 
 export default new Scalar({
   apicultType: "json",

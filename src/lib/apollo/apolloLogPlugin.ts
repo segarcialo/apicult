@@ -7,8 +7,8 @@
 import chalk from "chalk";
 
 import { log } from "@/classes/Apicult";
-import { stringify } from "@/lib/utils/object";
 import { randomNumericString } from "@/lib/utils/string";
+import { stringify } from "@/lib/utils/stringify";
 import { ApolloServerPlugin, GraphQLRequestListener } from "@apollo/server";
 
 const MAX_BODY_LENGTH = 1000;

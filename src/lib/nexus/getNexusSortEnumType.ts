@@ -1,7 +1,7 @@
 import { compact, reduce } from "lodash";
 import { enumType } from "nexus";
 
-import pascalCase from "@/lib/utils/pascalCase";
+import { pascalCase } from "@/lib/utils/lodash";
 
 import type { Model } from "@/classes/Model";
 import type { ModelAttribute } from "@/classes/ModelAttribute";

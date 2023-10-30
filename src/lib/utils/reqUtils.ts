@@ -12,6 +12,7 @@ export function enhanceReq(req: any) {
   // Look for __jwt in parameters or body
   // Also check for Authorization Header
   const { __jwt: jwtArg } = getArgsFromReq<JwtRequest>(req);
+
   // If it does not exist, look for the authorization header
   const authorizationHeader = req.headers.authorization as string;
   const jwtHeader = last((authorizationHeader || "").split(" "));

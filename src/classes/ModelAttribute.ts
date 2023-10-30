@@ -16,7 +16,7 @@ import {
 import { hashPassword } from "@/lib/crypto/password";
 // lib
 import getNexusOptionsEnumType from "@/lib/nexus/getNexusOptionsEnumType";
-import pascalCase from "@/lib/utils/pascalCase";
+import { pascalCase } from "@/lib/utils/lodash";
 
 import { Apicult, log } from "./Apicult";
 import { Policy, PolicyList, PolicyNamesList } from "./Policy";

@@ -1,17 +1,8 @@
-import {
-  camelCase,
-  compact,
-  each,
-  first,
-  flatten,
-  map,
-  merge,
-  reduce,
-} from "lodash";
+import { each, first, map, merge, reduce } from "lodash";
 
 import getNexusControllerTypes from "@/lib/nexus/getNexusControllerTypes";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
-import pascalCase from "@/lib/utils/pascalCase";
+import { camelCase, compact, flatten, pascalCase } from "@/lib/utils/lodash";
 
 import { Apicult, Context, log } from "./Apicult";
 import { ApicultError } from "./ApicultError";
@@ -252,7 +243,7 @@ export class Controller<Args, Output> {
     | NexusEnumTypeDef<string>
   )[] {
     return [
-      ...compact(flatten(map(this.args, (arg) => arg.getNexusTypeDefs()))),
+      ...compact(flatten<any>(map(this.args, (arg) => arg.getNexusTypeDefs()))),
       ...this.nexusControllerTypeDefs,
     ];
   }

@@ -27,8 +27,8 @@ import swaggerUi from "swagger-ui-express";
 
 import apolloLogPlugin from "@/lib/apollo/apolloLogPlugin";
 import downloadPrismaMirrorFile from "@/lib/prisma/downloadPrismaMirrorFile";
-import { stringify } from "@/lib/utils/object";
 import { enhanceContext, enhanceReq } from "@/lib/utils/reqUtils";
+import { stringify } from "@/lib/utils/stringify";
 import { ApolloServer } from "@apollo/server";
 import { expressMiddleware } from "@apollo/server/express4";
 import { ApolloServerPluginDrainHttpServer } from "@apollo/server/plugin/drainHttpServer";

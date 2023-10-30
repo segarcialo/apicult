@@ -2,7 +2,7 @@ import { camelCase, compact, endsWith, find, get, isEmpty, map } from "lodash";
 import { NexusEnumTypeDef } from "nexus/dist/core";
 
 import getNexusOptionsEnumType from "@/lib/nexus/getNexusOptionsEnumType";
-import pascalCase from "@/lib/utils/pascalCase";
+import { pascalCase } from "@/lib/utils/lodash";
 
 import { Apicult, log } from "./Apicult";
 import { Model } from "./Model";

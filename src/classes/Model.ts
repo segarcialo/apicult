@@ -28,7 +28,7 @@ import parsePrismaWhere from "@/lib/prisma/parsePrismaWhere";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 import { getModelErrors } from "@/lib/utils/getModelErrors";
 // lib
-import pascalCase from "@/lib/utils/pascalCase";
+import { pascalCase } from "@/lib/utils/lodash";
 
 import { Apicult, Context, log } from "./Apicult";
 // models

@@ -4,7 +4,7 @@ import { map, trim } from "lodash";
 import { appendFileSync, existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
-import { stringify } from "@/lib/utils/object";
+import { stringify } from "@/lib/utils/stringify";
 
 import { LogColorMode, LogFormat, LogLevel, LogLevelSeverity } from "./Log";
 

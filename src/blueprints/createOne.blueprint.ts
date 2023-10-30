@@ -1,4 +1,3 @@
-import { each } from "lodash";
 import {
   arg,
   booleanArg,
@@ -42,7 +41,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
     name: inputTypeName,
     description: `New ${model.name} record to create`,
     definition(t) {
-      each(model.attributes, (attribute) => {
+      Object.values(model.attributes).forEach((attribute) => {
         if (attribute.noCreateInput) {
           return;
         }

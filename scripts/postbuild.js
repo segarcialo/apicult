@@ -10,7 +10,6 @@
 
 const { resolve, extname, dirname, relative } = require("path");
 
-const { each, isEmpty, startsWith } = require("lodash");
 const { writeFileSync, readFileSync } = require("fs");
 const { copySync } = require("fs-extra");
 
@@ -34,23 +33,23 @@ const entryPointFiles = klawSync(distFolder, {
 
 const regexp = /(@\/)([\w\_\-\/]+)/g;
 
-each(entryPointFiles, (entryPointFile) => {
+entryPointFiles.forEach((entryPointFile) => {
   const { path } = entryPointFile;
 
   const fileContent = readFileSync(path).toString();
   const aliasMatches = fileContent.match(regexp);
 
-  if (isEmpty(aliasMatches)) {
+  if (!aliasMatches?.length) {
     return;
   }
 
   let replacedContent = fileContent;
 
-  each(aliasMatches, (match) => {
+  aliasMatches?.forEach((match) => {
     const targetPath = resolve(distFolder, match.slice(2));
     let relativePath = relative(dirname(path), targetPath).replace(/\\/g, "/");
 
-    if (!startsWith(relativePath, ".")) {
+    if (!relativePath.startsWith(".")) {
       relativePath = `./${relativePath}`;
     }
 
@@ -78,7 +77,7 @@ const staticFiles = klawSync(srcFolder, {
   filter: ({ path }) => !extensionsRegExp.test(extname(path)),
 });
 
-each(staticFiles, (file) => {
+staticFiles.forEach((file) => {
   const { path: sourcePath } = file;
 
   const relativePath = relative(srcFolder, sourcePath);
