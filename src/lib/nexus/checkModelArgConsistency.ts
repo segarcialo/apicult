@@ -1,5 +1,3 @@
-import { find, keys, map } from "lodash";
-
 import { ApicultError } from "@/classes/ApicultError";
 import { Model } from "@/classes/Model";
 import { Context } from "@/main";
@@ -17,14 +15,14 @@ export async function checkModelArgConsistency(
 
   const { attributes } = model;
 
-  const argNames = keys(args);
+  const argNames = Object.keys(args);
 
   /**
    * Args of type model and model[] have to be checked
    */
   for await (const argName of argNames) {
     const argValue = args[argName];
-    const attribute = find(attributes, (a) => a.name === argName);
+    const attribute = Object.values(attributes).find((a) => a.name === argName);
 
     if (!attribute || argValue === null || argValue === undefined) {
       continue;
@@ -32,7 +30,7 @@ export async function checkModelArgConsistency(
 
     if (attribute.type === "model" && attribute.isArray) {
       await Promise.all(
-        map(argValue, async (id, i) => {
+        argValue.map(async (id, i) => {
           const existingRecord = await context.db[
             attribute.foreignModelName
           ].findUnique({

@@ -1,10 +1,16 @@
 import { allow } from "graphql-shield";
-import { isEmpty, map, merge, reduce } from "lodash";
 import { NexusInputObjectTypeDef, NexusObjectTypeDef } from "nexus/dist/core";
 
 import getNexusStructTypes from "@/lib/nexus/getNexusStructTypes";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
-import { compact, flatten, pascalCase } from "@/lib/utils/lodash";
+import {
+  compact,
+  flatten,
+  isEmpty,
+  merge,
+  pascalCase,
+  reduce,
+} from "@/lib/utils/lodash";
 import { getChildrenPopulate } from "@/lib/utils/populate";
 
 import { Apicult } from "./Apicult";
@@ -96,14 +102,14 @@ export class Struct {
   }
 
   static getShieldRules(apicult: Apicult) {
-    const rules = map(apicult.structs, (struct) => {
+    const rules = apicult.structs.map((struct) => {
       return {
         [struct.nexusInputTypeName]: allow,
         [struct.nexusOutputTypeName]: allow,
       };
     });
 
-    return reduce(rules, (memo, rule) => merge(memo, rule), {});
+    return rules.reduce((memo, rule) => merge(memo, rule), {});
   }
 
   getRawPrismaInclude(populate: string[], apicult: Apicult) {

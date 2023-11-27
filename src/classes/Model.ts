@@ -1,22 +1,3 @@
-import {
-  camelCase,
-  compact,
-  each,
-  filter,
-  find,
-  has,
-  includes,
-  isArray,
-  isBoolean,
-  isEmpty,
-  map,
-  mapValues,
-  merge,
-  omit,
-  reduce,
-  snakeCase,
-  startsWith,
-} from "lodash";
 // dependencies
 import { plural, singular } from "pluralize";
 
@@ -28,7 +9,16 @@ import parsePrismaWhere from "@/lib/prisma/parsePrismaWhere";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 import { getModelErrors } from "@/lib/utils/getModelErrors";
 // lib
-import { pascalCase } from "@/lib/utils/lodash";
+import {
+  camelCase,
+  compact,
+  isEmpty,
+  merge,
+  omit,
+  pascalCase,
+  reduce,
+  snakeCase,
+} from "@/lib/utils/lodash";
 
 import { Apicult, Context, log } from "./Apicult";
 // models
@@ -434,7 +424,7 @@ export class Model<T extends ModelRecord> {
     }
 
     const sanitizedCrudParam: Record<ModelCrudAction, PolicyNamesList> =
-      isArray(params.policies) || isBoolean(params.policies)
+      Array.isArray(params.policies) || typeof params.policies === "boolean"
         ? {
             create: params.policies as PolicyNamesList,
             read: params.policies as PolicyNamesList,
@@ -443,16 +433,19 @@ export class Model<T extends ModelRecord> {
           }
         : params.policies;
 
-    this.crud = mapValues(
+    this.crud = reduce(
       sanitizedCrudParam,
-      (policies, type: ModelCrudAction) =>
-        new ModelCrud(
+      (memo, policies, type) => {
+        memo[type] = new ModelCrud(
           {
-            type,
+            type: type as ModelCrudAction,
             policies,
           },
           this
-        )
+        );
+        return memo;
+      },
+      {} as Record<ModelCrudAction, ModelCrud>
     );
   }
 
@@ -467,18 +460,18 @@ export class Model<T extends ModelRecord> {
         },
       }),
       // Scalar models (i.e. __File)
-      ...compact(map(apicult.scalars, (s) => s.model)),
+      ...compact(apicult.scalars.map((s) => s.model)),
     ];
 
     // First, all model attributes need hydration to check foreign relationships
-    each(models, (model) => {
-      each(model.attributes, (attribute) => {
+    models.forEach((model) => {
+      Object.values(model.attributes).forEach((attribute) => {
         attribute.hydrate(apicult, models as Model<any>[]);
       });
     });
 
     // Once every model attribute is hydrated, check for errors in every model
-    each(models, (model) => {
+    models.forEach((model) => {
       model.errors = getModelErrors(model, models);
     });
 
@@ -488,7 +481,7 @@ export class Model<T extends ModelRecord> {
     }
 
     // If no errors are found, models are hydrated before returned
-    each(models, (model) => {
+    models.forEach((model) => {
       model.hydrate(apicult);
     });
 
@@ -502,21 +495,20 @@ export class Model<T extends ModelRecord> {
     this.nexusSortEnumTypeDef = getNexusSortEnumType(this);
     this.nexusFilterInputTypeDef = getNexusFilterInputType(this);
 
-    each(this.crud, (crud) => {
+    Object.values(this.crud).forEach((crud) => {
       crud.hydrate(apicult);
     });
 
-    const allAttributeNames = map(this.attributes, (a) =>
+    const allAttributeNames = Object.values(this.attributes).map((a) =>
       a.getPrismaAttributeName()
     );
 
     if (isEmpty(this.params.allowRecordAttributes)) {
       this.allowRecordAttributes = allAttributeNames;
     } else {
-      this.allowRecordAttributes = reduce(
-        this.params.allowRecordAttributes,
+      this.allowRecordAttributes = this.params.allowRecordAttributes.reduce(
         (memo, name) => {
-          if (includes(allAttributeNames, name) && !includes(memo, name)) {
+          if (allAttributeNames.includes(name) && !memo.includes(name)) {
             return [...memo, name];
           }
 
@@ -554,8 +546,10 @@ export class Model<T extends ModelRecord> {
     return compact([
       this.nexusSortEnumTypeDef,
       this.nexusFilterInputTypeDef,
-      ...map(this.attributes, (a) => a.getNexusTypeDefs()),
-      ...map(this.crud, (b) => b.getNexusTypeDefs()),
+      ...Object.values(this.attributes).map((attribute) =>
+        attribute.getNexusTypeDefs()
+      ),
+      ...Object.values(this.crud).map((crud) => crud.getNexusTypeDefs()),
       ...this.nexusModelTypeDefs,
     ]);
   }
@@ -571,13 +565,12 @@ export class Model<T extends ModelRecord> {
   parsePrismaModel(data: any = {}) {
     return reduce(
       data,
-      (memo, value, key) => {
+      (memo, value: any, key) => {
         /**
          * Attribute can be in the type of attribute.name or attribute.foreignAttributeName
          * in case of a model or model[]
          */
-        const attribute = find(
-          this.attributes,
+        const attribute = Object.values(this.attributes).find(
           (a) =>
             a.name === key ||
             a.foreignAttributeName === key ||
@@ -591,7 +584,7 @@ export class Model<T extends ModelRecord> {
         if (attribute.type === "model" && attribute.isArray) {
           return {
             ...memo,
-            [attribute.foreignAttributeName]: map(value, (item) =>
+            [attribute.foreignAttributeName]: value.map((item) =>
               attribute.foreignModelPrimaryKey.serialize(item)
             ),
           };
@@ -618,7 +611,7 @@ export class Model<T extends ModelRecord> {
     let hasErrors = false;
 
     // Model errors
-    each(models, (model) => {
+    models.forEach((model) => {
       if (!isEmpty(model.errors)) {
         if (silent) {
           hasErrors = true;
@@ -637,7 +630,7 @@ export class Model<T extends ModelRecord> {
         log.error();
         log.error(`Errors in model \`${model.name}\`:`);
 
-        each(model.errors, (error) => log.error(`\t ${error}`));
+        model.errors.forEach((error) => log.error(`\t ${error}`));
 
         log.error();
       }
@@ -650,7 +643,7 @@ export class Model<T extends ModelRecord> {
     // Merge rules from all sources
     // Models as is are always true. Policy control is applied on queries/mutations
 
-    const rules = map(apicult.models, (model) => {
+    const rules = apicult.models.map((model) => {
       const modelRules = reduce(
         model.attributes,
         (memo, attribute) => merge(memo, attribute.getShieldRules()),
@@ -666,7 +659,7 @@ export class Model<T extends ModelRecord> {
       return merge(modelRules, blueprintRules);
     });
 
-    return reduce(rules, (memo, rule) => merge(memo, rule), {});
+    return rules.reduce((memo, rule) => merge(memo, rule), {});
   }
 
   async transformArgs(params: ModelTransformArgsParams, context: Context) {
@@ -756,7 +749,7 @@ export class Model<T extends ModelRecord> {
 
     const allowedRecords = compact(
       await Promise.all(
-        map(params.records, async (item) => {
+        params.records.map(async (item) => {
           const isAllowed = await this.allowRecord(
             {
               ...omit(params, "records"),
@@ -778,8 +771,7 @@ export class Model<T extends ModelRecord> {
   }
 
   getAllowRecordSelectFilter() {
-    return reduce(
-      this.allowRecordAttributes,
+    return this.allowRecordAttributes.reduce(
       (memo, name) => ({
         ...memo,
         [name]: true,
@@ -789,24 +781,20 @@ export class Model<T extends ModelRecord> {
   }
 
   static getRestEndpoints(apicult: Apicult) {
-    return reduce(
-      apicult.models,
-      (memo, model) => {
-        const restEndpoints = [
-          ...(model.crud.create?.getRestEndpoints() || []),
-          ...(model.crud.read?.getRestEndpoints() || []),
-          ...(model.crud.update?.getRestEndpoints() || []),
-          ...(model.crud.delete?.getRestEndpoints() || []),
-        ];
+    return apicult.models.reduce((memo, model) => {
+      const restEndpoints = [
+        ...(model.crud.create?.getRestEndpoints() || []),
+        ...(model.crud.read?.getRestEndpoints() || []),
+        ...(model.crud.update?.getRestEndpoints() || []),
+        ...(model.crud.delete?.getRestEndpoints() || []),
+      ];
 
-        each(restEndpoints, (endpoint) => {
-          endpoint.hydrate(apicult);
-        });
+      restEndpoints.forEach((endpoint) => {
+        endpoint.hydrate(apicult);
+      });
 
-        return [...memo, ...restEndpoints];
-      },
-      [] as RestEndpoint<any, any>[]
-    );
+      return [...memo, ...restEndpoints];
+    }, [] as RestEndpoint<any, any>[]);
   }
 
   /**
@@ -824,7 +812,7 @@ export class Model<T extends ModelRecord> {
           memo[attribute.foreignAttributeName] =
             record[attribute.foreignAttributeName];
 
-          if (has(record, attribute.name)) {
+          if (Object.keys(record).includes(attribute.name)) {
             memo[attribute.name] = attribute.foreignModel.toPublicJson(
               record[attribute.name]
             );
@@ -893,8 +881,8 @@ export class Model<T extends ModelRecord> {
   getReverseAttributes(apicult: Apicult) {
     const foundAttributes = [] as ModelAttribute[];
 
-    each(apicult.models, (model) => {
-      each(model.attributes, (attribute) => {
+    apicult.models.forEach((model) => {
+      Object.values(model.attributes).forEach((attribute) => {
         if (
           attribute.type === "model" &&
           attribute.foreignModel?.name === this.name
@@ -915,50 +903,43 @@ export class Model<T extends ModelRecord> {
     const reverseAttributes = this.getReverseAttributes(apicult);
 
     const attributeNames = [
-      ...map(this.attributes, (a) => a.name),
-      ...map(reverseAttributes, (a) => a.foreignReverseAttributeName),
+      ...Object.values(this.attributes).map((a) => a.name),
+      ...reverseAttributes.map((a) => a.foreignReverseAttributeName),
     ];
 
-    const computedRawInclude = reduce(
-      attributeNames,
-      (memo, attributeName) => {
-        const matchedPopulates = filter(
-          populate,
-          (p) => p === attributeName || startsWith(p, `${attributeName}.`)
-        );
+    const computedRawInclude = attributeNames.reduce((memo, attributeName) => {
+      const matchedPopulates = populate.filter(
+        (p) => p === attributeName || p.startsWith(`${attributeName}.`)
+      );
 
-        if (isEmpty(matchedPopulates)) {
-          return memo;
-        }
+      if (isEmpty(matchedPopulates)) {
+        return memo;
+      }
 
-        const reducedMatchedPopulates = reduce(
-          matchedPopulates,
-          (memo2, item2) => {
-            const hasMoreExtendedPopulate = Boolean(
-              find(
-                matchedPopulates,
-                (p) => p != item2 && startsWith(p, `${item2}.`)
-              )
-            );
+      const reducedMatchedPopulates = matchedPopulates.reduce(
+        (memo2, item2) => {
+          const hasMoreExtendedPopulate = Boolean(
+            matchedPopulates.find(
+              (p) => p != item2 && p.startsWith(`${item2}.`)
+            )
+          );
 
-            return hasMoreExtendedPopulate
-              ? memo2
-              : merge(memo2, dotSeparatedStringToObject(item2));
-          },
-          {} as Record<string, any>
-        );
+          return hasMoreExtendedPopulate
+            ? memo2
+            : merge(memo2, dotSeparatedStringToObject(item2));
+        },
+        {} as Record<string, any>
+      );
 
-        if (isEmpty(reducedMatchedPopulates)) {
-          return memo;
-        }
+      if (isEmpty(reducedMatchedPopulates)) {
+        return memo;
+      }
 
-        return {
-          ...memo,
-          ...reducedMatchedPopulates,
-        };
-      },
-      {}
-    );
+      return {
+        ...memo,
+        ...reducedMatchedPopulates,
+      };
+    }, {});
 
     return isEmpty(computedRawInclude) ? undefined : computedRawInclude;
   }

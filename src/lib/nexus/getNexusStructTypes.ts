@@ -1,14 +1,15 @@
-import { each, times } from "lodash";
 import { inputObjectType, objectType } from "nexus";
 
 import { Struct } from "@/classes/Struct";
+
+import { times } from "../utils/lodash";
 
 export default function getNexusObjectTypes(struct: Struct) {
   const inputType = inputObjectType({
     name: struct.nexusInputTypeName,
     description: `Custom ${struct.name} object`,
     definition(t) {
-      each(struct.attributes, (attribute) => {
+      Object.values(struct.attributes).forEach((attribute) => {
         let tOutput = attribute.required ? t.nonNull : t.nullable;
 
         times(attribute.arrayDepth, () => {
@@ -30,7 +31,7 @@ export default function getNexusObjectTypes(struct: Struct) {
     name: struct.nexusOutputTypeName,
     description: struct.description || `Custom ${struct.name} struct output`,
     definition(t) {
-      each(struct.attributes, (attribute) => {
+      Object.values(struct.attributes).forEach((attribute) => {
         let tOutput = attribute.required ? t.nonNull : t.nullable;
 
         times(attribute.arrayDepth, () => {

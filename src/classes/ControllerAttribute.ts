@@ -1,8 +1,14 @@
-import { endsWith, find, get, isEmpty, isUndefined, map } from "lodash";
 import { NexusEnumTypeDef } from "nexus/dist/core";
 
 import getNexusOptionsEnumType from "@/lib/nexus/getNexusOptionsEnumType";
-import { camelCase, compact, flatten, pascalCase } from "@/lib/utils/lodash";
+import {
+  camelCase,
+  compact,
+  flatten,
+  get,
+  isEmpty,
+  pascalCase,
+} from "@/lib/utils/lodash";
 
 import { Apicult } from "./Apicult";
 import { Policy, PolicyList, PolicyNamesList } from "./Policy";
@@ -379,7 +385,7 @@ export interface FileArrayControllerAttributeParams
  * @export
  * @class ControllerAttribute
  */
-export class ControllerAttribute<T extends ControllerAttributeMetaType> {
+export class ControllerAttribute {
   params: ControllerAttributeParams<"arg">;
   name: string;
   description: string;
@@ -424,11 +430,11 @@ export class ControllerAttribute<T extends ControllerAttributeMetaType> {
     this.name = camelCase(name);
     this.description = params.description || this.name;
 
-    this.defaultValue = get(params, "defaultValue") ?? undefined;
-    this.hasDefaultValue = !isUndefined(this.defaultValue);
+    this.defaultValue = get(params, "defaultValue");
+    this.hasDefaultValue = this.defaultValue !== undefined;
     this.required = params.required ?? !this.hasDefaultValue;
 
-    this.isArray = endsWith(params.type, "[]");
+    this.isArray = params.type.endsWith("[]");
     this.arrayDepth = this.isArray ? get(params, "arrayDepth") || 1 : 0;
 
     this.type = (
@@ -448,10 +454,12 @@ export class ControllerAttribute<T extends ControllerAttributeMetaType> {
 
     const computedOptions =
       params.type === "string"
-        ? map(get(params, "options"), (option) => ({
-            value: option.value,
-            description: option.description || option.value,
-          }))
+        ? get<ControllerAttribute["options"]>(params, "options").map(
+            (option) => ({
+              value: option.value,
+              description: option.description || option.value,
+            })
+          )
         : undefined;
 
     this.options = isEmpty(computedOptions) ? undefined : computedOptions;
@@ -465,15 +473,14 @@ export class ControllerAttribute<T extends ControllerAttributeMetaType> {
   }
 
   hydrate(apicult: Apicult) {
-    this.scalar = find(apicult.scalars, (s) => s.apicultType === this.type);
+    this.scalar = apicult.scalars.find((s) => s.apicultType === this.type);
     this.policies = Policy.hydratePolicies(
       apicult,
       this.params.policies || this.controller.params.policies || true
     );
 
     if (this.type === "model") {
-      this.model = find(
-        apicult.models,
+      this.model = apicult.models.find(
         (model) => model.name === pascalCase(get(this.params, "model"))
       );
       this.scalar = this.model
@@ -482,8 +489,7 @@ export class ControllerAttribute<T extends ControllerAttributeMetaType> {
       this.nexusInputTypeName = this.scalar.nexusInputTypeName;
       this.nexusOutputTypeName = this.scalar.nexusOutputTypeName;
     } else if (this.type === "struct") {
-      this.struct = find(
-        apicult.structs,
+      this.struct = apicult.structs.find(
         (s) => s.name === pascalCase(get(this.params, "struct"))
       );
 

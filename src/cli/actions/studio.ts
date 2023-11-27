@@ -1,5 +1,3 @@
-import { includes } from "lodash";
-
 import { Apicult, log } from "@/classes/Apicult";
 import { ApicultCliParameters } from "@/cli";
 import executePrismaCommand from "@/lib/prisma/executePrismaCommand";
@@ -19,11 +17,11 @@ export default async function studio(
       args: [],
     }).catch((e) => {
       log.error(e);
-      doRetry = includes(e.toString(), "@prisma/client did not initialize yet");
+      doRetry = e.toString().includes("@prisma/client did not initialize yet");
     });
   } catch (e) {
     log.error(e);
-    doRetry = includes(e.toString(), "@prisma/client did not initialize yet");
+    doRetry = e.toString().includes("@prisma/client did not initialize yet");
   }
 
   return doRetry;

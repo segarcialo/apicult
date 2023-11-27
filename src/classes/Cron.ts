@@ -1,11 +1,11 @@
 import chalk from "chalk";
 import { CronJob } from "cron";
 import cronstrue from "cronstrue";
-import { each, filter, isEmpty } from "lodash";
 
 import { NumericRange } from "@/lib/interfaces/NumericRange";
 import { parseCronScheduleObject } from "@/lib/utils/cron";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
+import { isEmpty } from "@/lib/utils/lodash";
 
 import { Apicult, Context, log } from "./Apicult";
 
@@ -146,7 +146,7 @@ export class Cron {
       },
     });
 
-    each(cronJobs, (cronJob) => {
+    cronJobs.forEach((cronJob) => {
       cronJob.hydrate(apicult);
     });
 
@@ -154,7 +154,7 @@ export class Cron {
   }
 
   static startJobs(apicult: Apicult) {
-    const enabledCronJobs = filter(apicult.cronJobs, (c) => !c.disabled);
+    const enabledCronJobs = apicult.cronJobs.filter((c) => !c.disabled);
 
     if (isEmpty(enabledCronJobs)) {
       log.verbose(`🕑 No cron jobs`);
@@ -169,7 +169,7 @@ export class Cron {
       )
     );
 
-    each(enabledCronJobs, (job) => {
+    enabledCronJobs.forEach((job) => {
       job.cronJob.start();
 
       const translation = cronstrue.toString(job.schedule, {

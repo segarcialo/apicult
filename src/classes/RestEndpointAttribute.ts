@@ -1,14 +1,4 @@
-import {
-  camelCase,
-  endsWith,
-  find,
-  isArray,
-  isEmpty,
-  map,
-  reduce,
-} from "lodash";
-
-import { pascalCase } from "@/lib/utils/lodash";
+import { camelCase, isEmpty, pascalCase } from "@/lib/utils/lodash";
 
 import { ModelAttribute } from "./ModelAttribute";
 
@@ -180,7 +170,7 @@ export class RestEndpointAttribute {
     this.required = params.required ?? true;
     this.example = params.example;
 
-    this.isArray = endsWith(params.type, "[]");
+    this.isArray = params.type.endsWith("[]");
     this.arrayDepth = this.isArray ? params?.arrayDepth || 1 : 0;
 
     if (params.model) {
@@ -218,7 +208,7 @@ export class RestEndpointAttribute {
     this.options =
       this.type !== "string" || isEmpty(params.options)
         ? null
-        : map(params.options, (option) => ({
+        : params.options.map((option) => ({
             value: option.value,
             description: option.description || option.value,
           }));
@@ -226,8 +216,7 @@ export class RestEndpointAttribute {
 
   hydrate(apicult: Apicult) {
     if (this.type === "model") {
-      const foreignModel = find(
-        apicult.models,
+      const foreignModel = apicult.models.find(
         (m) => m.name === this.foreignModelName
       );
 
@@ -245,7 +234,7 @@ export class RestEndpointAttribute {
       return;
     }
 
-    this.scalar = find(apicult.scalars, (s) => s.apicultType === this.type);
+    this.scalar = apicult.scalars.find((s) => s.apicultType === this.type);
     this.example = this.example ?? this.scalar.example;
   }
 
@@ -329,7 +318,7 @@ export class RestEndpointAttribute {
       }
 
       // If not an array, don't check
-      if (!isArray(parsedValue)) {
+      if (!Array.isArray(parsedValue)) {
         return {
           valid: false,
           errors: [`\`${name}\` has an invalid ${this.type}[] value: ${value}`],
@@ -337,8 +326,7 @@ export class RestEndpointAttribute {
         };
       }
 
-      return reduce(
-        parsedValue,
+      return parsedValue.reduce(
         (memo, item, index) => {
           const validItem = this.scalar.validate(item);
 
@@ -366,7 +354,7 @@ export class RestEndpointAttribute {
     }
 
     // If not an array type but value is an array
-    if (isArray(value)) {
+    if (Array.isArray(value)) {
       return {
         valid: false,
         errors: [`\`${name}\` has an invalid ${this.type} value: ${value}`],
@@ -434,7 +422,9 @@ export class RestEndpointAttribute {
         ...(this.scalar.openApiFormat
           ? { format: this.scalar.openApiFormat }
           : {}),
-        ...(this.options ? { enum: map(this.options, "value") } : {}),
+        ...(this.options
+          ? { enum: this.options.map((option) => option.value) }
+          : {}),
         example: this.example,
       };
     }

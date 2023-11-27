@@ -4,7 +4,6 @@
 import { spawn } from "child_process";
 import { Command, Option } from "commander";
 import { config as loadEnv } from "dotenv";
-import { flatten, map, uniq } from "lodash";
 
 import {
   ApicultParameters,
@@ -13,6 +12,7 @@ import {
 } from "@/classes/Apicult";
 import { LOG_LEVELS } from "@/classes/Log";
 import { intParser } from "@/lib/utils/commander";
+import { flatten, uniq } from "@/lib/utils/lodash";
 
 import deploy from "./actions/deploy";
 import patch from "./actions/patch";
@@ -454,7 +454,7 @@ async function startCommand(
     maxOldSpaceSize: safeNumber(extendedOptions.maxOldSpaceSize),
     corsAllowedOrigins: options.corsAllowedOrigins
       ? uniq(
-          map(flatten([options.corsAllowedOrigins.split(",")]), (item) =>
+          flatten<string>([options.corsAllowedOrigins.split(",")]).map((item) =>
             item.trim()
           )
         )

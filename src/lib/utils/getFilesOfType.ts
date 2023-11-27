@@ -1,11 +1,12 @@
 import chalk from "chalk";
-import { compact, endsWith, filter, flatten, isEmpty, map, some } from "lodash";
 import { existsSync } from "node:fs";
 import { basename, relative } from "node:path";
 
 import { log } from "@/classes/Apicult";
 import { Log } from "@/classes/Log";
 import { klawSync } from "@/lib/utils/klawSync";
+
+import { compact, flatten, isEmpty } from "./lodash";
 
 const cachedFilesHashMap: Record<string, string[]> = {};
 
@@ -51,8 +52,8 @@ export default function getFilesOfType<T = any>(
    * For each specified dir in `dirs`, cache all files for further readings
    * Do not use klawSync `filter` option to cache all files
    */
-  const foundFiles = flatten(
-    map(dirs, (dir) => {
+  const foundFiles = flatten<string>(
+    dirs.map((dir) => {
       const cachedFiles = cachedFilesHashMap[dir];
 
       if (cachedFiles) {
@@ -66,21 +67,20 @@ export default function getFilesOfType<T = any>(
           })
         : [];
 
-      const sanitizedFilePaths = map(allFiles, (item) => item.path);
+      const sanitizedFilePaths = allFiles.map((item) => item.path);
       cachedFilesHashMap[dir] = sanitizedFilePaths;
 
       return sanitizedFilePaths;
     })
   );
 
-  const filteredFiles = filter(foundFiles, (path) => {
-    return some(types, (t) => {
+  const filteredFiles = foundFiles.filter((path) => {
+    return types.some((t) => {
       if (isEmpty(filenames)) {
-        return endsWith(basename(path), `.${t}.js`);
+        return basename(path).endsWith(`.${t}.js`);
       }
 
-      return some(
-        filenames,
+      return filenames.some(
         (filename) => basename(path) === `${filename}.${t}.js`
       );
     });
@@ -90,7 +90,7 @@ export default function getFilesOfType<T = any>(
 
   const requiredFiles = compact(
     flatten(
-      map(filteredFiles, (path) => {
+      filteredFiles.map((path) => {
         try {
           const requiredFile = require(path);
           const sanitizedRequiredFile = requiredFile?.default || requiredFile;

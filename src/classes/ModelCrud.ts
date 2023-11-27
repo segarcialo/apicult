@@ -1,9 +1,11 @@
 import { allow } from "graphql-shield";
-import { each, flatten, map, merge, reduce } from "lodash";
+
+import { flatten, merge } from "@/lib/utils/lodash";
 
 import { Model } from "./Model";
 import { ModelBlueprint, ModelBlueprintType } from "./ModelBlueprint";
 import { Policy, PolicyList, PolicyNamesList } from "./Policy";
+import { RestEndpoint } from "./RestEndpoint";
 
 import type { Apicult } from "./Apicult";
 export type ModelCrudAction = "create" | "read" | "update" | "delete";
@@ -41,8 +43,7 @@ export class ModelCrud {
     this.policies = Policy.hydratePolicies(apicult, this.params.policies);
 
     if (this.policies) {
-      this.blueprints = map(
-        blueprintMap[this.type],
+      this.blueprints = blueprintMap[this.type].map(
         (type) =>
           new ModelBlueprint({
             model: this.model,
@@ -52,18 +53,17 @@ export class ModelCrud {
       );
     }
 
-    each(this.blueprints, (blueprint) => {
+    this.blueprints.forEach((blueprint) => {
       blueprint.hydrate(apicult);
     });
   }
 
   getNexusTypeDefs() {
-    return flatten(map(this.blueprints, (b) => b.getNexusTypeDefs()));
+    return flatten(this.blueprints.map((b) => b.getNexusTypeDefs()));
   }
 
   getShieldRules() {
-    return reduce(
-      this.blueprints,
+    return this.blueprints.reduce(
       (memo, b) => merge(memo, b.getShieldRules()),
       {
         [ModelBlueprint.countOutputTypeName]: allow,
@@ -72,6 +72,8 @@ export class ModelCrud {
   }
 
   getRestEndpoints() {
-    return flatten(map(this.blueprints, (b) => b.getRestEndpoints()));
+    return flatten<RestEndpoint<any, any>>(
+      this.blueprints.map((b) => b.getRestEndpoints())
+    );
   }
 }

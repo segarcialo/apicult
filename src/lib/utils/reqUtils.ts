@@ -1,9 +1,7 @@
-import { last } from "lodash";
-
 import { decodeJWT } from "../crypto/jwt";
+import { last } from "./lodash";
 
 import type { ApicultAuthenticatedUser, Context } from "@/classes/Apicult";
-
 export interface JwtRequest {
   __jwt: string;
 }

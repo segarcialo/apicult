@@ -1,27 +1,17 @@
-// dependencies
+import { hashPassword } from "@/lib/crypto/password";
+import getNexusOptionsEnumType from "@/lib/nexus/getNexusOptionsEnumType";
 import {
   camelCase,
   compact,
-  endsWith,
-  find,
   get,
-  includes,
-  isArray,
   isEmpty,
-  isUndefined,
-  map,
+  pascalCase,
   snakeCase,
-} from "lodash";
-
-import { hashPassword } from "@/lib/crypto/password";
-// lib
-import getNexusOptionsEnumType from "@/lib/nexus/getNexusOptionsEnumType";
-import { pascalCase } from "@/lib/utils/lodash";
+} from "@/lib/utils/lodash";
 
 import { Apicult, log } from "./Apicult";
 import { Policy, PolicyList, PolicyNamesList } from "./Policy";
 
-// types
 import type { NexusEnumTypeDef } from "nexus/dist/core";
 import type { Model } from "./Model";
 import type { Scalar } from "./Scalar";
@@ -416,7 +406,7 @@ export class ModelAttribute {
     this.description = params.description || this.name;
     this.deprecation = params.deprecated || null;
 
-    this.isArray = endsWith(params.type, "[]");
+    this.isArray = params.type.endsWith("[]");
     this.arrayDepth = this.isArray ? get(params, "arrayDepth") || 1 : 0;
     this.isPrimaryKey = this.name === this.model.primaryKey;
 
@@ -439,7 +429,7 @@ export class ModelAttribute {
       ).toLowerCase() as ModelAttributeType;
     }
 
-    if (includes(["model", "file"], this.type) && this.arrayDepth > 1) {
+    if (["model", "file"].includes(this.type) && this.arrayDepth > 1) {
       this.arrayDepth = 1;
       log.warn(
         `⚠️ Model attribute ${this.model.name}.${this.name} arrayDepth set to 1 as arrayDepth > 1 is not supported for type \`${this.type}\``
@@ -464,7 +454,7 @@ export class ModelAttribute {
       this.type === "datetime" && Boolean(get(params, "autoUpdatedAt"));
 
     this.defaultValue = get(params, "defaultValue") ?? undefined;
-    this.hasDefaultValue = !isUndefined(this.defaultValue);
+    this.hasDefaultValue = this.defaultValue !== undefined;
 
     /**
      * Attribute is required when:
@@ -486,7 +476,7 @@ export class ModelAttribute {
 
     const computedOptions =
       params.type === "string"
-        ? map(get(params, "options"), (option) => ({
+        ? get<ModelAttributeOption[]>(params, "options").map((option) => ({
             value: option.value,
             description: option.description || option.value,
           }))
@@ -528,8 +518,7 @@ export class ModelAttribute {
 
     if (this.type === "model") {
       // Create relations between ModelAttributes to populate foreign models
-      const foreignModel = find(
-        models,
+      const foreignModel = Object.values(models).find(
         (m) => m.name === this.foreignModelName
       );
 
@@ -562,7 +551,7 @@ export class ModelAttribute {
     }
 
     // Set `scalar` based on `apicult.scalars`
-    this.scalar = find(apicult.scalars, (s) => s.apicultType === scalarName);
+    this.scalar = apicult.scalars.find((s) => s.apicultType === scalarName);
 
     this.nexusInputTypeName = this.options
       ? this.nexusEnumTypeName
@@ -641,8 +630,8 @@ export class ModelAttribute {
       return `@default(${this.defaultValue})`;
     }
 
-    if (this.isArray && isArray(this.defaultValue)) {
-      const values = map(this.defaultValue, (item) =>
+    if (this.isArray && Array.isArray(this.defaultValue)) {
+      const values = this.defaultValue.map((item) =>
         this.scalar.getPrismaDefaultDecoratorValue(item)
       );
 
@@ -693,7 +682,9 @@ export class ModelAttribute {
       ...(this.scalar.openApiFormat
         ? { format: this.scalar.openApiFormat }
         : {}),
-      ...(this.options ? { enum: map(this.options, "value") } : {}),
+      ...(this.options
+        ? { enum: this.options.map((option) => option.value) }
+        : {}),
       example: this.scalar.example,
     };
 

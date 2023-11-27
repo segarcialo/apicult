@@ -7,12 +7,12 @@ import {
   removeSync,
   writeFileSync,
 } from "fs-extra";
-import { each, endsWith, first, flattenDeep, map, reduce } from "lodash";
 import { extname, resolve } from "node:path";
 
 import { Apicult, log } from "@/classes/Apicult";
 
 import { klawSync } from "./klawSync";
+import { first, flatten, reduce } from "./lodash";
 
 const requireJSON = require("json-easy-strip");
 
@@ -38,7 +38,7 @@ export default async function transpile(apicult: Apicult): Promise<void> {
     filter: ({ path }) => extensionsRegExp.test(extname(path)),
   });
 
-  const entryPoints = map(entryPointFiles, "path");
+  const entryPoints = entryPointFiles.map((item) => item.path);
 
   // delete previous dest folder
   if (existsSync(destination)) {
@@ -103,18 +103,18 @@ export function getAliasesFromTsConfig(apicult: Apicult) {
         tsConfigContent?.compilerOptions?.paths || {},
         (memo, resolvedSourcePaths, aliasName) => {
           const resolvedSourcePath = resolve(
-            first(flattenDeep([resolvedSourcePaths]))
+            first(flatten([resolvedSourcePaths]))
           );
 
           const resolvedDestPath = resolvedSourcePath
             .replace(apicult.srcDir, apicult.distDir)
             .replace(new RegExp("\\\\", "g"), "/");
 
-          const sanitizedDestPath = endsWith(resolvedDestPath, "*")
+          const sanitizedDestPath = resolvedDestPath.endsWith("*")
             ? resolvedDestPath.slice(0, -1)
             : resolvedDestPath;
 
-          const sanitizedAliasName = endsWith(aliasName, "*")
+          const sanitizedAliasName = aliasName.endsWith("*")
             ? aliasName.slice(0, -1)
             : aliasName;
 
@@ -148,7 +148,7 @@ export interface RewriteAliasesParams {
 }
 
 export function rewriteAliases(params: RewriteAliasesParams) {
-  each(params.entryPoints, (entryPoint) => {
+  params.entryPoints.forEach((entryPoint) => {
     const path =
       resolve(entryPoint)
         .replace(params.apicult.srcDir, params.apicult.distDir)
@@ -158,7 +158,7 @@ export function rewriteAliases(params: RewriteAliasesParams) {
     const fileContent = readFileSync(path).toString();
     let replacedContent = fileContent;
 
-    each(params.aliases, (val, key) => {
+    Object.entries(params.aliases).forEach(([key, val]) => {
       replacedContent = replacedContent.replace(new RegExp(key, "g"), val);
     });
 

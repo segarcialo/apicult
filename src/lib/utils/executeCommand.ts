@@ -1,9 +1,10 @@
 import chalk from "chalk";
 import { ChildProcess, spawn } from "child_process";
-import { flatten } from "lodash";
 import { resolve as resolvePath } from "node:path";
 
 import { Apicult, log } from "@/classes/Apicult";
+
+import { flatten } from "./lodash";
 
 export interface ExecuteCommandParams {
   command: string | string[];
@@ -18,7 +19,7 @@ export const childProcesses: Record<
 > = [];
 
 export default async function executeCommand(params: ExecuteCommandParams) {
-  const sanitizedCommand = flatten([params.command]);
+  const sanitizedCommand = flatten<string>([params.command]);
 
   if (params.apicult.maxOldSpaceSize) {
     sanitizedCommand.unshift(

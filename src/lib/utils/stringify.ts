@@ -1,8 +1,9 @@
 import fastSafeStringify from "fast-safe-stringify";
 import { GraphQLError } from "graphql";
-import { flatten, has, includes } from "lodash";
 
 import { ApicultError } from "@/main";
+
+import { flatten, has } from "./lodash";
 
 /**
  * Some objects might be stringified as [object Object],
@@ -31,7 +32,7 @@ export function stringify(payload: any) {
       if (stacktrace && !(payload instanceof GraphQLError)) {
         const safeStackTrace = flatten([stacktrace]).join("\n");
 
-        safePayload = includes(safeStackTrace, payload.toString())
+        safePayload = safeStackTrace.includes(payload.toString())
           ? safeStackTrace
           : [payload.toString(), safeStackTrace].join("\n");
       } else {

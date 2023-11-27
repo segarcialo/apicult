@@ -1,4 +1,3 @@
-import { isEmpty, reduce } from "lodash";
 import { arg, booleanArg, extendType, nonNull, nullable } from "nexus";
 
 import { ModelAttributeOption } from "@/classes/ModelAttribute";
@@ -92,8 +91,7 @@ export function getRestEndpoints(blueprint: ModelBlueprint, apicult: Apicult) {
 
   const primaryKeyAttribute = model.attributes[model.primaryKey];
 
-  const populateOptions = reduce(
-    model.attributes,
+  const populateOptions = Object.values(model.attributes).reduce(
     (memo, attribute) => {
       if (!attribute.private && attribute.type === "model") {
         memo.push({
@@ -189,10 +187,9 @@ export async function resolve(params: ModelBlueprintResolveFnParams) {
   const fetchedRecord = await context.db[model.prismaName]
     .findFirst({
       where: transformedArgs.filters,
-      ...(!isEmpty(params.populate)
+      ...(params.populate.length > 0
         ? {
-            include: reduce(
-              params.populate,
+            include: params.populate.reduce(
               (memo, item) => ({
                 ...memo,
                 [item]: true,

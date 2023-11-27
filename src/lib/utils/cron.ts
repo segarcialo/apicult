@@ -1,5 +1,3 @@
-import { isArray, isNumber, isObject, isString } from "lodash";
-
 import {
   CRON_SCHEDULE_MONTH_NAMES,
   CRON_SCHEDULE_WEEK_DAY_NAMES,
@@ -40,31 +38,35 @@ function cronScheduleParamToString(
     return defaultValue;
   }
 
-  if (isNumber(param)) {
+  if (typeof param === "number") {
     return param.toString();
   }
 
-  if (isString(param)) {
+  if (typeof param === "string") {
     return dictionary.indexOf(param);
   }
 
-  if (isArray(param)) {
+  if (Array.isArray(param)) {
     return param
-      .map((item) => (isString(item) ? dictionary.indexOf(item) : item))
+      .map((item) =>
+        typeof item === "string" ? dictionary.indexOf(item) : item
+      )
       .join(",");
   }
 
-  if (isObject(param)) {
+  if (typeof param === "object") {
     let value = defaultValue;
 
     if (param.range) {
-      const from = isString(param.range[0])
-        ? dictionary.indexOf(param.range[0])
-        : param.range[0];
+      const from =
+        typeof param.range[0] === "string"
+          ? dictionary.indexOf(param.range[0])
+          : param.range[0];
 
-      const to = isString(param.range[1])
-        ? dictionary.indexOf(param.range[1])
-        : param.range[1];
+      const to =
+        typeof param.range[1] === "string"
+          ? dictionary.indexOf(param.range[1])
+          : param.range[1];
 
       value = [from, to].sort().join("-");
     }

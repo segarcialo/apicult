@@ -1,18 +1,16 @@
-import {
-  compact,
-  find,
-  flattenDeep,
-  groupBy,
-  map,
-  snakeCase,
-  times,
-  uniq,
-} from "lodash";
 // dependencies
 import { writeFileSync } from "node:fs";
 
 import postgresqlPrismaHeaderJson from "@/boilerplates/schemas/postgresql.json";
 
+import {
+  compact,
+  flatten,
+  groupBy,
+  snakeCase,
+  times,
+  uniq,
+} from "../utils/lodash";
 import executePrismaCommand from "./executePrismaCommand";
 
 // types
@@ -33,145 +31,146 @@ export default async function generatePrismaSchema(
   const enumDefs: string[] = [];
 
   const scalarPrismaSchema = compact(
-    map(apicult.scalars, (s) => s.prismaSchema)
+    apicult.scalars.map((s) => s.prismaSchema)
   );
 
-  const attributeConfig: PrismaAttributeConfig[] = flattenDeep(
-    map(apicult.models, (model) =>
-      map(model.attributes, (attribute): PrismaAttributeConfig[] => {
-        if (attribute.type === "model" && !attribute.isArray) {
-          const relationName = `${snakeCase(model.tableName)}__${snakeCase(
-            attribute.columnName
-          )}`;
+  const attributeConfig: PrismaAttributeConfig[] = flatten(
+    apicult.models.map((model) =>
+      Object.values(model.attributes).map(
+        (attribute): PrismaAttributeConfig[] => {
+          if (attribute.type === "model" && !attribute.isArray) {
+            const relationName = `${snakeCase(model.tableName)}__${snakeCase(
+              attribute.columnName
+            )}`;
 
-          const relationDecoratorItems = [
-            `name: "${relationName}"`,
-            `fields: [${attribute.foreignAttributeName}]`,
-            `references: [${attribute.foreignModelPrimaryKey.name}]`,
-            `onUpdate: Cascade`,
-          ];
+            const relationDecoratorItems = [
+              `name: "${relationName}"`,
+              `fields: [${attribute.foreignAttributeName}]`,
+              `references: [${attribute.foreignModelPrimaryKey.name}]`,
+              `onUpdate: Cascade`,
+            ];
 
-          if (attribute.foreignModel.deleteMode === "cascade") {
-            relationDecoratorItems.push(`onDelete: Cascade`);
+            if (attribute.foreignModel.deleteMode === "cascade") {
+              relationDecoratorItems.push(`onDelete: Cascade`);
+            }
+
+            if (attribute.foreignModel.deleteMode === "restrict") {
+              relationDecoratorItems.push(`onDelete: Restrict`);
+            }
+
+            return [
+              {
+                name: attribute.name,
+                description: attribute.description,
+                model: model.name,
+                type: `${attribute.foreignModel.name}${
+                  attribute.required ? "" : "?"
+                }`,
+                decorators: [`@relation(${relationDecoratorItems.join(", ")})`],
+              },
+              {
+                name: attribute.foreignAttributeName,
+                description: `${attribute.foreignModelName}.${attribute.foreignModelPrimaryKey.name} related to ${model.name}.${attribute.name}`,
+                model: model.name,
+                type: `${attribute.foreignModelPrimaryKey.scalar.prismaType}${
+                  attribute.required ? "" : "?"
+                }`,
+                decorators: compact([
+                  attribute.getPrismaDefaultDecorator(),
+                  `@map("${snakeCase(attribute.foreignAttributeName)}")`,
+                ]),
+              },
+              {
+                name: attribute.foreignReverseAttributeName,
+                description: `Related ${model.name}.${attribute.name} records`,
+                model: attribute.foreignModel.name,
+                type: `${model.name}[]`,
+                decorators: [`@relation("${relationName}")`],
+                reverse: true,
+              },
+            ];
           }
 
-          if (attribute.foreignModel.deleteMode === "restrict") {
-            relationDecoratorItems.push(`onDelete: Restrict`);
+          if (attribute.type === "model" && attribute.isArray) {
+            return [
+              {
+                name: attribute.foreignAttributeName,
+                description: attribute.description,
+                type: `${attribute.foreignModelPrimaryKey.scalar.prismaType}[]`,
+                decorators: [`@map("${attribute.columnName}")`],
+                model: attribute.model.name,
+              },
+            ];
           }
 
+          // If it has an enum
+          if (attribute.options) {
+            const enumDef = [
+              // `// Possible values for ${model.name}.${attribute.name}`,
+              `enum ${attribute.nexusEnumTypeName} {`,
+              ...attribute.options.map((option) => option.value),
+              `@@schema("${model.schemaName}")`,
+              ``,
+              `}`,
+            ].join("\n");
+
+            enumDefs.push(enumDef);
+
+            return [
+              {
+                name: attribute.name,
+                description: attribute.description,
+                model: model.name,
+                type: `${attribute.nexusEnumTypeName}${
+                  attribute.required || attribute.hasDefaultValue ? "" : "?"
+                }`,
+                decorators: compact([
+                  `@map("${attribute.columnName}")`,
+                  attribute.getPrismaDefaultDecorator(),
+                ]),
+              },
+            ];
+          }
+
+          // If it's a normal scalar
           return [
             {
               name: attribute.name,
               description: attribute.description,
               model: model.name,
-              type: `${attribute.foreignModel.name}${
-                attribute.required ? "" : "?"
-              }`,
-              decorators: [`@relation(${relationDecoratorItems.join(", ")})`],
-            },
-            {
-              name: attribute.foreignAttributeName,
-              description: `${attribute.foreignModelName}.${attribute.foreignModelPrimaryKey.name} related to ${model.name}.${attribute.name}`,
-              model: model.name,
-              type: `${attribute.foreignModelPrimaryKey.scalar.prismaType}${
-                attribute.required ? "" : "?"
-              }`,
-              decorators: compact([
-                attribute.getPrismaDefaultDecorator(),
-                `@map("${snakeCase(attribute.foreignAttributeName)}")`,
-              ]),
-            },
-            {
-              name: attribute.foreignReverseAttributeName,
-              description: `Related ${model.name}.${attribute.name} records`,
-              model: attribute.foreignModel.name,
-              type: `${model.name}[]`,
-              decorators: [`@relation("${relationName}")`],
-              reverse: true,
-            },
-          ];
-        }
-
-        if (attribute.type === "model" && attribute.isArray) {
-          return [
-            {
-              name: attribute.foreignAttributeName,
-              description: attribute.description,
-              type: `${attribute.foreignModelPrimaryKey.scalar.prismaType}[]`,
-              decorators: [`@map("${attribute.columnName}")`],
-              model: attribute.model.name,
-            },
-          ];
-        }
-
-        // If it has an enum
-        if (attribute.options) {
-          const enumDef = [
-            // `// Possible values for ${model.name}.${attribute.name}`,
-            `enum ${attribute.nexusEnumTypeName} {`,
-            ...map(attribute.options, (option) => option.value),
-            `@@schema("${model.schemaName}")`,
-            ``,
-            `}`,
-          ].join("\n");
-
-          enumDefs.push(enumDef);
-
-          return [
-            {
-              name: attribute.name,
-              description: attribute.description,
-              model: model.name,
-              type: `${attribute.nexusEnumTypeName}${
-                attribute.required || attribute.hasDefaultValue ? "" : "?"
+              type: `${attribute.scalar.prismaType}${times(
+                attribute.arrayDepth,
+                () => "[]"
+              ).join("")}${
+                attribute.isPrimaryKey ||
+                attribute.required ||
+                attribute.isArray ||
+                attribute.hasDefaultValue
+                  ? ""
+                  : "?"
               }`,
               decorators: compact([
                 `@map("${attribute.columnName}")`,
+                model.primaryKey === attribute.name ? "@id" : null,
+                attribute.type === "bigint" ? "@db.BigInt" : null,
+                attribute.type === "uuid" ? "@default(uuid())" : null,
+                attribute.cuid ? "@default(cuid())" : null,
+                attribute.unique ? "@unique" : null,
+                attribute.autoIncrement ? "@default(autoincrement())" : null,
+                attribute.autoCreatedAt ? "@default(now())" : null,
+                attribute.autoUpdatedAt ? "@updatedAt" : null,
                 attribute.getPrismaDefaultDecorator(),
               ]),
             },
           ];
         }
-
-        // If it's a normal scalar
-        return [
-          {
-            name: attribute.name,
-            description: attribute.description,
-            model: model.name,
-            type: `${attribute.scalar.prismaType}${times(
-              attribute.arrayDepth,
-              () => "[]"
-            ).join("")}${
-              attribute.isPrimaryKey ||
-              attribute.required ||
-              attribute.isArray ||
-              attribute.hasDefaultValue
-                ? ""
-                : "?"
-            }`,
-            decorators: compact([
-              `@map("${attribute.columnName}")`,
-              model.primaryKey === attribute.name ? "@id" : null,
-              attribute.type === "bigint" ? "@db.BigInt" : null,
-              attribute.type === "uuid" ? "@default(uuid())" : null,
-              attribute.cuid ? "@default(cuid())" : null,
-              attribute.unique ? "@unique" : null,
-              attribute.autoIncrement ? "@default(autoincrement())" : null,
-              attribute.autoCreatedAt ? "@default(now())" : null,
-              attribute.autoUpdatedAt ? "@updatedAt" : null,
-              attribute.getPrismaDefaultDecorator(),
-            ]),
-          },
-        ];
-      })
+      )
     )
   );
 
-  const typeDefs = map(
-    groupBy(attributeConfig, "model"),
-    (items, modelName) => {
-      const model = find(apicult.models, (m) => m.name === modelName);
+  const typeDefs = Object.entries(groupBy(attributeConfig, "model")).map(
+    ([modelName, items]) => {
+      const model = apicult.models.find((m) => m.name === modelName);
 
       const sortedItems = items.sort((prev, curr) => {
         if (prev.reverse === curr.reverse) {
@@ -184,7 +183,7 @@ export default async function generatePrismaSchema(
       return [
         // `// ${model.description}`,
         `model ${modelName} {`,
-        ...map(sortedItems, (item) => {
+        ...sortedItems.map((item) => {
           return [
             // `// ${item.description}`,
             [item.name, item.type, item.decorators.join(" ")].join(" "),
@@ -202,7 +201,7 @@ export default async function generatePrismaSchema(
     extensions: apicult.postgresqlExtensions,
   });
 
-  const prismaSchemaContent = flattenDeep([
+  const prismaSchemaContent = flatten([
     prismaSchemaHeaders,
     ...scalarPrismaSchema,
     ...enumDefs,

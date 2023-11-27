@@ -5,9 +5,9 @@
  * Official PostgreSQL Docs: https://wiki.postgresql.org/wiki/Fixing_Sequences
  */
 
-import { isEmpty } from "lodash";
-
 import { Apicult, log } from "@/classes/Apicult";
+
+import { isEmpty } from "../utils/lodash";
 
 let alreadyFixed = false;
 

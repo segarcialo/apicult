@@ -1,14 +1,20 @@
-import { each, first, map, merge, reduce } from "lodash";
-
 import getNexusControllerTypes from "@/lib/nexus/getNexusControllerTypes";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
-import { camelCase, compact, flatten, pascalCase } from "@/lib/utils/lodash";
+import {
+  camelCase,
+  compact,
+  flatten,
+  merge,
+  pascalCase,
+  reduce,
+} from "@/lib/utils/lodash";
 
 import { Apicult, Context, log } from "./Apicult";
 import { ApicultError } from "./ApicultError";
 import {
   ControllerAttribute,
   ControllerAttributeParams,
+  ControllerAttributeUnionParams,
 } from "./ControllerAttribute";
 import { Policy, PolicyList, PolicyNamesList } from "./Policy";
 
@@ -17,7 +23,6 @@ import type {
   NexusExtendTypeDef,
   NexusObjectTypeDef,
 } from "nexus/dist/core";
-
 /**
  * Accepted parameters for creating a new Controller instance
  *
@@ -132,8 +137,8 @@ export class Controller<Args, Output> {
   operation: ControllerOperation;
   isArray: boolean;
 
-  args: Record<string, ControllerAttribute<"arg">>;
-  output: Record<string, ControllerAttribute<"output">>;
+  args: Record<string, ControllerAttribute>;
+  output: Record<string, ControllerAttribute>;
   outputName: string;
 
   policies: PolicyList;
@@ -160,7 +165,7 @@ export class Controller<Args, Output> {
 
     this.isArray = Array.isArray(params.output);
     const iterableOutputs = Array.isArray(params.output)
-      ? first(params.output)
+      ? params.output[0]
       : params.output;
 
     this.args = reduce(
@@ -209,12 +214,12 @@ export class Controller<Args, Output> {
       },
     });
 
-    each(controllers, (controller) => {
-      each(controller.args, (arg) => {
+    controllers.forEach((controller) => {
+      Object.values(controller.args).forEach((arg) => {
         arg.hydrate(apicult);
       });
 
-      each(controller.output, (output) => {
+      Object.values(controller.output).forEach((output) => {
         output.hydrate(apicult);
       });
 
@@ -242,10 +247,15 @@ export class Controller<Args, Output> {
     | NexusExtendTypeDef<string>
     | NexusEnumTypeDef<string>
   )[] {
-    return [
-      ...compact(flatten<any>(map(this.args, (arg) => arg.getNexusTypeDefs()))),
-      ...this.nexusControllerTypeDefs,
-    ];
+    const argTypeDefs = flatten(
+      Object.values(this.args).map((arg) => arg.getNexusTypeDefs())
+    ) as (
+      | NexusObjectTypeDef<string>
+      | NexusExtendTypeDef<string>
+      | NexusEnumTypeDef<string>
+    )[];
+
+    return [...compact(argTypeDefs), ...this.nexusControllerTypeDefs];
   }
 
   async transformArgs(
@@ -280,11 +290,10 @@ export class Controller<Args, Output> {
   }
 
   static getShieldRules(apicult: Apicult) {
-    const rules = map(apicult.controllers, (controller) => {
-      const outputRules = reduce(
-        controller.output,
+    const rules = apicult.controllers.map((controller) => {
+      const outputRules = Object.values(controller.output).reduce(
         (memo, output) => merge(memo, output.getShieldRules()),
-        {}
+        {} as Record<string, any>
       );
 
       return {
@@ -295,7 +304,7 @@ export class Controller<Args, Output> {
       };
     });
 
-    return reduce(rules, (memo, rule) => merge(memo, rule), {});
+    return rules.reduce((memo, rule) => merge(memo, rule), {});
   }
 }
 

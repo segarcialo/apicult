@@ -1,6 +1,5 @@
 import chalk, { Chalk } from "chalk";
 import { mkdirSync } from "fs-extra";
-import { map, trim } from "lodash";
 import { appendFileSync, existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
@@ -71,7 +70,7 @@ export class LogTransport {
     this.dir = dir;
     this.colors = params.colors;
     this.format = params.format;
-    this.separator = trim(params.separator);
+    this.separator = params.separator.trim();
     this.type = params.type;
     this.intlLocale = params.intlLocale;
     this.level = params.level;
@@ -121,9 +120,12 @@ export class LogTransport {
       [coloredDate, this.separator, coloredLevel, this.separator].join(" ")
     );
 
-    let text = map((safePayload || "").split("\n"), (row) => {
-      return [prefix, row].join(" ");
-    }).join(this.lineBreak);
+    let text = (safePayload || "")
+      .split("\n")
+      .map((row) => {
+        return [prefix, row].join(" ");
+      })
+      .join(this.lineBreak);
 
     if (this.type === "file") {
       text = `${text}${this.lineBreak}`;

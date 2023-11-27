@@ -1,9 +1,9 @@
-import type { Apicult } from "./Apicult";
-import type { Model } from "./Model";
-import { compact, each, filter, find, map, merge, reduce, uniq } from "lodash";
-
 import seedPrismaData from "@/lib/prisma/seedPrismaData";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
+import { compact, merge, reduce, uniq } from "@/lib/utils/lodash";
+
+import type { Apicult } from "./Apicult";
+import type { Model } from "./Model";
 
 export interface SeedOptions {
   /**
@@ -59,10 +59,7 @@ export class Seed<T = Record<string, any>> {
   }
 
   hydrate(apicult: Apicult) {
-    const foundModel = find(
-      apicult.models,
-      (m) => m.name === this.params.model
-    );
+    const foundModel = apicult.models.find((m) => m.name === this.params.model);
 
     if (!foundModel) {
       return;
@@ -92,15 +89,13 @@ export class Seed<T = Record<string, any>> {
             }
 
             const isAlreadyNullableDependency = Boolean(
-              find(
-                nullableDependencies,
+              nullableDependencies.find(
                 (d) => d.name === attribute.foreignModel.name
               )
             );
 
             if (isDependency && isAlreadyNullableDependency) {
-              nullableDependencies = filter(
-                nullableDependencies,
+              nullableDependencies = nullableDependencies.filter(
                 (d) => d.name !== attribute.foreignModel.name
               );
             } else if (!isDependency && !isAlreadyNullableDependency) {
@@ -116,7 +111,7 @@ export class Seed<T = Record<string, any>> {
     this.nullableDependencies = uniq(nullableDependencies);
 
     this.data = compact(
-      map(this.data, (item) => {
+      this.data.map((item) => {
         try {
           return this.model.parsePrismaModel(item);
         } catch {
@@ -135,7 +130,7 @@ export class Seed<T = Record<string, any>> {
       },
     });
 
-    each(seeds, (seed) => seed.hydrate(apicult));
+    seeds.forEach((seed) => seed.hydrate(apicult));
 
     return seeds;
   }

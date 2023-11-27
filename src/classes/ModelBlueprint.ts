@@ -1,5 +1,4 @@
 import { GraphQLError } from "graphql";
-import { camelCase, reduce } from "lodash";
 import { enumType, objectType } from "nexus";
 import { basename } from "node:path";
 
@@ -12,7 +11,7 @@ import { FindManyBlueprintTransformParams } from "@/blueprints/findMany.blueprin
 import { FindOneBlueprintTransformParams } from "@/blueprints/findOne.blueprint";
 import { UpdateOneBlueprintTransformParams } from "@/blueprints/updateOne.blueprint";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
-import { pascalCase } from "@/lib/utils/lodash";
+import { camelCase, pascalCase } from "@/lib/utils/lodash";
 
 import { Apicult, Context, log } from "./Apicult";
 import { Model, ModelArgs } from "./Model";
@@ -276,8 +275,7 @@ export class ModelBlueprint {
   getShieldRules() {
     if (this.type === "distinct") {
       return {
-        [this.operation]: reduce(
-          this.model.attributes,
+        [this.operation]: Object.values(this.model.attributes).reduce(
           (memo, attribute) => {
             if (attribute.noDistinct) {
               return memo;

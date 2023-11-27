@@ -1,20 +1,14 @@
+import getFilesOfType from "@/lib/utils/getFilesOfType";
 import {
   camelCase,
   capitalize,
   compact,
-  each,
-  filter,
   flatten,
-  has,
-  includes,
   isEmpty,
-  map,
   merge,
   omit,
   reduce,
-} from "lodash";
-
-import getFilesOfType from "@/lib/utils/getFilesOfType";
+} from "@/lib/utils/lodash";
 import { enhanceContext, getArgsFromReq } from "@/lib/utils/reqUtils";
 
 import { Apicult, Context, log } from "./Apicult";
@@ -36,8 +30,6 @@ import {
 } from "./RestEndpointAttribute";
 
 import type { PolicyList, PolicyNamesList } from "./Policy";
-export type RestEndpointArgs = Record<string, any>;
-
 export type RestEndpointMethod = "get" | "post" | "patch" | "put" | "delete";
 
 export interface RestEndpointValidation<T> {
@@ -52,16 +44,13 @@ export interface RestEndpointParams<Args, Output> {
   method: RestEndpointMethod | RestEndpointMethod[];
   url: string;
   policies: PolicyNamesList;
-  resolve(args: Args, context: Context): Output;
+  resolve(args: Args, context: Context): Promise<Output>;
   args?: Record<string, RestEndpointAttributeParams>;
   output?: Record<string, RestEndpointAttributeParams>;
   openApiTag?: string;
 }
 
-export class RestEndpoint<
-  Args extends Record<string, any>,
-  Output extends Record<string, any>
-> {
+export class RestEndpoint<Args, Output> {
   params: RestEndpointParams<Args, Output>;
   name: string;
   description: string;
@@ -81,21 +70,21 @@ export class RestEndpoint<
   constructor(params: RestEndpointParams<Args, Output>) {
     this.params = params;
     this.name = params.name;
-    this.methods = flatten([params.method]);
+    this.methods = flatten<RestEndpointMethod>([params.method]);
     this.description =
       params.description ||
       `REST ${this.methods.join("/").toUpperCase()} ${this.name} controller`;
 
     this.openApiTag = params.openApiTag || "Custom endpoints";
 
-    const urlArgs = map(params.url.match(/\{\w+\}/gi), (param) => {
+    const urlArgs = params.url.match(/\{\w+\}/gi).map((param) => {
       return camelCase(param.slice(1, -1));
     });
 
     this.openApiUrl = params.url;
 
     let expressUrl = this.openApiUrl;
-    each(urlArgs, (arg) => {
+    urlArgs.forEach((arg) => {
       expressUrl = expressUrl.replace(
         new RegExp(`({){1,}${arg}(}){1,}`, "gi"),
         `:${arg}`
@@ -109,7 +98,7 @@ export class RestEndpoint<
         const endpointArg = new RestEndpointAttribute(arg, {
           name: argName,
           restEndpoint: this,
-          isUrlParam: includes(urlArgs, camelCase(argName)),
+          isUrlParam: urlArgs.includes(camelCase(argName)),
         });
 
         return {
@@ -124,8 +113,8 @@ export class RestEndpoint<
      * Url args not present in params.args are generated as required strings
      */
 
-    each(urlArgs, (urlArg) => {
-      if (has(this.args, urlArg)) {
+    urlArgs.forEach((urlArg) => {
+      if (Object.keys(this.args).includes(urlArg)) {
         return;
       }
 
@@ -163,11 +152,11 @@ export class RestEndpoint<
   hydrate(apicult: Apicult) {
     this.policies = Policy.hydratePolicies(apicult, this.params.policies);
 
-    each(this.args, (arg) => {
+    Object.values(this.args).forEach((arg) => {
       arg.hydrate(apicult);
     });
 
-    each(this.output, (arg) => {
+    Object.values(this.output).forEach((arg) => {
       arg.hydrate(apicult);
     });
 
@@ -175,7 +164,7 @@ export class RestEndpoint<
     this.prismaTransactionTimeout = apicult.prismaTransactionTimeout;
   }
 
-  async resolve(args: Args, context: Context) {
+  async resolve(args: Args, context: Context): Promise<Output> {
     return await context.db.$transaction(
       async (trx) => {
         const transactionContext = {
@@ -257,7 +246,7 @@ export class RestEndpoint<
       }
     };
 
-    each(this.methods, (method) => {
+    Object.values(this.methods).map((method) => {
       apicult.server.app[method](this.expressUrl, middlewareResolver);
     });
   }
@@ -271,7 +260,7 @@ export class RestEndpoint<
       },
     });
 
-    each(restEndpoints, (endpoint) => {
+    restEndpoints.forEach((endpoint) => {
       endpoint.hydrate(apicult);
     });
 
@@ -292,8 +281,8 @@ export class RestEndpoint<
 
     // Check if a particular attribute is missing
     if (type === "arg") {
-      each(this.args, (arg) => {
-        if (arg.required && !has(values, arg.name)) {
+      Object.values(this.args).forEach((arg) => {
+        if (arg.required && !Object.keys(values).includes(arg.name)) {
           valid = false;
           errors.push(
             `${capitalize(type)} ${arg.name} is required but was not provided`
@@ -305,12 +294,12 @@ export class RestEndpoint<
     return reduce(
       values,
       (memo, val, key) => {
-        if (includes(RestEndpoint.ignoredAttributes, key)) {
+        if (RestEndpoint.ignoredAttributes.includes(key)) {
           return memo;
         }
 
         // Error parsed attribute is not declared in RestEndpoint definition
-        if (!has(attributeList, key)) {
+        if (!Object.keys(attributeList).includes(key)) {
           memo.errors.push(
             `Endpoint ${this.name} received an unknown parameter ${key}`
           );
@@ -349,7 +338,7 @@ export class RestEndpoint<
      * When HTTP method is GET, all parameters should be in path
      * Otherwise, as body payload (except from the ones in the url)
      */
-    const parameters = map(this.args, (arg) => {
+    const parameters = Object.values(this.args).map((arg) => {
       return {
         name: arg.name,
         in: arg.isUrlParam ? "path" : "query",
@@ -361,15 +350,14 @@ export class RestEndpoint<
 
     const getMethodParameters = parameters;
 
-    const postMethodParameters = filter(
-      parameters,
+    const postMethodParameters = parameters.filter(
       (item) => item.in === "path"
     );
 
     const getMethodRequestBody = {};
 
     const postMethodRequesyBody = compact(
-      map(parameters, (item) => {
+      parameters.map((item) => {
         if (item.in === "path") {
           return;
         }
@@ -415,25 +403,21 @@ export class RestEndpoint<
     };
 
     return {
-      [this.openApiUrl]: reduce(
-        this.methods,
-        (memo, method) => {
-          const parameters =
-            method === "get" ? getMethodParameters : postMethodParameters;
+      [this.openApiUrl]: this.methods.reduce((memo, method) => {
+        const parameters =
+          method === "get" ? getMethodParameters : postMethodParameters;
 
-          const requestBody =
-            method === "get" ? getMethodRequestBody : postMethodRequesyBody;
+        const requestBody =
+          method === "get" ? getMethodRequestBody : postMethodRequesyBody;
 
-          return merge(memo, {
-            [method]: {
-              ...endpointSchema,
-              ...(isEmpty(parameters) ? {} : { parameters }),
-              ...(isEmpty(requestBody) ? {} : { requestBody }),
-            },
-          });
-        },
-        {} as Record<string, any>
-      ),
+        return merge(memo, {
+          [method]: {
+            ...endpointSchema,
+            ...(isEmpty(parameters) ? {} : { parameters }),
+            ...(isEmpty(requestBody) ? {} : { requestBody }),
+          },
+        });
+      }, {} as Record<string, any>),
     };
   }
 }

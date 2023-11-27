@@ -1,8 +1,8 @@
-import { each, flatten, isUndefined, reduce, times } from "lodash";
 import { arg, extendType, list, nonNull, nullable, objectType } from "nexus";
 
 import { Apicult, ControllerAttribute, File, log } from "@/main";
 
+import { flatten, reduce, times } from "../utils/lodash";
 import { sanitizeControllerArgs } from "./sanitizeControllerArgs";
 
 import type { Controller } from "@/classes/Controller";
@@ -35,7 +35,7 @@ export default function getNexusControllerTypes(
               ...memo,
               [controllerArg.name]:
                 controllerArg.required &&
-                isUndefined(controllerArg.defaultValue)
+                controllerArg.defaultValue === undefined
                   ? nonNull(argObj)
                   : nullable(argObj),
             };
@@ -82,12 +82,12 @@ export default function getNexusControllerTypes(
                   // Array of files
                   const fileItem = {
                     arg,
-                    files: flatten([sanitizedArgs[arg.name]]),
+                    files: flatten<any>([sanitizedArgs[arg.name]]),
                   };
 
                   return [...memo, fileItem];
                 },
-                [] as { arg: ControllerAttribute<"arg">; files: File[] }[]
+                [] as { arg: ControllerAttribute; files: File[] }[]
               );
 
               for await (const { files, arg } of deleteAfterResolvingFiles) {
@@ -145,7 +145,7 @@ export default function getNexusControllerTypes(
     name: controller.nexusOutputTypeName,
     description: `Output of ${controller.name} controller`,
     definition(t) {
-      each(controller.output, (output) => {
+      Object.values(controller.output).forEach((output) => {
         let tOutput = output.required ? t.nonNull : t.nullable;
 
         times(output.arrayDepth, () => {

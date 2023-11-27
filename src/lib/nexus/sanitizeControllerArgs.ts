@@ -1,5 +1,3 @@
-import { find, get, isEmpty, keys, lowerCase, map, reduce } from "lodash";
-
 import { Controller } from "@/classes/Controller";
 import { File } from "@/classes/File";
 import {
@@ -9,6 +7,8 @@ import {
   log,
   StructAttribute,
 } from "@/main";
+
+import { get, isEmpty, reduce } from "../utils/lodash";
 
 export interface SanitizeControllerArgsParams {
   controller: Controller<any, any>;
@@ -23,7 +23,7 @@ export async function sanitizeControllerArgs(
 
   const attributes = controller.args;
 
-  const argNames = keys(args);
+  const argNames = Object.keys(args);
 
   const sanitizedArgs = reduce(
     attributes,
@@ -38,13 +38,15 @@ export async function sanitizeControllerArgs(
 
   for await (const argName of argNames) {
     const argValue = args[argName];
-    const argDef = find(attributes, (attribute) => attribute.name === argName);
+    const argDef = Object.values(attributes).find(
+      (attribute) => attribute.name === argName
+    );
 
     // If it's a file, it needs to be processed as a File instance
     if (argDef.type === "file") {
       if (argDef.isArray) {
         sanitizedArgs[argName] = await Promise.all(
-          map(argValue, async (file) => {
+          argValue.map(async (file) => {
             return (
               (await File.process(file, {
                 acceptedMimeTypes: argDef.acceptedMimeTypes,
@@ -150,7 +152,7 @@ export async function sanitizeControllerArgs(
 
 export interface SanitizeModelArgParams {
   controller: Controller<any, any>;
-  arg: ControllerAttribute<"arg"> | StructAttribute;
+  arg: ControllerAttribute | StructAttribute;
   prismaInclude?: any;
   argValue: any;
   context: Context;
@@ -172,9 +174,7 @@ export async function sanitizeModelArg(params: SanitizeModelArgParams) {
         })
         .catch((err) => {
           log.warn(
-            `Could not fetch arg \`${name}\` for ${lowerCase(
-              controller.operation
-            )} \`${
+            `Could not fetch arg \`${name}\` for ${controller.operation.toLowerCase()} \`${
               controller.name
             }\`. Will try again without any Prisma include option.`
           );
@@ -192,9 +192,7 @@ export async function sanitizeModelArg(params: SanitizeModelArgParams) {
       })
       .catch((err) => {
         log.warn(
-          `Could not fetch arg \`${name}\` for ${lowerCase(
-            controller.operation
-          )} \`${
+          `Could not fetch arg \`${name}\` for ${controller.operation.toLowerCase()} \`${
             controller.name
           }\` by any means, so it will be \`undefined\`. So sorry :(`
         );
@@ -205,7 +203,7 @@ export async function sanitizeModelArg(params: SanitizeModelArgParams) {
 
   if (!fetchedModel && arg.required) {
     throw badRequestGraphQLResponse(
-      `Arg \`${name}\` for ${lowerCase(controller.operation)} \`${
+      `Arg \`${name}\` for ${controller.operation.toLowerCase()} \`${
         controller.name
       }\` was received with value \`${argValue}\` but no foreign model was found with that primary key.`
     );
@@ -216,7 +214,7 @@ export async function sanitizeModelArg(params: SanitizeModelArgParams) {
 
 export interface SanitizeStructArgParams {
   controller: Controller<any, any>;
-  arg: ControllerAttribute<"arg"> | StructAttribute;
+  arg: ControllerAttribute | StructAttribute;
   argValue: any;
   context: Context;
   prismaInclude?: Record<string, any>;
@@ -236,13 +234,12 @@ export async function sanitizeStructArg(params: SanitizeStructArgParams) {
   const { struct } = arg;
 
   const sanitizedArgs: Record<string, any> = {};
-  const structArgNames = keys(value);
+  const structArgNames = Object.keys(value);
 
   for (let i = 0; i < structArgNames.length; i++) {
     const argName = structArgNames[i];
     const argValue = value[argName];
-    const argDef = find(
-      struct.attributes,
+    const argDef = Object.values(struct.attributes).find(
       (attribute) => attribute.name === argName
     );
 

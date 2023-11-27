@@ -1,6 +1,5 @@
-import { each, isEmpty, map } from "lodash";
-
 import getFilesOfType from "@/lib/utils/getFilesOfType";
+import { isEmpty } from "@/lib/utils/lodash";
 
 import { Apicult, DEFAULT_APICULT_PARAMETERS } from "./Apicult";
 import { LogTransport, LogTransportParams } from "./LogTransport";
@@ -58,7 +57,7 @@ export class Log {
   private logTransports: LogTransport[] = [];
 
   constructor(params: LogParams = {}, apicult?: Apicult) {
-    this.logTransports = map(params.transports || [], (transport) => {
+    this.logTransports = (params.transports || []).map((transport) => {
       const type = transport.type || defaultTransport.type;
 
       return new LogTransport(
@@ -103,33 +102,41 @@ export class Log {
   }
 
   trace(payload?: any) {
-    each(this.logTransports, (transport) => transport.write(payload, "trace"));
+    this.logTransports.forEach((transport) =>
+      transport.write(payload, "trace")
+    );
   }
 
   debug(payload?: any) {
-    each(this.logTransports, (transport) => transport.write(payload, "debug"));
+    this.logTransports.forEach((transport) =>
+      transport.write(payload, "debug")
+    );
   }
 
   verbose(payload?: any) {
-    each(this.logTransports, (transport) =>
+    this.logTransports.forEach((transport) =>
       transport.write(payload, "verbose")
     );
   }
 
   info(payload?: any) {
-    each(this.logTransports, (transport) => transport.write(payload, "info"));
+    this.logTransports.forEach((transport) => transport.write(payload, "info"));
   }
 
   warn(payload?: any) {
-    each(this.logTransports, (transport) => transport.write(payload, "warn"));
+    this.logTransports.forEach((transport) => transport.write(payload, "warn"));
   }
 
   error(payload?: any) {
-    each(this.logTransports, (transport) => transport.write(payload, "error"));
+    this.logTransports.forEach((transport) =>
+      transport.write(payload, "error")
+    );
   }
 
   panic(payload?: any) {
-    each(this.logTransports, (transport) => transport.write(payload, "panic"));
+    this.logTransports.forEach((transport) =>
+      transport.write(payload, "panic")
+    );
   }
 
   static init(apicult: Apicult, defaultLevel: LogLevel) {
@@ -152,7 +159,7 @@ export class Log {
     const [logInstance] = logs;
 
     if (defaultLevel) {
-      each(logInstance.logTransports, (transport) => {
+      logInstance.logTransports.forEach((transport) => {
         transport.level = defaultLevel;
       });
     }

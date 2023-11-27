@@ -1,7 +1,6 @@
-import { each, find, has } from "lodash";
-
 import type { Model } from "@/classes/Model";
 import type { ModelAttribute } from "@/classes/ModelAttribute";
+import { has } from "./lodash";
 
 export function getModelErrors(model: Model<any>, models: Model<any>[]) {
   let errors: string[] = [];
@@ -18,7 +17,7 @@ export function getModelErrors(model: Model<any>, models: Model<any>[]) {
     );
   }
 
-  each(model.attributes, (attribute) => {
+  Object.values(model.attributes).forEach((attribute) => {
     errors = [...errors, ...getModelAttributeErrors(attribute, models)];
   });
 
@@ -44,8 +43,7 @@ export function getModelAttributeErrors(
   }
 
   if (attribute.options && attribute.hasDefaultValue) {
-    const hasDefaultOption = find(
-      attribute.options,
+    const hasDefaultOption = attribute.options.find(
       (option) => option.value === attribute.defaultValue
     );
 
@@ -58,8 +56,7 @@ export function getModelAttributeErrors(
 
   if (attribute.type === "model") {
     if (attribute.foreignModelName) {
-      const foundModel = find(
-        models,
+      const foundModel = models.find(
         (m) => m.name === attribute.foreignModelName
       );
 
