@@ -1,8 +1,7 @@
 import { inputObjectType, objectType } from "nexus";
 
 import { Struct } from "@/classes/Struct";
-
-import { times } from "../utils/lodash";
+import { times } from "@/lib/utils/lodash";
 
 export default function getNexusObjectTypes(struct: Struct) {
   const inputType = inputObjectType({

@@ -1,5 +1,9 @@
 import { NexusEnumTypeDef } from "nexus/dist/core";
 
+import { Apicult, log } from "@/classes/Apicult";
+import { Model } from "@/classes/Model";
+import { Scalar } from "@/classes/Scalar";
+import { Struct } from "@/classes/Struct";
 import getNexusOptionsEnumType from "@/lib/nexus/getNexusOptionsEnumType";
 import {
   camelCase,
@@ -8,11 +12,6 @@ import {
   isEmpty,
   pascalCase,
 } from "@/lib/utils/lodash";
-
-import { Apicult, log } from "./Apicult";
-import { Model } from "./Model";
-import { Scalar } from "./Scalar";
-import { Struct } from "./Struct";
 
 export type StructAttributeType =
   | "string" //

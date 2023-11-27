@@ -3,8 +3,7 @@ import { ChildProcess, spawn } from "child_process";
 import { resolve as resolvePath } from "node:path";
 
 import { Apicult, log } from "@/classes/Apicult";
-
-import { flatten } from "./lodash";
+import { flatten } from "@/lib/utils/lodash";
 
 export interface ExecuteCommandParams {
   command: string | string[];

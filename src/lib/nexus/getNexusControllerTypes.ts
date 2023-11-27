@@ -1,9 +1,8 @@
 import { arg, extendType, list, nonNull, nullable, objectType } from "nexus";
 
+import { sanitizeControllerArgs } from "@/lib/nexus/sanitizeControllerArgs";
+import { flatten, reduce, times } from "@/lib/utils/lodash";
 import { Apicult, ControllerAttribute, File, log } from "@/main";
-
-import { flatten, reduce, times } from "../utils/lodash";
-import { sanitizeControllerArgs } from "./sanitizeControllerArgs";
 
 import type { Controller } from "@/classes/Controller";
 export default function getNexusControllerTypes(

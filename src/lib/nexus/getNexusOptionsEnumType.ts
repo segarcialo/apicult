@@ -3,8 +3,7 @@ import { enumType } from "nexus";
 // types
 import { ModelAttribute } from "@/classes/ModelAttribute";
 import { StructAttribute } from "@/classes/StructAttribute";
-
-import { isEmpty } from "../utils/lodash";
+import { isEmpty } from "@/lib/utils/lodash";
 
 // lib
 import type { ControllerAttribute } from "@/classes/ControllerAttribute";

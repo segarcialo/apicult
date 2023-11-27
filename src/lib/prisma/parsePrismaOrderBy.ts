@@ -1,4 +1,4 @@
-import { flatten, isEmpty } from "../utils/lodash";
+import { flatten, isEmpty } from "@/lib/utils/lodash";
 
 import type { Model } from "@/classes/Model";
 

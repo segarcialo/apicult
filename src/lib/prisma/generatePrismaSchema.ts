@@ -2,7 +2,7 @@
 import { writeFileSync } from "node:fs";
 
 import postgresqlPrismaHeaderJson from "@/boilerplates/schemas/postgresql.json";
-
+import executePrismaCommand from "@/lib/prisma/executePrismaCommand";
 import {
   compact,
   flatten,
@@ -10,8 +10,7 @@ import {
   snakeCase,
   times,
   uniq,
-} from "../utils/lodash";
-import executePrismaCommand from "./executePrismaCommand";
+} from "@/lib/utils/lodash";
 
 // types
 import type { Apicult } from "@/classes/Apicult";

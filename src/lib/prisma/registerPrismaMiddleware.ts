@@ -1,6 +1,5 @@
 import { Apicult, log } from "@/classes/Apicult";
-
-import { merge } from "../utils/lodash";
+import { merge } from "@/lib/utils/lodash";
 
 /**
  * Creates a new Prisma Client for `context.db` and sets soft delete and lifecycle middlewares for models

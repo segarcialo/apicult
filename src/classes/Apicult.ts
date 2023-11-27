@@ -2,6 +2,17 @@ import chalk from "chalk";
 import { existsSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
+import { Controller } from "@/classes/Controller";
+import { Cron } from "@/classes/Cron";
+import { Log, LogLevel } from "@/classes/Log";
+import { Model } from "@/classes/Model";
+import { Policy } from "@/classes/Policy";
+import { RestEndpoint } from "@/classes/RestEndpoint";
+import { Scalar } from "@/classes/Scalar";
+import { Seed } from "@/classes/Seed";
+import { Server } from "@/classes/Server";
+import { Struct } from "@/classes/Struct";
+import { Trigger } from "@/classes/Trigger";
 import { fixSequences } from "@/lib/prisma/fixSequences";
 import generatePrismaSchema from "@/lib/prisma/generatePrismaSchema";
 import initDefaultPrismaSchema from "@/lib/prisma/initDefaultPrismaSchema";
@@ -10,18 +21,6 @@ import { childProcesses } from "@/lib/utils/executeCommand";
 import addAsyncExitHook from "@/lib/utils/process";
 import transpile from "@/lib/utils/transpiler";
 import { PrismaClient } from "@prisma/client";
-
-import { Controller } from "./Controller";
-import { Cron } from "./Cron";
-import { Log, LogLevel } from "./Log";
-import { Model } from "./Model";
-import { Policy } from "./Policy";
-import { RestEndpoint } from "./RestEndpoint";
-import { Scalar } from "./Scalar";
-import { Seed } from "./Seed";
-import { Server } from "./Server";
-import { Struct } from "./Struct";
-import { Trigger } from "./Trigger";
 
 /**
  * Context passed to every GraphQL and Apicult resolver

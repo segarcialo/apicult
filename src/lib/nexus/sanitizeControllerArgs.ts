@@ -1,5 +1,6 @@
 import { Controller } from "@/classes/Controller";
 import { File } from "@/classes/File";
+import { get, isEmpty, reduce } from "@/lib/utils/lodash";
 import {
   badRequestGraphQLResponse,
   Context,
@@ -7,8 +8,6 @@ import {
   log,
   StructAttribute,
 } from "@/main";
-
-import { get, isEmpty, reduce } from "../utils/lodash";
 
 export interface SanitizeControllerArgsParams {
   controller: Controller<any, any>;

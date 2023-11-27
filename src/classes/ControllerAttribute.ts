@@ -1,5 +1,8 @@
 import { NexusEnumTypeDef } from "nexus/dist/core";
 
+import { Apicult } from "@/classes/Apicult";
+import { Policy, PolicyList, PolicyNamesList } from "@/classes/Policy";
+import { Struct } from "@/classes/Struct";
 import getNexusOptionsEnumType from "@/lib/nexus/getNexusOptionsEnumType";
 import {
   camelCase,
@@ -10,13 +13,10 @@ import {
   pascalCase,
 } from "@/lib/utils/lodash";
 
-import { Apicult } from "./Apicult";
-import { Policy, PolicyList, PolicyNamesList } from "./Policy";
-import { Struct } from "./Struct";
+import type { Controller } from "@/classes/Controller";
+import type { Scalar } from "@/classes/Scalar";
+import type { Model } from "@/classes/Model";
 
-import type { Controller } from "./Controller";
-import type { Scalar } from "./Scalar";
-import type { Model } from "./Model";
 export type ControllerAttributeType =
   | "string"
   | "string[]"

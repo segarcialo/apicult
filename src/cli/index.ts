@@ -11,15 +11,14 @@ import {
   log,
 } from "@/classes/Apicult";
 import { LOG_LEVELS } from "@/classes/Log";
+import deploy from "@/cli/actions/deploy";
+import patch from "@/cli/actions/patch";
+import prisma from "@/cli/actions/prisma.js";
+import start from "@/cli/actions/start";
+import studio from "@/cli/actions/studio";
+import init from "@/cli/init";
 import { intParser } from "@/lib/utils/commander";
 import { flatten, uniq } from "@/lib/utils/lodash";
-
-import deploy from "./actions/deploy";
-import patch from "./actions/patch";
-import prisma from "./actions/prisma.js";
-import start from "./actions/start";
-import studio from "./actions/studio";
-import init from "./init";
 
 loadEnv();
 

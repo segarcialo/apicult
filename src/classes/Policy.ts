@@ -7,14 +7,13 @@ import {
   rule,
 } from "graphql-shield";
 
-import getFilesOfType from "@/lib/utils/getFilesOfType";
-import { compact, isEmpty } from "@/lib/utils/lodash";
-
-import { Apicult, Context, log } from "./Apicult";
+import { Apicult, Context, log } from "@/classes/Apicult";
 import {
   forbiddenGraphQLResponse,
   unauthorizedGraphQLResponse,
-} from "./Responses";
+} from "@/classes/Responses";
+import getFilesOfType from "@/lib/utils/getFilesOfType";
+import { compact, isEmpty } from "@/lib/utils/lodash";
 
 export type PolicyList = Policy[] | boolean;
 

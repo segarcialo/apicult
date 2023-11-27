@@ -13,6 +13,18 @@ import { createServer as createHTTPSServer } from "node:https";
 import { resolve } from "node:path";
 import swaggerUi from "swagger-ui-express";
 
+import { Apicult, Context, log } from "@/classes/Apicult";
+import { ApicultError } from "@/classes/ApicultError";
+import { Controller } from "@/classes/Controller";
+import { Model } from "@/classes/Model";
+import { ModelBlueprint } from "@/classes/ModelBlueprint";
+import {
+  forbiddenGraphQLResponse,
+  GraphQLMessages,
+  notFoundHttpResponse,
+} from "@/classes/Responses";
+import { Scalar } from "@/classes/Scalar";
+import { Struct } from "@/classes/Struct";
 import apolloLogPlugin from "@/lib/apollo/apolloLogPlugin";
 import downloadPrismaMirrorFile from "@/lib/prisma/downloadPrismaMirrorFile";
 import {
@@ -33,21 +45,9 @@ import {
   ApolloServerPluginLandingPageProductionDefault,
 } from "@apollo/server/plugin/landingPage/default";
 
-import { Apicult, Context, log } from "./Apicult";
-import { ApicultError } from "./ApicultError";
-import { Controller } from "./Controller";
-import { Model } from "./Model";
-import { ModelBlueprint } from "./ModelBlueprint";
-import {
-  forbiddenGraphQLResponse,
-  GraphQLMessages,
-  notFoundHttpResponse,
-} from "./Responses";
-import { Scalar } from "./Scalar";
-import { Struct } from "./Struct";
-
 import type { Server as HttpServer } from "http";
 import type { Express } from "express";
+
 // Require `json-bigint-patch` to support bigint serialization
 // https://github.com/ardatan/json-bigint-patch
 // https://www.graphql-scalars.dev/docs/scalars/big-int

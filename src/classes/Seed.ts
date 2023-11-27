@@ -2,8 +2,8 @@ import seedPrismaData from "@/lib/prisma/seedPrismaData";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 import { compact, merge, reduce, uniq } from "@/lib/utils/lodash";
 
-import type { Apicult } from "./Apicult";
-import type { Model } from "./Model";
+import type { Apicult } from "@/classes/Apicult";
+import type { Model } from "@/classes/Model";
 
 export interface SeedOptions {
   /**

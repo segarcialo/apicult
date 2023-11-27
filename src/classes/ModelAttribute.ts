@@ -1,3 +1,5 @@
+import { Apicult, log } from "@/classes/Apicult";
+import { Policy, PolicyList, PolicyNamesList } from "@/classes/Policy";
 import { hashPassword } from "@/lib/crypto/password";
 import getNexusOptionsEnumType from "@/lib/nexus/getNexusOptionsEnumType";
 import {
@@ -9,12 +11,9 @@ import {
   snakeCase,
 } from "@/lib/utils/lodash";
 
-import { Apicult, log } from "./Apicult";
-import { Policy, PolicyList, PolicyNamesList } from "./Policy";
-
 import type { NexusEnumTypeDef } from "nexus/dist/core";
-import type { Model } from "./Model";
-import type { Scalar } from "./Scalar";
+import type { Model } from "@/classes/Model";
+import type { Scalar } from "@/classes/Scalar";
 export type ModelAttributeType =
   | "string"
   | "string[]"

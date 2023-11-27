@@ -1,6 +1,6 @@
 import { Response } from "express";
 
-import { ApicultError } from "./ApicultError";
+import { ApicultError } from "@/classes/ApicultError";
 
 export enum HttpStatuses {
   OK = 200,

@@ -2,12 +2,11 @@ import chalk from "chalk";
 import { CronJob } from "cron";
 import cronstrue from "cronstrue";
 
+import { Apicult, Context, log } from "@/classes/Apicult";
 import { NumericRange } from "@/lib/interfaces/NumericRange";
 import { parseCronScheduleObject } from "@/lib/utils/cron";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 import { isEmpty } from "@/lib/utils/lodash";
-
-import { Apicult, Context, log } from "./Apicult";
 
 export const CRON_SCHEDULE_WEEK_DAY_NAMES = [
   "sunday",

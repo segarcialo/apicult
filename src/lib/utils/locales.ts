@@ -3,8 +3,7 @@
  */
 
 import enLocale from "@/lib/locales/en.json";
-
-import { get } from "./lodash";
+import { get } from "@/lib/utils/lodash";
 
 const localeMap = {
   en: enLocale,

@@ -1,9 +1,8 @@
 import fastSafeStringify from "fast-safe-stringify";
 import { GraphQLError } from "graphql";
 
+import { flatten, has } from "@/lib/utils/lodash";
 import { ApicultError } from "@/main";
-
-import { flatten, has } from "./lodash";
 
 /**
  * Some objects might be stringified as [object Object],

@@ -1,6 +1,19 @@
-// dependencies
 import { plural, singular } from "pluralize";
 
+import { Apicult, Context, log } from "@/classes/Apicult";
+import { ModelAttribute, ModelAttributeParams } from "@/classes/ModelAttribute";
+import {
+  ModelBlueprintTransformParams,
+  ModelBlueprintType,
+} from "@/classes/ModelBlueprint";
+import {
+  ModelCrud,
+  ModelCrudAction,
+  ModelCrudPolicies,
+} from "@/classes/ModelCrud";
+import { PolicyNamesList } from "@/classes/Policy";
+import { RestEndpoint } from "@/classes/RestEndpoint";
+import { Seed } from "@/classes/Seed";
 import getNexusFilterInputType from "@/lib/nexus/getNexusFilterInputType";
 import getNexusModelTypes from "@/lib/nexus/getNexusModelTypes";
 import getNexusSortEnumType from "@/lib/nexus/getNexusSortEnumType";
@@ -8,7 +21,6 @@ import parsePrismaOrderBy from "@/lib/prisma/parsePrismaOrderBy";
 import parsePrismaWhere from "@/lib/prisma/parsePrismaWhere";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 import { getModelErrors } from "@/lib/utils/getModelErrors";
-// lib
 import {
   camelCase,
   compact,
@@ -20,18 +32,6 @@ import {
   snakeCase,
 } from "@/lib/utils/lodash";
 
-import { Apicult, Context, log } from "./Apicult";
-// models
-import { ModelAttribute, ModelAttributeParams } from "./ModelAttribute";
-import {
-  ModelBlueprintTransformParams,
-  ModelBlueprintType,
-} from "./ModelBlueprint";
-import { ModelCrud, ModelCrudAction, ModelCrudPolicies } from "./ModelCrud";
-import { PolicyNamesList } from "./Policy";
-import { RestEndpoint } from "./RestEndpoint";
-import { Seed } from "./Seed";
-
 import type {
   NexusEnumTypeDef,
   NexusInputObjectTypeDef,
@@ -39,8 +39,6 @@ import type {
 } from "nexus/dist/core";
 
 export type ModelRecord = Record<string, any>;
-
-// export type ModelArgs = Record<string, any>;
 
 export type ModelDeleteMode = "restrict" | "cascade" | "soft";
 export interface ModelArgs {

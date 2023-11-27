@@ -2,8 +2,7 @@ import { inputObjectType } from "nexus";
 import { InputDefinitionBlock } from "nexus/dist/core";
 
 import { ModelAttribute } from "@/classes/ModelAttribute";
-
-import { isEmpty } from "../utils/lodash";
+import { isEmpty } from "@/lib/utils/lodash";
 
 // const MAX_FILTER_DEPTH = 5;
 

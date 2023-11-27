@@ -4,10 +4,9 @@ import { NexusEnumTypeDef, NexusInputObjectTypeDef } from "nexus/dist/core";
 
 import { Apicult, log } from "@/classes/Apicult";
 import { ModelBlueprint } from "@/classes/ModelBlueprint";
-
-import { isEmpty, times } from "../utils/lodash";
-import getNexusFilterInputType from "./getNexusFilterInputType";
-import getNexusSortEnumType from "./getNexusSortEnumType";
+import getNexusFilterInputType from "@/lib/nexus/getNexusFilterInputType";
+import getNexusSortEnumType from "@/lib/nexus/getNexusSortEnumType";
+import { isEmpty, times } from "@/lib/utils/lodash";
 
 // types
 import type { Model } from "@/classes/Model";

@@ -2,10 +2,9 @@ import { copySync, existsSync, readFileSync, writeFileSync } from "fs-extra";
 import { resolve } from "node:path";
 
 import { Apicult, log } from "@/classes/Apicult";
+import { ApicultCliParameters } from "@/cli";
 import { hashFile } from "@/lib/crypto/hash";
 import executePrismaCommand from "@/lib/prisma/executePrismaCommand";
-
-import { ApicultCliParameters } from "./";
 
 /**
  * Creates a new Apicult instance and performs any initialization action:

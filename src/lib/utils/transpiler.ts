@@ -10,9 +10,8 @@ import {
 import { extname, resolve } from "node:path";
 
 import { Apicult, log } from "@/classes/Apicult";
-
-import { klawSync } from "./klawSync";
-import { first, flatten, reduce } from "./lodash";
+import { klawSync } from "@/lib/utils/klawSync";
+import { first, flatten, reduce } from "@/lib/utils/lodash";
 
 const requireJSON = require("json-easy-strip");
 

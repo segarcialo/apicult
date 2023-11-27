@@ -6,13 +6,13 @@ import {
 } from "nexus/dist/core";
 import { basename } from "node:path";
 
+import { Model } from "@/classes/Model";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 import { compact, merge, reduce } from "@/lib/utils/lodash";
 
-import { Model } from "./Model";
-
-import type { Apicult } from "./Apicult";
+import type { Apicult } from "@/classes/Apicult";
 import type { GraphQLScalarType } from "graphql";
+
 // https://swagger.io/docs/specification/data-models/data-types/
 export type OpenApiType =
   | "string"

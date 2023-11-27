@@ -1,13 +1,13 @@
 import { allow } from "graphql-shield";
 
+import { Model } from "@/classes/Model";
+import { ModelBlueprint, ModelBlueprintType } from "@/classes/ModelBlueprint";
+import { Policy, PolicyList, PolicyNamesList } from "@/classes/Policy";
+import { RestEndpoint } from "@/classes/RestEndpoint";
 import { flatten, merge } from "@/lib/utils/lodash";
 
-import { Model } from "./Model";
-import { ModelBlueprint, ModelBlueprintType } from "./ModelBlueprint";
-import { Policy, PolicyList, PolicyNamesList } from "./Policy";
-import { RestEndpoint } from "./RestEndpoint";
+import type { Apicult } from "@/classes/Apicult";
 
-import type { Apicult } from "./Apicult";
 export type ModelCrudAction = "create" | "read" | "update" | "delete";
 
 const blueprintMap: Record<ModelCrudAction, ModelBlueprintType[]> = {

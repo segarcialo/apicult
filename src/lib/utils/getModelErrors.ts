@@ -1,6 +1,6 @@
 import type { Model } from "@/classes/Model";
 import type { ModelAttribute } from "@/classes/ModelAttribute";
-import { has } from "./lodash";
+import { has } from "@/lib/utils/lodash";
 
 export function getModelErrors(model: Model<any>, models: Model<any>[]) {
   let errors: string[] = [];

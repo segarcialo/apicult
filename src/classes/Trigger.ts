@@ -1,6 +1,5 @@
+import { Apicult, Context, log } from "@/classes/Apicult";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
-
-import { Apicult, Context, log } from "./Apicult";
 
 export type TriggerResolveFn = (context: Context) => Promise<void>;
 export type TriggerResolveFnWithEvent = (

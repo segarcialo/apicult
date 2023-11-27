@@ -1,6 +1,6 @@
 import { GraphQLError } from "graphql";
 
-import { RestResponse } from "./Responses";
+import { RestResponse } from "@/classes/Responses";
 
 export interface ApicultErrorParams {
   message?: string;

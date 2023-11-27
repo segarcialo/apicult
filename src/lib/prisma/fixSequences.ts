@@ -6,8 +6,7 @@
  */
 
 import { Apicult, log } from "@/classes/Apicult";
-
-import { isEmpty } from "../utils/lodash";
+import { isEmpty } from "@/lib/utils/lodash";
 
 let alreadyFixed = false;
 

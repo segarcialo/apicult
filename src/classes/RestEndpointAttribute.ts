@@ -1,11 +1,10 @@
+import { ModelAttribute } from "@/classes/ModelAttribute";
 import { camelCase, isEmpty, pascalCase } from "@/lib/utils/lodash";
 
-import { ModelAttribute } from "./ModelAttribute";
-
-import type { Apicult } from "./Apicult";
-import type { RestEndpoint } from "./RestEndpoint";
-import type { Scalar } from "./Scalar";
-import type { Model } from "./Model";
+import type { Apicult } from "@/classes/Apicult";
+import type { RestEndpoint } from "@/classes/RestEndpoint";
+import type { Scalar } from "@/classes/Scalar";
+import type { Model } from "@/classes/Model";
 
 export type RestEndpointAttributeValidation = {
   valid: boolean;

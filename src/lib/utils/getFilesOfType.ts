@@ -5,8 +5,7 @@ import { basename, relative } from "node:path";
 import { log } from "@/classes/Apicult";
 import { Log } from "@/classes/Log";
 import { klawSync } from "@/lib/utils/klawSync";
-
-import { compact, flatten, isEmpty } from "./lodash";
+import { compact, flatten, isEmpty } from "@/lib/utils/lodash";
 
 const cachedFilesHashMap: Record<string, string[]> = {};
 

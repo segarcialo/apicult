@@ -1,6 +1,5 @@
 import { ModelAttribute } from "@/classes/ModelAttribute";
-
-import { has, isEmpty, last, merge, omit, reduce } from "../utils/lodash";
+import { has, isEmpty, last, merge, omit, reduce } from "@/lib/utils/lodash";
 
 import type { Model } from "@/classes/Model";
 export default function parsePrismaWhere(

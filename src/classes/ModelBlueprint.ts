@@ -10,14 +10,13 @@ import { FindFirstBlueprintTransformParams } from "@/blueprints/findFirst.bluepr
 import { FindManyBlueprintTransformParams } from "@/blueprints/findMany.blueprint";
 import { FindOneBlueprintTransformParams } from "@/blueprints/findOne.blueprint";
 import { UpdateOneBlueprintTransformParams } from "@/blueprints/updateOne.blueprint";
+import { Apicult, Context, log } from "@/classes/Apicult";
+import { Model, ModelArgs } from "@/classes/Model";
+import { Policy, PolicyList } from "@/classes/Policy";
+import { RestResponse } from "@/classes/Responses";
+import { RestEndpoint } from "@/classes/RestEndpoint";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 import { camelCase, pascalCase } from "@/lib/utils/lodash";
-
-import { Apicult, Context, log } from "./Apicult";
-import { Model, ModelArgs } from "./Model";
-import { Policy, PolicyList } from "./Policy";
-import { RestResponse } from "./Responses";
-import { RestEndpoint } from "./RestEndpoint";
 
 import type { NexusExtendTypeDef } from "nexus/dist/core";
 /**

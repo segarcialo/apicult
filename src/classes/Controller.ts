@@ -1,3 +1,10 @@
+import { Apicult, Context, log } from "@/classes/Apicult";
+import { ApicultError } from "@/classes/ApicultError";
+import {
+  ControllerAttribute,
+  ControllerAttributeParams,
+} from "@/classes/ControllerAttribute";
+import { Policy, PolicyList, PolicyNamesList } from "@/classes/Policy";
 import getNexusControllerTypes from "@/lib/nexus/getNexusControllerTypes";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 import {
@@ -8,15 +15,6 @@ import {
   pascalCase,
   reduce,
 } from "@/lib/utils/lodash";
-
-import { Apicult, Context, log } from "./Apicult";
-import { ApicultError } from "./ApicultError";
-import {
-  ControllerAttribute,
-  ControllerAttributeParams,
-  ControllerAttributeUnionParams,
-} from "./ControllerAttribute";
-import { Policy, PolicyList, PolicyNamesList } from "./Policy";
 
 import type {
   NexusEnumTypeDef,

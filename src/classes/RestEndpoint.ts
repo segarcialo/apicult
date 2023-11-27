@@ -1,3 +1,20 @@
+import { Apicult, Context, log } from "@/classes/Apicult";
+import { ApicultError } from "@/classes/ApicultError";
+import { Policy } from "@/classes/Policy";
+import {
+  badRequestHttpResponse,
+  forbiddenHttpResponse,
+  HttpStatuses,
+  openApiErrorResponses,
+  RestResponse,
+  serverErrorHttpResponse,
+  successHttpResponse,
+} from "@/classes/Responses";
+import {
+  RestEndpointAttribute,
+  RestEndpointAttributeKeyType,
+  RestEndpointAttributeParams,
+} from "@/classes/RestEndpointAttribute";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 import {
   camelCase,
@@ -11,25 +28,7 @@ import {
 } from "@/lib/utils/lodash";
 import { enhanceContext, getArgsFromReq } from "@/lib/utils/reqUtils";
 
-import { Apicult, Context, log } from "./Apicult";
-import { ApicultError } from "./ApicultError";
-import { Policy } from "./Policy";
-import {
-  badRequestHttpResponse,
-  forbiddenHttpResponse,
-  HttpStatuses,
-  openApiErrorResponses,
-  RestResponse,
-  serverErrorHttpResponse,
-  successHttpResponse,
-} from "./Responses";
-import {
-  RestEndpointAttribute,
-  RestEndpointAttributeKeyType,
-  RestEndpointAttributeParams,
-} from "./RestEndpointAttribute";
-
-import type { PolicyList, PolicyNamesList } from "./Policy";
+import type { PolicyList, PolicyNamesList } from "@/classes/Policy";
 export type RestEndpointMethod = "get" | "post" | "patch" | "put" | "delete";
 
 export interface RestEndpointValidation<T> {

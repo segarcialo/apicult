@@ -1,8 +1,7 @@
+import { Apicult, DEFAULT_APICULT_PARAMETERS } from "@/classes/Apicult";
+import { LogTransport, LogTransportParams } from "@/classes/LogTransport";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 import { isEmpty } from "@/lib/utils/lodash";
-
-import { Apicult, DEFAULT_APICULT_PARAMETERS } from "./Apicult";
-import { LogTransport, LogTransportParams } from "./LogTransport";
 
 export type LogLevel = keyof typeof LogLevelSeverity;
 

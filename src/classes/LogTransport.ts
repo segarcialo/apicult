@@ -3,9 +3,13 @@ import { mkdirSync } from "fs-extra";
 import { appendFileSync, existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
+import {
+  LogColorMode,
+  LogFormat,
+  LogLevel,
+  LogLevelSeverity,
+} from "@/classes/Log";
 import { stringify } from "@/lib/utils/stringify";
-
-import { LogColorMode, LogFormat, LogLevel, LogLevelSeverity } from "./Log";
 
 export type LogTransportType = "console" | "file";
 

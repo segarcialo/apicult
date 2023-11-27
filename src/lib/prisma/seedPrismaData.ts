@@ -1,7 +1,6 @@
 import { Apicult, log } from "@/classes/Apicult";
+import { isEmpty, isEqual, sortBy, uniq } from "@/lib/utils/lodash";
 import { ApicultError } from "@/main";
-
-import { isEmpty, isEqual, sortBy, uniq } from "../utils/lodash";
 
 import type { Seed } from "@/classes/Seed";
 const MAX_SEED_SORT_ITERATIONS = 3;

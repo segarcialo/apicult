@@ -11,11 +11,10 @@ import { extname, relative, resolve } from "node:path";
 import { ReadableStream } from "node:stream/web";
 import { finished } from "stream/promises";
 
+import { log } from "@/classes/Apicult";
+import { badRequestGraphQLResponse } from "@/classes/Responses";
 import { isEmpty } from "@/lib/utils/lodash";
 import { randomString } from "@/lib/utils/string";
-
-import { log } from "./Apicult";
-import { badRequestGraphQLResponse } from "./Responses";
 
 export interface FileParams {
   filename: string;

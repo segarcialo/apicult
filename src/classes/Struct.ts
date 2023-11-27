@@ -1,6 +1,8 @@
 import { allow } from "graphql-shield";
 import { NexusInputObjectTypeDef, NexusObjectTypeDef } from "nexus/dist/core";
 
+import { Apicult } from "@/classes/Apicult";
+import { StructAttribute } from "@/classes/StructAttribute";
 import getNexusStructTypes from "@/lib/nexus/getNexusStructTypes";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
 import {
@@ -13,10 +15,8 @@ import {
 } from "@/lib/utils/lodash";
 import { getChildrenPopulate } from "@/lib/utils/populate";
 
-import { Apicult } from "./Apicult";
-import { StructAttribute } from "./StructAttribute";
+import type { StructAttributeParams } from "@/classes/StructAttribute";
 
-import type { StructAttributeParams } from "./StructAttribute";
 export interface StructParams {
   name: string;
   description?: string;
