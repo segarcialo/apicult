@@ -1,5 +1,4 @@
 import { allow } from "graphql-shield";
-import { compact, map, merge, reduce } from "lodash";
 import {
   NexusInputObjectTypeDef,
   NexusObjectTypeDef,
@@ -8,6 +7,7 @@ import {
 import { basename } from "node:path";
 
 import getFilesOfType from "@/lib/utils/getFilesOfType";
+import { compact, merge, reduce } from "@/lib/utils/lodash";
 
 import { Model } from "./Model";
 
@@ -171,7 +171,7 @@ export class Scalar {
   }
 
   static getShieldRules(apicult: Apicult) {
-    const rules = map(apicult.scalars, (s) => {
+    const rules = apicult.scalars.map((s) => {
       if (!s.model) {
         return {};
       }
@@ -185,7 +185,7 @@ export class Scalar {
       };
     });
 
-    return reduce(rules, (memo, rule) => merge(memo, rule), {});
+    return rules.reduce((memo, rule) => merge(memo, rule), {});
   }
 
   validate(value: any) {

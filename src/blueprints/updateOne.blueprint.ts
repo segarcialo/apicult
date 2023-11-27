@@ -1,4 +1,3 @@
-import { each, isEmpty, isEqual, reduce } from "lodash";
 import {
   arg,
   booleanArg,
@@ -17,13 +16,13 @@ import {
 } from "@/classes/Responses";
 import { RestEndpoint } from "@/classes/RestEndpoint";
 import { checkModelArgConsistency } from "@/lib/nexus/checkModelArgConsistency";
+import { isEmpty, isEqual, reduce } from "@/lib/utils/lodash";
 
 import type {
   ModelBlueprint,
   ModelBlueprintType,
   ModelBrlueprintTransformBaseParams,
 } from "@/classes/ModelBlueprint";
-
 export interface UpdateOneBlueprintTransformParams<T>
   extends ModelBrlueprintTransformBaseParams {
   readonly action: "update";
@@ -41,7 +40,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
     name: inputTypeName,
     description: `${model.name} record to update`,
     definition(t) {
-      each(model.attributes, (attribute) => {
+      Object.values(model.attributes).forEach((attribute) => {
         if (attribute.noUpdateInput || attribute.name === model.primaryKey) {
           return;
         }

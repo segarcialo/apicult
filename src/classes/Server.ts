@@ -6,18 +6,6 @@ import depthLimit from "graphql-depth-limit";
 import { applyMiddleware } from "graphql-middleware";
 import { deny, shield } from "graphql-shield";
 import { graphqlUploadExpress } from "graphql-upload";
-import {
-  compact,
-  each,
-  flatten,
-  has,
-  isArray,
-  map,
-  merge,
-  reduce,
-  template,
-  uniq,
-} from "lodash";
 import { makeSchema, nullabilityGuardPlugin } from "nexus";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer as createHTTPServer } from "node:http";
@@ -27,6 +15,14 @@ import swaggerUi from "swagger-ui-express";
 
 import apolloLogPlugin from "@/lib/apollo/apolloLogPlugin";
 import downloadPrismaMirrorFile from "@/lib/prisma/downloadPrismaMirrorFile";
+import {
+  compact,
+  flatten,
+  has,
+  merge,
+  template,
+  uniq,
+} from "@/lib/utils/lodash";
 import { enhanceContext, enhanceReq } from "@/lib/utils/reqUtils";
 import { stringify } from "@/lib/utils/stringify";
 import { ApolloServer } from "@apollo/server";
@@ -179,7 +175,7 @@ export class Server {
       Controller.getShieldRules(this.apicult),
     ];
 
-    const computedRules = reduce(rules, (memo, rule) => merge(memo, rule), {});
+    const computedRules = rules.reduce((memo, rule) => merge(memo, rule), {});
 
     return computedRules;
   }
@@ -196,10 +192,10 @@ export class Server {
       types: [
         // Order is important!
         ...ModelBlueprint.getStaticNexusTypeDefs(),
-        ...flatten(map(this.apicult.scalars, (s) => s.getNexusTypeDefs())),
-        ...flatten(map(this.apicult.models, (m) => m.getNexusTypeDefs())),
-        ...flatten(map(this.apicult.structs, (s) => s.getNexusTypeDefs())),
-        ...flatten(map(this.apicult.controllers, (c) => c.getNexusTypeDefs())),
+        ...flatten(this.apicult.scalars.map((s) => s.getNexusTypeDefs())),
+        ...flatten(this.apicult.models.map((m) => m.getNexusTypeDefs())),
+        ...flatten(this.apicult.structs.map((s) => s.getNexusTypeDefs())),
+        ...flatten(this.apicult.controllers.map((c) => c.getNexusTypeDefs())),
       ],
 
       outputs: {
@@ -209,19 +205,14 @@ export class Server {
   }
 
   generateOpenApiSchema() {
-    const openApiModelSchemas = reduce(
-      this.apicult.models,
-      (memo, model) => {
-        return merge(memo, model.getOpenApiModelSchema());
-      },
-      {} as Record<string, any>
-    );
+    const openApiModelSchemas = this.apicult.models.reduce((memo, model) => {
+      return merge(memo, model.getOpenApiModelSchema());
+    }, {} as Record<string, any>);
 
     const openApiStaticBlueprintSchemas =
       ModelBlueprint.getOpenApiStaticSchemas();
 
-    const openApiRestEndpointSchemas = reduce(
-      this.apicult.restEndpoints,
+    const openApiRestEndpointSchemas = this.apicult.restEndpoints.reduce(
       (memo, restEndpoint) => {
         return merge(memo, restEndpoint.getOpenApiPathSchema());
       },
@@ -370,7 +361,7 @@ export class Server {
             error.extensions.exception?.stacktrace ||
             error.stack;
 
-          sanitizedError.extensions.stacktrace = isArray(stacktrace)
+          sanitizedError.extensions.stacktrace = Array.isArray(stacktrace)
             ? stacktrace.join("\n")
             : stacktrace;
         }
@@ -382,8 +373,7 @@ export class Server {
         ApolloServerPluginDrainHttpServer({ httpServer: this.httpServer }),
 
         nullabilityGuardPlugin({
-          fallbackValues: reduce(
-            this.apicult.scalars,
+          fallbackValues: this.apicult.scalars.reduce(
             (memo, scalar) => ({
               ...memo,
               [scalar.nexusTypeName]: () => scalar.fallback,
@@ -430,7 +420,7 @@ export class Server {
     this.app.use(raw());
 
     // REST Controllers
-    each(this.apicult.restEndpoints, (endpoint) => {
+    this.apicult.restEndpoints.forEach((endpoint) => {
       endpoint.registerMiddleware(this.apicult);
     });
 

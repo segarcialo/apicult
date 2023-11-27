@@ -90,7 +90,6 @@ export { ApicultError, ApicultErrorParams } from "@/classes/ApicultError";
 export {
   RestEndpoint,
   RestEndpointParams,
-  RestEndpointArgs,
   RestEndpointMethod,
   RestEndpointValidation,
 } from "@/classes/RestEndpoint";

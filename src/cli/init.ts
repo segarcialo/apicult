@@ -1,5 +1,4 @@
 import { copySync, existsSync, readFileSync, writeFileSync } from "fs-extra";
-import { includes } from "lodash";
 import { resolve } from "node:path";
 
 import { Apicult, log } from "@/classes/Apicult";
@@ -101,7 +100,7 @@ function isPrismaClientInitialized(
       apicultDotPrismaIndex
     ).toString();
 
-    if (includes(apicultDotPrismaIndexContent, notInitializedMessage)) {
+    if (apicultDotPrismaIndexContent.includes(notInitializedMessage)) {
       return false;
     }
 
@@ -118,7 +117,7 @@ function isPrismaClientInitialized(
       nodeModulesDotPrismaIndex
     ).toString();
 
-    if (includes(nodeModulesDotPrismaIndexContent, notInitializedMessage)) {
+    if (nodeModulesDotPrismaIndexContent.includes(notInitializedMessage)) {
       return false;
     }
 

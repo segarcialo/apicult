@@ -1,5 +1,4 @@
 import { copySync } from "fs-extra";
-import { includes } from "lodash";
 import { resolve } from "node:path";
 
 import { Apicult, log } from "@/classes/Apicult";
@@ -32,7 +31,7 @@ export default async function patch(
       args: params?.createOnly ? ["--create-only"] : [],
     }).catch((e) => {
       log.error(e);
-      doRetry = includes(e.toString(), "@prisma/client did not initialize yet");
+      doRetry = e.toString().includes("@prisma/client did not initialize yet");
     });
 
     /**
@@ -43,7 +42,7 @@ export default async function patch(
       recursive: true,
     });
   } catch (e) {
-    doRetry = includes(e.toString(), "@prisma/client did not initialize yet");
+    doRetry = e.toString().includes("@prisma/client did not initialize yet");
     log.error(e);
   }
 

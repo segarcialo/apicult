@@ -6,9 +6,9 @@ import {
   IRule as GraphQLShieldRule,
   rule,
 } from "graphql-shield";
-import { compact, find, first, isEmpty, map, reduce } from "lodash";
 
 import getFilesOfType from "@/lib/utils/getFilesOfType";
+import { compact, isEmpty } from "@/lib/utils/lodash";
 
 import { Apicult, Context, log } from "./Apicult";
 import {
@@ -136,23 +136,16 @@ export class Policy {
       return policyNames;
     }
 
-    return reduce(
-      policyNames,
-      (memo, policyName) => {
-        const foundPolicy = find(
-          apicult.policies,
-          (p) => p.name === policyName
-        );
+    return policyNames.reduce((memo, policyName) => {
+      const foundPolicy = apicult.policies.find((p) => p.name === policyName);
 
-        if (!foundPolicy) {
-          log.error(`Policy ${policyName} does not exist`);
-          return memo;
-        }
+      if (!foundPolicy) {
+        log.error(`Policy ${policyName} does not exist`);
+        return memo;
+      }
 
-        return [...memo, foundPolicy];
-      },
-      []
-    ) as Policy[];
+      return [...memo, foundPolicy];
+    }, []) as Policy[];
   }
 
   static mergePolicies(policies1: PolicyList, policies2: PolicyList) {
@@ -172,14 +165,14 @@ export class Policy {
       return policies ? allow : deny;
     }
 
-    const rules = map(policies, (p) => p.rule);
+    const rules = policies.map((p) => p.rule);
 
     if (isEmpty(rules)) {
       return deny;
     }
 
     if (rules.length === 1) {
-      return first(rules);
+      return rules[0];
     }
 
     return and(...rules);

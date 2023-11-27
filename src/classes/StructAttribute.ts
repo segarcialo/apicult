@@ -1,8 +1,13 @@
-import { camelCase, compact, endsWith, find, get, isEmpty, map } from "lodash";
 import { NexusEnumTypeDef } from "nexus/dist/core";
 
 import getNexusOptionsEnumType from "@/lib/nexus/getNexusOptionsEnumType";
-import { pascalCase } from "@/lib/utils/lodash";
+import {
+  camelCase,
+  compact,
+  get,
+  isEmpty,
+  pascalCase,
+} from "@/lib/utils/lodash";
 
 import { Apicult, log } from "./Apicult";
 import { Model } from "./Model";
@@ -264,7 +269,7 @@ export class StructAttribute {
     this.description = params.description || this.name;
     this.required = params.required ?? true;
 
-    this.isArray = endsWith(params.type, "[]");
+    this.isArray = params.type.endsWith("[]");
     this.arrayDepth = this.isArray ? get(params, "arrayDepth") || 1 : 0;
 
     this.type = (
@@ -280,7 +285,7 @@ export class StructAttribute {
 
     const computedOptions =
       params.type === "string"
-        ? map(get(params, "options"), (option) => ({
+        ? get<StructAttributeOption[]>(params, "options").map((option) => ({
             value: option.value,
             description: option.description || option.value,
           }))
@@ -297,11 +302,10 @@ export class StructAttribute {
   }
 
   hydrate(apicult: Apicult, structs: Struct[]) {
-    this.scalar = find(apicult.scalars, (s) => s.apicultType === this.type);
+    this.scalar = apicult.scalars.find((s) => s.apicultType === this.type);
 
     if (this.type === "model") {
-      this.model = find(
-        apicult.models,
+      this.model = apicult.models.find(
         (model) => model.name === pascalCase(get(this.params, "model"))
       );
       this.scalar = this.model
@@ -310,8 +314,7 @@ export class StructAttribute {
       this.nexusInputTypeName = this.scalar.nexusInputTypeName;
       this.nexusOutputTypeName = this.scalar.nexusOutputTypeName;
     } else if (this.type === "struct") {
-      this.struct = find(
-        structs,
+      this.struct = structs.find(
         (s) => s.name === pascalCase(get(this.params, "struct"))
       );
 

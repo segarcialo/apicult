@@ -1,4 +1,3 @@
-import { map } from "lodash";
 import { arg, extendType, list } from "nexus";
 
 import { ModelCrudAction } from "@/classes/ModelCrud";
@@ -88,7 +87,7 @@ export function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult) {
                 transactionContext
               );
 
-              const safeRecords = map(allowedRecords, (item) =>
+              const safeRecords = allowedRecords.map((item) =>
                 model.toPublicJson(item)
               );
 

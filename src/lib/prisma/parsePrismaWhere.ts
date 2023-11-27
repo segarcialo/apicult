@@ -1,15 +1,6 @@
-import {
-  has,
-  isEmpty,
-  last,
-  map,
-  merge,
-  omit,
-  reduce,
-  startsWith,
-} from "lodash";
-
 import { ModelAttribute } from "@/classes/ModelAttribute";
+
+import { has, isEmpty, last, merge, omit, reduce } from "../utils/lodash";
 
 import type { Model } from "@/classes/Model";
 export default function parsePrismaWhere(
@@ -27,7 +18,7 @@ export default function parsePrismaWhere(
   if (has(filters, "OR")) {
     return {
       ...reduceFilters(model, omit(filters, "OR"), insensitive),
-      OR: map(filters.OR || [], (filter) =>
+      OR: (filters.OR || []).map((filter) =>
         reduceFilters(model, filter, insensitive)
       ),
     };
@@ -100,7 +91,7 @@ function reduceFilters(
           };
 
           // Wrapper for NOT criteria
-          prismaFilter = startsWith(criteria, "not")
+          prismaFilter = criteria.startsWith("not")
             ? {
                 NOT: prismaFilter,
               }

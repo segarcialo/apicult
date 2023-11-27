@@ -1,4 +1,3 @@
-import { each, isEmpty, map, times } from "lodash";
 // dependencies
 import { arg, list, objectType } from "nexus";
 import { NexusEnumTypeDef, NexusInputObjectTypeDef } from "nexus/dist/core";
@@ -6,6 +5,7 @@ import { NexusEnumTypeDef, NexusInputObjectTypeDef } from "nexus/dist/core";
 import { Apicult, log } from "@/classes/Apicult";
 import { ModelBlueprint } from "@/classes/ModelBlueprint";
 
+import { isEmpty, times } from "../utils/lodash";
 import getNexusFilterInputType from "./getNexusFilterInputType";
 import getNexusSortEnumType from "./getNexusSortEnumType";
 
@@ -23,7 +23,7 @@ export default (model: Model<any>, apicult: Apicult) => {
     description: model.description || model.name,
     definition(t) {
       // Iterate over every attribute to call Nexus `t` function
-      each(model.attributes, (attribute) => {
+      Object.values(model.attributes).forEach((attribute) => {
         if (attribute.private) {
           return;
         }
@@ -85,7 +85,7 @@ export default (model: Model<any>, apicult: Apicult) => {
               }
 
               return Promise.all(
-                map(pkArray, (item) => {
+                pkArray.map((item) => {
                   return context.db[
                     attribute.foreignModel.prismaName
                   ].findUnique({
@@ -115,7 +115,7 @@ export default (model: Model<any>, apicult: Apicult) => {
       });
 
       // Check for foreign reverse attributes to expose
-      each(model.foreignReverseAttributes, (attribute) => {
+      model.foreignReverseAttributes.forEach((attribute) => {
         const filterInputTypeDef = getNexusFilterInputType(attribute.model, [
           attribute,
         ]);
@@ -201,7 +201,7 @@ export default (model: Model<any>, apicult: Apicult) => {
                     transactionContext
                   );
 
-                const safeRecords = map(allowedRecords, (item) =>
+                const safeRecords = allowedRecords.map((item) =>
                   attribute.model.toPublicJson(item)
                 );
 

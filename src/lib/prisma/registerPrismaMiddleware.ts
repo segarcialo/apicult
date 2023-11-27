@@ -1,6 +1,6 @@
-import { find, merge } from "lodash";
-
 import { Apicult, log } from "@/classes/Apicult";
+
+import { merge } from "../utils/lodash";
 
 /**
  * Creates a new Prisma Client for `context.db` and sets soft delete and lifecycle middlewares for models
@@ -12,8 +12,7 @@ export default function registerPrismaMiddleware(apicult: Apicult) {
   // Apply a soft delete middleware for models with enabled `softDelete`
   // Prisma Docs for soft delete: https://www.prisma.io/docs/concepts/components/prisma-client/middleware/soft-delete-middleware
   apicult.context.db.$use(async (params: any, next: any) => {
-    const foundModel = find(
-      apicult.models,
+    const foundModel = apicult.models.find(
       (item) => item.name === params.model
     );
 

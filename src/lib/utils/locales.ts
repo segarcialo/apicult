@@ -2,9 +2,9 @@
  * Gets a translation for the output
  */
 
-import { get, toPairs } from "lodash";
-
 import enLocale from "@/lib/locales/en.json";
+
+import { get } from "./lodash";
 
 const localeMap = {
   en: enLocale,
@@ -24,9 +24,9 @@ export default function translate(
   locale: ApicultLocale = LOCALE
 ) {
   const sanitizedKey = key.replace(/:/gi, ".");
-  const translatedText = get(localeMap[locale], sanitizedKey) || key;
+  const translatedText = get<string>(localeMap[locale], sanitizedKey) || key;
 
-  for (const [key, value] of toPairs(parameters)) {
+  for (const [key, value] of Object.entries(parameters)) {
     translatedText.replace(new RegExp(`{{${key}}}`, "gim"), value);
   }
 

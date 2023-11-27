@@ -1,5 +1,4 @@
 import chalk from "chalk";
-import { each, keys } from "lodash";
 import { existsSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
@@ -277,7 +276,7 @@ export class Apicult {
 
     log.trace("Apicult started with parameters:");
 
-    each(keys(params), (key) => {
+    Object.keys(params).forEach((key) => {
       log.trace(`\t${key} ${chalk.dim(`-> ${params[key]}`)}`);
     });
 

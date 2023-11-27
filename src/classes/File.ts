@@ -1,5 +1,4 @@
 import { mkdirSync } from "fs-extra";
-import { each, includes, isArray, isEmpty, map } from "lodash";
 import {
   createWriteStream,
   existsSync,
@@ -12,6 +11,7 @@ import { extname, relative, resolve } from "node:path";
 import { ReadableStream } from "node:stream/web";
 import { finished } from "stream/promises";
 
+import { isEmpty } from "@/lib/utils/lodash";
 import { randomString } from "@/lib/utils/string";
 
 import { log } from "./Apicult";
@@ -80,10 +80,10 @@ export class File implements FileInterface {
     });
 
     if (
-      (isArray(config.acceptedMimeTypes) &&
-        !includes(config.acceptedMimeTypes, upload.mimetype)) ||
-      (isArray(config.ignoredMimeTypes) &&
-        includes(config.ignoredMimeTypes, upload.mimetype))
+      (Array.isArray(config.acceptedMimeTypes) &&
+        !config.acceptedMimeTypes.includes(upload.mimetype)) ||
+      (Array.isArray(config.ignoredMimeTypes) &&
+        config.ignoredMimeTypes.includes(upload.mimetype))
     ) {
       throw badRequestGraphQLResponse(
         `MIME Type ${upload.mimetype} not allowed`
@@ -218,15 +218,17 @@ export class File implements FileInterface {
       const splittedPath = relativePath.split("/").slice(0, -1);
 
       // Create an array of subfolders starting from the deepest one
-      const fullPaths = map(splittedPath, (item, i) => {
-        return resolve(this.folder, ...splittedPath.slice(0, i + 1));
-      }).reverse();
+      const fullPaths = splittedPath
+        .map((item, i) => {
+          return resolve(this.folder, ...splittedPath.slice(0, i + 1));
+        })
+        .reverse();
 
       log.debug(
         `Deleted file ${this.filename} was uploaded as hashed directory, so ${fullPaths.length} additional empty folders will be deleted`
       );
 
-      each(fullPaths, (path) => {
+      fullPaths.forEach((path) => {
         if (!existsSync(path)) {
           return;
         }

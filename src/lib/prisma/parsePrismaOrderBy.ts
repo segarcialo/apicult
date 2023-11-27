@@ -1,9 +1,14 @@
-import { includes, initial, isEmpty, last, map } from "lodash";
+import { flatten, isEmpty } from "../utils/lodash";
 
 import type { Model } from "@/classes/Model";
 
-export default function parsePrismaOrderBy(model: Model<any>, sort: string) {
-  if (isEmpty(sort)) {
+export default function parsePrismaOrderBy(
+  model: Model<any>,
+  sort: string | string[]
+) {
+  const sortArray = flatten<string>([sort]);
+
+  if (isEmpty(sortArray)) {
     return [
       {
         [model.primaryKey]: "asc",
@@ -11,15 +16,15 @@ export default function parsePrismaOrderBy(model: Model<any>, sort: string) {
     ];
   }
 
-  return map(sort, (sortItem) => {
+  return sortArray.map((sortItem) => {
     let sortKey = model.primaryKey;
     let sortDir = "asc";
 
-    if (includes(["asc", "desc"], sortItem)) {
+    if (["asc", "desc"].includes(sortItem)) {
       sortDir = sortItem;
     } else if (sortItem) {
-      sortDir = last(sortItem.split("_"));
-      sortKey = initial(sortItem.split("_")).join("_");
+      sortDir = sortItem.split("_").slice(-1)[0];
+      sortKey = sortItem.split("_").slice(0, -1).join("_");
 
       const attribute = model.attributes[sortKey];
 

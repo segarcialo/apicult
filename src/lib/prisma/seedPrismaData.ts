@@ -1,46 +1,29 @@
-import {
-  clone,
-  each,
-  filter,
-  find,
-  isEmpty,
-  isEqual,
-  map,
-  padEnd,
-  reduce,
-  sortBy,
-  uniq,
-} from "lodash";
-
 import { Apicult, log } from "@/classes/Apicult";
 import { ApicultError } from "@/main";
 
-import type { Seed } from "@/classes/Seed";
+import { isEmpty, isEqual, sortBy, uniq } from "../utils/lodash";
 
+import type { Seed } from "@/classes/Seed";
 const MAX_SEED_SORT_ITERATIONS = 3;
 
 export default async function seedPrismaData(apicult: Apicult) {
   let longestModelNameLength = 15;
 
-  let seeds = reduce(
-    apicult.models,
-    (memo, model) => {
-      if (!model.seed || isEmpty(model.seed.data) || model.seed.disabled) {
-        return memo;
-      }
+  let seeds = apicult.models.reduce((memo, model) => {
+    if (!model.seed || isEmpty(model.seed.data) || model.seed.disabled) {
+      return memo;
+    }
 
-      if (model.name.length > longestModelNameLength) {
-        longestModelNameLength = model.name.length;
-      }
+    if (model.name.length > longestModelNameLength) {
+      longestModelNameLength = model.name.length;
+    }
 
-      return [...memo, model.seed];
-    },
-    [] as Seed[]
-  );
+    return [...memo, model.seed];
+  }, [] as Seed[]);
 
   seeds = recursiveSortSeeds(seeds);
 
-  log.trace(`Seed order: ${map(seeds, (s) => s.model.name).join(", ")}`);
+  log.trace(`Seed order: ${seeds.map((s) => s.model.name).join(", ")}`);
 
   if (isEmpty(seeds)) {
     log.info();
@@ -59,7 +42,7 @@ export default async function seedPrismaData(apicult: Apicult) {
         const seed = seeds[i];
         totalRecords += seed.data.length;
 
-        const displayName = padEnd(seed.model.name, longestModelNameLength);
+        const displayName = seed.model.name.padEnd(longestModelNameLength);
 
         if (seed.options.truncate) {
           log.debug(
@@ -122,18 +105,15 @@ function recursiveSortSeeds(seeds: Seed[], i = 1) {
   log.trace(`Recursive seed sorting iteration = ${i}`);
 
   const isLastIteration = i === MAX_SEED_SORT_ITERATIONS;
-  const previousSeeds = clone(seeds);
 
   // Put seeds without dependencies first
   const seedsWithoutDependencies = sortBy(
-    filter(
-      seeds,
+    seeds.filter(
       (s) => isEmpty(s.dependencies) && isEmpty(s.nullableDependencies)
     ),
     (s) => s.model.name
   );
-  const seedsWithDependencies = filter(
-    seeds,
+  const seedsWithDependencies = seeds.filter(
     (s) => !isEmpty(s.dependencies) || !isEmpty(s.nullableDependencies)
   );
 
@@ -150,8 +130,7 @@ function recursiveSortSeeds(seeds: Seed[], i = 1) {
    * Seeds must be after their dependencies but before their dependants
    * If a seed A is a dependency of B and B is a nullable dependency of A, A goes first
    */
-  const allSortedSeeds = reduce(
-    seedsWithDependencies,
+  const allSortedSeeds = seedsWithDependencies.reduce(
     (sortedSeeds, nextSeed) => {
       // Register current seed relation inconsistency errors if any
       const errors: string[] = [];
@@ -163,22 +142,20 @@ function recursiveSortSeeds(seeds: Seed[], i = 1) {
 
       // Find the position in which the next seed must go depending on the already sorted seeds
       // At first iteration, position will be the end of the array
-      const computedPosition = reduce(
-        sortedSeeds,
+      const computedPosition = sortedSeeds.reduce(
         (currentPosition, sortedSeed, i) => {
           const sortedIsDependantOnCurrent = Boolean(
-            find(sortedSeed.dependencies, (d) => d.name === nextSeed.model.name)
+            sortedSeed.dependencies.find((d) => d.name === nextSeed.model.name)
           );
 
           const sortedIsNullableDependantOnCurrent = Boolean(
-            find(
-              sortedSeed.nullableDependencies,
+            sortedSeed.nullableDependencies.find(
               (d) => d.name === nextSeed.model.name
             )
           );
 
           const currentIsDependantOnSorted = Boolean(
-            find(nextSeed.dependencies, (d) => d.name === sortedSeed.model.name)
+            nextSeed.dependencies.find((d) => d.name === sortedSeed.model.name)
           );
 
           // const sortedIsNullableDependency = Boolean(
@@ -264,7 +241,7 @@ function recursiveSortSeeds(seeds: Seed[], i = 1) {
 
   // Errors only pop if not at last iteration
   if (!isEmpty(totalErrors)) {
-    each(totalErrors, (error) => {
+    totalErrors.forEach((error) => {
       log.error(`* ${error}`);
     });
     return process.exit(0);
@@ -275,8 +252,8 @@ function recursiveSortSeeds(seeds: Seed[], i = 1) {
    * Otherwise, iterate again
    */
   const isSameOrderThanPrevious = isEqual(
-    map(previousSeeds, (s) => s.model.name),
-    map(allSortedSeeds, (s) => s.model.name)
+    seeds.map((s) => s.model.name),
+    allSortedSeeds.map((s) => s.model.name)
   );
 
   return isSameOrderThanPrevious

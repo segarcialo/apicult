@@ -1,8 +1,9 @@
-import { each, isEmpty } from "lodash";
 import { inputObjectType } from "nexus";
 import { InputDefinitionBlock } from "nexus/dist/core";
 
 import { ModelAttribute } from "@/classes/ModelAttribute";
+
+import { isEmpty } from "../utils/lodash";
 
 // const MAX_FILTER_DEPTH = 5;
 
@@ -79,7 +80,7 @@ function computeFilterFields(params: ComputeFilterFieldsParams) {
   //   return;
   // }
 
-  each(model.attributes, (attribute) => {
+  Object.values(model.attributes).forEach((attribute) => {
     if (attribute.private || ignoredAttributeNames.includes(attribute.name)) {
       return;
     }

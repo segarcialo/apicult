@@ -1,5 +1,4 @@
 import { GraphQLJSONObject } from "graphql-type-json";
-import { isObject } from "lodash";
 
 import { Scalar } from "@/classes/Scalar";
 import { stringify } from "@/lib/utils/stringify";
@@ -22,11 +21,11 @@ export default new Scalar({
   },
 
   validate(value) {
-    return isObject(value);
+    return typeof value === "object";
   },
 
   parse(value) {
-    if (isObject(value)) {
+    if (typeof value === "object") {
       return value;
     }
 

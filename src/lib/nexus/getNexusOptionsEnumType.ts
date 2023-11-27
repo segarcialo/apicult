@@ -1,15 +1,15 @@
-import { isEmpty, map } from "lodash";
 import { enumType } from "nexus";
 
 // types
 import { ModelAttribute } from "@/classes/ModelAttribute";
 import { StructAttribute } from "@/classes/StructAttribute";
 
+import { isEmpty } from "../utils/lodash";
+
 // lib
 import type { ControllerAttribute } from "@/classes/ControllerAttribute";
-
 export default function getNexusOptionsEnumType(
-  attribute: ModelAttribute | ControllerAttribute<"arg"> | StructAttribute
+  attribute: ModelAttribute | ControllerAttribute | StructAttribute
 ) {
   if (isEmpty(attribute.options) || !attribute.nexusEnumTypeName) {
     return undefined;
@@ -30,7 +30,7 @@ export default function getNexusOptionsEnumType(
     description:
       attribute.description ||
       `Possible values for ${parentName}.${attribute.name}`,
-    members: map(attribute.options, (option) => ({
+    members: attribute.options.map((option) => ({
       name: option.value,
       value: option.value,
       description: option.description,
