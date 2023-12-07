@@ -406,7 +406,7 @@ export class ModelAttribute {
     this.deprecation = params.deprecated || null;
 
     this.isArray = params.type.endsWith("[]");
-    this.arrayDepth = this.isArray ? get(params, "arrayDepth") || 1 : 0;
+    this.arrayDepth = this.isArray ? get(params, "arrayDepth", 1) : 0;
     this.isPrimaryKey = this.name === this.model.primaryKey;
 
     if (params.type === "cuid") {
@@ -475,7 +475,7 @@ export class ModelAttribute {
 
     const computedOptions =
       params.type === "string"
-        ? get<ModelAttributeOption[]>(params, "options").map((option) => ({
+        ? get<ModelAttributeOption[]>(params, "options", []).map((option) => ({
             value: option.value,
             description: option.description || option.value,
           }))

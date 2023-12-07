@@ -11,6 +11,7 @@ import {
 import { RestEndpoint } from "@/classes/RestEndpoint";
 import { RestEndpointAttributeType } from "@/classes/RestEndpointAttribute";
 import translate from "@/lib/utils/locales";
+import { isEmpty } from "@/lib/utils/lodash";
 import { Apicult } from "@/main";
 
 import type {
@@ -187,8 +188,9 @@ export async function resolve(params: ModelBlueprintResolveFnParams) {
   const fetchedRecord = await context.db[model.prismaName]
     .findFirst({
       where: transformedArgs.filters,
-      ...(params.populate.length > 0
-        ? {
+      ...(isEmpty(params.populate)
+        ? {}
+        : {
             include: params.populate.reduce(
               (memo, item) => ({
                 ...memo,
@@ -196,8 +198,7 @@ export async function resolve(params: ModelBlueprintResolveFnParams) {
               }),
               {} as Record<string, boolean>
             ),
-          }
-        : {}),
+          }),
     })
     .catch((e: any) => {
       throw e;

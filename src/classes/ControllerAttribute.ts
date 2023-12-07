@@ -435,7 +435,7 @@ export class ControllerAttribute {
     this.required = params.required ?? !this.hasDefaultValue;
 
     this.isArray = params.type.endsWith("[]");
-    this.arrayDepth = this.isArray ? get(params, "arrayDepth") || 1 : 0;
+    this.arrayDepth = this.isArray ? get(params, "arrayDepth", 1) : 0;
 
     this.type = (
       this.isArray ? params.type.slice(0, -2) : params.type
@@ -454,7 +454,7 @@ export class ControllerAttribute {
 
     const computedOptions =
       params.type === "string"
-        ? get<ControllerAttribute["options"]>(params, "options").map(
+        ? get<ControllerAttribute["options"]>(params, "options", []).map(
             (option) => ({
               value: option.value,
               description: option.description || option.value,

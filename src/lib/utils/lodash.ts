@@ -1,19 +1,15 @@
 /**
  * Lodash-like methods to use without importing `lodash`
  */
-import {
-  camelCase as lodashCamelCase,
-  merge as lodashMerge,
-  snakeCase as lodashSnakeCase,
-  template as lodashTemplate,
-} from "lodash";
+import lodashMerge from "lodash.merge";
+import lodashSnakeCase from "lodash.snakecase";
 
 /**
  * Runs an iteratee function N times.
  * See https://lodash.com/docs/4.17.15#times
  */
 export function times<T = any>(num: number, iteratee: (i?: number) => T): T[] {
-  return new Array(num).map((undef, index) => {
+  return new Array(num).fill(undefined).map((undef, index) => {
     return iteratee(index);
   });
 }
@@ -36,15 +32,6 @@ export function sample<T = any>(collection: T[]) {
   const index = random(0, collection.length - 1);
   return collection[index];
 }
-
-/**
- * Transforms a string into camelCase
- * TODO
- */
-export function camelCase(text: string) {
-  return lodashCamelCase(text);
-}
-
 /**
  * ransforms a string into PamelCase
  */
@@ -58,6 +45,14 @@ export function pascalCase(text: string) {
  */
 export function snakeCase(text: string) {
   return lodashSnakeCase(text);
+}
+
+/**
+ * Transforms a string into camelCase
+ */
+export function camelCase(text: string) {
+  const [firstWord, ...restWords] = snakeCase(text).split("_");
+  return firstWord + restWords.map((word) => pascalCase(word)).join("");
 }
 
 /**
@@ -79,11 +74,11 @@ export function flatten<T = unknown>(collection: any[]) {
  */
 export function isEmpty<T = unknown>(target: T) {
   if (Array.isArray(target)) {
-    return target.length > 0;
+    return target.length === 0;
   }
 
   if (typeof target === "object") {
-    return Object.keys(target).length > 0;
+    return Object.keys(target).length === 0;
   }
 
   return !target;
@@ -110,8 +105,12 @@ export function merge<T = unknown>(obj1: T, obj2: T) {
 /**
  * Gets a value of an object given a key
  */
-export function get<T = unknown, K = unknown>(target: K, key: string) {
-  return target[key] as T;
+export function get<T = unknown, K = unknown>(
+  target: K,
+  key: string,
+  defaultValue = undefined
+) {
+  return (target[key] as T) ?? (defaultValue as T);
 }
 
 /**
@@ -123,7 +122,7 @@ export function reduce<Value, Memo>(
   iteratee: (memo: Memo, val: Value, key: string) => Memo,
   memo: Memo
 ) {
-  return Object.entries(target).reduce((acc, entries) => {
+  return Object.entries(target || {}).reduce((acc, entries) => {
     return iteratee(acc, entries[1], entries[0]);
   }, memo);
 }
@@ -193,7 +192,16 @@ export function template(content: string) {
   // return (params: Record<string, string>) => {
   //   return;
   // };
-  return lodashTemplate(content);
+  return (params: Record<string, string>) => {
+    return reduce(
+      params,
+      (memo, val, key) => {
+        return memo.replace(new RegExp(`<%- ${key} %>`, "gi"), val);
+      },
+      content
+    );
+  };
+  // return lodashTemplate(content);
 }
 
 /**

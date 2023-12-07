@@ -76,7 +76,7 @@ export class RestEndpoint<Args, Output> {
 
     this.openApiTag = params.openApiTag || "Custom endpoints";
 
-    const urlArgs = params.url.match(/\{\w+\}/gi).map((param) => {
+    const urlArgs = (params.url.match(/\{\w+\}/gi) || []).map((param) => {
       return camelCase(param.slice(1, -1));
     });
 
