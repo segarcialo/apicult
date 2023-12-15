@@ -57,8 +57,6 @@ export default new Scalar({
     isSet: "isSet",
   },
 
-  openApiType: "boolean",
-
   sortable: true,
 
   fallback: false,

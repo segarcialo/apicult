@@ -83,10 +83,6 @@ export default new Scalar({
     isSet: "isSet",
   },
 
-  openApiType: "integer",
-
-  openApiFormat: "int32",
-
   sortable: true,
 
   fallback: 0,

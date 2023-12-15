@@ -5,7 +5,6 @@ import {
   badRequestHttpResponse,
   forbiddenHttpResponse,
   HttpStatuses,
-  openApiErrorResponses,
   RestResponse,
   serverErrorHttpResponse,
   successHttpResponse,
@@ -46,7 +45,6 @@ export interface RestEndpointParams<Args, Output> {
   resolve(args: Args, context: Context): Promise<Output>;
   args?: Record<string, RestEndpointAttributeParams>;
   output?: Record<string, RestEndpointAttributeParams>;
-  openApiTag?: string;
 }
 
 export class RestEndpoint<Args, Output> {
@@ -56,10 +54,8 @@ export class RestEndpoint<Args, Output> {
   methods: RestEndpointMethod[];
   policies: PolicyList;
   expressUrl: string;
-  openApiUrl: string;
   args: Record<string, RestEndpointAttribute>;
   output: Record<string, RestEndpointAttribute>;
-  openApiTag: string;
 
   prismaTransactionMaxWait: number;
   prismaTransactionTimeout: number;
@@ -74,22 +70,9 @@ export class RestEndpoint<Args, Output> {
       params.description ||
       `REST ${this.methods.join("/").toUpperCase()} ${this.name} controller`;
 
-    this.openApiTag = params.openApiTag || "Custom endpoints";
-
     const urlArgs = (params.url.match(/\{\w+\}/gi) || []).map((param) => {
       return camelCase(param.slice(1, -1));
     });
-
-    this.openApiUrl = params.url;
-
-    let expressUrl = this.openApiUrl;
-    urlArgs.forEach((arg) => {
-      expressUrl = expressUrl.replace(
-        new RegExp(`({){1,}${arg}(}){1,}`, "gi"),
-        `:${arg}`
-      );
-    });
-    this.expressUrl = expressUrl;
 
     this.args = reduce(
       params.args,
@@ -330,93 +313,5 @@ export class RestEndpoint<Args, Output> {
         parsed: {} as any,
       }
     );
-  }
-
-  getOpenApiPathSchema() {
-    /**
-     * When HTTP method is GET, all parameters should be in path
-     * Otherwise, as body payload (except from the ones in the url)
-     */
-    const parameters = Object.values(this.args).map((arg) => {
-      return {
-        name: arg.name,
-        in: arg.isUrlParam ? "path" : "query",
-        required: arg.required || arg.isUrlParam,
-        explode: true,
-        schema: arg.getOpenApiAttributeSchema("arg"),
-      };
-    });
-
-    const getMethodParameters = parameters;
-
-    const postMethodParameters = parameters.filter(
-      (item) => item.in === "path"
-    );
-
-    const getMethodRequestBody = {};
-
-    const postMethodRequesyBody = compact(
-      parameters.map((item) => {
-        if (item.in === "path") {
-          return;
-        }
-
-        return omit(item, "in");
-      })
-    );
-
-    const endpointSchema = {
-      tags: [this.openApiTag],
-      summary: this.description,
-      description: this.description,
-      operationId: this.name,
-      responses: {
-        [HttpStatuses.OK]: {
-          description: HttpStatuses.OK,
-          content: {
-            "application/json": {
-              schema: {
-                type: "object",
-                properties: reduce(
-                  this.output,
-                  (memo, output) => {
-                    return merge(
-                      memo,
-                      output.getOpenApiAttributeSchema("output")
-                    );
-                  },
-                  {} as Record<string, any>
-                ),
-              },
-              required: true,
-            },
-          },
-        },
-        ...openApiErrorResponses,
-      },
-      security: [
-        {
-          policies: this.params.policies,
-        },
-      ],
-    };
-
-    return {
-      [this.openApiUrl]: this.methods.reduce((memo, method) => {
-        const parameters =
-          method === "get" ? getMethodParameters : postMethodParameters;
-
-        const requestBody =
-          method === "get" ? getMethodRequestBody : postMethodRequesyBody;
-
-        return merge(memo, {
-          [method]: {
-            ...endpointSchema,
-            ...(isEmpty(parameters) ? {} : { parameters }),
-            ...(isEmpty(requestBody) ? {} : { requestBody }),
-          },
-        });
-      }, {} as Record<string, any>),
-    };
   }
 }

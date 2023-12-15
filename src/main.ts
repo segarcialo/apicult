@@ -120,7 +120,6 @@ export {
   forbiddenGraphQLResponse,
   notFoundGraphQLResponse,
   serverErrorGraphQLResponse,
-  openApiErrorResponses,
 } from "@/classes/Responses";
 
 export {

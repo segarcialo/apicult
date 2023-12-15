@@ -339,7 +339,6 @@ export class Model<T extends ModelRecord> {
 
   name: string;
   prismaName: string;
-  openApiName: string;
   tableName: string;
   schemaName: string;
   pluralName: string;
@@ -377,7 +376,6 @@ export class Model<T extends ModelRecord> {
     this.name = pascalCase(params.name.trim());
     this.prismaName = camelCase(this.name);
 
-    this.openApiName = `${this.name}Model`;
     this.tableName = params.tableName || snakeCase(this.name);
     this.schemaName = params.schemaName || "public";
     this.singularName = camelCase(
@@ -828,48 +826,6 @@ export class Model<T extends ModelRecord> {
 
   toPublicJson(record: Record<string, any>) {
     return this.toJSON(record, true);
-  }
-
-  getOpenApiModelSchema() {
-    const requiredAttributes = reduce(
-      this.attributes,
-      (memo, attribute) => {
-        if (attribute.private) {
-          return memo;
-        }
-
-        if (attribute.model.primaryKey === attribute.name) {
-          memo.push(attribute.name);
-        } else if (attribute.type === "model" && attribute.required) {
-          memo.push(attribute.foreignAttributeName);
-        } else if (attribute.required) {
-          memo.push(attribute.name);
-        }
-
-        return memo;
-      },
-      [] as string[]
-    );
-
-    const openApiSchemaAttributes = reduce(
-      this.attributes,
-      (memo, attribute) => {
-        return merge(memo, attribute.getOpenApiAttributeSchema());
-      },
-      {} as Record<string, any>
-    );
-
-    return {
-      [this.openApiName]: {
-        description: this.description,
-        type: "object",
-        required: requiredAttributes,
-        properties: openApiSchemaAttributes,
-        xml: {
-          name: this.singularName,
-        },
-      },
-    };
   }
 
   /**

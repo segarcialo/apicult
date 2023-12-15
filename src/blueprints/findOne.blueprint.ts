@@ -113,8 +113,6 @@ export function getRestEndpoints(blueprint: ModelBlueprint, apicult: Apicult) {
 
     method: ["get"],
 
-    openApiTag: model.name,
-
     policies: model.crud.read.params.policies,
 
     url: blueprint.endpointUrl,

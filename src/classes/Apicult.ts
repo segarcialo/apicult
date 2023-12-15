@@ -69,7 +69,6 @@ export interface ApicultParameters {
   environment: string;
   logLevel?: LogLevel;
   graphqlEndpoint: string;
-  swaggerEndpoint: string;
   prismaTransactionTimeout: number;
   prismaTransactionMaxWait: number;
   nodeBin?: string;
@@ -112,7 +111,6 @@ export const DEFAULT_APICULT_PARAMETERS: ApicultParameters & {
   depthLimit: 10,
   createOnly: false,
   graphqlEndpoint: "graphql",
-  swaggerEndpoint: "swagger",
   prismaTransactionTimeout: 60,
   prismaTransactionMaxWait: 20,
   prismaEnginesMirror: undefined,
@@ -143,7 +141,6 @@ export class Apicult {
   corsAllowedOrigins?: string[];
 
   graphqlEndpoint: string;
-  swaggerEndpoint: string;
 
   hasErrors = false;
 
@@ -167,7 +164,6 @@ export class Apicult {
   hashFile: string;
   graphqlSchemaFile: string;
   prismaSchemaFile: string;
-  openApiSchemaFile: string;
   nodeBin: string;
   prismaEnginesMirror: string;
   prismaEnginesMirrorPort: number;
@@ -222,7 +218,6 @@ export class Apicult {
 
     this.maxOldSpaceSize = params.maxOldSpaceSize;
     this.graphqlEndpoint = params.graphqlEndpoint;
-    this.swaggerEndpoint = params.swaggerEndpoint;
 
     this.seed = params.seed;
     this.fixSequences = params.fixSequences;
@@ -253,7 +248,6 @@ export class Apicult {
 
     this.graphqlSchemaFile = resolve(this.schemaDir, "schema.graphql");
     this.prismaSchemaFile = resolve(this.schemaDir, "schema.prisma");
-    this.openApiSchemaFile = resolve(this.schemaDir, "openapi.json");
     this.packageJsonFile = resolve("package.json");
 
     this.apicultDir = resolve(__dirname, "../");

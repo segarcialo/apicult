@@ -10,7 +10,6 @@ export default new Scalar({
 
   prismaType: "Json",
 
-  openApiType: "string",
 
   sortable: false,
 

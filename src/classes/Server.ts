@@ -11,7 +11,6 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer as createHTTPServer } from "node:http";
 import { createServer as createHTTPSServer } from "node:https";
 import { resolve } from "node:path";
-import swaggerUi from "swagger-ui-express";
 
 import { Apicult, Context, log } from "@/classes/Apicult";
 import { ApicultError } from "@/classes/ApicultError";
@@ -204,40 +203,6 @@ export class Server {
     });
   }
 
-  generateOpenApiSchema() {
-    const openApiModelSchemas = this.apicult.models.reduce((memo, model) => {
-      return merge(memo, model.getOpenApiModelSchema());
-    }, {} as Record<string, any>);
-
-    const openApiStaticBlueprintSchemas =
-      ModelBlueprint.getOpenApiStaticSchemas();
-
-    const openApiRestEndpointSchemas = this.apicult.restEndpoints.reduce(
-      (memo, restEndpoint) => {
-        return merge(memo, restEndpoint.getOpenApiPathSchema());
-      },
-      {} as Record<string, any>
-    );
-
-    const openApiSchema = {
-      openapi: "3.0.3",
-      info: {
-        title: this.apicult.packageJsonContent.name,
-        description: this.apicult.packageJsonContent.description,
-        termsOfService: "http://swagger.io/terms/",
-      },
-      servers: [{ url: this.url }],
-      components: {
-        schemas: merge(openApiStaticBlueprintSchemas, openApiModelSchemas),
-      },
-      paths: openApiRestEndpointSchemas,
-    };
-
-    writeFileSync(this.apicult.openApiSchemaFile, stringify(openApiSchema));
-
-    return openApiSchema;
-  }
-
   checkHttpsCertificates() {
     if (!this.apicult.https) {
       log.warn(
@@ -426,19 +391,8 @@ export class Server {
 
     const port = this.apicult.port;
 
-    // Start Swagger and landing page if not in production
+    // Start landing page if not in production
     if (!this.apicult.isProduction) {
-      // Swagger
-      const openApiSchema = this.generateOpenApiSchema();
-      this.app.use(
-        "/swagger",
-        swaggerUi.serve,
-        swaggerUi.setup(openApiSchema, {
-          customCss:
-            ".topbar img { content: url('/public/apicult_color_mini_logo.png'); }",
-        })
-      );
-
       // Landing
       this.app.use("/public", express.static(this.apicult.publicDir));
 
@@ -453,14 +407,14 @@ export class Server {
       // Generate HTML
       const htmlTemplateContent = readFileSync(
         resolve(__dirname, "../boilerplates/html/index.html")
-      );
-      const renderedHtmlContent = template(htmlTemplateContent.toString())({
+      ).toString();
+
+      const renderedHtmlContent = template(htmlTemplateContent)({
         environment: this.apicult.environment,
         name: this.apicult.packageJsonContent.name,
         description: this.apicult.packageJsonContent.description,
         version: this.apicult.packageJsonContent.version,
         graphqlEndpoint: this.apicult.graphqlEndpoint,
-        swaggerEndpoint: this.apicult.swaggerEndpoint,
       });
 
       writeFileSync(
@@ -529,11 +483,6 @@ export class Server {
       log.info(
         `\t🚀 Apollo Studio (GraphQL Sandbox) ${chalk.dim(
           `->  ${this.url}/${this.apicult.graphqlEndpoint}`
-        )}`
-      );
-      log.info(
-        `\t🟢 Swagger (REST Sandbox) ${chalk.dim(
-          `-> ${this.url}/${this.apicult.swaggerEndpoint}`
         )}`
       );
     }

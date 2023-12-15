@@ -9,8 +9,6 @@ export default new Scalar({
 
   prismaType: "File",
 
-  openApiType: "string",
-
   sortable: false,
 
   fallback: "",

@@ -143,21 +143,3 @@ export const serverErrorGraphQLResponse = (message?: string) =>
     status: GraphQLMessages.SERVER_ERROR,
     message: message ?? GraphQLMessages.SERVER_ERROR,
   }).graphQLError;
-
-export const openApiErrorResponses = {
-  [HttpStatuses.BAD_REQUEST]: {
-    description: HttpMessages.BAD_REQUEST,
-  },
-  [HttpStatuses.UNAUTHORIZED]: {
-    description: HttpMessages.UNAUTHORIZED,
-  },
-  [HttpStatuses.FORBIDDEN]: {
-    description: HttpMessages.FORBIDDEN,
-  },
-  [HttpStatuses.NOT_FOUND]: {
-    description: HttpMessages.NOT_FOUND,
-  },
-  [HttpStatuses.SERVER_ERROR]: {
-    description: HttpMessages.SERVER_ERROR,
-  },
-};

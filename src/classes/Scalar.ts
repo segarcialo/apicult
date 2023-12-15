@@ -13,15 +13,6 @@ import { compact, merge, reduce } from "@/lib/utils/lodash";
 import type { Apicult } from "@/classes/Apicult";
 import type { GraphQLScalarType } from "graphql";
 
-// https://swagger.io/docs/specification/data-models/data-types/
-export type OpenApiType =
-  | "string"
-  | "number"
-  | "integer"
-  | "boolean"
-  | "array"
-  | "object";
-
 export interface ScalarParams {
   apicultType: string;
   nexusType: string | NexusScalarTypeDef<string> | GraphQLScalarType;
@@ -32,8 +23,6 @@ export interface ScalarParams {
   prismaType: string;
   prismaSchema?: string;
   prismaFilters?: Record<string, string>;
-  openApiType: OpenApiType;
-  openApiFormat?: string;
   sortable: boolean;
   fallback: any;
   getPrismaDefaultDecorator?(value: any): string;
@@ -68,9 +57,6 @@ export class Scalar {
 
   nexusOutputTypeName: string;
   nexusOutputTypeDef: NexusObjectTypeDef<string> | NexusScalarTypeDef<string>;
-
-  openApiType: OpenApiType;
-  openApiFormat: string;
 
   sortable: boolean;
 
@@ -120,9 +106,6 @@ export class Scalar {
     if (params.prismaFilters) {
       this.prismaFilters = params.prismaFilters || {};
     }
-
-    this.openApiType = params.openApiType;
-    this.openApiFormat = params.openApiFormat || undefined;
 
     this.sortable = Boolean(params.sortable);
     this.fallback = params.fallback;

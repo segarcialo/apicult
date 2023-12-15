@@ -121,10 +121,6 @@ export default new Scalar({
     isSet: "isSet",
   },
 
-  openApiType: "string",
-
-  openApiFormat: "date-time", // ISOString
-
   sortable: true,
 
   fallback: "",

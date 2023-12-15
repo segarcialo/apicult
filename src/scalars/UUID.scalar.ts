@@ -64,8 +64,6 @@ export default new Scalar({
     notEndsWith: "endsWith",
   },
 
-  openApiType: "string",
-
   sortable: true,
 
   fallback: "",

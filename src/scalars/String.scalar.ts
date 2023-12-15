@@ -94,8 +94,6 @@ export default new Scalar({
     search: "search",
   },
 
-  openApiType: "string",
-
   sortable: true,
 
   fallback: "",

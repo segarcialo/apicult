@@ -121,7 +121,6 @@ export class ModelBlueprint {
 
   static countOutputTypeName = "Count";
   static sortDirectionEnumTypeName = "SortDirectionEnum";
-  static openApiPaginateObjectName = "PaginateParams";
 
   constructor(params: ModelBlueprintConstructorParams) {
     this.params = params;
@@ -299,28 +298,6 @@ export class ModelBlueprint {
     return {
       [this.operation]: {
         [this.name]: Policy.toPolicyRules(this.policies),
-      },
-    };
-  }
-
-  static getOpenApiStaticSchemas() {
-    return {
-      [ModelBlueprint.openApiPaginateObjectName]: {
-        type: "object",
-        properties: {
-          skip: {
-            type: "integer",
-            format: "int32",
-            description: "Number of results to skip",
-            example: 0,
-          },
-          take: {
-            type: "integer",
-            format: "int32",
-            description: "Number of results to take",
-            example: 10,
-          },
-        },
       },
     };
   }

@@ -171,14 +171,6 @@ program
   )
   .addOption(
     new Option(
-      "--swagger-endpoint <swagger-endpoint>",
-      "Url for Swagger without preceding slash"
-    )
-      .env("SWAGGER_ENDPOINT")
-      .default(DEFAULT_APICULT_PARAMETERS.swaggerEndpoint)
-  )
-  .addOption(
-    new Option(
       "--depth-limit </path/to/config/dir>",
       "Depth limit for nested GraphQL queries"
     )
