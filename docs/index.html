@@ -39,9 +39,17 @@
         // See https://docsify.js.org/#/quickstart?id=loading-dialog
         el: "#main",
 
+        // See https://docsify.js.org/#/cover?id=coverpage-as-homepage
+        onlyCover: true,
+
         // See https://docsify.js.org/#/cover
-        coverpage: "_coverpage.md",
-        // onlyCover: true,
+        coverpage: true,
+        // coverpage: {
+        //   "/": "en/_coverpage.md",
+        //   "/en/": "en/_coverpage.md",
+        //   "/es/": "es/_coverpage.md",
+        // },
+        // coverpage: ["/", "/en/", "/es/"],
 
         // See https://docsify.js.org/#/more-pages?id=table-of-contents
         loadSidebar: "_sidebar.md",
@@ -51,7 +59,7 @@
         nativeEmoji: false,
 
         // See https://docsify.js.org/#/configuration?id=auto2top
-        auto2top: false,
+        auto2top: true,
 
         // See https://docsify.js.org/#/configuration?id=logo
         logo: "/_media/apicult_color_mini_logo.png",
@@ -84,6 +92,24 @@
           separator: "|",
           debug: false,
         },
+
+        fallbackLanguages: ["en", "es"],
+
+        // // See https://angry-swanson-b4e47b.netlify.app/configuration?id=alias
+        // alias: {
+        //   // Root path of locale redirects to Introduction/Getting Started
+        //   "/(en|es)/": "/$1/introduction/getting_started.md",
+        // },
+
+        // See https://github.com/palkan/docsify-namespaced
+        namespaces: [
+          {
+            id: "lang",
+            values: ["en", "es"],
+            optional: true,
+            default: "en",
+          },
+        ],
       };
     </script>
 
@@ -113,6 +139,9 @@
 
     <!-- Tabs plugin -->
     <script src="https://cdn.jsdelivr.net/npm/docsify-tabs@1"></script>
+
+    <!-- Namespaces plugin -->
+    <script src="https://unpkg.com/docsify-namespaced"></script>
 
     <!-- Prism plugin (code syntax highlighter) for additional languages: -->
     <!-- Typescript, JSON, Bash, GraphQL -->

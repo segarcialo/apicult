@@ -1,3 +1,3 @@
-- Translations
-  - [:uk: English](/)
-  - [:es: Español](/es/)
+- Languages
+  - [:uk: English](/en/)
+  <!-- - [:es: Español](/es/) -->
