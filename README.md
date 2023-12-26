@@ -1,6 +1,6 @@
 > 🔨 Work in Progress
 
-![Apicult](https://i.ibb.co/dBfmR0P/apicult-color-transparent.png)
+![Apicult](https://i.ibb.co/7QCxz85/apicult5-text-v2.png)
 
 # Apicult
 
