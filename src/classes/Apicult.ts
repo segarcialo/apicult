@@ -19,6 +19,7 @@ import initDefaultPrismaSchema from "@/lib/prisma/initDefaultPrismaSchema";
 import registerPrismaMiddleware from "@/lib/prisma/registerPrismaMiddleware";
 import { childProcesses } from "@/lib/utils/executeCommand";
 import addAsyncExitHook from "@/lib/utils/process";
+import { generateViewsMigrationFile } from "@/lib/utils/sql";
 import transpile from "@/lib/utils/transpiler";
 import { PrismaClient } from "@prisma/client";
 
@@ -154,6 +155,7 @@ export class Apicult {
   schemaDir: string;
   uploadsDir: string;
   migrationsDir: string;
+  viewDefinitionsFile: string;
   logsDir: string;
   apicultDir: string;
   cacheDir: string;
@@ -248,6 +250,7 @@ export class Apicult {
 
     this.graphqlSchemaFile = resolve(this.schemaDir, "schema.graphql");
     this.prismaSchemaFile = resolve(this.schemaDir, "schema.prisma");
+    this.viewDefinitionsFile = resolve(this.schemaDir, "views.sql");
     this.packageJsonFile = resolve("package.json");
 
     this.apicultDir = resolve(__dirname, "../");
@@ -328,6 +331,8 @@ export class Apicult {
     process.on("unhandledRejection", this.triggers.onUnhandledRejection);
 
     await generatePrismaSchema(this);
+
+    generateViewsMigrationFile(this);
   }
 
   initDirectories() {
@@ -381,13 +386,7 @@ export class Apicult {
       return;
     }
 
-    const prismaClient = new PrismaClient();
-
-    this.context = {
-      db: prismaClient,
-      unsafeNonTransactionalDb: prismaClient,
-      environment: this.environment,
-    };
+    this.initializeContext();
 
     // Register Prisma middleware for soft deletes and returning records
     registerPrismaMiddleware(this);
@@ -425,6 +424,20 @@ export class Apicult {
       log.panic(e);
       process.exit(0);
     }
+  }
+
+  initializeContext() {
+    if (this.context) {
+      return;
+    }
+
+    const prismaClient = new PrismaClient();
+
+    this.context = {
+      db: prismaClient,
+      unsafeNonTransactionalDb: prismaClient,
+      environment: this.environment,
+    };
   }
 
   getErrors(silent = false) {

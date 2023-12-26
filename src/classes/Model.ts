@@ -366,11 +366,13 @@ export class Model<T extends ModelRecord> {
   allowUnsafeNonTransactionalMutations: boolean;
 
   // SQL definition if it is a view
-  viewSql?: string;
+  viewSqlDefinition?: string;
   isView: boolean;
 
-  constructor(params: ModelParams<T>, viewSql?: string) {
+  constructor(params: ModelParams<T>, sql?: string) {
     this.params = params;
+    this.isView = Boolean(sql);
+
     this.description = (params.description || params.name).trim();
     this.primaryKey = camelCase(params.primaryKey).trim();
     this.deleteMode = params?.deleteMode || ("restrict" as ModelDeleteMode);
@@ -378,6 +380,7 @@ export class Model<T extends ModelRecord> {
       params?.allowUnsafeNonTransactionalMutations ?? false;
 
     this.name = pascalCase(params.name.trim());
+
     this.prismaName = camelCase(this.name);
 
     this.tableName = params.tableName || snakeCase(this.name);
@@ -423,8 +426,7 @@ export class Model<T extends ModelRecord> {
       };
     }
 
-    this.viewSql = viewSql;
-    this.isView = Boolean(this.viewSql);
+    this.viewSqlDefinition = this.getSqlViewDefinition(sql);
 
     const sanitizedCrudParam: Record<ModelCrudAction, PolicyNamesList> =
       Array.isArray(params.policies) || typeof params.policies === "boolean"
@@ -979,6 +981,30 @@ export class Model<T extends ModelRecord> {
       );
     }
     return params.record;
+  }
+
+  getSqlViewDefinition(rawSql = "") {
+    let sql = rawSql
+      .split("\n")
+      .map((item) => item.trim())
+      .filter((item) => Boolean(item))
+      .join("\n");
+
+    if (!sql) {
+      return undefined;
+    }
+
+    if (sql.endsWith(";")) {
+      sql = sql.slice(0, -1);
+    }
+
+    // TODO Validate SQL and Attributes
+    return [
+      `-- ${this.name} view definition`,
+      `create or replace view ${this.tableName} as (`,
+      ...sql.split("\n").map((item) => `   ${item}`),
+      `);`,
+    ].join("\n");
   }
 }
 

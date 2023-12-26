@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { Apicult, log } from "@/classes/Apicult";
 import { ApicultCliParameters } from "@/cli";
 import executePrismaCommand from "@/lib/prisma/executePrismaCommand";
+import { deployViewMigrationsFile } from "@/lib/utils/sql";
 
 export default async function patch(
   apicult: Apicult,
@@ -41,6 +42,13 @@ export default async function patch(
       overwrite: true,
       recursive: true,
     });
+
+    /**
+     * Execute view SQL definitions
+     */
+    if (!params?.createOnly) {
+      await deployViewMigrationsFile(apicult);
+    }
   } catch (e) {
     doRetry = e.toString().includes("@prisma/client did not initialize yet");
     log.error(e);

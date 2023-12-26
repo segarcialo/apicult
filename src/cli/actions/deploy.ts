@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { Apicult, log } from "@/classes/Apicult";
 import { ApicultCliParameters } from "@/cli";
 import executePrismaCommand from "@/lib/prisma/executePrismaCommand";
+import { deployViewMigrationsFile } from "@/lib/utils/sql";
 
 export default async function deploy(
   apicult: Apicult,
@@ -28,6 +29,11 @@ export default async function deploy(
   } catch (e) {
     log.error(e);
   }
+
+  /**
+   * Execute view SQL definitions
+   */
+  await deployViewMigrationsFile(apicult);
 
   return false;
 }
