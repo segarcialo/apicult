@@ -19,8 +19,8 @@ import initDefaultPrismaSchema from "@/lib/prisma/initDefaultPrismaSchema";
 import registerPrismaMiddleware from "@/lib/prisma/registerPrismaMiddleware";
 import { childProcesses } from "@/lib/utils/executeCommand";
 import addAsyncExitHook from "@/lib/utils/process";
-import { generateViewsMigrationFile } from "@/lib/utils/sql";
 import transpile from "@/lib/utils/transpiler";
+import { generateViewsMigrationFile } from "@/lib/utils/viewDefinitions";
 import { PrismaClient } from "@prisma/client";
 
 /**

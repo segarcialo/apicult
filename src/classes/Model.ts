@@ -32,12 +32,13 @@ import {
   snakeCase,
 } from "@/lib/utils/lodash";
 
+import { View, ViewParams } from "./View";
+
 import type {
   NexusEnumTypeDef,
   NexusInputObjectTypeDef,
   NexusObjectTypeDef,
 } from "nexus/dist/core";
-
 export type ModelRecord = Record<string, any>;
 
 export type ModelDeleteMode = "restrict" | "cascade" | "soft";
@@ -365,13 +366,19 @@ export class Model<T extends ModelRecord> {
   allowRecordAttributes: string[];
   allowUnsafeNonTransactionalMutations: boolean;
 
-  // SQL definition if it is a view
+  // View attributes
   viewSqlDefinition?: string;
   isView: boolean;
+  viewDependencyNames: string[];
 
-  constructor(params: ModelParams<T>, sql?: string) {
+  constructor(params: ModelParams<T>, viewParams?: ViewParams<T>) {
     this.params = params;
-    this.isView = Boolean(sql);
+    this.name = pascalCase(params.name.trim());
+    this.tableName = params.tableName || snakeCase(this.name);
+
+    this.isView = Boolean(viewParams?.sql);
+    this.viewDependencyNames = viewParams?.viewDependencies || [];
+    this.viewSqlDefinition = this.getSqlViewDefinition(viewParams?.sql);
 
     this.description = (params.description || params.name).trim();
     this.primaryKey = camelCase(params.primaryKey).trim();
@@ -379,11 +386,8 @@ export class Model<T extends ModelRecord> {
     this.allowUnsafeNonTransactionalMutations =
       params?.allowUnsafeNonTransactionalMutations ?? false;
 
-    this.name = pascalCase(params.name.trim());
-
     this.prismaName = camelCase(this.name);
 
-    this.tableName = params.tableName || snakeCase(this.name);
     this.schemaName = params.schemaName || "public";
     this.singularName = camelCase(
       params.singularName || singular(this.name)
@@ -425,8 +429,6 @@ export class Model<T extends ModelRecord> {
         ),
       };
     }
-
-    this.viewSqlDefinition = this.getSqlViewDefinition(sql);
 
     const sanitizedCrudParam: Record<ModelCrudAction, PolicyNamesList> =
       Array.isArray(params.policies) || typeof params.policies === "boolean"
@@ -984,6 +986,10 @@ export class Model<T extends ModelRecord> {
   }
 
   getSqlViewDefinition(rawSql = "") {
+    if (!this.isView) {
+      return undefined;
+    }
+
     let sql = rawSql
       .split("\n")
       .map((item) => item.trim())
@@ -999,8 +1005,13 @@ export class Model<T extends ModelRecord> {
     }
 
     // TODO Validate SQL and Attributes
+    const dependencies = isEmpty(this.viewDependencyNames)
+      ? "none"
+      : this.viewDependencyNames.join(", ");
+
     return [
       `-- ${this.name} view definition`,
+      `-- Dependencies: ${dependencies}`,
       `create or replace view ${this.tableName} as (`,
       ...sql.split("\n").map((item) => `   ${item}`),
       `);`,

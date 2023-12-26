@@ -29,6 +29,7 @@ export interface ViewParams<T> extends FilteredModelParams<T> {
   attributes: Record<string, ViewAttributeParams>;
   policies: PolicyNamesList;
   viewName?: string;
+  viewDependencies?: string[];
 }
 
 export class View<T> extends Model<T> {
@@ -38,7 +39,7 @@ export class View<T> extends Model<T> {
         ...params,
         tableName: params.viewName,
       },
-      params.sql
+      params
     );
   }
 }

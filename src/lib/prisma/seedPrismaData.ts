@@ -116,7 +116,7 @@ function recursiveSortSeeds(seeds: Seed[], i = 1) {
     (s) => !isEmpty(s.dependencies) || !isEmpty(s.nullableDependencies)
   );
 
-  // If no dependencies, return the seed array in ascending alphabetic order
+  // If no dependencies, return the seed array in ascending alphabetical order
   if (isEmpty(seedsWithDependencies)) {
     return seedsWithoutDependencies;
   }

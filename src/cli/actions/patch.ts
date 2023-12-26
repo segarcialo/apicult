@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { Apicult, log } from "@/classes/Apicult";
 import { ApicultCliParameters } from "@/cli";
 import executePrismaCommand from "@/lib/prisma/executePrismaCommand";
-import { deployViewMigrationsFile } from "@/lib/utils/sql";
+import { deployViewMigrationsFile } from "@/lib/utils/viewDefinitions";
 
 export default async function patch(
   apicult: Apicult,
