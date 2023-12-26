@@ -59,7 +59,9 @@ export class Seed<T = Record<string, any>> {
   }
 
   hydrate(apicult: Apicult) {
-    const foundModel = apicult.models.find((m) => m.name === this.params.model);
+    const foundModel = apicult.models.find(
+      (m) => m.name === this.params.model && !m.isView
+    );
 
     if (!foundModel) {
       return;

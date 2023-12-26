@@ -365,7 +365,11 @@ export class Model<T extends ModelRecord> {
   allowRecordAttributes: string[];
   allowUnsafeNonTransactionalMutations: boolean;
 
-  constructor(params: ModelParams<T>) {
+  // SQL definition if it is a view
+  viewSql?: string;
+  isView: boolean;
+
+  constructor(params: ModelParams<T>, viewSql?: string) {
     this.params = params;
     this.description = (params.description || params.name).trim();
     this.primaryKey = camelCase(params.primaryKey).trim();
@@ -419,13 +423,16 @@ export class Model<T extends ModelRecord> {
       };
     }
 
+    this.viewSql = viewSql;
+    this.isView = Boolean(this.viewSql);
+
     const sanitizedCrudParam: Record<ModelCrudAction, PolicyNamesList> =
       Array.isArray(params.policies) || typeof params.policies === "boolean"
         ? {
-            create: params.policies as PolicyNamesList,
+            create: this.isView ? false : (params.policies as PolicyNamesList),
             read: params.policies as PolicyNamesList,
-            update: params.policies as PolicyNamesList,
-            delete: params.policies as PolicyNamesList,
+            update: this.isView ? false : (params.policies as PolicyNamesList),
+            delete: this.isView ? false : (params.policies as PolicyNamesList),
           }
         : params.policies;
 
@@ -443,6 +450,8 @@ export class Model<T extends ModelRecord> {
       },
       {} as Record<ModelCrudAction, ModelCrud>
     );
+
+    // TODO Check if `this.viewSql` is safe
   }
 
   static getModels(apicult: Apicult) {
@@ -450,7 +459,7 @@ export class Model<T extends ModelRecord> {
       // Client models
       ...getFilesOfType<Model<any>>({
         dirs: [apicult.distDir],
-        types: ["model"],
+        types: ["model", "view"],
         serializeName(object) {
           return object.name;
         },

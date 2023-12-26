@@ -7,7 +7,7 @@ import { applyMiddleware } from "graphql-middleware";
 import { deny, shield } from "graphql-shield";
 import { graphqlUploadExpress } from "graphql-upload";
 import { makeSchema, nullabilityGuardPlugin } from "nexus";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createServer as createHTTPServer } from "node:http";
 import { createServer as createHTTPSServer } from "node:https";
 import { resolve } from "node:path";
@@ -17,25 +17,13 @@ import { ApicultError } from "@/classes/ApicultError";
 import { Controller } from "@/classes/Controller";
 import { Model } from "@/classes/Model";
 import { ModelBlueprint } from "@/classes/ModelBlueprint";
-import {
-  forbiddenGraphQLResponse,
-  GraphQLMessages,
-  notFoundHttpResponse,
-} from "@/classes/Responses";
+import { forbiddenGraphQLResponse, GraphQLMessages } from "@/classes/Responses";
 import { Scalar } from "@/classes/Scalar";
 import { Struct } from "@/classes/Struct";
 import apolloLogPlugin from "@/lib/apollo/apolloLogPlugin";
 import downloadPrismaMirrorFile from "@/lib/prisma/downloadPrismaMirrorFile";
-import {
-  compact,
-  flatten,
-  has,
-  merge,
-  template,
-  uniq,
-} from "@/lib/utils/lodash";
+import { compact, flatten, has, merge, uniq } from "@/lib/utils/lodash";
 import { enhanceContext, enhanceReq } from "@/lib/utils/reqUtils";
-import { stringify } from "@/lib/utils/stringify";
 import { ApolloServer } from "@apollo/server";
 import { expressMiddleware } from "@apollo/server/express4";
 import { ApolloServerPluginDrainHttpServer } from "@apollo/server/plugin/drainHttpServer";
@@ -391,38 +379,6 @@ export class Server {
 
     const port = this.apicult.port;
 
-    // Start landing page if not in production
-    if (!this.apicult.isProduction) {
-      // Landing
-      this.app.use("/public", express.static(this.apicult.publicDir));
-
-      this.app.use("/", (req, res) => {
-        if (req.path !== "/") {
-          return notFoundHttpResponse().send(res);
-        }
-
-        return res.sendFile(resolve(this.apicult.publicDir, "index.html"));
-      });
-
-      // Generate HTML
-      const htmlTemplateContent = readFileSync(
-        resolve(__dirname, "../boilerplates/html/index.html")
-      ).toString();
-
-      const renderedHtmlContent = template(htmlTemplateContent)({
-        environment: this.apicult.environment,
-        name: this.apicult.packageJsonContent.name,
-        description: this.apicult.packageJsonContent.description,
-        version: this.apicult.packageJsonContent.version,
-        graphqlEndpoint: this.apicult.graphqlEndpoint,
-      });
-
-      writeFileSync(
-        resolve(this.apicult.publicDir, "index.html"),
-        renderedHtmlContent
-      );
-    }
-
     await new Promise<void>((resolve) =>
       this.httpServer.listen({ port }, resolve)
     );
@@ -470,16 +426,6 @@ export class Server {
     );
 
     if (!this.apicult.isProduction) {
-      // log.info(` │`);
-      // log.info(` ├── Landing page`);
-      // log.info(` │    └── ${this.url}`);
-      // log.info(` │`);
-      // log.info(` ├── GraphQL Sandbox (Apollo Studio)`);
-      // log.info(` │    └── ${this.url}/${this.apicult.graphqlEndpoint}`);
-      // log.info(` │`);
-      // log.info(` └── REST Sandbox (Swagger)`);
-      // log.info(`      └── ${this.url}/${this.apicult.swaggerEndpoint}`);
-      log.info(`\t🏠 Home ${chalk.dim(`-> ${this.url}`)}`);
       log.info(
         `\t🚀 Apollo Studio (GraphQL Sandbox) ${chalk.dim(
           `->  ${this.url}/${this.apicult.graphqlEndpoint}`

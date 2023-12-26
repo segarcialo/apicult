@@ -4,7 +4,6 @@ import { Policy } from "@/classes/Policy";
 import {
   badRequestHttpResponse,
   forbiddenHttpResponse,
-  HttpStatuses,
   RestResponse,
   serverErrorHttpResponse,
   successHttpResponse,
@@ -15,16 +14,7 @@ import {
   RestEndpointAttributeParams,
 } from "@/classes/RestEndpointAttribute";
 import getFilesOfType from "@/lib/utils/getFilesOfType";
-import {
-  camelCase,
-  capitalize,
-  compact,
-  flatten,
-  isEmpty,
-  merge,
-  omit,
-  reduce,
-} from "@/lib/utils/lodash";
+import { camelCase, capitalize, flatten, reduce } from "@/lib/utils/lodash";
 import { enhanceContext, getArgsFromReq } from "@/lib/utils/reqUtils";
 
 import type { PolicyList, PolicyNamesList } from "@/classes/Policy";
@@ -73,6 +63,17 @@ export class RestEndpoint<Args, Output> {
     const urlArgs = (params.url.match(/\{\w+\}/gi) || []).map((param) => {
       return camelCase(param.slice(1, -1));
     });
+
+    let expressUrl = params.url;
+
+    urlArgs.forEach((arg) => {
+      expressUrl = expressUrl.replace(
+        new RegExp(`({){1,}${arg}(}){1,}`, "gi"),
+        `:${arg}`
+      );
+    });
+
+    this.expressUrl = expressUrl;
 
     this.args = reduce(
       params.args,

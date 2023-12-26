@@ -179,9 +179,11 @@ export default async function generatePrismaSchema(
         return prev.reverse ? 1 : -1;
       });
 
+      const modelKeyword = model.isView ? "view" : "model";
+
       return [
         // `// ${model.description}`,
-        `model ${modelName} {`,
+        `${modelKeyword} ${modelName} {`,
         ...sortedItems.map((item) => {
           return [
             // `// ${item.description}`,

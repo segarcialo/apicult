@@ -136,3 +136,5 @@ export { Trigger, TriggerParams, TriggerResolveFn } from "@/classes/Trigger";
 export { Nullable } from "@/lib/interfaces/Nullable";
 
 export { ModelCrudPolicies } from "@/classes/ModelCrud";
+
+export { View, ViewParams, ViewAttributeParams } from "@/classes/View";
