@@ -4,25 +4,36 @@
   - [Getting Started](en/introduction/getting_started.md)
   - [Architecture Overview](en/introduction/architecture_overview.md)
 
-- Core Concepts
+- Classes
 
-  - [Models](en/core_concepts/models.md)
-  - [Controllers](en/core_concepts/models.md)
-  - [Structs](en/core_concepts/models.md)
-  - [REST Endpoints](en/core_concepts/models.md)
-  - [Log](en/core_concepts/models.md)
-  - [Triggers](en/core_concepts/models.md)
-  - [Policies](en/core_concepts/models.md)
-  - [Cron](en/core_concepts/models.md)
-  - [Responses](en/core_concepts/models.md)
-  - [Errors](en/core_concepts/models.md)
-  - [Seeds](en/core_concepts/models.md)
-  - [ORM](en/core_concepts/models.md)
-  - [Database versioning](en/core_concepts/models.md)
+  - [Models](en/classes/models.md)
+  - [Controllers](en/classes/controllers.md)
+  - [Structs](en/classes/structs.md)
+  - [REST Endpoints](en/classes/rest_endpoints.md)
+  - [Log](en/classes/log.md)
+  - [Triggers](en/classes/triggers.md)
+  - [Policies](en/classes/policies.md)
+  - [Cron](en/classes/cron.md)
+  - [Seeds](en/classes/seeds.md)
 
-- Apicult CLI
+- Types
+
+  - [Attribute Types](#)
+
+- Database
+
+  - [Prisma ORM](en/classes/orm.md)
+  - [Database versioning](en/classes/database_versioning.md)
+
+- CLI Commands
+
+  - [Introduction](en/cli/introduction.md)
   - [Start](en/cli/start.md)
   - [Patch](en/cli/patch.md)
   - [Deploy](en/cli/deploy.md)
   - [Studio](en/cli/studio.md)
   - [Prisma](en/cli/prisma.md)
+
+- Receipts
+  - [JWT Authentication](#)
+  - [Session Authentication](#)

@@ -1,7 +1,7 @@
-![Apicult](_media/apicult_color_transparent.png)
+![Apicult](_media/apicult_text.png)
 
 [GitHub](https://github.com/docsifyjs/docsify/)
-[Docs](en/)
+[Get Started](en/introduction/getting_started)
 
 <!-- background color -->
 

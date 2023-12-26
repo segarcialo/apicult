@@ -33,7 +33,7 @@ pnpm add apicult prisma@5 @prisma/client@5
 
 <!-- tabs:end -->
 
-Now create some `package.json` scripts to run the project. We will get into more details in the CLI usage section.
+Now create some `package.json` scripts to run the project. We will get into more details in the [CLI Commands page](en/cli/introduction).
 
 ```json
 {
@@ -55,11 +55,33 @@ Create also a `.env` file and add your [PostgreSQL URI string](https://www.prism
 DATABASE_URL="postgresql://<user>:<password>@<host>:<port>/<database>"
 ```
 
-Finally, create a sources `src` folder, add some models and you are ready to buzz 🐝!
+Finally, create a sources `src` folder, add some models, launch your project and you are ready to buzz 🐝!
 
-## TypeScript
+<!-- tabs:start -->
 
-When using TypeScript, install also the `typescript` package and initialize the project.
+<!-- tab:npm -->
+
+```sh
+npm run dev
+```
+
+<!-- tab:yarn -->
+
+```sh
+yarn dev
+```
+
+<!-- tab:pnpm -->
+
+```sh
+pnpm run dev
+```
+
+<!-- tabs:end -->
+
+## Using TypeScript
+
+When using TypeScript (you definitivelly should), install also the `typescript` package and initialize the project.
 
 <!-- tabs:start -->
 
