@@ -29,7 +29,8 @@ import downloadPrismaMirrorFile from "@/lib/prisma/downloadPrismaMirrorFile";
 import { stringify } from "@/lib/utils/object";
 import { enhanceContext, enhanceReq } from "@/lib/utils/reqUtils";
 import { ApolloServer } from "@apollo/server";
-import { expressMiddleware } from "@apollo/server/express4";
+// Apollo Server 5 no longer ships the Express integration
+import { expressMiddleware } from "@as-integrations/express4";
 import { ApolloServerPluginDrainHttpServer } from "@apollo/server/plugin/drainHttpServer";
 import { ApolloServerPluginLandingPageProductionDefault } from "@apollo/server/plugin/landingPage/default";
 
@@ -273,6 +274,11 @@ export class Server {
       cache: "bounded",
 
       csrfPrevention: true,
+
+      // Apollo Server 5 answers variable coercion errors (i.e. a string for an
+      // `Int` variable) with HTTP 400. Keep HTTP 200 as in Apollo Server 4 so
+      // clients keep receiving them as GraphQL errors
+      status400ForVariableCoercionErrors: false,
 
       schema: applyMiddleware(
         schema,
