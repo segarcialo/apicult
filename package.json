@@ -86,7 +86,8 @@
     "build": "tsc --project tsconfig.json",
     "postbuild": "node ./scripts/postbuild.js",
     "prettier": "prettier */**/*.ts --write",
-    "lint": "eslint . --ext .ts"
+    "lint": "eslint . --ext .ts",
+    "test:contract": "node test/contract/run.js"
   },
   "keywords": [
     "apicult",

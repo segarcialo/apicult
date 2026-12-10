@@ -1,0 +1,3124 @@
+"""Output of authorize controller"""
+type AuthorizeOutput {
+  """Fecha de expiración del token actual"""
+  expiration: DateTime!
+
+  """jwt"""
+  jwt: JWT!
+
+  """session"""
+  session: SessionObjectOutput!
+}
+
+"""
+The `BigInt` scalar type represents non-fractional signed whole numeric values.
+"""
+scalar BigInt
+
+"""Possible advanced filters for a BigInt[] value"""
+input BigIntArrayFilterInput {
+  """Checks if the array is exactly as the given array"""
+  equals: [BigInt]
+
+  """Checks if the array has a given value"""
+  has: BigInt
+
+  """Checks if the array has all given values"""
+  hasEvery: [BigInt]
+
+  """Checks if the array has any of the given values"""
+  hasSome: [BigInt]
+
+  """Checks if the array is empty"""
+  isEmpty: Boolean
+
+  """Checks if the array is not a `undefined` or `null`"""
+  isSet: Boolean
+}
+
+"""Possible advanced filters for a BigInt value"""
+input BigIntFilterInput {
+  """Checks if value equals a given value"""
+  equals: BigInt
+
+  """Checks if value is greater than a given value"""
+  greaterThan: BigInt
+
+  """Checks if value is greater than or equal a given value"""
+  greaterThanOrEqual: BigInt
+
+  """Checks if value is contained in a given array"""
+  in: [BigInt]
+
+  """Checks if value is lower than a given value"""
+  lowerThan: BigInt
+
+  """Checks if value is lower than or equal a given value"""
+  lowerThanOrEqual: BigInt
+
+  """Checks if value does not equal a given value"""
+  notEquals: BigInt
+
+  """Checks if value is not contained in a given array"""
+  notIn: [BigInt]
+}
+
+"""Possible advanced filters for a Boolean[] value"""
+input BooleanArrayFilterInput {
+  """Checks if the array is exactly as the given array"""
+  equals: [Boolean]
+
+  """Checks if the array has a given value"""
+  has: Boolean
+
+  """Checks if the array has all given values"""
+  hasEvery: [Boolean]
+
+  """Checks if the array has any of the given values"""
+  hasSome: [Boolean]
+
+  """Checks if the array is empty"""
+  isEmpty: Boolean
+
+  """Checks if the array is not a `undefined` or `null`"""
+  isSet: Boolean
+}
+
+"""Possible advanced filters for a Boolean value"""
+input BooleanFilterInput {
+  """Checks if value equals a given value"""
+  equals: Boolean
+
+  """Checks if value does not equal a given value"""
+  notEquals: Boolean
+}
+
+"""Result for counting records"""
+type Count {
+  """Filtered # of records (filtered and non filtered)"""
+  filtered: BigInt!
+
+  """Total # of records (filtered and non filtered)"""
+  total: BigInt!
+}
+
+"""New Project record to create"""
+input CreateProjectInput {
+  """active"""
+  active: Boolean
+
+  """budget"""
+  budget: Float
+
+  """createdAt"""
+  createdAt: DateTime
+
+  """deletedAt"""
+  deletedAt: DateTime
+
+  """hours"""
+  hours: BigInt
+
+  """members"""
+  members: [String]!
+
+  """metadata"""
+  metadata: JSONObject
+
+  """name"""
+  name: String!
+
+  """startsAt"""
+  startsAt: DateTime
+
+  """status"""
+  status: ProjectStatusEnum
+
+  """tags"""
+  tags: [String]
+
+  """updatedAt"""
+  updatedAt: DateTime
+
+  """Identificador"""
+  uuid: UUID!
+
+  """zone"""
+  zone: Int
+}
+
+"""New TicketComment record to create"""
+input CreateTicketCommentInput {
+  """author"""
+  author: String!
+
+  """date"""
+  date: DateTime
+
+  """id"""
+  id: Int
+
+  """text"""
+  text: String!
+
+  """ticket"""
+  ticket: Int!
+}
+
+"""New Ticket record to create"""
+input CreateTicketInput {
+  """author"""
+  author: String!
+
+  """ID autogenerado"""
+  id: Int
+
+  """Asunto del ticket"""
+  subject: String!
+
+  """zone"""
+  zone: Int
+}
+
+"""New User record to create"""
+input CreateUserInput {
+  """Correo electrónico"""
+  email: String!
+
+  """JWT para autenticación mediante API"""
+  jwt: String
+
+  """Nombre completo"""
+  name: String!
+
+  """Contraseña de acceso web"""
+  password: String!
+
+  """
+  Refresh token para reautenticarse sin necesidad de credenciales cuando el JWT caduque
+  """
+  refreshToken: String
+
+  """Caducidad del refresh token"""
+  refreshTokenExpiration: DateTime
+
+  """Perfil del usuario"""
+  role: UserRoleEnum
+
+  """Nombre de usuario"""
+  username: String!
+
+  """Zonas a las que el usuario tiene acceso (sólo para técnicos de zona)"""
+  zones: [Int]
+}
+
+"""New Zone record to create"""
+input CreateZoneInput {
+  """id"""
+  id: Int
+
+  """name"""
+  name: String!
+}
+
+"""Date custom scalar type"""
+scalar DateTime
+
+"""Possible advanced filters for a DateTime[] value"""
+input DateTimeArrayFilterInput {
+  """Checks if the array is exactly as the given array"""
+  equals: [DateTime]
+
+  """Checks if the array has a given value"""
+  has: DateTime
+
+  """Checks if the array has all given values"""
+  hasEvery: [DateTime]
+
+  """Checks if the array has any of the given values"""
+  hasSome: [DateTime]
+
+  """Checks if the array is empty"""
+  isEmpty: Boolean
+
+  """Checks if the array is not a `undefined` or `null`"""
+  isSet: Boolean
+}
+
+"""Possible advanced filters for a DateTime value"""
+input DateTimeFilterInput {
+  """Checks if a datetime is after a given value"""
+  after: DateTime
+
+  """Checks if a datetime is after or equals a given value"""
+  afterOrEqual: DateTime
+
+  """Checks if a datetime is before a given value"""
+  before: DateTime
+
+  """Checks if a datetime is before or equals a given value"""
+  beforeOrEqual: DateTime
+
+  """Checks if a datetime equals a given value"""
+  equals: DateTime
+
+  """Checks if a datetime equals a given value"""
+  notEquals: DateTime
+}
+
+"""Possible advanced filters for a Float[] value"""
+input FloatArrayFilterInput {
+  """Checks if the array is exactly as the given array"""
+  equals: [Float]
+
+  """Checks if the array has a given value"""
+  has: Float
+
+  """Checks if the array has all given values"""
+  hasEvery: [Float]
+
+  """Checks if the array has any of the given values"""
+  hasSome: [Float]
+
+  """Checks if the array is empty"""
+  isEmpty: Boolean
+
+  """Checks if the array is not a `undefined` or `null`"""
+  isSet: Boolean
+}
+
+"""Possible advanced filters for a Float value"""
+input FloatFilterInput {
+  """Checks if value equals a given value"""
+  equals: Float
+
+  """Checks if value is greater than a given value"""
+  greaterThan: Float
+
+  """Checks if value is greater than or equal a given value"""
+  greaterThanOrEqual: Float
+
+  """Checks if value is contained in a given array"""
+  in: [Float]
+
+  """Checks if value is lower than a given value"""
+  lowerThan: Float
+
+  """Checks if value is lower than or equal a given value"""
+  lowerThanOrEqual: Float
+
+  """Checks if value does not equal a given value"""
+  notEquals: Float
+
+  """Checks if value is not contained in a given array"""
+  notIn: [Float]
+}
+
+"""Possible advanced filters for a Integer[] value"""
+input IntegerArrayFilterInput {
+  """Checks if the array is exactly as the given array"""
+  equals: [Int]
+
+  """Checks if the array has a given value"""
+  has: Int
+
+  """Checks if the array has all given values"""
+  hasEvery: [Int]
+
+  """Checks if the array has any of the given values"""
+  hasSome: [Int]
+
+  """Checks if the array is empty"""
+  isEmpty: Boolean
+
+  """Checks if the array is not a `undefined` or `null`"""
+  isSet: Boolean
+}
+
+"""Possible advanced filters for an Int value"""
+input IntegerFilterInput {
+  """Checks if value equals a given value"""
+  equals: Int
+
+  """Checks if value is greater than a given value"""
+  greaterThan: Int
+
+  """Checks if value is greater than or equal a given value"""
+  greaterThanOrEqual: Int
+
+  """Checks if value is contained in a given array"""
+  in: [Int]
+
+  """Checks if value is lower than a given value"""
+  lowerThan: Int
+
+  """Checks if value is lower than or equal a given value"""
+  lowerThanOrEqual: Int
+
+  """Checks if value does not equal a given value"""
+  notEquals: Int
+
+  """Checks if value is not contained in a given array"""
+  notIn: [Int]
+}
+
+"""
+The `JSONObject` scalar type represents JSON objects as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf).
+"""
+scalar JSONObject
+
+"""
+A field whose value is a JSON Web Token (JWT): https://jwt.io/introduction.
+"""
+scalar JWT
+
+"""Output of me controller"""
+type MeOutput {
+  """session"""
+  session: SessionObjectOutput!
+}
+
+type Mutation {
+  """Hace login y devuelve un JWT y un objeto de sesión"""
+  authorize(
+    """password"""
+    password: String!
+
+    """username"""
+    username: String!
+  ): AuthorizeOutput!
+
+  """Create a single Project record"""
+  createProject(
+    """New Project record to create"""
+    data: CreateProjectInput!
+  ): Project!
+
+  """Create a single Ticket record"""
+  createTicket(
+    """New Ticket record to create"""
+    data: CreateTicketInput!
+  ): Ticket!
+
+  """Create a single TicketComment record"""
+  createTicketComment(
+    """New TicketComment record to create"""
+    data: CreateTicketCommentInput!
+  ): TicketComment!
+
+  """Create a single User record"""
+  createUser(
+    """New User record to create"""
+    data: CreateUserInput!
+  ): User!
+
+  """Create a single Zone record"""
+  createZone(
+    """New Zone record to create"""
+    data: CreateZoneInput!
+  ): Zone!
+
+  """Delete a single Project record"""
+  deleteProject(uuid: UUID!): Project!
+
+  """Delete a single Ticket record"""
+  deleteTicket(id: Int!): Ticket!
+
+  """Delete a single TicketComment record"""
+  deleteTicketComment(id: Int!): TicketComment!
+
+  """Delete a single User record"""
+  deleteUser(username: String!): User!
+
+  """Delete a single Zone record"""
+  deleteZone(id: Int!): Zone!
+
+  """Update a single Project record"""
+  updateProject(
+    """Project record to update"""
+    data: UpdateProjectInput!
+    uuid: UUID!
+  ): Project!
+
+  """Update a single Ticket record"""
+  updateTicket(
+    """Ticket record to update"""
+    data: UpdateTicketInput!
+    id: Int!
+  ): Ticket!
+
+  """Update a single TicketComment record"""
+  updateTicketComment(
+    """TicketComment record to update"""
+    data: UpdateTicketCommentInput!
+    id: Int!
+  ): TicketComment!
+
+  """Update a single User record"""
+  updateUser(
+    """User record to update"""
+    data: UpdateUserInput!
+    username: String!
+  ): User!
+
+  """Update a single Zone record"""
+  updateZone(
+    """Zone record to update"""
+    data: UpdateZoneInput!
+    id: Int!
+  ): Zone!
+
+  """Prueba de subida de fichero"""
+  uploadFileDemo(
+    """file1"""
+    file1: Upload!
+  ): UploadFileDemoOutput!
+}
+
+"""Proyecto de prueba"""
+type Project {
+  """Count of associated Project models via Project.active"""
+  active: Boolean
+
+  """Count of associated Project models via Project.budget"""
+  budget: Float
+
+  """Count of associated Project models via Project.createdAt"""
+  createdAt: DateTime
+
+  """Count of associated Project models via Project.hours"""
+  hours: BigInt
+
+  """members"""
+  members: [User]!
+
+  """members"""
+  members_username: [String]!
+
+  """Count of associated Project models via Project.metadata"""
+  metadata: JSONObject
+
+  """Count of associated Project models via Project.name"""
+  name: String!
+
+  """Count of associated Project models via Project.startsAt"""
+  startsAt: DateTime
+
+  """Count of associated Project models via Project.status"""
+  status: ProjectStatusEnum
+
+  """Count of associated Project models via Project.tags"""
+  tags: [String]!
+
+  """Count of associated Project models via Project.updatedAt"""
+  updatedAt: DateTime
+
+  """Count of associated Project models via Project.uuid"""
+  uuid: UUID!
+
+  """zone"""
+  zone: Zone
+
+  """zone"""
+  zone_id: Int
+}
+
+"""Possible attribute filters for Project"""
+input ProjectAttributeFilterInput {
+  """Filters records where Project.active meets certain parameters"""
+  active: BooleanFilterInput
+
+  """Filters records where Project.budget meets certain parameters"""
+  budget: FloatFilterInput
+
+  """Filters records where Project.createdAt meets certain parameters"""
+  createdAt: DateTimeFilterInput
+
+  """Filters records where Project.hours meets certain parameters"""
+  hours: BigIntFilterInput
+
+  """
+  Filters records where User.username (meaning Project.members) meets certain parameters
+  """
+  members_username: StringArrayFilterInput
+
+  """Filters records where Project.name meets certain parameters"""
+  name: StringFilterInput
+
+  """Filters records where Project.startsAt meets certain parameters"""
+  startsAt: DateTimeFilterInput
+
+  """Filters records where Project.status meets certain parameters"""
+  status: StringFilterInput
+
+  """Filters records where Project.tags meets certain parameters"""
+  tags: StringFilterInput
+
+  """Filters records where Project.updatedAt meets certain parameters"""
+  updatedAt: DateTimeFilterInput
+
+  """Filters records where Project.uuid meets certain parameters"""
+  uuid: UUIDFilterInput
+
+  """
+  Filters records where Zone.id (meaning Project.zone) meets certain parameters
+  """
+  zone: IntegerFilterInput
+
+  """
+  Filters records where Zone.id (meaning Project.zone) meets certain parameters
+  """
+  zone_id: IntegerFilterInput
+
+  """
+  Filters records where Zone.name (meaning Project.zone) meets certain parameters
+  """
+  zone_name: StringFilterInput
+}
+
+"""Possible filters for Project"""
+input ProjectFilterInput {
+  """Possible OR attribute filters for Project"""
+  OR: [ProjectAttributeFilterInput!]
+
+  """Filters records where Project.active meets certain parameters"""
+  active: BooleanFilterInput
+
+  """Filters records where Project.budget meets certain parameters"""
+  budget: FloatFilterInput
+
+  """Filters records where Project.createdAt meets certain parameters"""
+  createdAt: DateTimeFilterInput
+
+  """Filters records where Project.hours meets certain parameters"""
+  hours: BigIntFilterInput
+
+  """
+  Filters records where User.username (meaning Project.members) meets certain parameters
+  """
+  members_username: StringArrayFilterInput
+
+  """Filters records where Project.name meets certain parameters"""
+  name: StringFilterInput
+
+  """Filters records where Project.startsAt meets certain parameters"""
+  startsAt: DateTimeFilterInput
+
+  """Filters records where Project.status meets certain parameters"""
+  status: StringFilterInput
+
+  """Filters records where Project.tags meets certain parameters"""
+  tags: StringFilterInput
+
+  """Filters records where Project.updatedAt meets certain parameters"""
+  updatedAt: DateTimeFilterInput
+
+  """Filters records where Project.uuid meets certain parameters"""
+  uuid: UUIDFilterInput
+
+  """
+  Filters records where Zone.id (meaning Project.zone) meets certain parameters
+  """
+  zone: IntegerFilterInput
+
+  """
+  Filters records where Zone.id (meaning Project.zone) meets certain parameters
+  """
+  zone_id: IntegerFilterInput
+
+  """
+  Filters records where Zone.name (meaning Project.zone) meets certain parameters
+  """
+  zone_name: StringFilterInput
+}
+
+"""Possible values for sorting Project results"""
+enum ProjectSortEnum {
+  """Sort Project results by Project.active in ascending order"""
+  active_asc
+
+  """Sort Project results by Project.active in descending order"""
+  active_desc
+
+  """Sort Project results by Project.uuid in ascending order"""
+  asc
+
+  """Sort Project results by Project.budget in ascending order"""
+  budget_asc
+
+  """Sort Project results by Project.budget in descending order"""
+  budget_desc
+
+  """Sort Project results by Project.createdAt in ascending order"""
+  createdAt_asc
+
+  """Sort Project results by Project.createdAt in descending order"""
+  createdAt_desc
+
+  """Sort Project results by Project.uuid in descending order"""
+  desc
+
+  """Sort Project results by Project.hours in ascending order"""
+  hours_asc
+
+  """Sort Project results by Project.hours in descending order"""
+  hours_desc
+
+  """
+  Sort Project results by Project.members (User.username) in ascending order
+  """
+  members_asc
+
+  """
+  Sort Project results by Project.members (User.username) in descending order
+  """
+  members_desc
+
+  """Sort Project results by Project.name in ascending order"""
+  name_asc
+
+  """Sort Project results by Project.name in descending order"""
+  name_desc
+
+  """Sort Project results by Project.startsAt in ascending order"""
+  startsAt_asc
+
+  """Sort Project results by Project.startsAt in descending order"""
+  startsAt_desc
+
+  """Sort Project results by Project.status in ascending order"""
+  status_asc
+
+  """Sort Project results by Project.status in descending order"""
+  status_desc
+
+  """Sort Project results by Project.tags in ascending order"""
+  tags_asc
+
+  """Sort Project results by Project.tags in descending order"""
+  tags_desc
+
+  """Sort Project results by Project.updatedAt in ascending order"""
+  updatedAt_asc
+
+  """Sort Project results by Project.updatedAt in descending order"""
+  updatedAt_desc
+
+  """Sort Project results by Project.uuid in ascending order"""
+  uuid_asc
+
+  """Sort Project results by Project.uuid in descending order"""
+  uuid_desc
+
+  """Sort Project results by Project.zone (Zone.id) in ascending order"""
+  zone_asc
+
+  """Sort Project results by Project.zone (Zone.id) in descending order"""
+  zone_desc
+}
+
+"""Output of projectStats controller"""
+type ProjectStatsOutput {
+  """details"""
+  details: JSONObject!
+
+  """generatedAt"""
+  generatedAt: DateTime!
+
+  """ratio"""
+  ratio: Float!
+
+  """total"""
+  total: Int!
+}
+
+"""status"""
+enum ProjectStatusEnum {
+  """Cerrado"""
+  closed
+
+  """Abierto"""
+  open
+}
+
+"""Possible attribute filters for Project without Project.[object Object]"""
+input ProjectWithoutMembersAttributeFilterInput {
+  """Filters records where Project.active meets certain parameters"""
+  active: BooleanFilterInput
+
+  """Filters records where Project.budget meets certain parameters"""
+  budget: FloatFilterInput
+
+  """Filters records where Project.createdAt meets certain parameters"""
+  createdAt: DateTimeFilterInput
+
+  """Filters records where Project.hours meets certain parameters"""
+  hours: BigIntFilterInput
+
+  """Filters records where Project.name meets certain parameters"""
+  name: StringFilterInput
+
+  """Filters records where Project.startsAt meets certain parameters"""
+  startsAt: DateTimeFilterInput
+
+  """Filters records where Project.status meets certain parameters"""
+  status: StringFilterInput
+
+  """Filters records where Project.tags meets certain parameters"""
+  tags: StringFilterInput
+
+  """Filters records where Project.updatedAt meets certain parameters"""
+  updatedAt: DateTimeFilterInput
+
+  """Filters records where Project.uuid meets certain parameters"""
+  uuid: UUIDFilterInput
+
+  """
+  Filters records where Zone.id (meaning Project.zone) meets certain parameters
+  """
+  zone: IntegerFilterInput
+
+  """
+  Filters records where Zone.id (meaning Project.zone) meets certain parameters
+  """
+  zone_id: IntegerFilterInput
+
+  """
+  Filters records where Zone.name (meaning Project.zone) meets certain parameters
+  """
+  zone_name: StringFilterInput
+}
+
+"""Possible filters for Project without Project.[object Object]"""
+input ProjectWithoutMembersFilterInput {
+  """
+  Possible OR attribute filters for Project without Project.[object Object]
+  """
+  OR: [ProjectWithoutMembersAttributeFilterInput!]
+
+  """Filters records where Project.active meets certain parameters"""
+  active: BooleanFilterInput
+
+  """Filters records where Project.budget meets certain parameters"""
+  budget: FloatFilterInput
+
+  """Filters records where Project.createdAt meets certain parameters"""
+  createdAt: DateTimeFilterInput
+
+  """Filters records where Project.hours meets certain parameters"""
+  hours: BigIntFilterInput
+
+  """Filters records where Project.name meets certain parameters"""
+  name: StringFilterInput
+
+  """Filters records where Project.startsAt meets certain parameters"""
+  startsAt: DateTimeFilterInput
+
+  """Filters records where Project.status meets certain parameters"""
+  status: StringFilterInput
+
+  """Filters records where Project.tags meets certain parameters"""
+  tags: StringFilterInput
+
+  """Filters records where Project.updatedAt meets certain parameters"""
+  updatedAt: DateTimeFilterInput
+
+  """Filters records where Project.uuid meets certain parameters"""
+  uuid: UUIDFilterInput
+
+  """
+  Filters records where Zone.id (meaning Project.zone) meets certain parameters
+  """
+  zone: IntegerFilterInput
+
+  """
+  Filters records where Zone.id (meaning Project.zone) meets certain parameters
+  """
+  zone_id: IntegerFilterInput
+
+  """
+  Filters records where Zone.name (meaning Project.zone) meets certain parameters
+  """
+  zone_name: StringFilterInput
+}
+
+"""Possible values for sorting Project results without members"""
+enum ProjectWithoutMembersSortEnum {
+  """Sort Project results by Project.active in ascending order"""
+  active_asc
+
+  """Sort Project results by Project.active in descending order"""
+  active_desc
+
+  """Sort Project results by Project.uuid in ascending order"""
+  asc
+
+  """Sort Project results by Project.budget in ascending order"""
+  budget_asc
+
+  """Sort Project results by Project.budget in descending order"""
+  budget_desc
+
+  """Sort Project results by Project.createdAt in ascending order"""
+  createdAt_asc
+
+  """Sort Project results by Project.createdAt in descending order"""
+  createdAt_desc
+
+  """Sort Project results by Project.uuid in descending order"""
+  desc
+
+  """Sort Project results by Project.hours in ascending order"""
+  hours_asc
+
+  """Sort Project results by Project.hours in descending order"""
+  hours_desc
+
+  """Sort Project results by Project.name in ascending order"""
+  name_asc
+
+  """Sort Project results by Project.name in descending order"""
+  name_desc
+
+  """Sort Project results by Project.startsAt in ascending order"""
+  startsAt_asc
+
+  """Sort Project results by Project.startsAt in descending order"""
+  startsAt_desc
+
+  """Sort Project results by Project.status in ascending order"""
+  status_asc
+
+  """Sort Project results by Project.status in descending order"""
+  status_desc
+
+  """Sort Project results by Project.tags in ascending order"""
+  tags_asc
+
+  """Sort Project results by Project.tags in descending order"""
+  tags_desc
+
+  """Sort Project results by Project.updatedAt in ascending order"""
+  updatedAt_asc
+
+  """Sort Project results by Project.updatedAt in descending order"""
+  updatedAt_desc
+
+  """Sort Project results by Project.uuid in ascending order"""
+  uuid_asc
+
+  """Sort Project results by Project.uuid in descending order"""
+  uuid_desc
+
+  """Sort Project results by Project.zone (Zone.id) in ascending order"""
+  zone_asc
+
+  """Sort Project results by Project.zone (Zone.id) in descending order"""
+  zone_desc
+}
+
+"""Possible attribute filters for Project without Project.[object Object]"""
+input ProjectWithoutZoneAttributeFilterInput {
+  """Filters records where Project.active meets certain parameters"""
+  active: BooleanFilterInput
+
+  """Filters records where Project.budget meets certain parameters"""
+  budget: FloatFilterInput
+
+  """Filters records where Project.createdAt meets certain parameters"""
+  createdAt: DateTimeFilterInput
+
+  """Filters records where Project.hours meets certain parameters"""
+  hours: BigIntFilterInput
+
+  """
+  Filters records where User.username (meaning Project.members) meets certain parameters
+  """
+  members_username: StringArrayFilterInput
+
+  """Filters records where Project.name meets certain parameters"""
+  name: StringFilterInput
+
+  """Filters records where Project.startsAt meets certain parameters"""
+  startsAt: DateTimeFilterInput
+
+  """Filters records where Project.status meets certain parameters"""
+  status: StringFilterInput
+
+  """Filters records where Project.tags meets certain parameters"""
+  tags: StringFilterInput
+
+  """Filters records where Project.updatedAt meets certain parameters"""
+  updatedAt: DateTimeFilterInput
+
+  """Filters records where Project.uuid meets certain parameters"""
+  uuid: UUIDFilterInput
+}
+
+"""Possible filters for Project without Project.[object Object]"""
+input ProjectWithoutZoneFilterInput {
+  """
+  Possible OR attribute filters for Project without Project.[object Object]
+  """
+  OR: [ProjectWithoutZoneAttributeFilterInput!]
+
+  """Filters records where Project.active meets certain parameters"""
+  active: BooleanFilterInput
+
+  """Filters records where Project.budget meets certain parameters"""
+  budget: FloatFilterInput
+
+  """Filters records where Project.createdAt meets certain parameters"""
+  createdAt: DateTimeFilterInput
+
+  """Filters records where Project.hours meets certain parameters"""
+  hours: BigIntFilterInput
+
+  """
+  Filters records where User.username (meaning Project.members) meets certain parameters
+  """
+  members_username: StringArrayFilterInput
+
+  """Filters records where Project.name meets certain parameters"""
+  name: StringFilterInput
+
+  """Filters records where Project.startsAt meets certain parameters"""
+  startsAt: DateTimeFilterInput
+
+  """Filters records where Project.status meets certain parameters"""
+  status: StringFilterInput
+
+  """Filters records where Project.tags meets certain parameters"""
+  tags: StringFilterInput
+
+  """Filters records where Project.updatedAt meets certain parameters"""
+  updatedAt: DateTimeFilterInput
+
+  """Filters records where Project.uuid meets certain parameters"""
+  uuid: UUIDFilterInput
+}
+
+"""Possible values for sorting Project results without zone"""
+enum ProjectWithoutZoneSortEnum {
+  """Sort Project results by Project.active in ascending order"""
+  active_asc
+
+  """Sort Project results by Project.active in descending order"""
+  active_desc
+
+  """Sort Project results by Project.uuid in ascending order"""
+  asc
+
+  """Sort Project results by Project.budget in ascending order"""
+  budget_asc
+
+  """Sort Project results by Project.budget in descending order"""
+  budget_desc
+
+  """Sort Project results by Project.createdAt in ascending order"""
+  createdAt_asc
+
+  """Sort Project results by Project.createdAt in descending order"""
+  createdAt_desc
+
+  """Sort Project results by Project.uuid in descending order"""
+  desc
+
+  """Sort Project results by Project.hours in ascending order"""
+  hours_asc
+
+  """Sort Project results by Project.hours in descending order"""
+  hours_desc
+
+  """
+  Sort Project results by Project.members (User.username) in ascending order
+  """
+  members_asc
+
+  """
+  Sort Project results by Project.members (User.username) in descending order
+  """
+  members_desc
+
+  """Sort Project results by Project.name in ascending order"""
+  name_asc
+
+  """Sort Project results by Project.name in descending order"""
+  name_desc
+
+  """Sort Project results by Project.startsAt in ascending order"""
+  startsAt_asc
+
+  """Sort Project results by Project.startsAt in descending order"""
+  startsAt_desc
+
+  """Sort Project results by Project.status in ascending order"""
+  status_asc
+
+  """Sort Project results by Project.status in descending order"""
+  status_desc
+
+  """Sort Project results by Project.tags in ascending order"""
+  tags_asc
+
+  """Sort Project results by Project.tags in descending order"""
+  tags_desc
+
+  """Sort Project results by Project.updatedAt in ascending order"""
+  updatedAt_asc
+
+  """Sort Project results by Project.updatedAt in descending order"""
+  updatedAt_desc
+
+  """Sort Project results by Project.uuid in ascending order"""
+  uuid_asc
+
+  """Sort Project results by Project.uuid in descending order"""
+  uuid_desc
+}
+
+type Query {
+  """Fetch the first Project record that matches criteria"""
+  firstProject(
+    """Result filtering criteria"""
+    filters: ProjectFilterInput
+
+    """# of results to skip"""
+    skip: Int
+
+    """
+    Result sorting criteria. Defaults to "uuid_asc"
+    """
+    sort: [ProjectSortEnum]
+  ): Project
+
+  """Fetch the first Ticket record that matches criteria"""
+  firstTicket(
+    """Result filtering criteria"""
+    filters: TicketFilterInput
+
+    """# of results to skip"""
+    skip: Int
+
+    """
+    Result sorting criteria. Defaults to "id_asc"
+    """
+    sort: [TicketSortEnum]
+  ): Ticket
+
+  """Fetch the first TicketComment record that matches criteria"""
+  firstTicketComment(
+    """Result filtering criteria"""
+    filters: TicketCommentFilterInput
+
+    """# of results to skip"""
+    skip: Int
+
+    """
+    Result sorting criteria. Defaults to "id_asc"
+    """
+    sort: [TicketCommentSortEnum]
+  ): TicketComment
+
+  """Fetch the first User record that matches criteria"""
+  firstUser(
+    """Result filtering criteria"""
+    filters: UserFilterInput
+
+    """# of results to skip"""
+    skip: Int
+
+    """
+    Result sorting criteria. Defaults to "username_asc"
+    """
+    sort: [UserSortEnum]
+  ): User
+
+  """Fetch the first Zone record that matches criteria"""
+  firstZone(
+    """Result filtering criteria"""
+    filters: ZoneFilterInput
+
+    """# of results to skip"""
+    skip: Int
+
+    """
+    Result sorting criteria. Defaults to "id_asc"
+    """
+    sort: [ZoneSortEnum]
+  ): Zone
+
+  """Devuelve la sesión del usuario peticionario"""
+  me: MeOutput!
+
+  """Fetch a single Project record"""
+  project(
+    """Project identifier (uuid)"""
+    uuid: UUID!
+  ): Project
+
+  """Count Project records"""
+  projectCount(
+    """Result filtering criteria"""
+    filters: ProjectFilterInput
+  ): Count!
+
+  """Distinct active values from Project"""
+  projectDistinctActive(
+    """Result filtering criteria"""
+    filters: ProjectFilterInput
+
+    """Sort direction"""
+    sort: SortDirectionEnum
+  ): [Boolean]!
+
+  """Distinct budget values from Project"""
+  projectDistinctBudget(
+    """Result filtering criteria"""
+    filters: ProjectFilterInput
+
+    """Sort direction"""
+    sort: SortDirectionEnum
+  ): [Float]!
+
+  """Distinct createdAt values from Project"""
+  projectDistinctCreatedAt(
+    """Result filtering criteria"""
+    filters: ProjectFilterInput
+
+    """Sort direction"""
+    sort: SortDirectionEnum
+  ): [DateTime]!
+
+  """Distinct hours values from Project"""
+  projectDistinctHours(
+    """Result filtering criteria"""
+    filters: ProjectFilterInput
+
+    """Sort direction"""
+    sort: SortDirectionEnum
+  ): [BigInt]!
+
+  """Distinct metadata values from Project"""
+  projectDistinctMetadata(
+    """Result filtering criteria"""
+    filters: ProjectFilterInput
+
+    """Sort direction"""
+    sort: SortDirectionEnum
+  ): [JSONObject]!
+
+  """Distinct name values from Project"""
+  projectDistinctName(
+    """Result filtering criteria"""
+    filters: ProjectFilterInput
+
+    """Sort direction"""
+    sort: SortDirectionEnum
+  ): [String]!
+
+  """Distinct startsAt values from Project"""
+  projectDistinctStartsAt(
+    """Result filtering criteria"""
+    filters: ProjectFilterInput
+
+    """Sort direction"""
+    sort: SortDirectionEnum
+  ): [DateTime]!
+
+  """Distinct status values from Project"""
+  projectDistinctStatus(
+    """Result filtering criteria"""
+    filters: ProjectFilterInput
+
+    """Sort direction"""
+    sort: SortDirectionEnum
+  ): [String]!
+
+  """Distinct tags values from Project"""
+  projectDistinctTags(
+    """Result filtering criteria"""
+    filters: ProjectFilterInput
+
+    """Sort direction"""
+    sort: SortDirectionEnum
+  ): [String]!
+
+  """Distinct updatedAt values from Project"""
+  projectDistinctUpdatedAt(
+    """Result filtering criteria"""
+    filters: ProjectFilterInput
+
+    """Sort direction"""
+    sort: SortDirectionEnum
+  ): [DateTime]!
+
+  """Distinct uuid values from Project"""
+  projectDistinctUuid(
+    """Result filtering criteria"""
+    filters: ProjectFilterInput
+
+    """Sort direction"""
+    sort: SortDirectionEnum
+  ): [UUID]!
+
+  """Estadísticas de proyectos (controlador de prueba)"""
+  projectStats(
+    """from"""
+    from: DateTime
+
+    """status"""
+    status: String
+  ): ProjectStatsOutput!
+
+  """Fetch many Project records"""
+  projects(
+    """Result filtering criteria"""
+    filters: ProjectFilterInput
+
+    """# of results to skip"""
+    skip: Int
+
+    """
+    Result sorting criteria. Defaults to "uuid_asc"
+    """
+    sort: [ProjectSortEnum]
+
+    """Max # of results to fetch"""
+    take: Int
+  ): [Project]!
+
+  """Fetch a single Ticket record"""
+  ticket(
+    """Ticket identifier (id)"""
+    id: Int!
+  ): Ticket
+
+  """Fetch a single TicketComment record"""
+  ticketComment(
+    """TicketComment identifier (id)"""
+    id: Int!
+  ): TicketComment
+
+  """Count TicketComment records"""
+  ticketCommentCount(
+    """Result filtering criteria"""
+    filters: TicketCommentFilterInput
+  ): Count!
+
+  """Distinct date values from TicketComment"""
+  ticketCommentDistinctDate(
+    """Result filtering criteria"""
+    filters: TicketCommentFilterInput
+
+    """Sort direction"""
+    sort: SortDirectionEnum
+  ): [DateTime]!
+
+  """Distinct text values from TicketComment"""
+  ticketCommentDistinctText(
+    """Result filtering criteria"""
+    filters: TicketCommentFilterInput
+
+    """Sort direction"""
+    sort: SortDirectionEnum
+  ): [String]!
+
+  """Fetch many TicketComment records"""
+  ticketComments(
+    """Result filtering criteria"""
+    filters: TicketCommentFilterInput
+
+    """# of results to skip"""
+    skip: Int
+
+    """
+    Result sorting criteria. Defaults to "id_asc"
+    """
+    sort: [TicketCommentSortEnum]
+
+    """Max # of results to fetch"""
+    take: Int
+  ): [TicketComment]!
+
+  """Count Ticket records"""
+  ticketCount(
+    """Result filtering criteria"""
+    filters: TicketFilterInput
+  ): Count!
+
+  """Distinct subject values from Ticket"""
+  ticketDistinctSubject(
+    """Result filtering criteria"""
+    filters: TicketFilterInput
+
+    """Sort direction"""
+    sort: SortDirectionEnum
+  ): [String]!
+
+  """Fetch many Ticket records"""
+  tickets(
+    """Result filtering criteria"""
+    filters: TicketFilterInput
+
+    """# of results to skip"""
+    skip: Int
+
+    """
+    Result sorting criteria. Defaults to "id_asc"
+    """
+    sort: [TicketSortEnum]
+
+    """Max # of results to fetch"""
+    take: Int
+  ): [Ticket]!
+
+  """Fetch a single User record"""
+  user(
+    """User identifier (username)"""
+    username: String!
+  ): User
+
+  """Count User records"""
+  userCount(
+    """Result filtering criteria"""
+    filters: UserFilterInput
+  ): Count!
+
+  """Distinct email values from User"""
+  userDistinctEmail(
+    """Result filtering criteria"""
+    filters: UserFilterInput
+
+    """Sort direction"""
+    sort: SortDirectionEnum
+  ): [String]!
+
+  """Distinct jwt values from User"""
+  userDistinctJwt(
+    """Result filtering criteria"""
+    filters: UserFilterInput
+
+    """Sort direction"""
+    sort: SortDirectionEnum
+  ): [String]!
+
+  """Distinct name values from User"""
+  userDistinctName(
+    """Result filtering criteria"""
+    filters: UserFilterInput
+
+    """Sort direction"""
+    sort: SortDirectionEnum
+  ): [String]!
+
+  """Distinct refreshToken values from User"""
+  userDistinctRefreshToken(
+    """Result filtering criteria"""
+    filters: UserFilterInput
+
+    """Sort direction"""
+    sort: SortDirectionEnum
+  ): [String]!
+
+  """Distinct refreshTokenExpiration values from User"""
+  userDistinctRefreshTokenExpiration(
+    """Result filtering criteria"""
+    filters: UserFilterInput
+
+    """Sort direction"""
+    sort: SortDirectionEnum
+  ): [DateTime]!
+
+  """Distinct role values from User"""
+  userDistinctRole(
+    """Result filtering criteria"""
+    filters: UserFilterInput
+
+    """Sort direction"""
+    sort: SortDirectionEnum
+  ): [String]!
+
+  """Distinct username values from User"""
+  userDistinctUsername(
+    """Result filtering criteria"""
+    filters: UserFilterInput
+
+    """Sort direction"""
+    sort: SortDirectionEnum
+  ): [String]!
+
+  """Distinct zones values from User"""
+  userDistinctZones(
+    """Result filtering criteria"""
+    filters: UserFilterInput
+
+    """Sort direction"""
+    sort: SortDirectionEnum
+  ): [Int]!
+
+  """Fetch many User records"""
+  users(
+    """Result filtering criteria"""
+    filters: UserFilterInput
+
+    """# of results to skip"""
+    skip: Int
+
+    """
+    Result sorting criteria. Defaults to "username_asc"
+    """
+    sort: [UserSortEnum]
+
+    """Max # of results to fetch"""
+    take: Int
+  ): [User]!
+
+  """Fetch a single Zone record"""
+  zone(
+    """Zone identifier (id)"""
+    id: Int!
+  ): Zone
+
+  """Count Zone records"""
+  zoneCount(
+    """Result filtering criteria"""
+    filters: ZoneFilterInput
+  ): Count!
+
+  """Distinct name values from Zone"""
+  zoneDistinctName(
+    """Result filtering criteria"""
+    filters: ZoneFilterInput
+
+    """Sort direction"""
+    sort: SortDirectionEnum
+  ): [String]!
+
+  """Fetch many Zone records"""
+  zones(
+    """Result filtering criteria"""
+    filters: ZoneFilterInput
+
+    """# of results to skip"""
+    skip: Int
+
+    """
+    Result sorting criteria. Defaults to "id_asc"
+    """
+    sort: [ZoneSortEnum]
+
+    """Max # of results to fetch"""
+    take: Int
+  ): [Zone]!
+}
+
+"""Custom SessionMetadataObject object"""
+input SessionMetadataObjectInput {
+  """environment"""
+  environment: String!
+
+  """version"""
+  version: String!
+}
+
+"""Datos en key `metadata` de SessionObject"""
+type SessionMetadataObjectOutput {
+  """environment"""
+  environment: String!
+
+  """version"""
+  version: String!
+}
+
+"""Custom SessionObject object"""
+input SessionObjectInput {
+  """metadata"""
+  metadata: SessionMetadataObjectInput!
+
+  """user"""
+  user: SessionUserObjectInput!
+}
+
+"""Objeto de sesión de usuario para frontend"""
+type SessionObjectOutput {
+  """metadata"""
+  metadata: SessionMetadataObjectOutput!
+
+  """user"""
+  user: SessionUserObjectOutput!
+}
+
+"""Custom SessionUserObject object"""
+input SessionUserObjectInput {
+  """email"""
+  email: String!
+
+  """name"""
+  name: String!
+
+  """role"""
+  role: String!
+
+  """username"""
+  username: String!
+
+  """zones"""
+  zones: [Int]!
+}
+
+"""Datos en key `user` de SessionObject"""
+type SessionUserObjectOutput {
+  """email"""
+  email: String!
+
+  """name"""
+  name: String!
+
+  """role"""
+  role: String!
+
+  """username"""
+  username: String!
+
+  """zones"""
+  zones: [Int]!
+}
+
+"""Direction to sort results"""
+enum SortDirectionEnum {
+  """Ascending order"""
+  asc
+
+  """Descending order"""
+  desc
+}
+
+"""Possible advanced filters for a String[] value"""
+input StringArrayFilterInput {
+  """Checks if the array is exactly as the given array"""
+  equals: [String]
+
+  """Checks if the array has a given value"""
+  has: String
+
+  """Checks if the array has all given values"""
+  hasEvery: [String]
+
+  """Checks if the array has any of the given values"""
+  hasSome: [String]
+
+  """Checks if the array is empty"""
+  isEmpty: Boolean
+
+  """Checks if the array is not a `undefined` or `null`"""
+  isSet: Boolean
+}
+
+"""Possible advanced filters for a String value"""
+input StringFilterInput {
+  """Checks if value contains a given value"""
+  contains: String
+
+  """Checks if value ends with a given value"""
+  endsWith: String
+
+  """Checks if value equals a given value"""
+  equals: String
+
+  """Checks if value is contained in a given array"""
+  in: [String]
+
+  """Checks if value does not contain a given value"""
+  notContains: String
+
+  """Checks if value does not end with a given value"""
+  notEndsWith: String
+
+  """Checks if value does not equal a given value"""
+  notEquals: String
+
+  """Checks if value is not contained in a given array"""
+  notIn: [String]
+
+  """Checks if value does not start with a given value"""
+  notStartsWith: String
+
+  """Checks if value starts with a given value"""
+  startsWith: String
+}
+
+"""Ticket abierto por un usuario"""
+type Ticket {
+  """author"""
+  author: User!
+
+  """author"""
+  author_username: String!
+
+  """Count of associated Ticket models via Ticket.id"""
+  id: Int
+
+  """Count of associated Ticket models via Ticket.subject"""
+  subject: String!
+
+  """List of associated TicketComment models via TicketComment.ticket"""
+  ticketComments(
+    """Result filtering criteria"""
+    filters: TicketCommentWithoutTicketFilterInput
+
+    """# of results to skip"""
+    skip: Int
+
+    """
+    Result sorting criteria. Defaults to "id_asc"
+    """
+    sort: [TicketCommentWithoutTicketSortEnum]
+
+    """Max # of results to fetch"""
+    take: Int
+  ): [TicketComment]!
+
+  """Count of associated Ticket models via TicketComment.ticket"""
+  ticketCommentsCount(
+    """Result filtering criteria"""
+    filters: TicketCommentWithoutTicketFilterInput
+  ): Count!
+
+  """zone"""
+  zone: Zone
+
+  """zone"""
+  zone_id: Int
+}
+
+"""Possible attribute filters for Ticket"""
+input TicketAttributeFilterInput {
+  """
+  Filters records where User.username (meaning Ticket.author) meets certain parameters
+  """
+  author: StringFilterInput
+
+  """
+  Filters records where User.email (meaning Ticket.author) meets certain parameters
+  """
+  author_email: StringFilterInput
+
+  """
+  Filters records where User.jwt (meaning Ticket.author) meets certain parameters
+  """
+  author_jwt: StringFilterInput
+
+  """
+  Filters records where User.name (meaning Ticket.author) meets certain parameters
+  """
+  author_name: StringFilterInput
+
+  """
+  Filters records where User.refreshToken (meaning Ticket.author) meets certain parameters
+  """
+  author_refreshToken: StringFilterInput
+
+  """
+  Filters records where User.refreshTokenExpiration (meaning Ticket.author) meets certain parameters
+  """
+  author_refreshTokenExpiration: DateTimeFilterInput
+
+  """
+  Filters records where User.role (meaning Ticket.author) meets certain parameters
+  """
+  author_role: StringFilterInput
+
+  """
+  Filters records where User.username (meaning Ticket.author) meets certain parameters
+  """
+  author_username: StringFilterInput
+
+  """
+  Filters records where User.zones (meaning Ticket.author) meets certain parameters
+  """
+  author_zones: IntegerFilterInput
+
+  """Filters records where Ticket.id meets certain parameters"""
+  id: IntegerFilterInput
+
+  """Filters records where Ticket.subject meets certain parameters"""
+  subject: StringFilterInput
+
+  """
+  Filters records where Zone.id (meaning Ticket.zone) meets certain parameters
+  """
+  zone: IntegerFilterInput
+
+  """
+  Filters records where Zone.id (meaning Ticket.zone) meets certain parameters
+  """
+  zone_id: IntegerFilterInput
+
+  """
+  Filters records where Zone.name (meaning Ticket.zone) meets certain parameters
+  """
+  zone_name: StringFilterInput
+}
+
+"""Comentario de incidencia"""
+type TicketComment {
+  """author"""
+  author: User!
+
+  """author"""
+  author_username: String!
+
+  """Count of associated TicketComment models via TicketComment.date"""
+  date: DateTime
+
+  """Count of associated TicketComment models via TicketComment.id"""
+  id: Int
+
+  """Count of associated TicketComment models via TicketComment.text"""
+  text: String!
+
+  """ticket"""
+  ticket: Ticket!
+
+  """ticket"""
+  ticket_id: Int!
+}
+
+"""Possible attribute filters for TicketComment"""
+input TicketCommentAttributeFilterInput {
+  """
+  Filters records where User.username (meaning TicketComment.author) meets certain parameters
+  """
+  author: StringFilterInput
+
+  """
+  Filters records where User.email (meaning TicketComment.author) meets certain parameters
+  """
+  author_email: StringFilterInput
+
+  """
+  Filters records where User.jwt (meaning TicketComment.author) meets certain parameters
+  """
+  author_jwt: StringFilterInput
+
+  """
+  Filters records where User.name (meaning TicketComment.author) meets certain parameters
+  """
+  author_name: StringFilterInput
+
+  """
+  Filters records where User.refreshToken (meaning TicketComment.author) meets certain parameters
+  """
+  author_refreshToken: StringFilterInput
+
+  """
+  Filters records where User.refreshTokenExpiration (meaning TicketComment.author) meets certain parameters
+  """
+  author_refreshTokenExpiration: DateTimeFilterInput
+
+  """
+  Filters records where User.role (meaning TicketComment.author) meets certain parameters
+  """
+  author_role: StringFilterInput
+
+  """
+  Filters records where User.username (meaning TicketComment.author) meets certain parameters
+  """
+  author_username: StringFilterInput
+
+  """
+  Filters records where User.zones (meaning TicketComment.author) meets certain parameters
+  """
+  author_zones: IntegerFilterInput
+
+  """Filters records where TicketComment.date meets certain parameters"""
+  date: DateTimeFilterInput
+
+  """Filters records where TicketComment.id meets certain parameters"""
+  id: IntegerFilterInput
+
+  """Filters records where TicketComment.text meets certain parameters"""
+  text: StringFilterInput
+
+  """
+  Filters records where Ticket.id (meaning TicketComment.ticket) meets certain parameters
+  """
+  ticket: IntegerFilterInput
+
+  """
+  Filters records where Ticket.author.username (meaning TicketComment.ticket.author) meets certain parameters
+  """
+  ticket_author: StringFilterInput
+
+  """
+  Filters records where Ticket.author.username (meaning TicketComment.ticket.author) meets certain parameters
+  """
+  ticket_author_username: StringFilterInput
+
+  """
+  Filters records where Ticket.id (meaning TicketComment.ticket) meets certain parameters
+  """
+  ticket_id: IntegerFilterInput
+
+  """
+  Filters records where Ticket.subject (meaning TicketComment.ticket) meets certain parameters
+  """
+  ticket_subject: StringFilterInput
+
+  """
+  Filters records where Ticket.zone.id (meaning TicketComment.ticket.zone) meets certain parameters
+  """
+  ticket_zone: IntegerFilterInput
+
+  """
+  Filters records where Ticket.zone.id (meaning TicketComment.ticket.zone) meets certain parameters
+  """
+  ticket_zone_id: IntegerFilterInput
+}
+
+"""Possible filters for TicketComment"""
+input TicketCommentFilterInput {
+  """Possible OR attribute filters for TicketComment"""
+  OR: [TicketCommentAttributeFilterInput!]
+
+  """
+  Filters records where User.username (meaning TicketComment.author) meets certain parameters
+  """
+  author: StringFilterInput
+
+  """
+  Filters records where User.email (meaning TicketComment.author) meets certain parameters
+  """
+  author_email: StringFilterInput
+
+  """
+  Filters records where User.jwt (meaning TicketComment.author) meets certain parameters
+  """
+  author_jwt: StringFilterInput
+
+  """
+  Filters records where User.name (meaning TicketComment.author) meets certain parameters
+  """
+  author_name: StringFilterInput
+
+  """
+  Filters records where User.refreshToken (meaning TicketComment.author) meets certain parameters
+  """
+  author_refreshToken: StringFilterInput
+
+  """
+  Filters records where User.refreshTokenExpiration (meaning TicketComment.author) meets certain parameters
+  """
+  author_refreshTokenExpiration: DateTimeFilterInput
+
+  """
+  Filters records where User.role (meaning TicketComment.author) meets certain parameters
+  """
+  author_role: StringFilterInput
+
+  """
+  Filters records where User.username (meaning TicketComment.author) meets certain parameters
+  """
+  author_username: StringFilterInput
+
+  """
+  Filters records where User.zones (meaning TicketComment.author) meets certain parameters
+  """
+  author_zones: IntegerFilterInput
+
+  """Filters records where TicketComment.date meets certain parameters"""
+  date: DateTimeFilterInput
+
+  """Filters records where TicketComment.id meets certain parameters"""
+  id: IntegerFilterInput
+
+  """Filters records where TicketComment.text meets certain parameters"""
+  text: StringFilterInput
+
+  """
+  Filters records where Ticket.id (meaning TicketComment.ticket) meets certain parameters
+  """
+  ticket: IntegerFilterInput
+
+  """
+  Filters records where Ticket.author.username (meaning TicketComment.ticket.author) meets certain parameters
+  """
+  ticket_author: StringFilterInput
+
+  """
+  Filters records where Ticket.author.username (meaning TicketComment.ticket.author) meets certain parameters
+  """
+  ticket_author_username: StringFilterInput
+
+  """
+  Filters records where Ticket.id (meaning TicketComment.ticket) meets certain parameters
+  """
+  ticket_id: IntegerFilterInput
+
+  """
+  Filters records where Ticket.subject (meaning TicketComment.ticket) meets certain parameters
+  """
+  ticket_subject: StringFilterInput
+
+  """
+  Filters records where Ticket.zone.id (meaning TicketComment.ticket.zone) meets certain parameters
+  """
+  ticket_zone: IntegerFilterInput
+
+  """
+  Filters records where Ticket.zone.id (meaning TicketComment.ticket.zone) meets certain parameters
+  """
+  ticket_zone_id: IntegerFilterInput
+}
+
+"""Possible values for sorting TicketComment results"""
+enum TicketCommentSortEnum {
+  """Sort TicketComment results by TicketComment.id in ascending order"""
+  asc
+
+  """
+  Sort TicketComment results by TicketComment.author (User.username) in ascending order
+  """
+  author_asc
+
+  """
+  Sort TicketComment results by TicketComment.author (User.username) in descending order
+  """
+  author_desc
+
+  """Sort TicketComment results by TicketComment.date in ascending order"""
+  date_asc
+
+  """Sort TicketComment results by TicketComment.date in descending order"""
+  date_desc
+
+  """Sort TicketComment results by TicketComment.id in descending order"""
+  desc
+
+  """Sort TicketComment results by TicketComment.id in ascending order"""
+  id_asc
+
+  """Sort TicketComment results by TicketComment.id in descending order"""
+  id_desc
+
+  """Sort TicketComment results by TicketComment.text in ascending order"""
+  text_asc
+
+  """Sort TicketComment results by TicketComment.text in descending order"""
+  text_desc
+
+  """
+  Sort TicketComment results by TicketComment.ticket (Ticket.id) in ascending order
+  """
+  ticket_asc
+
+  """
+  Sort TicketComment results by TicketComment.ticket (Ticket.id) in descending order
+  """
+  ticket_desc
+}
+
+"""
+Possible attribute filters for TicketComment without TicketComment.[object Object]
+"""
+input TicketCommentWithoutAuthorAttributeFilterInput {
+  """Filters records where TicketComment.date meets certain parameters"""
+  date: DateTimeFilterInput
+
+  """Filters records where TicketComment.id meets certain parameters"""
+  id: IntegerFilterInput
+
+  """Filters records where TicketComment.text meets certain parameters"""
+  text: StringFilterInput
+
+  """
+  Filters records where Ticket.id (meaning TicketComment.ticket) meets certain parameters
+  """
+  ticket: IntegerFilterInput
+
+  """
+  Filters records where Ticket.author.username (meaning TicketComment.ticket.author) meets certain parameters
+  """
+  ticket_author: StringFilterInput
+
+  """
+  Filters records where Ticket.author.username (meaning TicketComment.ticket.author) meets certain parameters
+  """
+  ticket_author_username: StringFilterInput
+
+  """
+  Filters records where Ticket.id (meaning TicketComment.ticket) meets certain parameters
+  """
+  ticket_id: IntegerFilterInput
+
+  """
+  Filters records where Ticket.subject (meaning TicketComment.ticket) meets certain parameters
+  """
+  ticket_subject: StringFilterInput
+
+  """
+  Filters records where Ticket.zone.id (meaning TicketComment.ticket.zone) meets certain parameters
+  """
+  ticket_zone: IntegerFilterInput
+
+  """
+  Filters records where Ticket.zone.id (meaning TicketComment.ticket.zone) meets certain parameters
+  """
+  ticket_zone_id: IntegerFilterInput
+}
+
+"""
+Possible filters for TicketComment without TicketComment.[object Object]
+"""
+input TicketCommentWithoutAuthorFilterInput {
+  """
+  Possible OR attribute filters for TicketComment without TicketComment.[object Object]
+  """
+  OR: [TicketCommentWithoutAuthorAttributeFilterInput!]
+
+  """Filters records where TicketComment.date meets certain parameters"""
+  date: DateTimeFilterInput
+
+  """Filters records where TicketComment.id meets certain parameters"""
+  id: IntegerFilterInput
+
+  """Filters records where TicketComment.text meets certain parameters"""
+  text: StringFilterInput
+
+  """
+  Filters records where Ticket.id (meaning TicketComment.ticket) meets certain parameters
+  """
+  ticket: IntegerFilterInput
+
+  """
+  Filters records where Ticket.author.username (meaning TicketComment.ticket.author) meets certain parameters
+  """
+  ticket_author: StringFilterInput
+
+  """
+  Filters records where Ticket.author.username (meaning TicketComment.ticket.author) meets certain parameters
+  """
+  ticket_author_username: StringFilterInput
+
+  """
+  Filters records where Ticket.id (meaning TicketComment.ticket) meets certain parameters
+  """
+  ticket_id: IntegerFilterInput
+
+  """
+  Filters records where Ticket.subject (meaning TicketComment.ticket) meets certain parameters
+  """
+  ticket_subject: StringFilterInput
+
+  """
+  Filters records where Ticket.zone.id (meaning TicketComment.ticket.zone) meets certain parameters
+  """
+  ticket_zone: IntegerFilterInput
+
+  """
+  Filters records where Ticket.zone.id (meaning TicketComment.ticket.zone) meets certain parameters
+  """
+  ticket_zone_id: IntegerFilterInput
+}
+
+"""Possible values for sorting TicketComment results without author"""
+enum TicketCommentWithoutAuthorSortEnum {
+  """Sort TicketComment results by TicketComment.id in ascending order"""
+  asc
+
+  """Sort TicketComment results by TicketComment.date in ascending order"""
+  date_asc
+
+  """Sort TicketComment results by TicketComment.date in descending order"""
+  date_desc
+
+  """Sort TicketComment results by TicketComment.id in descending order"""
+  desc
+
+  """Sort TicketComment results by TicketComment.id in ascending order"""
+  id_asc
+
+  """Sort TicketComment results by TicketComment.id in descending order"""
+  id_desc
+
+  """Sort TicketComment results by TicketComment.text in ascending order"""
+  text_asc
+
+  """Sort TicketComment results by TicketComment.text in descending order"""
+  text_desc
+
+  """
+  Sort TicketComment results by TicketComment.ticket (Ticket.id) in ascending order
+  """
+  ticket_asc
+
+  """
+  Sort TicketComment results by TicketComment.ticket (Ticket.id) in descending order
+  """
+  ticket_desc
+}
+
+"""
+Possible attribute filters for TicketComment without TicketComment.[object Object]
+"""
+input TicketCommentWithoutTicketAttributeFilterInput {
+  """
+  Filters records where User.username (meaning TicketComment.author) meets certain parameters
+  """
+  author: StringFilterInput
+
+  """
+  Filters records where User.email (meaning TicketComment.author) meets certain parameters
+  """
+  author_email: StringFilterInput
+
+  """
+  Filters records where User.jwt (meaning TicketComment.author) meets certain parameters
+  """
+  author_jwt: StringFilterInput
+
+  """
+  Filters records where User.name (meaning TicketComment.author) meets certain parameters
+  """
+  author_name: StringFilterInput
+
+  """
+  Filters records where User.refreshToken (meaning TicketComment.author) meets certain parameters
+  """
+  author_refreshToken: StringFilterInput
+
+  """
+  Filters records where User.refreshTokenExpiration (meaning TicketComment.author) meets certain parameters
+  """
+  author_refreshTokenExpiration: DateTimeFilterInput
+
+  """
+  Filters records where User.role (meaning TicketComment.author) meets certain parameters
+  """
+  author_role: StringFilterInput
+
+  """
+  Filters records where User.username (meaning TicketComment.author) meets certain parameters
+  """
+  author_username: StringFilterInput
+
+  """
+  Filters records where User.zones (meaning TicketComment.author) meets certain parameters
+  """
+  author_zones: IntegerFilterInput
+
+  """Filters records where TicketComment.date meets certain parameters"""
+  date: DateTimeFilterInput
+
+  """Filters records where TicketComment.id meets certain parameters"""
+  id: IntegerFilterInput
+
+  """Filters records where TicketComment.text meets certain parameters"""
+  text: StringFilterInput
+}
+
+"""
+Possible filters for TicketComment without TicketComment.[object Object]
+"""
+input TicketCommentWithoutTicketFilterInput {
+  """
+  Possible OR attribute filters for TicketComment without TicketComment.[object Object]
+  """
+  OR: [TicketCommentWithoutTicketAttributeFilterInput!]
+
+  """
+  Filters records where User.username (meaning TicketComment.author) meets certain parameters
+  """
+  author: StringFilterInput
+
+  """
+  Filters records where User.email (meaning TicketComment.author) meets certain parameters
+  """
+  author_email: StringFilterInput
+
+  """
+  Filters records where User.jwt (meaning TicketComment.author) meets certain parameters
+  """
+  author_jwt: StringFilterInput
+
+  """
+  Filters records where User.name (meaning TicketComment.author) meets certain parameters
+  """
+  author_name: StringFilterInput
+
+  """
+  Filters records where User.refreshToken (meaning TicketComment.author) meets certain parameters
+  """
+  author_refreshToken: StringFilterInput
+
+  """
+  Filters records where User.refreshTokenExpiration (meaning TicketComment.author) meets certain parameters
+  """
+  author_refreshTokenExpiration: DateTimeFilterInput
+
+  """
+  Filters records where User.role (meaning TicketComment.author) meets certain parameters
+  """
+  author_role: StringFilterInput
+
+  """
+  Filters records where User.username (meaning TicketComment.author) meets certain parameters
+  """
+  author_username: StringFilterInput
+
+  """
+  Filters records where User.zones (meaning TicketComment.author) meets certain parameters
+  """
+  author_zones: IntegerFilterInput
+
+  """Filters records where TicketComment.date meets certain parameters"""
+  date: DateTimeFilterInput
+
+  """Filters records where TicketComment.id meets certain parameters"""
+  id: IntegerFilterInput
+
+  """Filters records where TicketComment.text meets certain parameters"""
+  text: StringFilterInput
+}
+
+"""Possible values for sorting TicketComment results without ticket"""
+enum TicketCommentWithoutTicketSortEnum {
+  """Sort TicketComment results by TicketComment.id in ascending order"""
+  asc
+
+  """
+  Sort TicketComment results by TicketComment.author (User.username) in ascending order
+  """
+  author_asc
+
+  """
+  Sort TicketComment results by TicketComment.author (User.username) in descending order
+  """
+  author_desc
+
+  """Sort TicketComment results by TicketComment.date in ascending order"""
+  date_asc
+
+  """Sort TicketComment results by TicketComment.date in descending order"""
+  date_desc
+
+  """Sort TicketComment results by TicketComment.id in descending order"""
+  desc
+
+  """Sort TicketComment results by TicketComment.id in ascending order"""
+  id_asc
+
+  """Sort TicketComment results by TicketComment.id in descending order"""
+  id_desc
+
+  """Sort TicketComment results by TicketComment.text in ascending order"""
+  text_asc
+
+  """Sort TicketComment results by TicketComment.text in descending order"""
+  text_desc
+}
+
+"""Possible filters for Ticket"""
+input TicketFilterInput {
+  """Possible OR attribute filters for Ticket"""
+  OR: [TicketAttributeFilterInput!]
+
+  """
+  Filters records where User.username (meaning Ticket.author) meets certain parameters
+  """
+  author: StringFilterInput
+
+  """
+  Filters records where User.email (meaning Ticket.author) meets certain parameters
+  """
+  author_email: StringFilterInput
+
+  """
+  Filters records where User.jwt (meaning Ticket.author) meets certain parameters
+  """
+  author_jwt: StringFilterInput
+
+  """
+  Filters records where User.name (meaning Ticket.author) meets certain parameters
+  """
+  author_name: StringFilterInput
+
+  """
+  Filters records where User.refreshToken (meaning Ticket.author) meets certain parameters
+  """
+  author_refreshToken: StringFilterInput
+
+  """
+  Filters records where User.refreshTokenExpiration (meaning Ticket.author) meets certain parameters
+  """
+  author_refreshTokenExpiration: DateTimeFilterInput
+
+  """
+  Filters records where User.role (meaning Ticket.author) meets certain parameters
+  """
+  author_role: StringFilterInput
+
+  """
+  Filters records where User.username (meaning Ticket.author) meets certain parameters
+  """
+  author_username: StringFilterInput
+
+  """
+  Filters records where User.zones (meaning Ticket.author) meets certain parameters
+  """
+  author_zones: IntegerFilterInput
+
+  """Filters records where Ticket.id meets certain parameters"""
+  id: IntegerFilterInput
+
+  """Filters records where Ticket.subject meets certain parameters"""
+  subject: StringFilterInput
+
+  """
+  Filters records where Zone.id (meaning Ticket.zone) meets certain parameters
+  """
+  zone: IntegerFilterInput
+
+  """
+  Filters records where Zone.id (meaning Ticket.zone) meets certain parameters
+  """
+  zone_id: IntegerFilterInput
+
+  """
+  Filters records where Zone.name (meaning Ticket.zone) meets certain parameters
+  """
+  zone_name: StringFilterInput
+}
+
+"""Possible values for sorting Ticket results"""
+enum TicketSortEnum {
+  """Sort Ticket results by Ticket.id in ascending order"""
+  asc
+
+  """
+  Sort Ticket results by Ticket.author (User.username) in ascending order
+  """
+  author_asc
+
+  """
+  Sort Ticket results by Ticket.author (User.username) in descending order
+  """
+  author_desc
+
+  """Sort Ticket results by Ticket.id in descending order"""
+  desc
+
+  """Sort Ticket results by Ticket.id in ascending order"""
+  id_asc
+
+  """Sort Ticket results by Ticket.id in descending order"""
+  id_desc
+
+  """Sort Ticket results by Ticket.subject in ascending order"""
+  subject_asc
+
+  """Sort Ticket results by Ticket.subject in descending order"""
+  subject_desc
+
+  """Sort Ticket results by Ticket.zone (Zone.id) in ascending order"""
+  zone_asc
+
+  """Sort Ticket results by Ticket.zone (Zone.id) in descending order"""
+  zone_desc
+}
+
+"""Possible attribute filters for Ticket without Ticket.[object Object]"""
+input TicketWithoutAuthorAttributeFilterInput {
+  """Filters records where Ticket.id meets certain parameters"""
+  id: IntegerFilterInput
+
+  """Filters records where Ticket.subject meets certain parameters"""
+  subject: StringFilterInput
+
+  """
+  Filters records where Zone.id (meaning Ticket.zone) meets certain parameters
+  """
+  zone: IntegerFilterInput
+
+  """
+  Filters records where Zone.id (meaning Ticket.zone) meets certain parameters
+  """
+  zone_id: IntegerFilterInput
+
+  """
+  Filters records where Zone.name (meaning Ticket.zone) meets certain parameters
+  """
+  zone_name: StringFilterInput
+}
+
+"""Possible filters for Ticket without Ticket.[object Object]"""
+input TicketWithoutAuthorFilterInput {
+  """
+  Possible OR attribute filters for Ticket without Ticket.[object Object]
+  """
+  OR: [TicketWithoutAuthorAttributeFilterInput!]
+
+  """Filters records where Ticket.id meets certain parameters"""
+  id: IntegerFilterInput
+
+  """Filters records where Ticket.subject meets certain parameters"""
+  subject: StringFilterInput
+
+  """
+  Filters records where Zone.id (meaning Ticket.zone) meets certain parameters
+  """
+  zone: IntegerFilterInput
+
+  """
+  Filters records where Zone.id (meaning Ticket.zone) meets certain parameters
+  """
+  zone_id: IntegerFilterInput
+
+  """
+  Filters records where Zone.name (meaning Ticket.zone) meets certain parameters
+  """
+  zone_name: StringFilterInput
+}
+
+"""Possible values for sorting Ticket results without author"""
+enum TicketWithoutAuthorSortEnum {
+  """Sort Ticket results by Ticket.id in ascending order"""
+  asc
+
+  """Sort Ticket results by Ticket.id in descending order"""
+  desc
+
+  """Sort Ticket results by Ticket.id in ascending order"""
+  id_asc
+
+  """Sort Ticket results by Ticket.id in descending order"""
+  id_desc
+
+  """Sort Ticket results by Ticket.subject in ascending order"""
+  subject_asc
+
+  """Sort Ticket results by Ticket.subject in descending order"""
+  subject_desc
+
+  """Sort Ticket results by Ticket.zone (Zone.id) in ascending order"""
+  zone_asc
+
+  """Sort Ticket results by Ticket.zone (Zone.id) in descending order"""
+  zone_desc
+}
+
+"""Possible attribute filters for Ticket without Ticket.[object Object]"""
+input TicketWithoutZoneAttributeFilterInput {
+  """
+  Filters records where User.username (meaning Ticket.author) meets certain parameters
+  """
+  author: StringFilterInput
+
+  """
+  Filters records where User.email (meaning Ticket.author) meets certain parameters
+  """
+  author_email: StringFilterInput
+
+  """
+  Filters records where User.jwt (meaning Ticket.author) meets certain parameters
+  """
+  author_jwt: StringFilterInput
+
+  """
+  Filters records where User.name (meaning Ticket.author) meets certain parameters
+  """
+  author_name: StringFilterInput
+
+  """
+  Filters records where User.refreshToken (meaning Ticket.author) meets certain parameters
+  """
+  author_refreshToken: StringFilterInput
+
+  """
+  Filters records where User.refreshTokenExpiration (meaning Ticket.author) meets certain parameters
+  """
+  author_refreshTokenExpiration: DateTimeFilterInput
+
+  """
+  Filters records where User.role (meaning Ticket.author) meets certain parameters
+  """
+  author_role: StringFilterInput
+
+  """
+  Filters records where User.username (meaning Ticket.author) meets certain parameters
+  """
+  author_username: StringFilterInput
+
+  """
+  Filters records where User.zones (meaning Ticket.author) meets certain parameters
+  """
+  author_zones: IntegerFilterInput
+
+  """Filters records where Ticket.id meets certain parameters"""
+  id: IntegerFilterInput
+
+  """Filters records where Ticket.subject meets certain parameters"""
+  subject: StringFilterInput
+}
+
+"""Possible filters for Ticket without Ticket.[object Object]"""
+input TicketWithoutZoneFilterInput {
+  """
+  Possible OR attribute filters for Ticket without Ticket.[object Object]
+  """
+  OR: [TicketWithoutZoneAttributeFilterInput!]
+
+  """
+  Filters records where User.username (meaning Ticket.author) meets certain parameters
+  """
+  author: StringFilterInput
+
+  """
+  Filters records where User.email (meaning Ticket.author) meets certain parameters
+  """
+  author_email: StringFilterInput
+
+  """
+  Filters records where User.jwt (meaning Ticket.author) meets certain parameters
+  """
+  author_jwt: StringFilterInput
+
+  """
+  Filters records where User.name (meaning Ticket.author) meets certain parameters
+  """
+  author_name: StringFilterInput
+
+  """
+  Filters records where User.refreshToken (meaning Ticket.author) meets certain parameters
+  """
+  author_refreshToken: StringFilterInput
+
+  """
+  Filters records where User.refreshTokenExpiration (meaning Ticket.author) meets certain parameters
+  """
+  author_refreshTokenExpiration: DateTimeFilterInput
+
+  """
+  Filters records where User.role (meaning Ticket.author) meets certain parameters
+  """
+  author_role: StringFilterInput
+
+  """
+  Filters records where User.username (meaning Ticket.author) meets certain parameters
+  """
+  author_username: StringFilterInput
+
+  """
+  Filters records where User.zones (meaning Ticket.author) meets certain parameters
+  """
+  author_zones: IntegerFilterInput
+
+  """Filters records where Ticket.id meets certain parameters"""
+  id: IntegerFilterInput
+
+  """Filters records where Ticket.subject meets certain parameters"""
+  subject: StringFilterInput
+}
+
+"""Possible values for sorting Ticket results without zone"""
+enum TicketWithoutZoneSortEnum {
+  """Sort Ticket results by Ticket.id in ascending order"""
+  asc
+
+  """
+  Sort Ticket results by Ticket.author (User.username) in ascending order
+  """
+  author_asc
+
+  """
+  Sort Ticket results by Ticket.author (User.username) in descending order
+  """
+  author_desc
+
+  """Sort Ticket results by Ticket.id in descending order"""
+  desc
+
+  """Sort Ticket results by Ticket.id in ascending order"""
+  id_asc
+
+  """Sort Ticket results by Ticket.id in descending order"""
+  id_desc
+
+  """Sort Ticket results by Ticket.subject in ascending order"""
+  subject_asc
+
+  """Sort Ticket results by Ticket.subject in descending order"""
+  subject_desc
+}
+
+"""
+A field whose value is a generic Universally Unique Identifier: https://en.wikipedia.org/wiki/Universally_unique_identifier.
+"""
+scalar UUID
+
+"""Possible advanced filters for a String value"""
+input UUIDFilterInput {
+  """Checks if value contains a given string"""
+  contains: String
+
+  """Checks if value ends with a given string"""
+  endsWith: String
+
+  """Checks if value equals a given string"""
+  equals: String
+
+  """Checks if value is contained in a given string array"""
+  in: [String]
+
+  """Checks if value does not contain a given string"""
+  notContains: String
+
+  """Checks if value does not end with a given string"""
+  notEndsWith: String
+
+  """Checks if value does not equal a given string"""
+  notEquals: String
+
+  """Checks if value is not contained in a given string array"""
+  notIn: [String]
+
+  """Checks if value does not start with a given string"""
+  notStartsWith: String
+
+  """Checks if value starts with a given string"""
+  startsWith: String
+}
+
+"""Project record to update"""
+input UpdateProjectInput {
+  """active"""
+  active: Boolean
+
+  """budget"""
+  budget: Float
+
+  """createdAt"""
+  createdAt: DateTime
+
+  """deletedAt"""
+  deletedAt: DateTime
+
+  """hours"""
+  hours: BigInt
+
+  """members"""
+  members: [String]
+
+  """metadata"""
+  metadata: JSONObject
+
+  """name"""
+  name: String
+
+  """startsAt"""
+  startsAt: DateTime
+
+  """status"""
+  status: ProjectStatusEnum
+
+  """tags"""
+  tags: [String]
+
+  """updatedAt"""
+  updatedAt: DateTime
+
+  """zone"""
+  zone: Int
+}
+
+"""TicketComment record to update"""
+input UpdateTicketCommentInput {
+  """author"""
+  author: String
+
+  """date"""
+  date: DateTime
+
+  """text"""
+  text: String
+
+  """ticket"""
+  ticket: Int
+}
+
+"""Ticket record to update"""
+input UpdateTicketInput {
+  """author"""
+  author: String
+
+  """Asunto del ticket"""
+  subject: String
+
+  """zone"""
+  zone: Int
+}
+
+"""User record to update"""
+input UpdateUserInput {
+  """Correo electrónico"""
+  email: String
+
+  """JWT para autenticación mediante API"""
+  jwt: String
+
+  """Nombre completo"""
+  name: String
+
+  """Contraseña de acceso web"""
+  password: String
+
+  """
+  Refresh token para reautenticarse sin necesidad de credenciales cuando el JWT caduque
+  """
+  refreshToken: String
+
+  """Caducidad del refresh token"""
+  refreshTokenExpiration: DateTime
+
+  """Perfil del usuario"""
+  role: UserRoleEnum
+
+  """Zonas a las que el usuario tiene acceso (sólo para técnicos de zona)"""
+  zones: [Int]
+}
+
+"""Zone record to update"""
+input UpdateZoneInput {
+  """name"""
+  name: String
+}
+
+"""The `Upload` scalar type represents a file upload."""
+scalar Upload
+
+"""Output of uploadFileDemo controller"""
+type UploadFileDemoOutput {
+  """content"""
+  content: String!
+}
+
+"""Usuario de la aplicación"""
+type User {
+  """Count of associated User models via User.email"""
+  email: String!
+
+  """Count of associated User models via User.jwt"""
+  jwt: String
+
+  """Count of associated User models via User.name"""
+  name: String!
+
+  """List of associated Project models via Project.members"""
+  projects(
+    """Result filtering criteria"""
+    filters: ProjectWithoutMembersFilterInput
+
+    """# of results to skip"""
+    skip: Int
+
+    """
+    Result sorting criteria. Defaults to "uuid_asc"
+    """
+    sort: [ProjectWithoutMembersSortEnum]
+
+    """Max # of results to fetch"""
+    take: Int
+  ): [Project]!
+
+  """Count of associated User models via Project.members"""
+  projectsCount(
+    """Result filtering criteria"""
+    filters: ProjectWithoutMembersFilterInput
+  ): Count!
+
+  """Count of associated User models via User.refreshToken"""
+  refreshToken: String
+
+  """Count of associated User models via User.refreshTokenExpiration"""
+  refreshTokenExpiration: DateTime
+
+  """Count of associated User models via User.role"""
+  role: UserRoleEnum
+
+  """List of associated TicketComment models via TicketComment.author"""
+  ticketComments(
+    """Result filtering criteria"""
+    filters: TicketCommentWithoutAuthorFilterInput
+
+    """# of results to skip"""
+    skip: Int
+
+    """
+    Result sorting criteria. Defaults to "id_asc"
+    """
+    sort: [TicketCommentWithoutAuthorSortEnum]
+
+    """Max # of results to fetch"""
+    take: Int
+  ): [TicketComment]!
+
+  """Count of associated User models via TicketComment.author"""
+  ticketCommentsCount(
+    """Result filtering criteria"""
+    filters: TicketCommentWithoutAuthorFilterInput
+  ): Count!
+
+  """List of associated Ticket models via Ticket.author"""
+  tickets(
+    """Result filtering criteria"""
+    filters: TicketWithoutAuthorFilterInput
+
+    """# of results to skip"""
+    skip: Int
+
+    """
+    Result sorting criteria. Defaults to "id_asc"
+    """
+    sort: [TicketWithoutAuthorSortEnum]
+
+    """Max # of results to fetch"""
+    take: Int
+  ): [Ticket]!
+
+  """Count of associated User models via Ticket.author"""
+  ticketsCount(
+    """Result filtering criteria"""
+    filters: TicketWithoutAuthorFilterInput
+  ): Count!
+
+  """Count of associated User models via User.username"""
+  username: String!
+
+  """Count of associated User models via User.zones"""
+  zones: [Int]!
+}
+
+"""Possible attribute filters for User"""
+input UserAttributeFilterInput {
+  """Filters records where User.email meets certain parameters"""
+  email: StringFilterInput
+
+  """Filters records where User.jwt meets certain parameters"""
+  jwt: StringFilterInput
+
+  """Filters records where User.name meets certain parameters"""
+  name: StringFilterInput
+
+  """Filters records where User.refreshToken meets certain parameters"""
+  refreshToken: StringFilterInput
+
+  """
+  Filters records where User.refreshTokenExpiration meets certain parameters
+  """
+  refreshTokenExpiration: DateTimeFilterInput
+
+  """Filters records where User.role meets certain parameters"""
+  role: StringFilterInput
+
+  """Filters records where User.username meets certain parameters"""
+  username: StringFilterInput
+
+  """Filters records where User.zones meets certain parameters"""
+  zones: IntegerFilterInput
+}
+
+"""Possible filters for User"""
+input UserFilterInput {
+  """Possible OR attribute filters for User"""
+  OR: [UserAttributeFilterInput!]
+
+  """Filters records where User.email meets certain parameters"""
+  email: StringFilterInput
+
+  """Filters records where User.jwt meets certain parameters"""
+  jwt: StringFilterInput
+
+  """Filters records where User.name meets certain parameters"""
+  name: StringFilterInput
+
+  """Filters records where User.refreshToken meets certain parameters"""
+  refreshToken: StringFilterInput
+
+  """
+  Filters records where User.refreshTokenExpiration meets certain parameters
+  """
+  refreshTokenExpiration: DateTimeFilterInput
+
+  """Filters records where User.role meets certain parameters"""
+  role: StringFilterInput
+
+  """Filters records where User.username meets certain parameters"""
+  username: StringFilterInput
+
+  """Filters records where User.zones meets certain parameters"""
+  zones: IntegerFilterInput
+}
+
+"""Perfil del usuario"""
+enum UserRoleEnum {
+  """Superadministrador"""
+  admin
+
+  """Técnico de zona"""
+  operator
+}
+
+"""Possible values for sorting User results"""
+enum UserSortEnum {
+  """Sort User results by User.username in ascending order"""
+  asc
+
+  """Sort User results by User.username in descending order"""
+  desc
+
+  """Sort User results by User.email in ascending order"""
+  email_asc
+
+  """Sort User results by User.email in descending order"""
+  email_desc
+
+  """Sort User results by User.jwt in ascending order"""
+  jwt_asc
+
+  """Sort User results by User.jwt in descending order"""
+  jwt_desc
+
+  """Sort User results by User.name in ascending order"""
+  name_asc
+
+  """Sort User results by User.name in descending order"""
+  name_desc
+
+  """Sort User results by User.refreshTokenExpiration in ascending order"""
+  refreshTokenExpiration_asc
+
+  """Sort User results by User.refreshTokenExpiration in descending order"""
+  refreshTokenExpiration_desc
+
+  """Sort User results by User.refreshToken in ascending order"""
+  refreshToken_asc
+
+  """Sort User results by User.refreshToken in descending order"""
+  refreshToken_desc
+
+  """Sort User results by User.role in ascending order"""
+  role_asc
+
+  """Sort User results by User.role in descending order"""
+  role_desc
+
+  """Sort User results by User.username in ascending order"""
+  username_asc
+
+  """Sort User results by User.username in descending order"""
+  username_desc
+
+  """Sort User results by User.zones in ascending order"""
+  zones_asc
+
+  """Sort User results by User.zones in descending order"""
+  zones_desc
+}
+
+"""Zona a la que pertenece una incidencia"""
+type Zone {
+  """Count of associated Zone models via Zone.id"""
+  id: Int
+
+  """Count of associated Zone models via Zone.name"""
+  name: String!
+
+  """List of associated Project models via Project.zone"""
+  projects(
+    """Result filtering criteria"""
+    filters: ProjectWithoutZoneFilterInput
+
+    """# of results to skip"""
+    skip: Int
+
+    """
+    Result sorting criteria. Defaults to "uuid_asc"
+    """
+    sort: [ProjectWithoutZoneSortEnum]
+
+    """Max # of results to fetch"""
+    take: Int
+  ): [Project]!
+
+  """Count of associated Zone models via Project.zone"""
+  projectsCount(
+    """Result filtering criteria"""
+    filters: ProjectWithoutZoneFilterInput
+  ): Count!
+
+  """List of associated Ticket models via Ticket.zone"""
+  tickets(
+    """Result filtering criteria"""
+    filters: TicketWithoutZoneFilterInput
+
+    """# of results to skip"""
+    skip: Int
+
+    """
+    Result sorting criteria. Defaults to "id_asc"
+    """
+    sort: [TicketWithoutZoneSortEnum]
+
+    """Max # of results to fetch"""
+    take: Int
+  ): [Ticket]!
+
+  """Count of associated Zone models via Ticket.zone"""
+  ticketsCount(
+    """Result filtering criteria"""
+    filters: TicketWithoutZoneFilterInput
+  ): Count!
+}
+
+"""Possible attribute filters for Zone"""
+input ZoneAttributeFilterInput {
+  """Filters records where Zone.id meets certain parameters"""
+  id: IntegerFilterInput
+
+  """Filters records where Zone.name meets certain parameters"""
+  name: StringFilterInput
+}
+
+"""Possible filters for Zone"""
+input ZoneFilterInput {
+  """Possible OR attribute filters for Zone"""
+  OR: [ZoneAttributeFilterInput!]
+
+  """Filters records where Zone.id meets certain parameters"""
+  id: IntegerFilterInput
+
+  """Filters records where Zone.name meets certain parameters"""
+  name: StringFilterInput
+}
+
+"""Possible values for sorting Zone results"""
+enum ZoneSortEnum {
+  """Sort Zone results by Zone.id in ascending order"""
+  asc
+
+  """Sort Zone results by Zone.id in descending order"""
+  desc
+
+  """Sort Zone results by Zone.id in ascending order"""
+  id_asc
+
+  """Sort Zone results by Zone.id in descending order"""
+  id_desc
+
+  """Sort Zone results by Zone.name in ascending order"""
+  name_asc
+
+  """Sort Zone results by Zone.name in descending order"""
+  name_desc
+}

@@ -1,0 +1,2704 @@
+// ===== dist/blueprints/count.blueprint.d.ts
+import { Apicult } from "../classes/Apicult";
+import { ModelBlueprint, ModelBrlueprintTransformBaseParams } from "../classes/ModelBlueprint";
+import { RestEndpoint } from "../classes/RestEndpoint";
+export interface CountBlueprintTransformParams extends ModelBrlueprintTransformBaseParams {
+    readonly action: "read";
+    readonly blueprint: "count";
+    readonly output: {
+        total: number;
+        filtered: number;
+    };
+}
+export declare function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult): import("nexus/dist/core").NexusExtendTypeDef<any>[];
+export declare function getRestEndpoints(blueprint: ModelBlueprint): RestEndpoint<any, any>[];
+
+// ===== dist/blueprints/createOne.blueprint.d.ts
+import { Apicult } from "../classes/Apicult";
+import { RestEndpoint } from "../classes/RestEndpoint";
+import type { ModelBlueprint, ModelBlueprintResolveFnParams, ModelBrlueprintTransformBaseParams } from "../classes/ModelBlueprint";
+export interface CreateOneBlueprintTransformParams<T> extends ModelBrlueprintTransformBaseParams {
+    readonly action: "read";
+    readonly blueprint: "count";
+    readonly output: T;
+}
+export declare function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult): (import("nexus/dist/core").NexusInputObjectTypeDef<string> | import("nexus/dist/core").NexusExtendTypeDef<any>)[];
+export declare function getRestEndpoints(blueprint: ModelBlueprint, apicult: Apicult): RestEndpoint<any, any>[];
+export declare function resolve(params: ModelBlueprintResolveFnParams): Promise<any>;
+
+// ===== dist/blueprints/deleteOne.blueprint.d.ts
+import { RestEndpoint } from "../classes/RestEndpoint";
+import { Apicult } from "../main";
+import type { ModelBlueprint, ModelBrlueprintTransformBaseParams } from "../classes/ModelBlueprint";
+export interface DeleteOneBlueprintTransformParams<T> extends ModelBrlueprintTransformBaseParams {
+    readonly action: "delete";
+    readonly blueprint: "deleteOne";
+    readonly output: T;
+}
+export declare function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult): import("nexus/dist/core").NexusExtendTypeDef<any>[];
+export declare function getRestEndpoints(blueprint: ModelBlueprint): RestEndpoint<any, any>[];
+
+// ===== dist/blueprints/distinct.blueprint.d.ts
+import { ModelBlueprint, ModelBrlueprintTransformBaseParams } from "../classes/ModelBlueprint";
+import { RestEndpoint } from "../classes/RestEndpoint";
+import { Apicult } from "../main";
+export interface DistinctBlueprintTransformParams<T> extends ModelBrlueprintTransformBaseParams {
+    readonly action: "read";
+    readonly blueprint: "distinct";
+    readonly output: any[];
+}
+export declare function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult): any[];
+export declare function getRestEndpoints(blueprint: ModelBlueprint): RestEndpoint<any, any>[];
+
+// ===== dist/blueprints/findFirst.blueprint.d.ts
+import { RestEndpoint } from "../classes/RestEndpoint";
+import { Apicult } from "../main";
+import type { ModelBlueprint, ModelBrlueprintTransformBaseParams } from "../classes/ModelBlueprint";
+export interface FindFirstBlueprintTransformParams<T> extends ModelBrlueprintTransformBaseParams {
+    readonly action: "read";
+    readonly blueprint: "findFirst";
+    readonly output: T;
+}
+export declare function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult): import("nexus/dist/core").NexusExtendTypeDef<any>[];
+export declare function getRestEndpoints(blueprint: ModelBlueprint): RestEndpoint<any, any>[];
+
+// ===== dist/blueprints/findMany.blueprint.d.ts
+import { RestEndpoint } from "../classes/RestEndpoint";
+import { Apicult } from "../main";
+import type { ModelBlueprint, ModelBrlueprintTransformBaseParams } from "../classes/ModelBlueprint";
+export interface FindManyBlueprintTransformParams<T> extends ModelBrlueprintTransformBaseParams {
+    readonly action: "read";
+    readonly blueprint: "findMany";
+    readonly output: T[];
+}
+export declare function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult): import("nexus/dist/core").NexusExtendTypeDef<any>[];
+export declare function getRestEndpoints(blueprint: ModelBlueprint): RestEndpoint<any, any>[];
+
+// ===== dist/blueprints/findOne.blueprint.d.ts
+import { RestEndpoint } from "../classes/RestEndpoint";
+import { Apicult } from "../main";
+import type { ModelBlueprint, ModelBlueprintResolveFnParams, ModelBrlueprintTransformBaseParams } from "../classes/ModelBlueprint";
+export interface FindOneBlueprintTransformParams<T> extends ModelBrlueprintTransformBaseParams {
+    readonly action: "read";
+    readonly blueprint: "findOne";
+    readonly output: T;
+}
+export declare function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult): import("nexus/dist/core").NexusExtendTypeDef<any>[];
+export declare function getRestEndpoints(blueprint: ModelBlueprint, apicult: Apicult): RestEndpoint<any, any>;
+export declare function resolve(params: ModelBlueprintResolveFnParams): Promise<any>;
+
+// ===== dist/blueprints/updateOne.blueprint.d.ts
+import { Apicult } from "../classes/Apicult";
+import { RestEndpoint } from "../classes/RestEndpoint";
+import type { ModelBlueprint, ModelBrlueprintTransformBaseParams } from "../classes/ModelBlueprint";
+export interface UpdateOneBlueprintTransformParams<T> extends ModelBrlueprintTransformBaseParams {
+    readonly action: "update";
+    readonly blueprint: "updateOne";
+    readonly output: T;
+}
+export declare function getNexusTypeDefs(blueprint: ModelBlueprint, apicult: Apicult): (import("nexus/dist/core").NexusInputObjectTypeDef<string> | import("nexus/dist/core").NexusExtendTypeDef<any>)[];
+export declare function getRestEndpoints(blueprint: ModelBlueprint): RestEndpoint<any, any>[];
+
+// ===== dist/boilerplates/schemas/index.d.ts
+declare const _default: {
+    postgresql: string;
+    mysql: string;
+    mongodb: string;
+    sqlite: string;
+    sqlserver: string;
+    cockroachdb: string;
+};
+export default _default;
+
+// ===== dist/classes/Apicult.d.ts
+import { PrismaClient } from "@prisma/client";
+import { Controller } from "./Controller";
+import { Cron } from "./Cron";
+import { Log, LogLevel } from "./Log";
+import { Model } from "./Model";
+import { Policy } from "./Policy";
+import { RestEndpoint } from "./RestEndpoint";
+import { Scalar } from "./Scalar";
+import { Seed } from "./Seed";
+import { Server } from "./Server";
+import { Struct } from "./Struct";
+import { Trigger } from "./Trigger";
+/**
+ * Context passed to every GraphQL and Apicult resolver
+ *
+ * @export
+ * @interface Context
+ */
+export interface Context {
+    db: PrismaClient;
+    unsafeNonTransactionalDb: PrismaClient;
+    environment: string;
+    req?: any;
+    session?: any;
+    jwt?: ApicultAuthenticatedUser;
+    [x: string]: any;
+}
+export interface PackageJsonContent {
+    name: string;
+    description?: string;
+    version: string;
+    [x: string]: any;
+}
+/**
+ * Configuration options for the Apicult App constructor
+ *
+ * @export
+ * @interface ApicultParameters
+ */
+export interface ApicultParameters {
+    port: number;
+    seed: boolean;
+    fixSequences: boolean;
+    jwtSecret: string;
+    sslKey?: string;
+    sslCert?: string;
+    depthLimit: number;
+    srcDir: string;
+    distDir: string;
+    schemaDir: string;
+    uploadsDir: string;
+    migrationsDir: string;
+    cacheDir: string;
+    logsDir: string;
+    tsConfig: string;
+    environment: string;
+    logLevel?: LogLevel;
+    graphqlEndpoint: string;
+    swaggerEndpoint: string;
+    prismaTransactionTimeout: number;
+    prismaTransactionMaxWait: number;
+    nodeBin?: string;
+    prismaEnginesMirror?: string;
+    prismaEnginesMirrorPort?: number;
+    maxOldSpaceSize?: number;
+    corsAllowedOrigins?: string[];
+    allowExternalErrors?: boolean;
+}
+/**
+ * Interface for the JWT user session object
+ *
+ * @interface ApicultAuthenticatedUser
+ */
+export interface ApicultAuthenticatedUser {
+    raw: string;
+    payload: any;
+    iat: Date;
+    exp: Date;
+}
+export declare const DEFAULT_APICULT_PARAMETERS: ApicultParameters & {
+    createOnly: boolean;
+};
+/**
+ * Class for the global Apicult App
+ * Starts an Express server on `port` with an Apollo Server
+ * Also generates a Prisma schema
+ *
+ * @export
+ * @class Apicult
+ */
+export declare class Apicult {
+    server: Server;
+    context: Context;
+    port: number;
+    environment: string;
+    depthLimit: number;
+    isProduction: boolean;
+    maxOldSpaceSize: number;
+    corsAllowedOrigins?: string[];
+    graphqlEndpoint: string;
+    swaggerEndpoint: string;
+    hasErrors: boolean;
+    seed: boolean;
+    fixSequences: boolean;
+    srcDir: string;
+    distDir: string;
+    schemaDir: string;
+    uploadsDir: string;
+    migrationsDir: string;
+    logsDir: string;
+    apicultDir: string;
+    cacheDir: string;
+    tsConfig: string;
+    nodeModulesDir: string;
+    apicultNodeModulesDir: string;
+    publicDir: string;
+    graphqlSchemaFile: string;
+    prismaSchemaFile: string;
+    openApiSchemaFile: string;
+    nodeBin: string;
+    prismaEnginesMirror: string;
+    prismaEnginesMirrorPort: number;
+    packageJsonFile: string;
+    packageJsonContent: PackageJsonContent;
+    models: Model<any>[];
+    controllers: Controller<any, any>[];
+    scalars: Scalar[];
+    policies: Policy[];
+    seeds: Seed[];
+    restEndpoints: RestEndpoint<any, any>[];
+    blueprintResolvers: any[];
+    structs: Struct[];
+    cronJobs: Cron[];
+    triggers: Trigger;
+    https: boolean;
+    sslCert: string;
+    sslKey: string;
+    static jwtSecret: string;
+    prismaTransactionTimeout: number;
+    prismaTransactionMaxWait: number;
+    allowExternalErrors: boolean;
+    /**
+     * @name constructor
+     *
+     * Initializes a new Apicult instance
+     */
+    constructor(params?: ApicultParameters);
+    /**
+     * File reading must happen AFTER transpilation
+     * Otherwise, it gets the version from last run
+     * Transpilation cannot be called in constructor,
+     * as it is asynchronous
+     */
+    initialize(): Promise<void>;
+    initDirectories(): void;
+    loadPackageJson(): void;
+    /**
+     * Starts all the good stuff!
+     *
+     * @return {*}  {Promise<void>}
+     * @memberof Apicult
+     * @async
+     */
+    start(): Promise<void>;
+    getErrors(silent?: boolean): boolean;
+    startPrismaMirrorServer(): Promise<void>;
+    stopPrismaMirrorServer(): Promise<void>;
+}
+export declare let log: Log;
+
+// ===== dist/classes/ApicultError.d.ts
+import { GraphQLError } from "graphql";
+import { RestResponse } from "./Responses";
+export interface ApicultErrorParams {
+    message?: string;
+    status?: number | string;
+}
+export declare class ApicultError extends Error {
+    graphQLError: GraphQLError;
+    restError: RestResponse;
+    message: string;
+    status: number;
+    constructor(params: ApicultErrorParams | GraphQLError | RestResponse | Error | string, status?: number);
+}
+
+// ===== dist/classes/Controller.d.ts
+import { Apicult, Context } from "./Apicult";
+import { ControllerAttribute, ControllerAttributeParams } from "./ControllerAttribute";
+import { PolicyList, PolicyNamesList } from "./Policy";
+import type { NexusEnumTypeDef, NexusExtendTypeDef, NexusObjectTypeDef } from "nexus/dist/core";
+/**
+ * Accepted parameters for creating a new Controller instance
+ *
+ * @export
+ * @interface ControllerParams
+ */
+interface ControllerParams<Args, Output> {
+    /**
+     * Name of the query or mutation field in GraphQL.
+     *
+     * Value will be casted to camelCase.
+     */
+    name: string;
+    /**
+     * Description for the field.
+     */
+    description?: string;
+    /**
+     * ApicultPolicies to apply for this controller.
+     *
+     * Accepts either a boolean or an array of defined Policy names:
+     *
+     * * If boolean, it specifies if the controller is allowed to be accessed (`true`) or not (`false`).
+     *
+     * * If string[], all relative policies must be allowed to access this controller. It checks every policy in the specified array order.
+     */
+    policies: PolicyNamesList;
+    /**
+     * Accepted parameters the controlled can be called with.
+     */
+    args?: Record<keyof Args, ControllerAttributeParams<"arg">>;
+    /**
+     * Structure definition for returned object on successful API calls.
+     * Controller can return either an object or a collection.
+     *
+     * To define a collection, just wrap the object in brackets `[ ]`.
+     *
+     * To return a success, `return output.success(payload)` in the resolver function
+     * with an object/collection following this structure.
+     */
+    output: Record<keyof Output, ControllerAttributeParams<"output">> | Record<keyof Output, ControllerAttributeParams<"output">>[];
+    /**
+     * Optional name for the GraphQL type given to controller output.
+     * Defaults to a PascalCased version of the controller name + `Output`
+     */
+    outputName?: string;
+    /**
+     * Resolver function for the controller. Business logic is executed here
+     *
+     * @async
+     * @param {ControllerAttributes} args Input parameters defined in controller's `args` key
+     * @param {Context} context Context in which the controller is being called
+     */
+    resolve(args: Args, context: Context): Promise<Output>;
+    /**
+     * Function to transform inputs of blueprints to apply row-level permissions.
+     * Returned object will be forwarded to blueprint as `args`
+     *
+     * @async
+     * @param {params.ControllerArgs} args Object containing all args passed by the user
+     * @param {params.Context} context Apicult context with user data
+     */
+    transformArgs?(params: ControllerTransformArgsParams<Args>, context: Context): Promise<Args>;
+    /**
+     * Function to transform output of blueprints to apply row-level permissions.
+     * Returned object will be forwarded to client
+     *
+     * @async
+     * @param {params.ControllerArgs} args Object containing all args passed by the user
+     * @param {params.Context} context Apicult context with user data
+     */
+    transformOutput?(params: ControllerTransformOutputParams<Args, Output>, context: Context): Promise<Args>;
+}
+type ControllerOperation = "Query" | "Mutation";
+export interface ControllerTransformArgsParams<Args> {
+    args: Args;
+}
+export interface ControllerTransformOutputParams<Args, Output> {
+    args: Args;
+    output: Output;
+}
+/**
+ * Custom controller callable from the GraphQL API
+ *
+ * @export
+ * @class Controller
+ */
+export declare class Controller<Args, Output> {
+    params: ControllerParams<Args, Output>;
+    name: string;
+    description: string;
+    operation: ControllerOperation;
+    isArray: boolean;
+    args: Record<string, ControllerAttribute<"arg">>;
+    output: Record<string, ControllerAttribute<"output">>;
+    outputName: string;
+    policies: PolicyList;
+    nexusOutputTypeName: string;
+    nexusControllerTypeDefs: (NexusObjectTypeDef<string> | NexusExtendTypeDef<string>)[];
+    constructor(operation: ControllerOperation, params: ControllerParams<Args, Output>);
+    static getControllers(apicult: Apicult): Controller<any, any>[];
+    resolve(args: Args, context: Context): Promise<Output>;
+    hydrate(apicult: Apicult): void;
+    getNexusTypeDefs(): (NexusObjectTypeDef<string> | NexusExtendTypeDef<string> | NexusEnumTypeDef<string>)[];
+    transformArgs(params: ControllerTransformArgsParams<Args>, context: Context): Promise<Args>;
+    transformOutput(params: any, context: Context): Promise<any>;
+    static getShieldRules(apicult: Apicult): {};
+}
+export declare class Query<Args, Output> extends Controller<Args, Output> {
+    constructor(params: ControllerParams<Args, Output>);
+}
+export declare class Mutation<Args, Output> extends Controller<Args, Output> {
+    constructor(params: ControllerParams<Args, Output>);
+}
+export {};
+
+// ===== dist/classes/ControllerAttribute.d.ts
+import { NexusEnumTypeDef } from "nexus/dist/core";
+import { Apicult } from "./Apicult";
+import { PolicyList, PolicyNamesList } from "./Policy";
+import { Struct } from "./Struct";
+import type { Controller } from "./Controller";
+import type { Scalar } from "./Scalar";
+import type { Model } from "./Model";
+export type ControllerAttributeType = "string" | "string[]" | "integer" | "integer[]" | "float" | "float[]" | "boolean" | "boolean[]" | "datetime" | "datetime[]" | "json" | "json[]" | "file" | "file[]" | "bigint" | "bigint[]" | "jwt" | "model" | "model[]" | "struct" | "struct[]";
+export type ModelIncludeOption = Record<string, boolean | any>;
+export type RecursiveModelIncludeOption = Record<string, boolean | ModelIncludeOption>;
+/**
+ * Input or output for a single Controller
+ */
+export type ControllerAttributeUnionParams = StringControllerAttributeParams | JwtControllerAttributeParams | StringArrayControllerAttributeParams | NumberControllerAttributeParams | BigIntControllerAttributeParams | NumberArrayControllerAttributeParams | BigIntArrayControllerAttributeParams | BooleanControllerAttributeParams | BooleanArrayControllerAttributeParams | DatetimeControllerAttributeParams | DatetimeArrayControllerAttributeParams | JsonControllerAttributeParams | JsonArrayControllerAttributeParams | ModelControllerAttributeParams | ModelArrayControllerAttributeParams | StructControllerAttributeParams | StructArrayControllerAttributeParams;
+export type ControllerAttributeMetaType = "arg" | "output";
+export type ControllerAttributeParams<T extends ControllerAttributeMetaType> = T extends "arg" ? ControllerAttributeUnionParams | FileControllerAttributeParams | FileArrayControllerAttributeParams : ControllerAttributeUnionParams;
+export interface ControllerAttributeOption {
+    /**
+     * Actual value of the field
+     */
+    value: string;
+    /**
+     * Description for the value
+     */
+    description?: string;
+}
+export interface ControllerAttributeBaseParams {
+    /**
+     * Optional description of the field
+     */
+    description?: string;
+    /**
+     * Is it required to call the controller or to return it inside the success response?
+     */
+    required?: boolean;
+    /**
+     * If set to `true`, attribute will be accessible via API
+     * If set to `false`, it will not (same behavior as `private: true`)
+     * If set to an array of policies, they will be applied before returning the value
+     *
+     * Defaults to `true`.
+     */
+    policies?: PolicyNamesList;
+}
+export interface JwtControllerAttributeParams extends ControllerAttributeBaseParams {
+    type: "jwt";
+}
+export interface StringControllerAttributeParams extends ControllerAttributeBaseParams {
+    type: "string";
+    example?: string;
+    defaultValue?: string;
+    options?: ControllerAttributeOption[];
+    /**
+     * Name for the generated GraphQL Enum input type
+     *
+     * Ignored if `options` is not set
+     */
+    enumTypeName?: string;
+}
+export interface StringArrayControllerAttributeParams extends ControllerAttributeBaseParams {
+    type: "string[]";
+    arrayDepth?: number;
+    example?: string[];
+    defaultValue?: string[];
+}
+export interface NumberControllerAttributeParams extends ControllerAttributeBaseParams {
+    type: "integer" | "float";
+    example?: number;
+    defaultValue?: number;
+}
+export interface BigIntControllerAttributeParams extends ControllerAttributeBaseParams {
+    type: "bigint";
+    example?: bigint | number;
+    defaultValue?: bigint | number;
+}
+export interface NumberArrayControllerAttributeParams extends ControllerAttributeBaseParams {
+    type: "integer[]" | "float[]";
+    arrayDepth?: number;
+    example?: number[];
+    defaultValue?: number[];
+}
+export interface BigIntArrayControllerAttributeParams extends ControllerAttributeBaseParams {
+    type: "bigint[]";
+    arrayDepth?: number;
+    example?: (bigint | number)[];
+    defaultValue?: (bigint | number)[];
+}
+export interface BooleanControllerAttributeParams extends ControllerAttributeBaseParams {
+    type: "boolean";
+    example?: boolean;
+    defaultValue?: boolean;
+}
+export interface BooleanArrayControllerAttributeParams extends ControllerAttributeBaseParams {
+    type: "boolean[]";
+    example?: boolean[];
+    defaultValue?: boolean[];
+}
+export interface DatetimeControllerAttributeParams extends ControllerAttributeBaseParams {
+    type: "datetime";
+    example?: Date;
+    defaultValue?: Date;
+}
+export interface DatetimeArrayControllerAttributeParams extends ControllerAttributeBaseParams {
+    type: "datetime[]";
+    example?: Date[];
+    defaultValue?: Date[];
+}
+export interface JsonControllerAttributeParams extends ControllerAttributeBaseParams {
+    type: "json";
+    example?: Record<string, any>;
+    defaultValue?: Record<string, any>;
+}
+interface JsonArrayControllerAttributeParams extends ControllerAttributeBaseParams {
+    type: "json[]";
+    arrayDepth?: number;
+    example?: Record<string, any>[];
+    defaultValue?: Record<string, any>[];
+}
+export interface ModelControllerAttributeParams extends ControllerAttributeBaseParams {
+    type: "model";
+    /**
+     * Name of the associated Model
+     */
+    model: string;
+    /**
+     * Name of foreign attribute models to populate in Prisma calls when attribute is passed as `args`
+     */
+    populate?: string | string[];
+}
+export interface ModelArrayControllerAttributeParams extends ControllerAttributeBaseParams {
+    type: "model[]";
+    /**
+     * Name of the associated Model
+     */
+    model: string;
+    /**
+     * Name of foreign attribute models to populate in Prisma calls when attribute is passed as `args`
+     */
+    populate?: string | string[];
+    /**
+     * Depth of the array. Defaults to `1`
+     * Ignored if `type` does not end with `[]`.
+     * Only valid for scalar types
+     *
+     * Ie. An attribute with type `string[]` and `arrayDepth = 3`
+     * will be converted to `string[][][]`.
+     */
+    arrayDepth?: number;
+}
+export interface StructControllerAttributeParams extends ControllerAttributeBaseParams {
+    type: "struct";
+    /**
+     * Name of the associated Struct
+     *
+     * Ignored if `type` is not set to `struct`
+     */
+    struct: string;
+    /**
+     * Name of foreign attribute models to populate in Prisma calls when attribute is passed as `args`
+     */
+    populate?: string | string[];
+}
+export interface StructArrayControllerAttributeParams extends ControllerAttributeBaseParams {
+    type: "struct[]";
+    /**
+     * Name of the associated Struct
+     *
+     * Ignored if `type` is not set to `struct`
+     */
+    struct: string;
+    /**
+     * Name of foreign attribute models to populate in Prisma calls when attribute is passed as `args`
+     */
+    populate?: string | string[];
+    /**
+     * Depth of the array. Defaults to `1`
+     * Ignored if `type` does not end with `[]`.
+     * Only valid for scalar types
+     *
+     * Ie. An attribute with type `string[]` and `arrayDepth = 3`
+     * will be converted to `string[][][]`.
+     */
+    arrayDepth?: number;
+}
+export interface FileControllerAttributeParams extends ControllerAttributeBaseParams {
+    type: "file";
+    /**
+     * List of MIME types accepted for uploads.
+     */
+    acceptedMimeTypes?: string[];
+    /**
+     * List of MIME types ignored for uploads.
+     */
+    ignoredMimeTypes?: string[];
+    /**
+     * If set to `true`, the uploaded file will be saved into the filesystem
+     *
+     * Enable with caution, as it can be a security risk.
+     */
+    saveOnUpload?: boolean;
+    /**
+     * Delete file after resolving the controller
+     *
+     * Ignored if `saveOnUpload: false`
+     */
+    deleteAfterResolving?: boolean;
+    /**
+     * Directory to upload file. If none is set, default uploadDir will be used.
+     */
+    uploadDir?: string;
+    /**
+     * Upload file using hashed directory architecture.
+     *
+     * Defaults to `true` and ignored if `type` is not set to `file`.
+     */
+    uploadAsHashedDirectory?: boolean;
+}
+export interface FileArrayControllerAttributeParams extends ControllerAttributeBaseParams {
+    type: "file[]";
+    /**
+     * List of MIME types accepted for uploads.
+     */
+    acceptedMimeTypes?: string[];
+    /**
+     * List of MIME types ignored for uploads.
+     */
+    ignoredMimeTypes?: string[];
+    /**
+     * If set to `true`, the uploaded file will be saved into the filesystem
+     *
+     * Enable with caution, as it can be a security risk.
+     */
+    saveOnUpload?: boolean;
+    /**
+     * Delete file after resolving the controller
+     *
+     * Ignored if `saveOnUpload: false`
+     */
+    deleteAfterResolving?: boolean;
+    /**
+     * Directory to upload file. If none is set, default uploadDir will be used.
+     */
+    uploadDir?: string;
+    /**
+     * Upload file using hashed directory architecture.
+     *
+     * Defaults to `true` and ignored if `type` is not set to `file`.
+     */
+    uploadAsHashedDirectory?: boolean;
+}
+/**
+ * Input or output for a single Controller
+ *
+ * @export
+ * @class ControllerAttribute
+ */
+export declare class ControllerAttribute<T extends ControllerAttributeMetaType> {
+    params: ControllerAttributeParams<"arg">;
+    name: string;
+    description: string;
+    required: boolean;
+    type: ControllerAttributeType;
+    scalar: Scalar;
+    controller: Controller<any, any>;
+    policies: PolicyList;
+    model: Model<any>;
+    prismaInclude?: RecursiveModelIncludeOption;
+    struct: Struct;
+    isArray: boolean;
+    arrayDepth: number;
+    metaType: ControllerAttributeMetaType;
+    defaultValue: any;
+    hasDefaultValue: boolean;
+    options: ControllerAttributeOption[];
+    nexusInputTypeName: string;
+    nexusOutputTypeName: string;
+    nexusEnumTypeName: string;
+    nexusEnumTypeDef: NexusEnumTypeDef<string>;
+    saveOnUpload: boolean;
+    deleteAfterResolving: boolean;
+    uploadDir: string;
+    uploadAsHashedDirectory: boolean;
+    acceptedMimeTypes: string[];
+    ignoredMimeTypes: string[];
+    constructor(params: ControllerAttributeParams<ControllerAttributeMetaType>, name: string, controller: Controller<any, any>, metaType: ControllerAttributeMetaType);
+    hydrate(apicult: Apicult): void;
+    getShieldRules(): {
+        [x: string]: {
+            [x: string]: import("graphql-shield").IRule | import("graphql-shield/typings/rules").RuleTrue | import("graphql-shield/typings/rules").RuleFalse | import("graphql-shield/typings/rules").RuleAnd;
+        };
+    };
+    getRawPrismaInclude(populate: string[], apicult: Apicult): any;
+    getNexusTypeDefs(): NexusEnumTypeDef<any>[];
+}
+export {};
+
+// ===== dist/classes/Cron.d.ts
+import { CronJob } from "cron";
+import { Apicult, Context } from "./Apicult";
+export interface CronParams {
+    name: string;
+    description?: string;
+    schedule: string;
+    timeout?: number;
+    timezone?: string;
+    runOnInit?: boolean;
+    resolve(context: Context): Promise<void>;
+    disabled?: boolean;
+}
+export declare class Cron {
+    name: string;
+    description?: string;
+    schedule: string;
+    timeout?: number;
+    timezone?: string;
+    cronJob: CronJob;
+    blocked: boolean;
+    disabled: boolean;
+    resolve(context: Context): Promise<void>;
+    constructor(params: CronParams);
+    hydrate(apicult: Apicult): void;
+    static getCronJobs(apicult: Apicult): Cron[];
+    static startJobs(apicult: Apicult): void;
+}
+
+// ===== dist/classes/File.d.ts
+/// <reference types="node" />
+import { ReadableStream } from "node:stream/web";
+export interface FileParams {
+    filename: string;
+    mimetype: string;
+    encoding: string;
+    createReadStream(): ReadableStream;
+}
+export interface FileConfig {
+    acceptedMimeTypes: string[];
+    ignoredMimeTypes: string[];
+    save: boolean;
+    folder: string;
+    hashedDirectory: boolean;
+}
+export interface FileInterface {
+    id: string;
+    filename: string;
+    extension: string;
+    mimetype: string;
+    encoding: string;
+    path?: string;
+    size?: number;
+    getContent(): Promise<string>;
+    delete(): Promise<void>;
+    save(): Promise<FileInterface>;
+    saved: boolean;
+}
+export declare class File implements FileInterface {
+    id: string;
+    filename: string;
+    extension: string;
+    mimetype: string;
+    encoding: string;
+    path: string;
+    size?: number;
+    saved: boolean;
+    private folder;
+    hashedDirectory: boolean;
+    constructor(params: FileParams & FileConfig);
+    createReadStream(): ReadableStream<any>;
+    static process(file: Promise<FileParams>, config?: FileConfig): Promise<File>;
+    save(): Promise<this>;
+    private writeFile;
+    private getFileSize;
+    getContent(): Promise<string>;
+    delete(): Promise<void>;
+}
+
+// ===== dist/classes/Log.d.ts
+import { Apicult } from "./Apicult";
+import { LogTransportParams } from "./LogTransport";
+export type LogLevel = keyof typeof LogLevelSeverity;
+export declare const LOG_LEVELS: LogLevel[];
+export declare enum LogLevelSeverity {
+    silent = 0,
+    panic = 1,
+    error = 2,
+    warn = 3,
+    info = 4,
+    verbose = 5,
+    debug = 6,
+    trace = 7
+}
+export type LogFormat = "json" | "plain";
+export type LogColorMode = "line" | "level" | false;
+export interface LogParams {
+    level?: LogLevel;
+    transports?: LogTransportParams[];
+    colors?: LogColorMode;
+    format?: LogFormat;
+    separator?: string;
+    intlLocale?: string;
+    lineBreak?: string;
+}
+export declare class Log {
+    private logTransports;
+    constructor(params?: LogParams, apicult?: Apicult);
+    trace(payload?: any): void;
+    debug(payload?: any): void;
+    verbose(payload?: any): void;
+    info(payload?: any): void;
+    warn(payload?: any): void;
+    error(payload?: any): void;
+    panic(payload?: any): void;
+    static init(apicult: Apicult, defaultLevel: LogLevel): Log;
+}
+
+// ===== dist/classes/LogTransport.d.ts
+import { LogColorMode, LogFormat, LogLevel } from "./Log";
+export type LogTransportType = "console" | "file";
+export type LogFilenameFn = (options: LogOptions) => string;
+export declare enum LogLevelConsoleMethod {
+    trace = "debug",
+    debug = "debug",
+    verbose = "info",
+    info = "info",
+    warn = "warn",
+    error = "error",
+    panic = "error",
+    silent = "error"
+}
+export interface LogTransportParams {
+    type?: LogTransportType;
+    level?: LogLevel;
+    colors?: LogColorMode;
+    filename?: string | LogFilenameFn;
+    transform?(payload: any, options: LogOptions): string;
+    transformDate?(date: Date): string;
+    transformLevel?(level: LogLevel): string;
+    format?: LogFormat;
+    separator?: string;
+    intlLocale?: string;
+    lineBreak?: string;
+}
+export interface LogOptions {
+    level: LogLevel;
+    format: LogFormat;
+    type: LogTransportType;
+}
+export declare class LogTransport {
+    level: LogLevel;
+    colors: LogColorMode;
+    format: LogFormat;
+    separator: string;
+    params: LogTransportParams;
+    type: LogTransportType;
+    dir: string;
+    intlLocale: string;
+    lineBreak: string;
+    constructor(params: LogTransportParams, dir: string);
+    getFilePath(options: LogOptions): string;
+    transform(payload: any, options: LogOptions): any;
+    transformDate(date: Date): string;
+    transformLevel(level: LogLevel): string;
+    write(payload: any, level: LogLevel): void;
+}
+
+// ===== dist/classes/Model.d.ts
+import { Apicult, Context } from "./Apicult";
+import { ModelAttribute, ModelAttributeParams } from "./ModelAttribute";
+import { ModelBlueprintTransformParams, ModelBlueprintType } from "./ModelBlueprint";
+import { ModelCrud, ModelCrudAction, ModelCrudPolicies } from "./ModelCrud";
+import { RestEndpoint } from "./RestEndpoint";
+import { Seed } from "./Seed";
+import type { NexusEnumTypeDef, NexusInputObjectTypeDef, NexusObjectTypeDef } from "nexus/dist/core";
+export type ModelRecord = Record<string, any>;
+export type ModelDeleteMode = "restrict" | "cascade" | "soft";
+export interface ModelArgs {
+    filters?: Record<string, any>;
+    data?: any;
+    skip?: number;
+    sort?: string;
+    take?: number;
+}
+/**
+ * Parameters for Model constructor
+ */
+export interface ModelParams<T> {
+    /**
+     * Name for the model. It will be PascalCased.
+     *
+     * It will be the name given to associated GraphQL API class
+     * and to Prisma database table
+     */
+    name: string;
+    /**
+     * Name for the database table of the model. Defaults to model name in snake_case.
+     */
+    tableName?: string;
+    /**
+     * Name for the database schema of the model. Defaults to `public`.
+     */
+    schemaName?: string;
+    /**
+     * Custom singular name for the model.
+     *
+     * This will be used by `createOne` and `findOne` blueprints and
+     * to name the entity in `context.db`.
+     *
+     * If none is provided, a singular version for the `name` value will be used.
+     */
+    singularName?: string;
+    /**
+     * Custom plural name for the model.
+     *
+     * This will be used by `findMany` blueprint.
+     *
+     * If none is provided, a plural version for the `name` value will be used.
+     */
+    pluralName?: string;
+    /**
+     * Default name of the attribute for the associated foreign model reverse relation.
+     * Defaults to a pluralized camelCased version of the model if not provided.
+     * If a model attribute has a `reverseAttributeName` value, it is overridden.
+     *
+     * Ignored if `type` is not set to `model`.
+     */
+    reverseAttributeName?: string;
+    /**
+     * Custom description for the model
+     */
+    description?: string;
+    /**
+     * Name of the attribute defined in `attributes` that acts as primary key
+     */
+    primaryKey: string;
+    /**
+     * List of model attributes.
+     *
+     * Each one refers to a column in the database and a value returnable by the API
+     */
+    attributes: Record<string, ModelAttributeParams>;
+    /**
+     * Configuration for the automated Apicult CRUD blueprints
+     */
+    policies: ModelCrudPolicies;
+    /**
+     * Delete behaviour (defaults to `restrict`):
+     * - `restrict`: Do not allow records to be deleted if they are foreign keys of another table
+     * - `cascade`: Delete record and records in other tables that point to this record
+     * - `soft`: Do not delete record from table, but add a new column `deletedAt` and update the date
+     */
+    deleteMode?: "restrict" | "cascade" | "soft";
+    /**
+     * If set to `true`, auto-generated blueprint mutations will have an arg called
+     * `unsafeNonTransactionalMutation: Boolean` that will enable execution without a DB transaction.
+     * This will auto-commit all changes written to database and will not rollback if the process
+     * throws an error.
+     *
+     * Use at your own risk!
+     */
+    allowUnsafeNonTransactionalMutations?: boolean;
+    /**
+     * Function to transform inputs of blueprints.
+     * Useful for applying row-level permissions.
+     * Returned object will be forwarded to blueprint as `args`
+     *
+     * @async
+     * @param {ModelArgs} params.args Object containing all args passed by the user
+     * @param {ModelCrudAction} params.action CRUD action type
+     * @param {ModelBlueprintType} params.blueprint Blueprint type
+     * @param {Context} params.context Apicult context with user data
+     */
+    transformArgs?(params: ModelTransformArgsParams, context: Context): Promise<ModelArgs | void>;
+    /**
+     * Function to transform output of blueprints.
+     * Useful for applying row-level permissions.
+     * Returned object will be forwarded to client
+     *
+     * @async
+     * @param {ModelArgs} params.args Object containing all args passed by the user
+     * @param {ModelCrudAction} params.action CRUD action type
+     * @param {ModelBlueprintType} params.blueprint Blueprint type
+     * @param {Context} params.context Apicult context with user data
+     * @param {any} params.output Output of the blueprint
+     */
+    transformOutput?<K extends ModelBlueprintTransformParams<T>>(params: K, context: Context): Promise<K["output"] | void>;
+    /**
+     * Function to check if a record is allowed to be returned.
+     * `allowRecordAttributes` must be defined if `allowRecord` needs more than the record's primary key
+     * Called before any write blueprint (create, update, delete) is performed
+     * and after every read blueprint is performed
+     * Called after `transformArgs` and before `transformOutput`
+     *
+     * @async
+     * @param {ModelCrudAction} params.action CRUD action type
+     * @param {ModelBlueprintType} params.blueprint Blueprint type
+     * @param {Context} params.context Apicult context with user data
+     * @param {any} params.record Model record
+     */
+    allowRecord?(params: ModelAllowRecordParams<T>, context: Context): Promise<boolean>;
+    /**
+     * Attribute names required for `allowRecord` to work.
+     * Used to reduce database workload when fetching models to only execute `allowRecord`
+     * Defaults to only primary key
+     */
+    allowRecordAttributes?: string[];
+    /**
+     * Function to define if `allowRecord` needs to be applied for the current transaction.
+     * This can prevent slow queries where records have to be checked one by one for user
+     * which do not have row-level restrictions (ie. administrators)
+     * Defaults to `false` if no custom `allowRecord` function is defined or `true` if it is.
+     */
+    isAllowRecordNeeded?(params: ModelIsAllowRecordNeededParams, context: Context): Promise<boolean>;
+    /**
+     * Resolver function executed before a model is created by a blueprint.
+     *
+     * @async
+     * @param {params.ControllerAttributes} model Object to pass to Prisma `create` function
+     * @param {params.Context} context Context in which the controller is being called
+     */
+    beforeCreate?(params: ModelBeforeCreateParams<T>, context: Context): Promise<any>;
+    /**
+     * Resolver function executed after a model is created by a blueprint.
+     *
+     * @async
+     * @param {params.ControllerAttributes} model Returned object by Prisma `create` function without any populated relation
+     * @param {params.Context} context Context in which the controller is being called
+     */
+    afterCreate?(params: ModelAfterCreateParams<T>, context: Context): Promise<any>;
+    /**
+     * Resolver function executed before a model is updated by a blueprint.
+     *
+     * @async
+     * @param {params.ControllerAttributes} model Object to pass to Prisma `update` function
+     * @param {params.Context} context Context in which the controller is being called
+     */
+    beforeUpdate?(params: ModelBeforeUpdateParams<T>, context: Context): Promise<any>;
+    /**
+     * Resolver function executed after a model is updated by a blueprint.
+     *
+     * @async
+     * @param {params.ControllerAttributes} model Returned object by Prisma `update` function without any populated relation
+     * @param {params.Context} context Context in which the controller is being called
+     */
+    afterUpdate?(params: ModelAfterUpdateParams<T>, context: Context): Promise<any>;
+    /**
+     * Resolver function executed before a model is deleted by a blueprint.
+     *
+     * @async
+     * @param {params.ControllerAttributes} model Object to pass to Prisma `delete` function
+     * @param {params.Context} context Context in which the controller is being called
+     */
+    beforeDelete?(params: ModelBeforeDeleteParams<T>, context: Context): Promise<any>;
+    /**
+     * Resolver function executed after a model is deleted by a blueprint.
+     *
+     * @async
+     * @param {params.ControllerAttributes} model Returned object by Prisma `delete` function without any populated relation
+     * @param {params.Context} context Context in which the controller is being called
+     */
+    afterDelete?(params: ModelAfterDeleteParams<T>, context: Context): Promise<any>;
+}
+export interface ModelBeforeCreateParams<T> {
+    record: T;
+}
+export interface ModelAfterCreateParams<T> {
+    record: T;
+}
+export interface ModelBeforeUpdateParams<T> {
+    oldRecord: T;
+    newRecord: T;
+    changes: Partial<T>;
+}
+export interface ModelAfterUpdateParams<T> {
+    newRecord: T;
+    oldRecord: T;
+    changes: Partial<T>;
+}
+export interface ModelBeforeDeleteParams<T> {
+    record: T;
+}
+export interface ModelAfterDeleteParams<T> {
+    record: T;
+}
+export interface ModelTransformArgsParams {
+    readonly args: ModelArgs;
+    readonly action: ModelCrudAction;
+    readonly blueprint: ModelBlueprintType;
+}
+export interface ModelAllowRecordParams<T> {
+    action: ModelCrudAction;
+    blueprint: ModelBlueprintType;
+    record: T;
+}
+export interface ModelAllowRecordsParams<T> {
+    action: ModelCrudAction;
+    blueprint: ModelBlueprintType;
+    records: T[];
+}
+export interface ModelIsAllowRecordNeededParams {
+    action: ModelCrudAction;
+    blueprint: ModelBlueprintType;
+}
+/**
+ * Database and API model
+ */
+export declare class Model<T extends ModelRecord> {
+    params: ModelParams<T>;
+    name: string;
+    prismaName: string;
+    openApiName: string;
+    tableName: string;
+    schemaName: string;
+    pluralName: string;
+    singularName: string;
+    reverseAttributeName: string;
+    description: string;
+    primaryKey: string;
+    attributes: Record<string, ModelAttribute>;
+    errors: string[];
+    crud: Record<ModelCrudAction, ModelCrud>;
+    nexusSortEnumTypeName: string;
+    nexusSortEnumTypeDef: NexusEnumTypeDef<string>;
+    nexusFilterInputTypeDef: NexusInputObjectTypeDef<string>;
+    nexusModelTypeName: string;
+    nexusModelTypeDefs: (NexusObjectTypeDef<string> | NexusInputObjectTypeDef<string> | NexusEnumTypeDef<string>)[];
+    foreignReverseAttributes: ModelAttribute[];
+    seed: Seed;
+    deleteMode: ModelDeleteMode;
+    allowRecordAttributes: string[];
+    allowUnsafeNonTransactionalMutations: boolean;
+    constructor(params: ModelParams<T>);
+    static getModels(apicult: Apicult): Model<any>[];
+    hydrate(apicult: Apicult): void;
+    getNexusFilterInputTypeName(attribute?: ModelAttribute): string;
+    getNexusFilterAttributeInputTypeName(attribute?: ModelAttribute): string;
+    getNexusTypeDefs(): (NexusObjectTypeDef<string> | NexusInputObjectTypeDef<string> | NexusEnumTypeDef<string> | import("nexus/dist/core").NexusExtendTypeDef<string>[] | NexusEnumTypeDef<string>[])[];
+    parsePrismaWhere(filters?: Record<string, any>, insensitive?: boolean): any;
+    parsePrismaOrderBy(sort: string): {
+        [x: string]: string;
+    }[];
+    parsePrismaModel(data?: any): {};
+    static getErrors(models: Model<any>[], silent: boolean): boolean;
+    static getShieldRules(apicult: Apicult): {};
+    transformArgs(params: ModelTransformArgsParams, context: Context): Promise<ModelArgs>;
+    transformOutput(params: any, context: Context): Promise<any>;
+    allowRecord(params: ModelAllowRecordParams<T>, context: Context): Promise<boolean>;
+    isAllowRecordNeeded(params: ModelIsAllowRecordNeededParams, context: Context): Promise<boolean>;
+    filterAllowedRecords(params: ModelAllowRecordsParams<T>, context: Context): Promise<T[]>;
+    getAllowRecordSelectFilter(): Record<string, boolean>;
+    static getRestEndpoints(apicult: Apicult): RestEndpoint<any, any>[];
+    /**
+     * Filters private model attributes
+     */
+    toJSON(record: Record<string, any>, ignorePrivateAttributes?: boolean): Record<string, any>;
+    toPublicJson(record: Record<string, any>): Record<string, any>;
+    getOpenApiModelSchema(): {
+        [x: string]: {
+            description: string;
+            type: string;
+            required: string[];
+            properties: Record<string, any>;
+            xml: {
+                name: string;
+            };
+        };
+    };
+    /**
+     * Gets a collection of all ModelAttributes from every Model in the app
+     * that point to this model
+     */
+    getReverseAttributes(apicult: Apicult): ModelAttribute[];
+    getRawPrismaInclude(populate: string[], apicult: Apicult): any;
+    beforeCreate(params: ModelBeforeCreateParams<T>, context: Context): Promise<any>;
+    afterCreate(params: ModelAfterCreateParams<T>, context: Context): Promise<any>;
+    beforeUpdate(params: ModelBeforeUpdateParams<T>, context: Context): Promise<any>;
+    afterUpdate(params: ModelAfterUpdateParams<T>, context: Context): Promise<any>;
+    beforeDelete(params: ModelBeforeDeleteParams<T>, context: Context): Promise<any>;
+    afterDelete(params: ModelAfterDeleteParams<T>, context: Context): Promise<any>;
+}
+
+// ===== dist/classes/ModelAttribute.d.ts
+import { Apicult } from "./Apicult";
+import { PolicyList, PolicyNamesList } from "./Policy";
+import type { NexusEnumTypeDef } from "nexus/dist/core";
+import type { Model } from "./Model";
+import type { Scalar } from "./Scalar";
+export type ModelAttributeType = "string" | "string[]" | "integer" | "integer[]" | "float" | "float[]" | "boolean" | "boolean[]" | "datetime" | "datetime[]" | "json" | "json[]" | "model" | "model[]" | "password" | "uuid" | "cuid" | "bigint" | "bigint[]" | "jwt" | "serial";
+/**
+ * Possible values a string ApicultAttribute with restricted values can have
+ */
+export interface ModelAttributeOption {
+    /**
+     * Actual value of the field
+     */
+    value: string;
+    /**
+     * Description for the value
+     */
+    description?: string;
+}
+export interface ModelAttributeBaseParams {
+    /**
+     * Name of the attribute
+     */
+    name?: string;
+    /**
+     * Name of the field in the database.
+     * Defaults to attribute name in snake_case.
+     */
+    columnName?: string;
+    /**
+     * Description for the attribute
+     */
+    description?: string;
+    /**
+     * If a string message is provided, attribute will be displayed as `@deprecated` in the GraphQL API
+     * with the given message for deprecation reason
+     */
+    deprecated?: string;
+    /**
+     * If set to `true`, the attribute is required and can not be null
+     */
+    required?: boolean;
+    /**
+     * If set to `true`, the attribute value cannot be repeated across all model records
+     */
+    unique?: boolean;
+    /**
+     * If set to `true`, the attribute will not be returned in the GraphQL API by the blueprints.
+     */
+    private?: boolean;
+    /**
+     * If set to `true`, attribute will be accessible via API
+     * If set to `false`, it will not (same behavior as `private: true`)
+     * If set to an array of policies, they will be applied before returning the value
+     */
+    policies?: PolicyNamesList;
+    /**
+     * If set to true, attribute will not be listed as an input of the creation blueprint
+     */
+    noCreateInput?: boolean;
+    /**
+     * If set to true, attribute will not be listed as an input of the update blueprint
+     */
+    noUpdateInput?: boolean;
+}
+export interface StringModelAttributeParams extends ModelAttributeBaseParams {
+    type: "string";
+    example?: string;
+    defaultValue?: string;
+    options?: ModelAttributeOption[];
+    /**
+     * Name for the generated GraphQL Enum type
+     *
+     * Ignored if `options` is not set
+     */
+    enumTypeName?: string;
+}
+export interface PasswordModelAttributeParams extends ModelAttributeBaseParams {
+    type: "password";
+}
+export interface UuidModelAttributeParams extends ModelAttributeBaseParams {
+    type: "uuid";
+}
+export interface CuidModelAttributeParams extends ModelAttributeBaseParams {
+    type: "cuid";
+}
+export interface JwtModelAttributeParams extends ModelAttributeBaseParams {
+    type: "jwt";
+}
+export interface StringArrayModelAttributeParams extends ModelAttributeBaseParams {
+    type: "string[]";
+    arrayDepth?: number;
+    example?: string[];
+    defaultValue?: string[];
+}
+export interface NumberModelAttributeParams extends ModelAttributeBaseParams {
+    type: "integer" | "float" | "bigint";
+    example?: number;
+    defaultValue?: number;
+}
+export interface BigIntModelAttributeParams extends ModelAttributeBaseParams {
+    type: "bigint";
+    example?: bigint | number;
+    defaultValue?: bigint | number;
+}
+export interface SerialModelAttributeParams extends ModelAttributeBaseParams {
+    type: "serial";
+    required?: true;
+}
+export interface NumberArrayModelAttributeParams extends ModelAttributeBaseParams {
+    type: "integer[]" | "float[]";
+    arrayDepth?: number;
+    example?: number[];
+    defaultValue?: number[];
+}
+export interface BigIntArrayModelAttributeParams extends ModelAttributeBaseParams {
+    type: "bigint[]";
+    arrayDepth?: number;
+    example?: (bigint | number)[];
+    defaultValue?: (bigint | number)[];
+}
+export interface BooleanModelAttributeParams extends ModelAttributeBaseParams {
+    type: "boolean";
+    example?: boolean;
+    defaultValue?: boolean;
+}
+export interface BooleanArrayModelAttributeParams extends ModelAttributeBaseParams {
+    type: "boolean[]";
+    example?: boolean[];
+    defaultValue?: boolean[];
+}
+export interface DatetimeModelAttributeParams extends ModelAttributeBaseParams {
+    type: "datetime";
+    /**
+     * If set to `true`, Apicult will give the attribute the current timestamp value when it's created.
+     */
+    autoCreatedAt?: boolean;
+    /**
+     * If set to `true`, Apicult will give the attribute the current timestamp value when it's updated.
+     */
+    autoUpdatedAt?: boolean;
+    example?: Date;
+    defaultValue?: Date;
+}
+export interface DatetimeArrayModelAttributeParams extends ModelAttributeBaseParams {
+    type: "datetime[]";
+    example?: Date[];
+    defaultValue?: Date[];
+}
+export interface JsonModelAttributeParams extends ModelAttributeBaseParams {
+    type: "json";
+    example?: Record<string, any>;
+    defaultValue?: Record<string, any>;
+}
+export interface ForeignModelAttributeParams extends ModelAttributeBaseParams {
+    type: "model";
+    /**
+     * Name of the Model the key of type `model` refers to.
+     */
+    model: string;
+    /**
+     * Name of the relation column in the database for `model` type attributes.
+     * Defaults to attribute name in snake_case + primary key of the foreign model.
+     *
+     * Example:
+     *
+     * Model `Ticket` has an attribute `author` pointing to `User`:
+     * ```json
+     * // `Ticket.attributes.author`:
+     * {
+     *  "author": {
+     *    "type": "model",
+     *    "model": "User"
+     * }
+     * // `User.primaryKey
+     * {
+     *   "primaryKey": "username",
+     * }
+     * ```
+     *
+     * The default related column name for `Ticket` will be `author_username` and Prisma schema will look like this:
+     * ```prisma
+     *   assignee          User             @relation(fields: [assigneeUsername], references: [username])
+     *   assignee_username String
+     * ```
+     */
+    relationAttributeName?: string;
+    /**
+     * Name of the attribute for the associated foreign model reverse relation.
+     * Defaults to a pluralized camelCased version of the model.
+     *
+     */
+    reverseAttributeName?: string;
+    /**
+     * Name of the attribute for the associated foreign model reverse count relation.
+     * Defaults to a pluralized camelCased version of the model + "Count"
+     *
+     */
+    reverseCountAttributeName?: string;
+    /**
+     * If set to `true`, the associated model attribute reverse relation will be private and hence not exposed to the API.
+     * Defaults to `false`.
+     */
+    privateReverseAttribute?: boolean;
+}
+export interface ForeignModelArrayAttributeParams extends ModelAttributeBaseParams {
+    type: "model[]";
+    /**
+     * Name of the Model the key of type `model` refers to.
+     */
+    model: string;
+    /**
+     * Name of the attribute for the associated count relation.
+     * Defaults to a pluralized camelCased version of the model + "Count"
+     *
+     */
+    countAttributeName?: string;
+    /**
+     * Name of the attribute for the associated foreign model reverse count relation.
+     * Defaults to a pluralized camelCased version of the model + "Count"
+     *
+     */
+    reverseCountAttributeName?: string;
+    /**
+     * Name of the attribute for the associated foreign model reverse relation.
+     * Defaults to a pluralized camelCased version of the model.
+     *
+     */
+    reverseAttributeName?: string;
+    /**
+     * If set to `true`, the associated model attribute reverse relation will be private and hence not exposed to the API.
+     * Defaults to `false`.
+     */
+    privateReverseAttribute?: boolean;
+}
+export type ModelAttributeParams = StringModelAttributeParams | PasswordModelAttributeParams | UuidModelAttributeParams | CuidModelAttributeParams | JwtModelAttributeParams | StringArrayModelAttributeParams | NumberModelAttributeParams | BigIntModelAttributeParams | NumberArrayModelAttributeParams | BigIntArrayModelAttributeParams | SerialModelAttributeParams | BooleanModelAttributeParams | BooleanArrayModelAttributeParams | DatetimeModelAttributeParams | DatetimeArrayModelAttributeParams | JsonModelAttributeParams | ForeignModelAttributeParams | ForeignModelArrayAttributeParams;
+export declare class ModelAttribute {
+    name: string;
+    columnName: string;
+    description: string;
+    model: Model<any>;
+    type: ModelAttributeType;
+    private: boolean;
+    params: ModelAttributeParams;
+    isPrimaryKey: boolean;
+    policies: PolicyList;
+    example: any;
+    cuid: boolean;
+    defaultValue: any;
+    hasDefaultValue: boolean;
+    deprecation: string;
+    required: boolean;
+    unique: boolean;
+    isArray: boolean;
+    arrayDepth: number;
+    autoIncrement: boolean;
+    autoCreatedAt: boolean;
+    autoUpdatedAt: boolean;
+    options: ModelAttributeOption[];
+    foreignModelName: string;
+    foreignAttributeName: string;
+    foreignModel: Model<any>;
+    foreignModelPrimaryKey: ModelAttribute;
+    foreignModelArrayCountAttributeName: string;
+    relationAttributeName: string;
+    foreignReverseAttributeName: string;
+    foreignReverseCountAttributeName: string;
+    privateReverseAttribute: boolean;
+    scalar: Scalar;
+    nexusInputTypeName: string;
+    nexusOutputTypeName: string;
+    nexusEnumTypeName: string;
+    nexusEnumTypeDef: NexusEnumTypeDef<string>;
+    saveOnUpload: boolean;
+    acceptedMimeTypes: string[];
+    ignoredMimeTypes: string[];
+    noCreateInput: boolean;
+    noUpdateInput: boolean;
+    noDistinct: boolean;
+    /**
+     * @name constructor
+     * @param params {ImodelAttribute}
+     */
+    constructor(params: ModelAttributeParams, model: Model<any>);
+    serialize(input: any): any;
+    /**
+     * - Create relations between ModelAttributes to populate foreign models
+     * - Set `scalar` based on `apicult.scalars`
+     */
+    hydrate(apicult: Apicult, models: Model<any>[]): void;
+    getNexusTypeDefs(): NexusEnumTypeDef<string>[];
+    getShieldRules(): {
+        [x: string]: {
+            [x: string]: import("graphql-shield").IRule | import("graphql-shield/typings/rules").RuleTrue | import("graphql-shield/typings/rules").RuleFalse | import("graphql-shield/typings/rules").RuleAnd;
+        } | {
+            [x: string]: import("graphql-shield").IRule | import("graphql-shield/typings/rules").RuleTrue | import("graphql-shield/typings/rules").RuleFalse | import("graphql-shield/typings/rules").RuleAnd;
+        };
+    };
+    getPrismaDefaultDecorator(): string;
+    getPrismaAttributeName(): string;
+    getOpenApiAttributeSchema(): {
+        [x: string]: Record<string, any>;
+    };
+}
+
+// ===== dist/classes/ModelBlueprint.d.ts
+import { GraphQLError } from "graphql";
+import { CountBlueprintTransformParams } from "../blueprints/count.blueprint";
+import { CreateOneBlueprintTransformParams } from "../blueprints/createOne.blueprint";
+import { DeleteOneBlueprintTransformParams } from "../blueprints/deleteOne.blueprint";
+import { DistinctBlueprintTransformParams } from "../blueprints/distinct.blueprint";
+import { FindFirstBlueprintTransformParams } from "../blueprints/findFirst.blueprint";
+import { FindManyBlueprintTransformParams } from "../blueprints/findMany.blueprint";
+import { FindOneBlueprintTransformParams } from "../blueprints/findOne.blueprint";
+import { UpdateOneBlueprintTransformParams } from "../blueprints/updateOne.blueprint";
+import { Apicult, Context } from "./Apicult";
+import { Model, ModelArgs } from "./Model";
+import { PolicyList } from "./Policy";
+import { RestResponse } from "./Responses";
+import { RestEndpoint } from "./RestEndpoint";
+import type { NexusExtendTypeDef } from "nexus/dist/core";
+/**
+ * Available Apicult blueprints
+ *
+ * * `count` returns a simple record count that match given filters
+ * * `createOne` creates a new model record
+ * * `createOne` creates a multiple model records
+ * * `findMany` returns a subset of model records that match given filters
+ * * `findOne` returns a single model record given a primary key value
+ */
+export type ModelBlueprintCreateType = "createOne";
+export type ModelBlueprintReadType = "findOne" | "findMany" | "count" | "distinct" | "findFirst";
+export type ModelBlueprintUpdateType = "updateOne";
+export type ModelBlueprintDeleteType = "deleteOne";
+export type ModelBlueprintType = ModelBlueprintCreateType | ModelBlueprintReadType | ModelBlueprintUpdateType | ModelBlueprintDeleteType;
+export type ModelBlueprintOperation = "Query" | "Mutation";
+export interface ModelBlueprintResolveFnParams {
+    args: Record<string, any>;
+    context: Context;
+    blueprint: ModelBlueprint;
+    forbiddenError: RestResponse | GraphQLError;
+    notFoundError: RestResponse | GraphQLError;
+    populate: string[];
+}
+export type ModelBrlueprintTransformBaseParams = {
+    readonly args: ModelArgs;
+};
+export type ModelBlueprintTransformParams<T> = CountBlueprintTransformParams | CreateOneBlueprintTransformParams<T> | DeleteOneBlueprintTransformParams<T> | DistinctBlueprintTransformParams<T> | FindFirstBlueprintTransformParams<T> | FindOneBlueprintTransformParams<T> | FindManyBlueprintTransformParams<T> | UpdateOneBlueprintTransformParams<T>;
+/**
+ * Options for the ModelBlueprint constructor
+ */
+interface ModelBlueprintConstructorParams {
+    type: ModelBlueprintType;
+    model: Model<any>;
+    policies: PolicyList;
+}
+export declare class ModelBlueprint {
+    params: ModelBlueprintConstructorParams;
+    name: string;
+    type: ModelBlueprintType;
+    model: Model<any>;
+    policies: PolicyList;
+    inputTypeName: string;
+    operation: ModelBlueprintOperation;
+    endpointUrl: string;
+    static countOutputTypeName: string;
+    static sortDirectionEnumTypeName: string;
+    static openApiPaginateObjectName: string;
+    constructor(params: ModelBlueprintConstructorParams);
+    hydrate(apicult: Apicult): void;
+    getNexusTypeDefs(): NexusExtendTypeDef<string>[];
+    getRestEndpoints(): RestEndpoint<any, any>[];
+    static getStaticNexusTypeDefs(): (import("nexus/dist/core").NexusObjectTypeDef<string> | import("nexus/dist/core").NexusEnumTypeDef<string>)[];
+    getShieldRules(): {
+        [x: string]: {};
+    };
+    static getOpenApiStaticSchemas(): {
+        [x: string]: {
+            type: string;
+            properties: {
+                skip: {
+                    type: string;
+                    format: string;
+                    description: string;
+                    example: number;
+                };
+                take: {
+                    type: string;
+                    format: string;
+                    description: string;
+                    example: number;
+                };
+            };
+        };
+    };
+}
+export {};
+
+// ===== dist/classes/ModelCrud.d.ts
+import { Model } from "./Model";
+import { ModelBlueprint } from "./ModelBlueprint";
+import { PolicyList, PolicyNamesList } from "./Policy";
+import type { Apicult } from "./Apicult";
+export type ModelCrudAction = "create" | "read" | "update" | "delete";
+export interface ModelCrudParams {
+    type: ModelCrudAction;
+    policies: PolicyNamesList;
+}
+export type ModelCrudPolicies = Record<ModelCrudAction, PolicyNamesList> | PolicyNamesList;
+export declare class ModelCrud {
+    params: ModelCrudParams;
+    model: Model<any>;
+    type: ModelCrudAction;
+    blueprints: ModelBlueprint[];
+    policies: PolicyList;
+    constructor(params: ModelCrudParams, model: Model<any>);
+    hydrate(apicult: Apicult): void;
+    getNexusTypeDefs(): import("nexus/dist/core").NexusExtendTypeDef<string>[];
+    getShieldRules(): {
+        [x: string]: import("graphql-shield/typings/rules").RuleTrue;
+    };
+    getRestEndpoints(): import("./RestEndpoint").RestEndpoint<any, any>[];
+}
+
+// ===== dist/classes/Policy.d.ts
+import { GraphQLError, GraphQLResolveInfo } from "graphql";
+import { IRule as GraphQLShieldRule } from "graphql-shield";
+import { Apicult, Context } from "./Apicult";
+export type PolicyList = Policy[] | boolean;
+export type PolicyNamesList = string[] | boolean;
+export type PolicyArgs = Record<string, any>;
+export type PolicyCache = "no_cache" | "strict" | "contextual";
+/**
+ * Parameters for Policy constructor
+ */
+export interface PolicyParams {
+    /**
+     * Name of the policy.
+     *
+     * This name will be referred to by Controllers and Models.
+     */
+    name: string;
+    /**
+     * Optional description for the policy.
+     */
+    description?: string;
+    /**
+     * Custom error to return when the policy is denied.
+     *
+     * If none is provided, a default `FORBIDDEN` error is returned.
+     */
+    error?: GraphQLError;
+    /**
+     * https://graphql-shield.vercel.app/docs/rules#cache
+     *
+     * GraphQL Shield uses a caching mechanism to evaluate rules more efficiently.
+     * Since rules are evaluated on *per-field basis, this is a crucial component
+     * that makes graphql-shield fast.
+     *
+     * * `no_cache`: Prevents rules from being cached
+     * * `strict`: Use when rule relies on parent or args parameter as well (field specific modifications)
+     * * `contextual`: Use when rule only relies on context parameter (useful for authentication)
+     */
+    cache?: PolicyCache;
+    /**
+     * Function to execute whenever the policy needs to be checked.
+     * It must return `true` to allow or `false` to deny with a default FORBIDDEN error
+     */
+    resolve(parent: any, args: PolicyArgs, context: Context, info: GraphQLResolveInfo): Promise<boolean>;
+}
+export declare class Policy {
+    name: string;
+    description: string;
+    cache: PolicyCache;
+    rule: GraphQLShieldRule;
+    constructor(params: PolicyParams);
+    resolve(parent: any, args: PolicyArgs, context: Context, info: GraphQLResolveInfo): Promise<boolean>;
+    static getPolicies(apicult: Apicult): Policy[];
+    static hydratePolicies(apicult: Apicult, policyNames: PolicyNamesList): PolicyList;
+    static mergePolicies(policies1: PolicyList, policies2: PolicyList): PolicyList;
+    static toPolicyRules(policies: PolicyList): GraphQLShieldRule | import("graphql-shield/typings/rules").RuleTrue | import("graphql-shield/typings/rules").RuleFalse | import("graphql-shield/typings/rules").RuleAnd;
+    static isAllowed(policies: PolicyList, args: any, context: Context): Promise<boolean>;
+}
+
+// ===== dist/classes/Responses.d.ts
+import { Response } from "express";
+export declare enum HttpStatuses {
+    OK = 200,
+    BAD_REQUEST = 400,
+    UNAUTHORIZED = 401,
+    FORBIDDEN = 403,
+    NOT_FOUND = 404,
+    SERVER_ERROR = 500
+}
+export declare enum HttpMessages {
+    OK = "OK",
+    BAD_REQUEST = "Bad Request",
+    UNAUTHORIZED = "Unauthorized",
+    FORBIDDEN = "Forbidden",
+    NOT_FOUND = "Not Found",
+    SERVER_ERROR = "Server Error"
+}
+export declare enum GraphQLMessages {
+    BAD_REQUEST = "BAD_USER_INPUT",
+    UNAUTHORIZED = "UNAUTHORIZED",
+    FORBIDDEN = "FORBIDDEN",
+    NOT_FOUND = "OPERATION_RESOLUTION_FAILURE",
+    SERVER_ERROR = "INTERNAL_SERVER_ERROR"
+}
+export interface RestResponseParams {
+    status?: number;
+    message?: any;
+    download?: string;
+    downloadFilename?: string;
+}
+export declare class RestResponse {
+    status: number;
+    message: any;
+    download?: string;
+    downloadFilename?: string;
+    constructor(params: RestResponseParams);
+    send(res: Response): void | Response<any, Record<string, any>>;
+}
+export declare const successHttpResponse: (message?: any) => RestResponse;
+export declare const badRequestHttpResponse: (message?: any) => RestResponse;
+export declare const unauthorizedHttpResponse: (message?: any) => RestResponse;
+export declare const forbiddenHttpResponse: (message?: any) => RestResponse;
+export declare const notFoundHttpResponse: (message?: any) => RestResponse;
+export declare const serverErrorHttpResponse: (message?: any) => RestResponse;
+export declare const fileDownloadHttpResponse: (file: string, filename?: string) => RestResponse;
+export declare const badRequestGraphQLResponse: (message?: string) => import("graphql").GraphQLError;
+export declare const unauthorizedGraphQLResponse: (message?: string) => import("graphql").GraphQLError;
+export declare const forbiddenGraphQLResponse: (message?: string) => import("graphql").GraphQLError;
+export declare const notFoundGraphQLResponse: (message?: string) => import("graphql").GraphQLError;
+export declare const serverErrorGraphQLResponse: (message?: string) => import("graphql").GraphQLError;
+export declare const openApiErrorResponses: {
+    400: {
+        description: HttpMessages;
+    };
+    401: {
+        description: HttpMessages;
+    };
+    403: {
+        description: HttpMessages;
+    };
+    404: {
+        description: HttpMessages;
+    };
+    500: {
+        description: HttpMessages;
+    };
+};
+
+// ===== dist/classes/RestEndpoint.d.ts
+import { Apicult, Context } from "./Apicult";
+import { RestEndpointAttribute, RestEndpointAttributeKeyType, RestEndpointAttributeParams } from "./RestEndpointAttribute";
+import type { PolicyList, PolicyNamesList } from "./Policy";
+export type RestEndpointArgs = Record<string, any>;
+export type RestEndpointMethod = "get" | "post" | "patch" | "put" | "delete";
+export interface RestEndpointValidation<T> {
+    valid: boolean;
+    errors: string[];
+    parsed: T;
+}
+export interface RestEndpointParams<Args, Output> {
+    name: string;
+    description?: string;
+    method: RestEndpointMethod | RestEndpointMethod[];
+    url: string;
+    policies: PolicyNamesList;
+    resolve(args: Args, context: Context): Output;
+    args?: Record<string, RestEndpointAttributeParams>;
+    output?: Record<string, RestEndpointAttributeParams>;
+    openApiTag?: string;
+}
+export declare class RestEndpoint<Args extends Record<string, any>, Output extends Record<string, any>> {
+    params: RestEndpointParams<Args, Output>;
+    name: string;
+    description: string;
+    methods: RestEndpointMethod[];
+    policies: PolicyList;
+    expressUrl: string;
+    openApiUrl: string;
+    args: Record<string, RestEndpointAttribute>;
+    output: Record<string, RestEndpointAttribute>;
+    openApiTag: string;
+    prismaTransactionMaxWait: number;
+    prismaTransactionTimeout: number;
+    static ignoredAttributes: string[];
+    constructor(params: RestEndpointParams<Args, Output>);
+    hydrate(apicult: Apicult): void;
+    resolve(args: Args, context: Context): Promise<any>;
+    registerMiddleware(apicult: Apicult): void;
+    static getRestEndpoints(apicult: Apicult): RestEndpoint<any, any>[];
+    /**
+     * Check if all arguments are valid
+     */
+    validateAttributes<T>(type: RestEndpointAttributeKeyType, values: Record<string, any>): RestEndpointValidation<T>;
+    getOpenApiPathSchema(): {
+        [x: string]: Record<string, any>;
+    };
+}
+
+// ===== dist/classes/RestEndpointAttribute.d.ts
+import { ModelAttribute } from "./ModelAttribute";
+import type { Apicult } from "./Apicult";
+import type { RestEndpoint } from "./RestEndpoint";
+import type { Scalar } from "./Scalar";
+import type { Model } from "./Model";
+export type RestEndpointAttributeValidation = {
+    valid: boolean;
+    errors: string[];
+    parsed: any;
+};
+export type RestEndpointAttributeKeyType = "arg" | "output";
+export type RestEndpointAttributeType = "string" | "string[]" | "integer" | "integer[]" | "float" | "float[]" | "boolean" | "boolean[]" | "datetime" | "datetime[]" | "model" | "model[]" | "bigint" | "bigint[]" | "jwt" | "json";
+/**
+ * Possible values a string with restricted values can have
+ */
+export interface RestEndpointAttributeOption {
+    /**
+     * Actual value of the field
+     */
+    value: string;
+    /**
+     * Description for the value
+     */
+    description?: string;
+}
+/**
+ * Input or output for a single RestEndpoint
+ */
+export interface RestEndpointAttributeParams {
+    /**
+     * Optional description of the field
+     */
+    description?: string;
+    /**
+     * Is it required to call the RestEndpoint or to return it inside the success response?
+     */
+    required?: boolean;
+    type: RestEndpointAttributeType;
+    /**
+     * Name of the associated Model
+     *
+     * Ignored if `type` is not set to `model`
+     */
+    model?: string;
+    /**
+     * Format of the associated JSON attribute
+     *
+     * Ignored if `type` is not set to `json`
+     *
+     * It has the same format of RestEndpoint.args or RestEndpoint.output,
+     * where keys are the JSON key names and their values are of type
+     * `{type: "string"}`, etc.
+     */
+    json?: Record<string, RestEndpointAttributeParams>;
+    /**
+     * Depth of the array. Defaults to `1`
+     * Ignored if `type` does not end with `[]`.
+     * Only valid for scalar types
+     *
+     * Ie. An attribute with type `string[]` and `arrayDepth = 3`
+     * will be converted to `string[][][]`.
+     */
+    arrayDepth?: number;
+    /**
+     * Possible value options the attribute can have.
+     *
+     * Ignored if `type` is not set to `string`.
+     */
+    options?: RestEndpointAttributeOption[];
+    /**
+     * Default value for the attribute when none is defined
+     */
+    defaultValue?: any;
+    example?: any;
+}
+interface RestEndpointAdditionalParams {
+    name: string;
+    isUrlParam: boolean;
+    restEndpoint: RestEndpoint<any, any>;
+}
+/**
+ * Input or output for a single RestEndpoint
+ *
+ * @export
+ * @class RestEndpointAttribute
+ */
+export declare class RestEndpointAttribute {
+    params: RestEndpointAttributeParams;
+    name: string;
+    description: string;
+    required: boolean;
+    type: RestEndpointAttributeType;
+    scalar: Scalar;
+    restEndpoint: RestEndpoint<any, any>;
+    model: Model<any>;
+    json: RestEndpointAttribute[];
+    isArray: boolean;
+    arrayDepth: number;
+    isUrlParam: boolean;
+    defaultValue: any;
+    example: any;
+    options: RestEndpointAttributeOption[];
+    foreignModelName: string;
+    foreignModel: Model<any>;
+    foreignAttributeName: string;
+    foreignModelPrimaryKey: ModelAttribute;
+    constructor(params: RestEndpointAttributeParams, additionalParams: RestEndpointAdditionalParams);
+    hydrate(apicult: Apicult): void;
+    /**
+     * Validates and parses the attribute for a given value
+     *
+     * - Check if a value is null when it can not be null
+     * - Check if a value is an array when it must not be and viceversa
+     * - Check if a value is of a given type
+     */
+    validate(type: RestEndpointAttributeKeyType, value: any, parents?: string[]): RestEndpointAttributeValidation;
+    getOpenApiAttributeSchema(keyType: RestEndpointAttributeKeyType): {
+        [x: string]: Record<string, any>;
+    };
+}
+export {};
+
+// ===== dist/classes/Scalar.d.ts
+import { NexusInputObjectTypeDef, NexusObjectTypeDef, NexusScalarTypeDef } from "nexus/dist/core";
+import { Model } from "./Model";
+import type { Apicult } from "./Apicult";
+import type { GraphQLScalarType } from "graphql";
+export type OpenApiType = "string" | "number" | "integer" | "boolean" | "array" | "object";
+export interface ScalarParams {
+    apicultType: string;
+    nexusType: string | NexusScalarTypeDef<string> | GraphQLScalarType;
+    nexusInputType?: NexusInputObjectTypeDef<string>;
+    nexusFilterType?: NexusInputObjectTypeDef<string>;
+    nexusFilterArrayType?: NexusInputObjectTypeDef<string>;
+    nexusOutputType?: string | NexusObjectTypeDef<string> | Model<any>;
+    prismaType: string;
+    prismaSchema?: string;
+    prismaFilters?: Record<string, string>;
+    openApiType: OpenApiType;
+    openApiFormat?: string;
+    sortable: boolean;
+    fallback: any;
+    getPrismaDefaultDecorator?(value: any): string;
+    getPrismaDefaultDecoratorValue?(value: any): string;
+    validate?(value: any): boolean;
+    parse?(value: string): any;
+    serialize?(value: any): string;
+    example: any;
+}
+export declare class Scalar {
+    params: ScalarParams;
+    apicultType: string;
+    model: Model<any>;
+    prismaType: string;
+    prismaSchema: string;
+    prismaFilters: Record<string, string>;
+    nexusTypeName: string;
+    nexusTypeDef: NexusScalarTypeDef<string>;
+    nexusInputTypeName: string;
+    nexusInputTypeDef: NexusInputObjectTypeDef<string> | NexusScalarTypeDef<string>;
+    nexusFilterTypeName: string;
+    nexusFilterTypeDef: NexusInputObjectTypeDef<string>;
+    nexusFilterArrayTypeName: string;
+    nexusFilterArrayTypeDef: NexusInputObjectTypeDef<string>;
+    nexusOutputTypeName: string;
+    nexusOutputTypeDef: NexusObjectTypeDef<string> | NexusScalarTypeDef<string>;
+    openApiType: OpenApiType;
+    openApiFormat: string;
+    sortable: boolean;
+    fallback: any;
+    example: any;
+    constructor(params: ScalarParams);
+    static getScalars(apicult: Apicult): Scalar[];
+    getNexusTypeDefs(): (NexusObjectTypeDef<string> | NexusInputObjectTypeDef<string> | NexusScalarTypeDef<string>)[];
+    getPrismaDefaultDecorator(value: any): string;
+    getPrismaDefaultDecoratorValue(value: any): string;
+    static getShieldRules(apicult: Apicult): {};
+    validate(value: any): any;
+    parse(value: any): any;
+    serialize(value: any): any;
+}
+
+// ===== dist/classes/Seed.d.ts
+import type { Apicult } from "./Apicult";
+import type { Model } from "./Model";
+export interface SeedOptions {
+    /**
+     * Truncate model table before inserting any record
+     */
+    truncate?: boolean;
+    /**
+     * Skip already existing records
+     */
+    skipDuplicates?: boolean;
+}
+export interface SeedParams<T> {
+    /**
+     * Name of the model
+     */
+    model: string;
+    /**
+     * Options for this seed
+     */
+    options?: SeedOptions;
+    /**
+     * Array of data objects to seed
+     */
+    data: T[];
+    /**
+     * If `true`, data will not be seeded
+     */
+    disabled?: boolean;
+}
+export declare class Seed<T = Record<string, any>> {
+    params: SeedParams<T>;
+    model: Model<any>;
+    options: SeedOptions;
+    data: any[];
+    dependencies: Model<any>[];
+    nullableDependencies: Model<any>[];
+    disabled: boolean;
+    constructor(params: SeedParams<T>);
+    hydrate(apicult: Apicult): void;
+    static getSeeds(apicult: Apicult): Seed<Record<string, any>>[];
+    static seedData(apicult: Apicult): Promise<void>;
+}
+
+// ===== dist/classes/Server.d.ts
+/// <reference types="node" />
+import { ApolloServer } from "@apollo/server";
+import { Apicult, Context } from "./Apicult";
+import type { Server as HttpServer } from "http";
+import type { Express } from "express";
+/**
+ * Interface for the JWT user session object
+ *
+ * @interface ApicultAuthenticatedUser
+ */
+export interface ApicultAuthenticatedUser {
+    raw: string;
+    payload: any;
+    iat: Date;
+    exp: Date;
+}
+/**
+ * Interface for Express.Request.user
+ */
+declare global {
+    namespace Express {
+        interface Request {
+            jwt?: ApicultAuthenticatedUser;
+        }
+    }
+}
+export interface ServerParams {
+    apicult: Apicult;
+}
+export declare class Server {
+    url: string;
+    app: Express;
+    port: number;
+    httpServer: HttpServer;
+    graphQLServer: ApolloServer<Context>;
+    prismaMirrorApp: Express;
+    prismaMirrorServer: HttpServer;
+    apicult: Apicult;
+    isPrismaMirrorStarted: boolean;
+    corsOrigin: string;
+    constructor(params: ServerParams);
+    /**
+     * Get all policy rules from methods and fields in the GraphQl API
+     */
+    getGraphQLShieldRules(): {};
+    /**
+     * Generate the own GraphQL schema from Model definitions
+     */
+    generateGraphQLSchema(): import("nexus/dist/core").NexusGraphQLSchema;
+    generateOpenApiSchema(): {
+        openapi: string;
+        info: {
+            title: string;
+            description: string;
+            termsOfService: string;
+        };
+        servers: {
+            url: string;
+        }[];
+        components: {
+            schemas: {
+                [x: string]: {
+                    type: string;
+                    properties: {
+                        skip: {
+                            type: string;
+                            format: string;
+                            description: string;
+                            example: number;
+                        };
+                        take: {
+                            type: string;
+                            format: string;
+                            description: string;
+                            example: number;
+                        };
+                    };
+                };
+            } & Record<string, any>;
+        };
+        paths: Record<string, any>;
+    };
+    checkHttpsCertificates(): void;
+    /**
+     * Start the server!
+     */
+    start(): Promise<void>;
+    startGraphQlServer(): Promise<void>;
+    startHttpServer(): Promise<void>;
+    printWelcomeMessage(): void;
+    startPrismaMirrorServer(apicult: Apicult): Promise<void>;
+    stopPrismaMirrorServer(): Promise<void>;
+}
+
+// ===== dist/classes/Struct.d.ts
+import { NexusInputObjectTypeDef, NexusObjectTypeDef } from "nexus/dist/core";
+import { Apicult } from "./Apicult";
+import { StructAttribute } from "./StructAttribute";
+import type { StructAttributeParams } from "./StructAttribute";
+export interface StructParams {
+    name: string;
+    description?: string;
+    attributes: Record<string, StructAttributeParams>;
+    inputName?: string;
+    outputName?: string;
+}
+export declare class Struct {
+    params: StructParams;
+    name: string;
+    description?: string;
+    attributes: Record<string, StructAttribute>;
+    nexusInputTypeName: string;
+    nexusOutputTypeName: string;
+    nexusStructTypeDefs: (NexusObjectTypeDef<string> | NexusInputObjectTypeDef<string>)[];
+    constructor(params: StructParams);
+    static getStructs(apicult: Apicult): Struct[];
+    hydrate(apicult: Apicult): void;
+    getNexusTypeDefs(): (NexusObjectTypeDef<string> | NexusInputObjectTypeDef<string> | import("nexus/dist/core").NexusEnumTypeDef<any>)[];
+    static getShieldRules(apicult: Apicult): {};
+    getRawPrismaInclude(populate: string[], apicult: Apicult): any;
+}
+
+// ===== dist/classes/StructAttribute.d.ts
+import { NexusEnumTypeDef } from "nexus/dist/core";
+import { Apicult } from "./Apicult";
+import { Model } from "./Model";
+import { Scalar } from "./Scalar";
+import { Struct } from "./Struct";
+export type StructAttributeType = "string" | "string[]" | "integer" | "integer[]" | "float" | "float[]" | "boolean" | "boolean[]" | "datetime" | "datetime[]" | "json" | "bigint" | "bigint[]" | "jwt" | "model" | "model[]" | "struct" | "struct[]";
+export interface StructAttributeOption {
+    /**
+     * Actual value of the field
+     */
+    value: string;
+    /**
+     * Description for the value
+     */
+    description?: string;
+}
+export interface StructAttributeBaseParams {
+    description?: string;
+    required?: boolean;
+}
+export interface StringStructAttributeParams extends StructAttributeBaseParams {
+    type: "string";
+    example?: string;
+    options?: StructAttributeOption[];
+}
+export interface StringArrayStructAttributeParams extends StructAttributeBaseParams {
+    type: "string[]";
+    arrayDepth?: number;
+    example?: string[];
+}
+export interface NumberStructAttributeParams extends StructAttributeBaseParams {
+    type: "integer" | "float";
+    example?: number;
+}
+export interface BigIntStructAttributeParams extends StructAttributeBaseParams {
+    type: "bigint";
+    example?: bigint | number;
+}
+export interface NumberArrayStructAttributeParams extends StructAttributeBaseParams {
+    type: "integer[]" | "float[]";
+    arrayDepth?: number;
+    example?: number[];
+}
+export interface BigIntArrayStructAttributeParams extends StructAttributeBaseParams {
+    type: "bigint[]";
+    arrayDepth?: number;
+    example?: (bigint | number)[];
+}
+export interface BooleanStructAttributeParams extends StructAttributeBaseParams {
+    type: "boolean";
+    example?: boolean;
+}
+export interface BooleanArrayStructAttributeParams extends StructAttributeBaseParams {
+    type: "boolean[]";
+    example?: boolean[];
+}
+export interface DatetimeStructAttributeParams extends StructAttributeBaseParams {
+    type: "datetime";
+    example?: Date;
+}
+export interface DatetimeArrayStructAttributeParams extends StructAttributeBaseParams {
+    type: "datetime[]";
+    example?: Date[];
+}
+export interface JsonStructAttributeParams extends StructAttributeBaseParams {
+    type: "json";
+    example?: Record<string, any>;
+}
+export interface ModelStructAttributeParams extends StructAttributeBaseParams {
+    type: "model";
+    /**
+     * Name of the associated Model
+     */
+    model: string;
+    /**
+     * Name of foreign attribute models to populate in Prisma calls when attribute is passed as `args`
+     */
+    populate?: string | string[];
+}
+export interface ModelArrayStructAttributeParams extends StructAttributeBaseParams {
+    type: "model[]";
+    /**
+     * Name of the associated Model
+     */
+    model: string;
+    /**
+     * Name of foreign attribute models to populate in Prisma calls when attribute is passed as `args`
+     */
+    populate?: string | string[];
+    /**
+     * Depth of the array. Defaults to `1`
+     * Ignored if `type` does not end with `[]`.
+     * Only valid for scalar types
+     *
+     * Ie. An attribute with type `string[]` and `arrayDepth = 3`
+     * will be converted to `string[][][]`.
+     */
+    arrayDepth?: number;
+}
+export interface StructStructAttributeParams extends StructAttributeBaseParams {
+    type: "struct";
+    /**
+     * Name of the associated Struct
+     *
+     * Ignored if `type` is not set to `struct`
+     */
+    struct: string;
+    /**
+     * Name of foreign attribute models to populate in Prisma calls when attribute is passed as `args`
+     */
+    populate?: string | string[];
+}
+export interface StructArrayStructAttributeParams extends StructAttributeBaseParams {
+    type: "struct[]";
+    /**
+     * Name of the associated Struct
+     *
+     * Ignored if `type` is not set to `struct`
+     */
+    struct: string;
+    /**
+     * Name of foreign attribute models to populate in Prisma calls when attribute is passed as `args`
+     */
+    populate?: string | string[];
+    /**
+     * Depth of the array. Defaults to `1`
+     * Ignored if `type` does not end with `[]`.
+     * Only valid for scalar types
+     *
+     * Ie. An attribute with type `string[]` and `arrayDepth = 3`
+     * will be converted to `string[][][]`.
+     */
+    arrayDepth?: number;
+}
+export type StructAttributeParams = StringStructAttributeParams | StringArrayStructAttributeParams | NumberStructAttributeParams | BigIntStructAttributeParams | NumberArrayStructAttributeParams | BigIntArrayStructAttributeParams | BooleanStructAttributeParams | BooleanArrayStructAttributeParams | DatetimeStructAttributeParams | DatetimeArrayStructAttributeParams | JsonStructAttributeParams | ModelStructAttributeParams | ModelArrayStructAttributeParams | StructStructAttributeParams | StructArrayStructAttributeParams;
+export declare class StructAttribute {
+    params: StructAttributeParams;
+    _struct: Struct;
+    struct: Struct;
+    foreignStruct: Struct;
+    name: string;
+    description: string;
+    type: StructAttributeType;
+    model: Model<any>;
+    scalar: Scalar;
+    isArray: boolean;
+    required: boolean;
+    arrayDepth: number;
+    options: StructAttributeOption[];
+    nexusInputTypeName: string;
+    nexusOutputTypeName: string;
+    nexusEnumTypeName: string;
+    nexusEnumTypeDef: NexusEnumTypeDef<string>;
+    constructor(params: StructAttributeParams, name: string, struct: Struct);
+    hydrate(apicult: Apicult, structs: Struct[]): void;
+    getNexusTypeDefs(): NexusEnumTypeDef<any>[];
+}
+
+// ===== dist/classes/Trigger.d.ts
+import { Apicult, Context } from "./Apicult";
+export type TriggerResolveFn = (context: Context) => Promise<void>;
+export type TriggerResolveFnWithEvent = (event: any, context: Context) => Promise<any>;
+export interface TriggerParams {
+    onBeforeStart?: TriggerResolveFn;
+    onStart?: TriggerResolveFn;
+    onStop?: TriggerResolveFn;
+    onUnhandledRejection?: TriggerResolveFnWithEvent;
+    onUncaughtException?: TriggerResolveFnWithEvent;
+}
+export declare class Trigger {
+    params: TriggerParams;
+    prismaTransactionMaxWait: number;
+    prismaTransactionTimeout: number;
+    constructor(params: TriggerParams);
+    hydrate(apicult: Apicult): void;
+    onBeforeStart(context: Context): Promise<void>;
+    onStart(context: Context): Promise<void>;
+    onStop(context: Context): Promise<void>;
+    onUnhandledRejection(event: any, context: Context): Promise<any>;
+    onUncaughtException(event: any, context: Context): Promise<any>;
+    static getTrigger(apicult: Apicult): Trigger;
+}
+
+// ===== dist/cli/actions/deploy.d.ts
+import { Apicult } from "../../classes/Apicult";
+import { ApicultCliParameters } from "..";
+export default function deploy(apicult: Apicult, params: ApicultCliParameters, args: string[]): Promise<boolean>;
+
+// ===== dist/cli/actions/patch.d.ts
+import { Apicult } from "../../classes/Apicult";
+import { ApicultCliParameters } from "..";
+export default function patch(apicult: Apicult, params: ApicultCliParameters, args: string[]): Promise<boolean>;
+
+// ===== dist/cli/actions/prisma.d.ts
+import { Apicult } from "../../classes/Apicult";
+import { ApicultCliParameters } from "..";
+export default function prisma(apicult: Apicult, params: ApicultCliParameters, args: string[]): Promise<boolean>;
+
+// ===== dist/cli/actions/start.d.ts
+import { Apicult } from "../../classes/Apicult";
+import { ApicultCliParameters } from "..";
+export default function start(apicult: Apicult, params: ApicultCliParameters, args: string[]): Promise<boolean>;
+
+// ===== dist/cli/actions/studio.d.ts
+import { Apicult } from "../../classes/Apicult";
+import { ApicultCliParameters } from "..";
+export default function studio(apicult: Apicult, params: ApicultCliParameters, args: string[]): Promise<boolean>;
+
+// ===== dist/cli/index.d.ts
+#!/usr/bin/env node
+import { ApicultParameters } from "../classes/Apicult";
+export interface ApicultCliParameters extends ApicultParameters {
+    createOnly?: boolean;
+    verbose?: boolean;
+}
+
+// ===== dist/cli/init.d.ts
+import { Apicult } from "../classes/Apicult";
+import { ApicultCliParameters } from "./";
+declare const _default: (params: ApicultCliParameters) => Promise<Apicult>;
+export default _default;
+
+// ===== dist/lib/apollo/apolloLogPlugin.d.ts
+/**
+ * Apollo Plugin to log GraphQL operations
+ * Heavily inspired by https://github.com/shellscape/apollo-log
+ * but rewritten to use Apicult log
+ */
+import { ApolloServerPlugin } from "@apollo/server";
+export default function (): ApolloServerPlugin;
+
+// ===== dist/lib/crypto/jwt.d.ts
+export interface EncodeJwtOptions {
+    minutes?: number;
+    secret?: string;
+}
+export declare function encodeJWT(input: any, options?: EncodeJwtOptions): string;
+export interface DecodeJwtOptions {
+    secret?: string;
+}
+export declare function decodeJWT(jwt: string, options?: DecodeJwtOptions): import("jsonwebtoken").JwtPayload;
+
+// ===== dist/lib/crypto/password.d.ts
+export declare function hashPassword(plain: string): string;
+export declare function comparePassword(plain: string, hash?: string): boolean;
+
+// ===== dist/lib/interfaces/Nullable.d.ts
+export type Nullable<T> = {
+    [P in keyof T]: T[P] | null;
+};
+
+// ===== dist/lib/nexus/checkModelArgConsistency.d.ts
+import { Model } from "../../classes/Model";
+import { Context } from "../../main";
+export interface SanitizeModelArgsParams {
+    model: Model<any>;
+    args: Record<string, any>;
+    context: Context;
+}
+export declare function checkModelArgConsistency(params: SanitizeModelArgsParams): Promise<Record<string, any>>;
+
+// ===== dist/lib/nexus/getNexusControllerTypes.d.ts
+import { Apicult } from "../../main";
+import type { Controller } from "../../classes/Controller";
+export default function getNexusControllerTypes(controller: Controller<any, any>, apicult: Apicult): (import("nexus/dist/core").NexusObjectTypeDef<string> | import("nexus/dist/core").NexusExtendTypeDef<any>)[];
+
+// ===== dist/lib/nexus/getNexusFilterInputType.d.ts
+import { ModelAttribute } from "../../classes/ModelAttribute";
+import type { Model } from "../../classes/Model";
+export default function getNexusFilterInputType(model: Model<any>, ignoredAttribute?: ModelAttribute): import("nexus/dist/core").NexusInputObjectTypeDef<string>;
+
+// ===== dist/lib/nexus/getNexusModelTypes.d.ts
+import { NexusEnumTypeDef, NexusInputObjectTypeDef } from "nexus/dist/core";
+import { Apicult } from "../../classes/Apicult";
+import type { Model } from "../../classes/Model";
+declare const _default: (model: Model<any>, apicult: Apicult) => (import("nexus/dist/core").NexusObjectTypeDef<string> | NexusInputObjectTypeDef<string> | NexusEnumTypeDef<string>)[];
+export default _default;
+
+// ===== dist/lib/nexus/getNexusOptionsEnumType.d.ts
+import { ModelAttribute } from "../../classes/ModelAttribute";
+import { StructAttribute } from "../../classes/StructAttribute";
+import type { ControllerAttribute } from "../../classes/ControllerAttribute";
+export default function getNexusOptionsEnumType(attribute: ModelAttribute | ControllerAttribute<"arg"> | StructAttribute): import("nexus/dist/core").NexusEnumTypeDef<string>;
+
+// ===== dist/lib/nexus/getNexusSortEnumType.d.ts
+import type { Model } from "../../classes/Model";
+declare const _default: (model: Model<any>, ignoredAttribute?: string) => import("nexus/dist/core").NexusEnumTypeDef<string>;
+export default _default;
+
+// ===== dist/lib/nexus/getNexusStructTypes.d.ts
+import { Struct } from "../../classes/Struct";
+export default function getNexusObjectTypes(struct: Struct): (import("nexus/dist/core").NexusObjectTypeDef<string> | import("nexus/dist/core").NexusInputObjectTypeDef<string>)[];
+
+// ===== dist/lib/nexus/sanitizeControllerArgs.d.ts
+import { Controller } from "../../classes/Controller";
+import { Context, ControllerAttribute, StructAttribute } from "../../main";
+export interface SanitizeControllerArgsParams {
+    controller: Controller<any, any>;
+    args: Record<string, any>;
+    context: Context;
+}
+export declare function sanitizeControllerArgs(params: SanitizeControllerArgsParams): Promise<Record<string, any>>;
+export interface SanitizeModelArgParams {
+    controller: Controller<any, any>;
+    arg: ControllerAttribute<"arg"> | StructAttribute;
+    prismaInclude?: any;
+    argValue: any;
+    context: Context;
+    name: string;
+}
+export declare function sanitizeModelArg(params: SanitizeModelArgParams): Promise<any>;
+export interface SanitizeStructArgParams {
+    controller: Controller<any, any>;
+    arg: ControllerAttribute<"arg"> | StructAttribute;
+    argValue: any;
+    context: Context;
+    prismaInclude?: Record<string, any>;
+    name: string;
+}
+export declare function sanitizeStructArg(params: SanitizeStructArgParams): Promise<Record<string, any>>;
+
+// ===== dist/lib/prisma/copyPrismaModulesFolder.d.ts
+/**
+ * Copy prisma generated files from main node modules folder
+ * into apicult's node modules prisma folder
+ *
+ * Only necessary when developing Apicult with a `yarn link`
+ */
+import { Apicult } from "../../classes/Apicult";
+export default function copyPrismaDotModulesFolder(apicult: Apicult): void;
+export declare function existsDotPrismaFolder(apicult: Apicult): boolean;
+export declare function isPrismaClientInitialized(apicult: Apicult): boolean;
+
+// ===== dist/lib/prisma/downloadPrismaMirrorFile.d.ts
+import { Apicult } from "../../main";
+export default function downloadPrismaMirrorFile(apicult: Apicult, path: string): Promise<string>;
+
+// ===== dist/lib/prisma/executePrismaCommand.d.ts
+import { Apicult } from "../../classes/Apicult";
+export interface ExecutePrismaCommandParams {
+    command: string;
+    args: string[];
+    verbose: boolean;
+    apicult: Apicult;
+}
+export default function executePrismaCommand(params: ExecutePrismaCommandParams): Promise<void>;
+export declare function existsPrismaFolder(): boolean;
+
+// ===== dist/lib/prisma/fixSequences.d.ts
+/**
+ * Serial sequences for PostgreSQL get bugged when seeding data and restart to 1
+ * When running Apicult with `--fix-sequences`, every sequence in the database gets fixed
+ *
+ * Official PostgreSQL Docs: https://wiki.postgresql.org/wiki/Fixing_Sequences
+ */
+import { Apicult } from "../../classes/Apicult";
+export declare function fixSequences(apicult: Apicult, force?: boolean): Promise<void>;
+
+// ===== dist/lib/prisma/generatePrismaSchema.d.ts
+import type { Apicult } from "../../classes/Apicult";
+export default function generatePrismaSchema(apicult: Apicult, verbose?: boolean): Promise<void>;
+
+// ===== dist/lib/prisma/initDefaultPrismaSchema.d.ts
+import { Apicult } from "../../classes/Apicult";
+export default function initDefaultPrismaSchema(apicult: Apicult): void;
+
+// ===== dist/lib/prisma/parsePrismaOrderBy.d.ts
+import type { Model } from "../../classes/Model";
+export default function parsePrismaOrderBy(model: Model<any>, sort: string): {
+    [x: string]: string;
+}[];
+
+// ===== dist/lib/prisma/parsePrismaWhere.d.ts
+import type { Model } from "../../classes/Model";
+export default function parsePrismaWhere(model: Model<any>, filters: Record<string, any>, insensitive: boolean): any;
+
+// ===== dist/lib/prisma/registerPrismaMiddleware.d.ts
+import { Apicult } from "../../classes/Apicult";
+/**
+ * Creates a new Prisma Client for `context.db` and sets soft delete and lifecycle middlewares for models
+ * @returns PrismaClient
+ */
+export default function registerPrismaMiddleware(apicult: Apicult): void;
+
+// ===== dist/lib/prisma/seedPrismaData.d.ts
+import { Apicult } from "../../classes/Apicult";
+export default function seedPrismaData(apicult: Apicult): Promise<void>;
+
+// ===== dist/lib/utils/array.d.ts
+export declare function getChildrenPopulate(populate: string[], name: string): any[];
+
+// ===== dist/lib/utils/commander.d.ts
+export declare function intParser(value: string, errorMsg?: string): string;
+
+// ===== dist/lib/utils/executeCommand.d.ts
+import { Apicult } from "../../classes/Apicult";
+export interface ExecuteCommandParams {
+    command: string | string[];
+    apicult: Apicult;
+    verbose: boolean;
+}
+export default function executeCommand({ command, apicult, verbose, }: ExecuteCommandParams): Promise<void>;
+
+// ===== dist/lib/utils/getFilesOfType.d.ts
+export default function getFilesOfType<T = any>(dirs: string[], types: string[], filenames?: string[]): T[];
+
+// ===== dist/lib/utils/getModelErrors.d.ts
+import type { Model } from "../../classes/Model";
+import type { ModelAttribute } from "../../classes/ModelAttribute";
+export declare function getModelErrors(model: Model<any>, models: Model<any>[]): string[];
+export declare function getModelAttributeErrors(attribute: ModelAttribute, models: Model<any>[]): string[];
+
+// ===== dist/lib/utils/hash.d.ts
+export declare function hashFile(file: string): string;
+
+// ===== dist/lib/utils/locales.d.ts
+/**
+ * Gets a translation for the output
+ */
+declare const localeMap: {
+    readonly en: {
+        blueprints: {
+            unsafe_transactional_mutation_arg_description: string;
+        };
+    };
+};
+export type ApicultLocale = keyof typeof localeMap;
+export declare let LOCALE: ApicultLocale;
+export declare function setLocale(locale: ApicultLocale): void;
+export default function translate(key: string, parameters?: Record<string, any>, locale?: ApicultLocale): any;
+export {};
+
+// ===== dist/lib/utils/object.d.ts
+/**
+ * Some objects might be stringified as [object Object],
+ * while others (generally class instances) might be just a string.
+ * There is a special edge-case with GraphQL Errors
+ */
+export declare function stringify(payload: any): any;
+
+// ===== dist/lib/utils/pascalCase.d.ts
+declare const _default: (text: string) => string;
+export default _default;
+
+// ===== dist/lib/utils/reqUtils.d.ts
+import type { Context } from "../../classes/Apicult";
+export interface JwtRequest {
+    __jwt: string;
+}
+export declare function enhanceReq(req: any): any;
+export declare function enhanceContext(context: Context, req: any): Context;
+export declare function getArgsFromReq<T extends Record<string, any>>(req: any): T;
+
+// ===== dist/lib/utils/sleep.d.ts
+export default function sleep(ms: number): Promise<unknown>;
+
+// ===== dist/lib/utils/string.d.ts
+export declare function randomString(length: number): string;
+export declare function randomNumericString(length: number): string;
+
+// ===== dist/lib/utils/transpiler.d.ts
+import { Apicult } from "../../classes/Apicult";
+export default function transpile(apicult: Apicult): Promise<void>;
+export declare function getAliasesFromTsConfig(apicult: Apicult): Record<string, string>;
+export interface RewriteAliasesParams {
+    apicult: Apicult;
+    aliases: Record<string, string>;
+    entryPoints: string[];
+}
+export declare function rewriteAliases(params: RewriteAliasesParams): void;
+
+// ===== dist/main.d.ts
+/**
+ * Global exports for the `apicult` package
+ *
+ * import { whatever } from 'apicult'
+ */
+export { Log, LogFormat, LogLevel, LOG_LEVELS, LogColorMode, LogParams, LogLevelSeverity, } from "./classes/Log";
+export { Model, ModelParams, ModelRecord, ModelArgs, ModelTransformArgsParams, ModelAllowRecordParams, ModelAllowRecordsParams, ModelIsAllowRecordNeededParams, } from "./classes/Model";
+export { Query, Mutation, ControllerTransformArgsParams, ControllerTransformOutputParams, Controller, } from "./classes/Controller";
+export { ControllerAttribute, ControllerAttributeParams, ControllerAttributeType, } from "./classes/ControllerAttribute";
+export { Policy, PolicyParams, PolicyCache, PolicyList, PolicyNamesList, PolicyArgs, } from "./classes/Policy";
+export { ModelBlueprintType, ModelBlueprintCreateType, ModelBlueprintReadType, ModelBlueprintUpdateType, ModelBlueprintDeleteType, ModelBlueprintOperation, } from "./classes/ModelBlueprint";
+export { Seed, SeedParams, SeedOptions } from "./classes/Seed";
+export { Cron, CronParams } from "./classes/Cron";
+export { Struct, StructParams } from "./classes/Struct";
+export { StructAttribute, StructAttributeParams, StructAttributeType, } from "./classes/StructAttribute";
+export { hashPassword, comparePassword } from "./lib/crypto/password";
+export { encodeJWT, decodeJWT, EncodeJwtOptions, DecodeJwtOptions, } from "./lib/crypto/jwt";
+export { File, FileConfig, FileInterface, FileParams } from "./classes/File";
+export { Apicult, ApicultParameters, Context, ApicultAuthenticatedUser, DEFAULT_APICULT_PARAMETERS, log, } from "./classes/Apicult";
+export { ApicultError, ApicultErrorParams } from "./classes/ApicultError";
+export { RestEndpoint, RestEndpointParams, RestEndpointArgs, RestEndpointMethod, RestEndpointValidation, } from "./classes/RestEndpoint";
+export { RestEndpointAttribute, RestEndpointAttributeParams, RestEndpointAttributeKeyType, RestEndpointAttributeOption, RestEndpointAttributeType, RestEndpointAttributeValidation, } from "./classes/RestEndpointAttribute";
+export { HttpMessages, HttpStatuses, RestResponse, RestResponseParams, successHttpResponse, badRequestHttpResponse, forbiddenHttpResponse, notFoundHttpResponse, serverErrorHttpResponse, unauthorizedHttpResponse, fileDownloadHttpResponse, badRequestGraphQLResponse, unauthorizedGraphQLResponse, forbiddenGraphQLResponse, notFoundGraphQLResponse, serverErrorGraphQLResponse, openApiErrorResponses, } from "./classes/Responses";
+export { LogFilenameFn, LogLevelConsoleMethod, LogOptions, LogTransport, LogTransportParams, LogTransportType, } from "./classes/LogTransport";
+export { Trigger, TriggerParams, TriggerResolveFn } from "./classes/Trigger";
+export { Nullable } from "./lib/interfaces/Nullable";
+export { ModelCrudPolicies } from "./classes/ModelCrud";
+
+// ===== dist/scalars/BigInt.scalar.d.ts
+import { Scalar } from "../classes/Scalar";
+declare const _default: Scalar;
+export default _default;
+
+// ===== dist/scalars/Boolean.scalar.d.ts
+import { Scalar } from "../classes/Scalar";
+declare const _default: Scalar;
+export default _default;
+
+// ===== dist/scalars/DateTime.scalar.d.ts
+import { Scalar } from "../classes/Scalar";
+declare const _default: Scalar;
+export default _default;
+
+// ===== dist/scalars/File.scalar.d.ts
+import { Scalar } from "../classes/Scalar";
+declare const _default: Scalar;
+export default _default;
+
+// ===== dist/scalars/Float.scalar.d.ts
+import { Scalar } from "../classes/Scalar";
+declare const _default: Scalar;
+export default _default;
+
+// ===== dist/scalars/Integer.scalar.d.ts
+import { Scalar } from "../classes/Scalar";
+declare const _default: Scalar;
+export default _default;
+
+// ===== dist/scalars/JSON.scalar.d.ts
+import { Scalar } from "../classes/Scalar";
+declare const _default: Scalar;
+export default _default;
+
+// ===== dist/scalars/JWT.scalar.d.ts
+import { Scalar } from "../classes/Scalar";
+declare const _default: Scalar;
+export default _default;
+
+// ===== dist/scalars/String.scalar.d.ts
+import { Scalar } from "../classes/Scalar";
+declare const _default: Scalar;
+export default _default;
+
+// ===== dist/scalars/UUID.scalar.d.ts
+import { Scalar } from "../classes/Scalar";
+declare const _default: Scalar;
+export default _default;

@@ -1,0 +1,6 @@
+{
+  "name": "apicult-contract-fixture",
+  "description": "Aplicación de prueba para las pruebas de contrato de Apicult",
+  "version": "0.0.0",
+  "private": true
+}

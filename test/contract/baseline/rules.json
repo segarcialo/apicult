@@ -1,0 +1,325 @@
+{
+  "AuthorizeOutput": {
+    "expiration": {
+      "RuleTrue": []
+    },
+    "jwt": {
+      "RuleTrue": []
+    },
+    "session": {
+      "RuleTrue": []
+    }
+  },
+  "Count": {
+    "RuleTrue": []
+  },
+  "MeOutput": {
+    "session": "isAuthenticated"
+  },
+  "Mutation": {
+    "authorize": {
+      "RuleTrue": []
+    },
+    "createProject": {
+      "RuleAnd": [
+        "isAuthenticated",
+        "isAdmin"
+      ]
+    },
+    "createTicket": "isAuthenticated",
+    "createTicketComment": "isAuthenticated",
+    "createUser": "isAuthenticated",
+    "createZone": {
+      "RuleTrue": []
+    },
+    "deleteProject": "isAdmin",
+    "deleteTicket": "isAuthenticated",
+    "deleteTicketComment": "isAuthenticated",
+    "deleteUser": "isAuthenticated",
+    "deleteZone": {
+      "RuleTrue": []
+    },
+    "updateProject": "isAuthenticated",
+    "updateTicket": "isAuthenticated",
+    "updateTicketComment": "isAuthenticated",
+    "updateUser": "isAuthenticated",
+    "updateZone": {
+      "RuleTrue": []
+    },
+    "uploadFileDemo": "isAuthenticated"
+  },
+  "Project": {
+    "active": {
+      "RuleTrue": []
+    },
+    "budget": {
+      "RuleTrue": []
+    },
+    "createdAt": {
+      "RuleTrue": []
+    },
+    "hours": {
+      "RuleTrue": []
+    },
+    "members": {
+      "RuleTrue": []
+    },
+    "members_username": {
+      "RuleTrue": []
+    },
+    "metadata": {
+      "RuleTrue": []
+    },
+    "name": {
+      "RuleTrue": []
+    },
+    "startsAt": {
+      "RuleTrue": []
+    },
+    "status": {
+      "RuleTrue": []
+    },
+    "tags": {
+      "RuleTrue": []
+    },
+    "updatedAt": {
+      "RuleTrue": []
+    },
+    "uuid": {
+      "RuleTrue": []
+    },
+    "zone": {
+      "RuleTrue": []
+    },
+    "zone_id": {
+      "RuleTrue": []
+    }
+  },
+  "ProjectStatsOutput": {
+    "details": "isAuthenticated",
+    "generatedAt": "isAuthenticated",
+    "ratio": "isAuthenticated",
+    "total": "isAuthenticated"
+  },
+  "Query": {
+    "firstProject": {
+      "RuleTrue": []
+    },
+    "firstTicket": "isAuthenticated",
+    "firstTicketComment": "isAuthenticated",
+    "firstUser": "isAuthenticated",
+    "firstZone": {
+      "RuleTrue": []
+    },
+    "me": "isAuthenticated",
+    "project": {
+      "RuleTrue": []
+    },
+    "projectCount": {
+      "RuleTrue": []
+    },
+    "projectDistinctActive": {
+      "RuleTrue": []
+    },
+    "projectDistinctBudget": {
+      "RuleTrue": []
+    },
+    "projectDistinctCreatedAt": {
+      "RuleTrue": []
+    },
+    "projectDistinctHours": {
+      "RuleTrue": []
+    },
+    "projectDistinctMetadata": {
+      "RuleTrue": []
+    },
+    "projectDistinctName": {
+      "RuleTrue": []
+    },
+    "projectDistinctStartsAt": {
+      "RuleTrue": []
+    },
+    "projectDistinctStatus": {
+      "RuleTrue": []
+    },
+    "projectDistinctTags": {
+      "RuleTrue": []
+    },
+    "projectDistinctUpdatedAt": {
+      "RuleTrue": []
+    },
+    "projectDistinctUuid": {
+      "RuleTrue": []
+    },
+    "projectStats": "isAuthenticated",
+    "projects": {
+      "RuleTrue": []
+    },
+    "ticket": "isAuthenticated",
+    "ticketComment": "isAuthenticated",
+    "ticketCommentCount": "isAuthenticated",
+    "ticketCommentDistinctDate": "isAuthenticated",
+    "ticketCommentDistinctText": "isAuthenticated",
+    "ticketComments": "isAuthenticated",
+    "ticketCount": "isAuthenticated",
+    "ticketDistinctSubject": "isAuthenticated",
+    "tickets": "isAuthenticated",
+    "user": "isAuthenticated",
+    "userCount": "isAuthenticated",
+    "userDistinctEmail": "isAuthenticated",
+    "userDistinctJwt": "isAuthenticated",
+    "userDistinctName": "isAuthenticated",
+    "userDistinctRefreshToken": "isAuthenticated",
+    "userDistinctRefreshTokenExpiration": "isAuthenticated",
+    "userDistinctRole": "isAuthenticated",
+    "userDistinctUsername": "isAuthenticated",
+    "userDistinctZones": "isAuthenticated",
+    "users": "isAuthenticated",
+    "zone": {
+      "RuleTrue": []
+    },
+    "zoneCount": {
+      "RuleTrue": []
+    },
+    "zoneDistinctName": {
+      "RuleTrue": []
+    },
+    "zones": {
+      "RuleTrue": []
+    }
+  },
+  "SessionMetadataObjectInput": {
+    "RuleTrue": []
+  },
+  "SessionMetadataObjectOutput": {
+    "RuleTrue": []
+  },
+  "SessionObjectInput": {
+    "RuleTrue": []
+  },
+  "SessionObjectOutput": {
+    "RuleTrue": []
+  },
+  "SessionUserObjectInput": {
+    "RuleTrue": []
+  },
+  "SessionUserObjectOutput": {
+    "RuleTrue": []
+  },
+  "Ticket": {
+    "author": {
+      "RuleTrue": []
+    },
+    "author_username": {
+      "RuleTrue": []
+    },
+    "id": {
+      "RuleTrue": []
+    },
+    "subject": {
+      "RuleTrue": []
+    },
+    "ticketComments": {
+      "RuleTrue": []
+    },
+    "ticketCommentsCount": {
+      "RuleTrue": []
+    },
+    "zone": {
+      "RuleTrue": []
+    },
+    "zone_id": {
+      "RuleTrue": []
+    }
+  },
+  "TicketComment": {
+    "author": {
+      "RuleTrue": []
+    },
+    "author_username": {
+      "RuleTrue": []
+    },
+    "date": {
+      "RuleTrue": []
+    },
+    "id": {
+      "RuleTrue": []
+    },
+    "text": {
+      "RuleTrue": []
+    },
+    "ticket": {
+      "RuleTrue": []
+    },
+    "ticket_id": {
+      "RuleTrue": []
+    }
+  },
+  "UploadFileDemoOutput": {
+    "content": "isAuthenticated"
+  },
+  "User": {
+    "email": {
+      "RuleTrue": []
+    },
+    "jwt": {
+      "RuleTrue": []
+    },
+    "name": {
+      "RuleTrue": []
+    },
+    "projects": {
+      "RuleTrue": []
+    },
+    "projectsCount": {
+      "RuleTrue": []
+    },
+    "refreshToken": {
+      "RuleTrue": []
+    },
+    "refreshTokenExpiration": {
+      "RuleTrue": []
+    },
+    "role": {
+      "RuleTrue": []
+    },
+    "ticketComments": {
+      "RuleTrue": []
+    },
+    "ticketCommentsCount": {
+      "RuleTrue": []
+    },
+    "tickets": {
+      "RuleTrue": []
+    },
+    "ticketsCount": {
+      "RuleTrue": []
+    },
+    "username": {
+      "RuleTrue": []
+    },
+    "zones": {
+      "RuleTrue": []
+    }
+  },
+  "Zone": {
+    "id": {
+      "RuleTrue": []
+    },
+    "name": {
+      "RuleTrue": []
+    },
+    "projects": {
+      "RuleTrue": []
+    },
+    "projectsCount": {
+      "RuleTrue": []
+    },
+    "tickets": {
+      "RuleTrue": []
+    },
+    "ticketsCount": {
+      "RuleTrue": []
+    }
+  }
+}

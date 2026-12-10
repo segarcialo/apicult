@@ -1,0 +1,66 @@
+[
+  {
+    "methods": [
+      "get"
+    ],
+    "name": "downloadFileDemo",
+    "policies": [
+      "isAuthenticated"
+    ],
+    "url": "/download/example/file"
+  },
+  {
+    "methods": [
+      "post"
+    ],
+    "name": "Greeting",
+    "policies": true,
+    "url": "/greeting/:name"
+  },
+  {
+    "methods": [
+      "get"
+    ],
+    "name": "project",
+    "policies": true,
+    "url": "/projects/:uuid"
+  },
+  {
+    "methods": [
+      "get"
+    ],
+    "name": "ticketComment",
+    "policies": [
+      "isAuthenticated"
+    ],
+    "url": "/ticketComments/:id"
+  },
+  {
+    "methods": [
+      "get"
+    ],
+    "name": "ticket",
+    "policies": [
+      "isAuthenticated"
+    ],
+    "url": "/tickets/:id"
+  },
+  {
+    "methods": [
+      "get"
+    ],
+    "name": "user",
+    "policies": [
+      "isAuthenticated"
+    ],
+    "url": "/users/:username"
+  },
+  {
+    "methods": [
+      "get"
+    ],
+    "name": "zone",
+    "policies": true,
+    "url": "/zones/:id"
+  }
+]

@@ -1,0 +1,48 @@
+{
+  "controllers": [
+    "authorize",
+    "me",
+    "projectStats",
+    "uploadFileDemo"
+  ],
+  "cronJobs": [
+    "cleanup"
+  ],
+  "models": [
+    "Project",
+    "Ticket",
+    "TicketComment",
+    "User",
+    "Zone"
+  ],
+  "policies": [
+    "isAdmin",
+    "isAuthenticated"
+  ],
+  "restEndpoints": [
+    "Greeting",
+    "downloadFileDemo",
+    "project",
+    "ticket",
+    "ticketComment",
+    "user",
+    "zone"
+  ],
+  "scalars": [
+    "BigInt",
+    "Boolean",
+    "DateTime",
+    "Float",
+    "Int",
+    "JSONObject",
+    "JWT",
+    "String",
+    "UUID",
+    "Upload"
+  ],
+  "structs": [
+    "SessionMetadataObject",
+    "SessionObject",
+    "SessionUserObject"
+  ]
+}

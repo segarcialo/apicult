@@ -7,3 +7,4 @@ esbuild
 esm
 cjs
 types
+test/contract/output
