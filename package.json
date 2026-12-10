@@ -81,6 +81,7 @@
   "main": "dist/main.js",
   "types": "dist/main.d.ts",
   "scripts": {
+    "prepare": "yarn build",
     "prebuild": "node ./scripts/prebuild.js",
     "build": "tsc --project tsconfig.json",
     "postbuild": "node ./scripts/postbuild.js",
