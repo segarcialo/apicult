@@ -1,0 +1,378 @@
+{
+  "cors: petición con Origin": {
+    "body": {
+      "data": {
+        "__typename": "Query"
+      }
+    },
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "cors: preflight": {
+    "body": "",
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-headers": "content-type,authorization",
+      "access-control-allow-methods": "GET,HEAD,PUT,PATCH,POST,DELETE",
+      "access-control-allow-origin": "*"
+    },
+    "status": 204
+  },
+  "graphql: GET con apollo-require-preflight": {
+    "body": {
+      "data": {
+        "__typename": "Query"
+      }
+    },
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "graphql: GET sin cabecera anti-CSRF": {
+    "body": {
+      "errors": [
+        {
+          "extensions": {
+            "code": "BAD_REQUEST",
+            "stacktrace": "<stacktrace>"
+          },
+          "message": "This operation has been blocked as a potential Cross-Site Request Forgery (CSRF). Please either specify a 'content-type' header (with a type that is not one of application/x-www-form-urlencoded, multipart/form-data, text/plain) or provide a non-empty value for one of the following headers: x-apollo-operation-name, apollo-require-preflight\n"
+        }
+      ]
+    },
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 400
+  },
+  "graphql: campo inexistente": {
+    "body": {
+      "errors": [
+        {
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED",
+            "stacktrace": "<stacktrace>"
+          },
+          "locations": [
+            {
+              "column": 11,
+              "line": 1
+            }
+          ],
+          "message": "Cannot query field \"noExiste\" on type \"Zone\"."
+        }
+      ]
+    },
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 400
+  },
+  "graphql: con sesión y sin permiso (projectStats)": {
+    "body": {
+      "data": null,
+      "errors": [
+        {
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR",
+            "stacktrace": "<stacktrace>",
+            "status": "500"
+          },
+          "locations": [
+            {
+              "column": 3,
+              "line": 1
+            }
+          ],
+          "message": "UNAUTHORIZED",
+          "path": [
+            "projectStats"
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "graphql: consulta correcta": {
+    "body": {
+      "data": {
+        "zones": []
+      }
+    },
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "graphql: consulta de un registro que no existe": {
+    "body": {
+      "data": {
+        "firstZone": null
+      },
+      "errors": [
+        {
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR",
+            "stacktrace": "<stacktrace>"
+          },
+          "locations": [
+            {
+              "column": 3,
+              "line": 1
+            }
+          ],
+          "message": "Cannot read properties of null (reading 'id')",
+          "path": [
+            "firstZone"
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "graphql: error de sintaxis": {
+    "body": {
+      "errors": [
+        {
+          "extensions": {
+            "code": "GRAPHQL_PARSE_FAILED",
+            "stacktrace": "<stacktrace>"
+          },
+          "locations": [
+            {
+              "column": 10,
+              "line": 1
+            }
+          ],
+          "message": "Syntax Error: Expected Name, found <EOF>."
+        }
+      ]
+    },
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 400
+  },
+  "graphql: error del servidor (escritura falla)": {
+    "body": {
+      "data": null,
+      "errors": [
+        {
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR",
+            "stacktrace": "<stacktrace>"
+          },
+          "locations": [
+            {
+              "column": 12,
+              "line": 1
+            }
+          ],
+          "message": "Base de datos de prueba: operación no disponible",
+          "path": [
+            "createZone"
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "graphql: introspección": {
+    "body": {
+      "data": {
+        "__schema": {
+          "queryType": {
+            "name": "Query"
+          }
+        }
+      }
+    },
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "graphql: sin sesión (me)": {
+    "body": {
+      "data": null,
+      "errors": [
+        {
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR",
+            "stacktrace": "<stacktrace>",
+            "status": "500"
+          },
+          "locations": [
+            {
+              "column": 3,
+              "line": 1
+            }
+          ],
+          "message": "UNAUTHORIZED",
+          "path": [
+            "me"
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "graphql: subida de fichero sin cabecera anti-CSRF": {
+    "body": {
+      "errors": [
+        {
+          "extensions": {
+            "code": "BAD_REQUEST",
+            "stacktrace": "<stacktrace>"
+          },
+          "message": "This operation has been blocked as a potential Cross-Site Request Forgery (CSRF). Please either specify a 'content-type' header (with a type that is not one of application/x-www-form-urlencoded, multipart/form-data, text/plain) or provide a non-empty value for one of the following headers: x-apollo-operation-name, apollo-require-preflight\n"
+        }
+      ]
+    },
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 400
+  },
+  "graphql: subida de fichero sin sesión": {
+    "body": {
+      "data": null,
+      "errors": [
+        {
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR",
+            "stacktrace": "<stacktrace>",
+            "status": "500"
+          },
+          "locations": [
+            {
+              "column": 29,
+              "line": 1
+            }
+          ],
+          "message": "UNAUTHORIZED",
+          "path": [
+            "uploadFileDemo"
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "graphql: variables inválidas": {
+    "body": {
+      "errors": [
+        {
+          "extensions": {
+            "code": "BAD_USER_INPUT",
+            "stacktrace": "<stacktrace>"
+          },
+          "locations": [
+            {
+              "column": 8,
+              "line": 1
+            }
+          ],
+          "message": "Variable \"$take\" got invalid value \"abc\"; Int cannot represent non-integer value: \"abc\""
+        }
+      ]
+    },
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "rest: GET /download/example/file sin sesión": {
+    "body": "Forbidden",
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "content-type": "text/html; charset=utf-8"
+    },
+    "status": 403
+  },
+  "rest: GET /tickets/1 con sesión y sin permiso": {
+    "body": "Forbidden",
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "content-type": "text/html; charset=utf-8"
+    },
+    "status": 403
+  },
+  "rest: GET /tickets/1 sin sesión": {
+    "body": "Forbidden",
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "content-type": "text/html; charset=utf-8"
+    },
+    "status": 403
+  },
+  "rest: POST /greeting/Mundo": {
+    "body": {
+      "greeting": "Hello, Mundo!"
+    },
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "rest: ruta inexistente": {
+    "body": "Not Found",
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "content-type": "text/html; charset=utf-8"
+    },
+    "status": 404
+  }
+}

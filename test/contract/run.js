@@ -13,6 +13,7 @@
  * - openapi.json     Esquema OpenAPI (Swagger)
  * - loaded.json      Entidades cargadas (modelos, controladores, políticas...)
  * - api.d.ts.txt     Declaraciones de tipos públicas de `dist`
+ * - http-*.json      Respuestas HTTP reales en desarrollo y producción (ver http.js)
  *
  * Uso (desde la raíz del repo, después de `yarn build`):
  *   node test/contract/run.js            Compara con test/contract/baseline
@@ -125,8 +126,11 @@ function serializePolicies(policies) {
  * Proceso hijo: inicializa Apicult en `workDir` y, si se indica `outDir`,
  * escribe las huellas del contrato
  */
-async function child(workDir, outDir) {
+async function child(workDir, outDir, mode = "contract") {
   process.chdir(workDir);
+
+  const isHttp = mode.startsWith("http-");
+  const environment = mode === "http-production" ? "production" : "development";
 
   // Mismo orden de carga que la CLI (`dist/cli/index.js`): primero
   // `classes/Apicult` y después el punto de entrada. Si se carga antes
@@ -143,13 +147,27 @@ async function child(workDir, outDir) {
 
   const apicult = new Apicult({
     ...DEFAULT_APICULT_PARAMETERS,
-    environment: "development",
+    environment,
+    // Puerto libre cualquiera para las pruebas HTTP (el puerto aparece en OpenAPI)
+    port: isHttp ? 0 : DEFAULT_APICULT_PARAMETERS.port,
     logLevel: "warn",
     // Evita levantar el espejo local de motores de Prisma (no hay red en CI)
     prismaEnginesMirror: "http://127.0.0.1:9",
   });
 
   await apicult.initialize();
+
+  if (isHttp) {
+    const { runHttpChecks } = require("./http");
+    const results = await runHttpChecks({
+      apicult,
+      apicultModule,
+      paths: [fs.realpathSync(workDir), workDir, fs.realpathSync(ROOT_DIR), ROOT_DIR],
+    });
+    fs.mkdirSync(outDir, { recursive: true });
+    fs.writeFileSync(path.join(outDir, `http-${environment}.json`), stableStringify(results));
+    return 0;
+  }
 
   const server = apicult.server;
   const outputs = {};
@@ -269,6 +287,11 @@ async function main() {
   fs.rmSync(targetDir, { recursive: true, force: true });
   runChild([workDir, targetDir]);
 
+  // Peticiones HTTP reales, en desarrollo y en producción (procesos separados:
+  // Apicult guarda estado global, como el entorno o el secreto JWT)
+  runChild([workDir, targetDir, "http-development"]);
+  runChild([workDir, targetDir, "http-production"]);
+
   /**
    * El primer arranque (con `dist` vacío) debe cargar lo mismo que el segundo.
    * Apicult <= 0.29.2 no cargaba nada en el primer arranque. No forma parte
@@ -336,7 +359,11 @@ async function main() {
 const childIndex = process.argv.indexOf("--child");
 
 (childIndex !== -1
-  ? child(process.argv[childIndex + 1], process.argv[childIndex + 2])
+  ? child(
+      process.argv[childIndex + 1],
+      process.argv[childIndex + 2],
+      process.argv[childIndex + 3]
+    )
   : main()
 )
   .then((code) => process.exit(code))

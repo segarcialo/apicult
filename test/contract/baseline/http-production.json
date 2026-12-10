@@ -1,0 +1,271 @@
+{
+  "cors: petición con Origin": {
+    "body": {
+      "data": {
+        "__typename": "Query"
+      }
+    },
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "cors: preflight": {
+    "body": {
+      "errors": [
+        {
+          "extensions": {
+            "code": "BAD_REQUEST"
+          },
+          "message": "This operation has been blocked as a potential Cross-Site Request Forgery (CSRF). Please either specify a 'content-type' header (with a type that is not one of application/x-www-form-urlencoded, multipart/form-data, text/plain) or provide a non-empty value for one of the following headers: x-apollo-operation-name, apollo-require-preflight\n"
+        }
+      ]
+    },
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 400
+  },
+  "graphql: GET con apollo-require-preflight": {
+    "body": {
+      "data": {
+        "__typename": "Query"
+      }
+    },
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "graphql: GET sin cabecera anti-CSRF": {
+    "body": {
+      "errors": [
+        {
+          "extensions": {
+            "code": "BAD_REQUEST"
+          },
+          "message": "This operation has been blocked as a potential Cross-Site Request Forgery (CSRF). Please either specify a 'content-type' header (with a type that is not one of application/x-www-form-urlencoded, multipart/form-data, text/plain) or provide a non-empty value for one of the following headers: x-apollo-operation-name, apollo-require-preflight\n"
+        }
+      ]
+    },
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 400
+  },
+  "graphql: campo inexistente": {
+    "body": {
+      "errors": [
+        {
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          },
+          "message": "Cannot query field \"noExiste\" on type \"Zone\"."
+        }
+      ]
+    },
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 400
+  },
+  "graphql: con sesión y sin permiso (projectStats)": {
+    "body": {
+      "data": null,
+      "errors": [
+        {
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR"
+          },
+          "message": "FORBIDDEN"
+        }
+      ]
+    },
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "graphql: consulta correcta": {
+    "body": {
+      "data": {
+        "zones": []
+      }
+    },
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "graphql: consulta de un registro que no existe": {
+    "body": {
+      "data": {
+        "firstZone": null
+      },
+      "errors": [
+        {
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR"
+          },
+          "message": "FORBIDDEN"
+        }
+      ]
+    },
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "graphql: error de sintaxis": {
+    "body": {
+      "errors": [
+        {
+          "extensions": {
+            "code": "GRAPHQL_PARSE_FAILED"
+          },
+          "message": "Syntax Error: Expected Name, found <EOF>."
+        }
+      ]
+    },
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 400
+  },
+  "graphql: error del servidor (escritura falla)": {
+    "body": {
+      "data": null,
+      "errors": [
+        {
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR"
+          },
+          "message": "FORBIDDEN"
+        }
+      ]
+    },
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "graphql: introspección": {
+    "body": {
+      "errors": [
+        {
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          },
+          "message": "GraphQL introspection is not allowed by Apollo Server, but the query contained __schema or __type. To enable introspection, pass introspection: true to ApolloServer in production"
+        }
+      ]
+    },
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 400
+  },
+  "graphql: sin sesión (me)": {
+    "body": {
+      "data": null,
+      "errors": [
+        {
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR"
+          },
+          "message": "FORBIDDEN"
+        }
+      ]
+    },
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "graphql: subida de fichero sin cabecera anti-CSRF": {
+    "body": {
+      "errors": [
+        {
+          "extensions": {
+            "code": "BAD_REQUEST"
+          },
+          "message": "This operation has been blocked as a potential Cross-Site Request Forgery (CSRF). Please either specify a 'content-type' header (with a type that is not one of application/x-www-form-urlencoded, multipart/form-data, text/plain) or provide a non-empty value for one of the following headers: x-apollo-operation-name, apollo-require-preflight\n"
+        }
+      ]
+    },
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 400
+  },
+  "graphql: subida de fichero sin sesión": {
+    "body": {
+      "data": null,
+      "errors": [
+        {
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR"
+          },
+          "message": "FORBIDDEN"
+        }
+      ]
+    },
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "graphql: variables inválidas": {
+    "body": {
+      "errors": [
+        {
+          "extensions": {
+            "code": "BAD_USER_INPUT"
+          },
+          "message": "Variable \"$take\" got invalid value \"abc\"; Int cannot represent non-integer value: \"abc\""
+        }
+      ]
+    },
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "rest: GET /download/example/file sin sesión": {
+    "body": "Forbidden",
+    "headers": {
+      "content-type": "text/html; charset=utf-8"
+    },
+    "status": 403
+  },
+  "rest: GET /tickets/1 con sesión y sin permiso": {
+    "body": "Forbidden",
+    "headers": {
+      "content-type": "text/html; charset=utf-8"
+    },
+    "status": 403
+  },
+  "rest: GET /tickets/1 sin sesión": {
+    "body": "Forbidden",
+    "headers": {
+      "content-type": "text/html; charset=utf-8"
+    },
+    "status": 403
+  },
+  "rest: POST /greeting/Mundo": {
+    "body": {
+      "greeting": "Hello, Mundo!"
+    },
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "status": 200
+  },
+  "rest: ruta inexistente": {
+    "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot GET /no-existe</pre>\n</body>\n</html>",
+    "headers": {
+      "content-type": "text/html; charset=utf-8"
+    },
+    "status": 404
+  }
+}
