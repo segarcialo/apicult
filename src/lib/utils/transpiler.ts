@@ -11,6 +11,7 @@ import { each, endsWith, first, flattenDeep, map, reduce } from "lodash";
 import { extname, resolve } from "path";
 
 import { Apicult, log } from "@/classes/Apicult";
+import { clearFilesOfTypeCache } from "@/lib/utils/getFilesOfType";
 
 const requireJSON = require("json-easy-strip");
 
@@ -74,7 +75,11 @@ export default async function transpile(apicult: Apicult): Promise<void> {
           overwrite: true,
           // filter: () => extensionsRegExp.test(extname(path)),
           filter: (path) => !extensionsRegExp.test(extname(path)),
-        }).then(() => resolve());
+        }).then(() => {
+          // File lists cached before transpilation are outdated now
+          clearFilesOfTypeCache();
+          resolve();
+        });
       })
       .catch((e: any) => {
         log.error("There was an error transpiling the source code.");

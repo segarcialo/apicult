@@ -198,8 +198,15 @@ async function child(workDir, outDir) {
     scalars: names(apicult.scalars),
   });
 
+  // API pública: main.d.ts y los módulos que exporta. Los módulos internos
+  // (lib/utils, lib/prisma, cli...) no forman parte del contrato
+  const publicDirs = ["classes", "lib/crypto", "lib/interfaces"].map((dir) =>
+    path.join(ROOT_DIR, "dist", dir)
+  );
   outputs["api.d.ts.txt"] = listFiles(path.join(ROOT_DIR, "dist"), (file) =>
-    file.endsWith(".d.ts")
+    file.endsWith(".d.ts") &&
+    (file === path.join(ROOT_DIR, "dist", "main.d.ts") ||
+      publicDirs.some((dir) => file.startsWith(dir + path.sep)))
   )
     .map((file) => {
       const relative = path.relative(ROOT_DIR, file).replace(/\\/g, "/");
@@ -255,24 +262,48 @@ async function main() {
    * Apicult 0.29 guarda en caché la lista de ficheros de `dist` antes de
    * transpilar, así que en un primer arranque con `dist` vacío no carga nada
    */
-  runChild([workDir]);
+  const firstStartDir = path.join(workDir, "..", `${path.basename(workDir)}-primer-arranque`);
+  runChild([workDir, firstStartDir]);
 
   const targetDir = isUpdate ? BASELINE_DIR : OUTPUT_DIR;
   fs.rmSync(targetDir, { recursive: true, force: true });
   runChild([workDir, targetDir]);
+
+  /**
+   * El primer arranque (con `dist` vacío) debe cargar lo mismo que el segundo.
+   * Apicult <= 0.29.2 no cargaba nada en el primer arranque. No forma parte
+   * de la referencia: solo se avisa
+   */
+  const firstStartOk = ["loaded.json", "schema.graphql"].every(
+    (file) =>
+      normalize(fs.readFileSync(path.join(firstStartDir, file))) ===
+      normalize(fs.readFileSync(path.join(targetDir, file)))
+  );
+  fs.rmSync(firstStartDir, { recursive: true, force: true });
+
+  let differences = 0;
 
   const outputs = fs.readdirSync(targetDir).reduce((memo, file) => {
     memo[file] = normalize(fs.readFileSync(path.join(targetDir, file)));
     return memo;
   }, {});
 
+  const firstStartMessage = firstStartOk
+    ? "✓ primer arranque: carga lo mismo que el segundo"
+    : "✗ primer arranque: NO carga lo mismo que el segundo (fallo de caché de Apicult <= 0.29.2)";
+
   if (isUpdate) {
+    console.log(firstStartMessage);
     console.log(`Referencia actualizada en ${BASELINE_DIR}`);
     return 0;
   }
 
+  console.log(firstStartMessage);
+  if (!firstStartOk) {
+    differences++;
+  }
+
   // Comparación con la referencia
-  let differences = 0;
   for (const file of Object.keys(outputs)) {
     const baselineFile = path.join(BASELINE_DIR, file);
     // En Windows, git puede guardar la referencia con CRLF al hacer checkout

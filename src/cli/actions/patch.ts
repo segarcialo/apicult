@@ -25,7 +25,7 @@ export default async function patch(
   });
 
   try {
-    await executePrismaCommand({
+    const exitCode = await executePrismaCommand({
       apicult,
       verbose: true,
       command: "migrate dev",
@@ -33,7 +33,13 @@ export default async function patch(
     }).catch((e) => {
       log.error(e);
       doRetry = includes(e.toString(), "@prisma/client did not initialize yet");
+      return 1;
     });
+
+    if (exitCode !== 0 && !doRetry) {
+      log.error(`\`prisma migrate dev\` failed with exit code ${exitCode}`);
+      process.exitCode = exitCode;
+    }
 
     /**
      * Copy migration files from schemaDir back to migrationsDir

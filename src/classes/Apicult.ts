@@ -6,6 +6,7 @@ import { fixSequences } from "@/lib/prisma/fixSequences";
 import generatePrismaSchema from "@/lib/prisma/generatePrismaSchema";
 import initDefaultPrismaSchema from "@/lib/prisma/initDefaultPrismaSchema";
 import registerPrismaMiddleware from "@/lib/prisma/registerPrismaMiddleware";
+import { getFilesOfTypeLoadErrors } from "@/lib/utils/getFilesOfType";
 import transpile from "@/lib/utils/transpiler";
 import { PrismaClient } from "@prisma/client";
 
@@ -265,8 +266,19 @@ export class Apicult {
     log.trace("Apicult started with the following parameters:");
 
     each(keys(params), (key) => {
-      log.trace(`\t* ${key}: ${params[key]}`);
+      // Never write the JWT secret to logs
+      const value = key === "jwtSecret" && params[key] ? "********" : params[key];
+      log.trace(`\t* ${key}: ${value}`);
     });
+
+    if (
+      this.isProduction &&
+      params.jwtSecret === DEFAULT_APICULT_PARAMETERS.jwtSecret
+    ) {
+      log.warn(
+        "⚠️  JWT secret is the default one in production. Anyone can sign valid tokens! Set `JWT_SECRET` or `--jwt-secret`"
+      );
+    }
 
     this.nodeBin = params?.nodeBin ? resolve(params.nodeBin) : "node";
 
@@ -318,6 +330,16 @@ export class Apicult {
     ];
     this.cronJobs = Cron.getCronJobs(this);
     this.triggers = Trigger.getTrigger(this);
+
+    // Files that failed to load are skipped (previous behaviour),
+    // but they must not go unnoticed
+    const loadErrors = getFilesOfTypeLoadErrors();
+    if (loadErrors.length) {
+      log.error(
+        `${loadErrors.length} file(s) could not be loaded and Apicult will start WITHOUT them:`
+      );
+      each(loadErrors, ({ path }) => log.error(`\t* ${path}`));
+    }
 
     await generatePrismaSchema(this);
   }
@@ -425,17 +447,44 @@ export class Apicult {
 
       // Explicitly close PrismaClient when process exits
       // https://www.prisma.io/docs/concepts/components/prisma-client/working-with-prismaclient/connection-management
-      this.context.db.$disconnect();
+      await this.context.db.$disconnect().catch((e) => log.error(e));
 
       log.info();
       log.info("🔌 Database client disconnected");
       log.info("👋 Thanks for using Apicult. Bye!");
     };
 
+    /**
+     * Termination signals run the `onStop` trigger, disconnect the database
+     * and then exit. `SIGTERM` (sent by `docker stop` and orchestrators) was not
+     * handled, so `onStop` never ran there. With a listener, Node does not exit
+     * by itself, so the process is exited explicitly (forced after 10 seconds
+     * if `onStop` hangs)
+     */
+    const onSignalFn = (signal: NodeJS.Signals) => async () => {
+      log.debug(`Received ${signal}`);
+
+      const forceExitTimeout = setTimeout(() => {
+        log.error("`onStop` took more than 10 seconds. Forcing exit");
+        process.exit(1);
+      }, 10_000);
+      forceExitTimeout.unref();
+
+      try {
+        await onExitFn();
+      } catch (e) {
+        log.error(e);
+      } finally {
+        process.exit(0);
+      }
+    };
+
     process.on("exit", onExitFn);
-    process.on("SIGINT", onExitFn);
+    process.on("SIGINT", onSignalFn("SIGINT"));
+    process.on("SIGTERM", onSignalFn("SIGTERM"));
+    process.on("SIGUSR2", onSignalFn("SIGUSR2"));
+    // SIGUSR1 keeps its previous behaviour (it is also used by the Node debugger)
     process.on("SIGUSR1", onExitFn);
-    process.on("SIGUSR2", onExitFn);
     process.on("uncaughtException", this.triggers.onUncaughtException);
     process.on("unhandledRejection", this.triggers.onUnhandledRejection);
     // Register Prisma middleware for soft deletes and returning records
@@ -472,7 +521,8 @@ export class Apicult {
       this.server.printWelcomeMessage();
     } catch (e) {
       log.panic(e);
-      process.exit(0);
+      // Exit with an error code so Docker/orchestrators know the start failed
+      process.exit(1);
     }
   }
 

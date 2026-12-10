@@ -23,7 +23,12 @@ export default async function executeCommand({
   log.trace(`Executing command in ${verbose ? "verbose" : "silent"} mode:`);
   log.trace(`\t"${apicult.nodeBin}" ${sanitizedCommand.join(" ")}`);
 
-  return new Promise<void>((resolve, reject) => {
+  /**
+   * Resolves with the exit code of the child process.
+   * Callers decide what to do with a non-zero code
+   * (it used to be ignored, hiding failed Prisma commands)
+   */
+  return new Promise<number>((resolve, reject) => {
     const child = spawn(
       apicult.nodeBin,
       sanitizedCommand,
@@ -36,6 +41,14 @@ export default async function executeCommand({
 
     child.on("error", reject);
 
-    child.on("close", resolve);
+    child.on("close", (code, signal) => {
+      if (code !== 0) {
+        log.debug(
+          `Command exited with code ${code}${signal ? ` (signal ${signal})` : ""}`
+        );
+      }
+
+      resolve(code ?? 1);
+    });
   });
 }

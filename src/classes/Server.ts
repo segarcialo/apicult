@@ -507,17 +507,28 @@ export class Server {
     this.prismaMirrorApp.get("*", async (req, res) => {
       const safeSubPath = req.url[0] === "/" ? req.url.slice(1) : req.url;
       log.trace(`Received Prisma Engines mirror request to ${req.url}`);
-      const file = await downloadPrismaMirrorFile(apicult, safeSubPath);
 
-      return res.download(file);
+      try {
+        const file = await downloadPrismaMirrorFile(apicult, safeSubPath);
+
+        return res.download(file);
+      } catch (e: any) {
+        // Answer the Prisma CLI with an error instead of crashing Apicult
+        log.error(
+          `Could not get Prisma engine file ${req.url} from the mirror: ${e?.message || e}`
+        );
+        return res.status(502).send(`Could not get Prisma engine file ${req.url}`);
+      }
     });
 
-    process.env.PRISMA_ENGINES_MIRROR = `http://localhost:${apicult.prismaEnginesMirrorPort}`;
+    // Only reachable from this machine. 127.0.0.1 instead of `localhost` so the
+    // address is the same whether `localhost` resolves to IPv4 or IPv6
+    process.env.PRISMA_ENGINES_MIRROR = `http://127.0.0.1:${apicult.prismaEnginesMirrorPort}`;
     this.prismaMirrorServer = createHTTPServer(this.prismaMirrorApp);
 
     await new Promise<void>((resolve) =>
       this.prismaMirrorServer.listen(
-        { port: apicult.prismaEnginesMirrorPort },
+        { port: apicult.prismaEnginesMirrorPort, host: "127.0.0.1" },
         () => {
           log.trace(
             `Prisma Engines mirror server started on ${process.env.PRISMA_ENGINES_MIRROR}`

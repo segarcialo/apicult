@@ -259,6 +259,8 @@ program
 program
   .command("prisma")
   .description("🔼 Uses underlying Prisma client (use at your own risk!)")
+  // Let Prisma options (`--name`, `--create-only`...) pass through to the Prisma CLI
+  .allowUnknownOption()
   .addOption(
     new Option(
       "-s, --schema </path/to/prisma.schema>",

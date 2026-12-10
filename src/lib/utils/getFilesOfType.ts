@@ -8,7 +8,30 @@ import { Log } from "@/classes/Log";
 
 const cachedFilesHashMap: Record<string, string[]> = {};
 
+/**
+ * Files that could not be `require`d. Loading goes on without them
+ * (previous behaviour), but Apicult reports them after initialization
+ */
+const loadErrors: { path: string; error: any }[] = [];
+
 let index = 0;
+
+/**
+ * Forget cached file lists. Must be called after transpiling:
+ * file lists are cached on first read, and `Log.init` reads `distDir`
+ * before transpilation. Without clearing, a first start with an empty
+ * `distDir` loads no models, controllers or policies at all, and later
+ * starts use the file list of the previous run
+ */
+export function clearFilesOfTypeCache() {
+  Object.keys(cachedFilesHashMap).forEach((dir) => {
+    delete cachedFilesHashMap[dir];
+  });
+}
+
+export function getFilesOfTypeLoadErrors() {
+  return [...loadErrors];
+}
 
 export default function getFilesOfType<T = any>(
   dirs: string[],
@@ -85,6 +108,7 @@ export default function getFilesOfType<T = any>(
           const requiredFile = require(path);
           return requiredFile?.default || requiredFile;
         } catch (e) {
+          loadErrors.push({ path, error: e });
           log.error(`Error trying to load ${path}`);
           log.error(e);
           return;

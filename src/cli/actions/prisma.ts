@@ -12,7 +12,7 @@ export default async function prisma(
   let doRetry = false;
 
   try {
-    await executePrismaCommand({
+    const exitCode = await executePrismaCommand({
       apicult,
       command: "",
       args,
@@ -20,7 +20,13 @@ export default async function prisma(
     }).catch((e) => {
       log.error(e);
       doRetry = includes(e.toString(), "@prisma/client did not initialize yet");
+      return 1;
     });
+
+    // Propagate the Prisma CLI exit code to `apicult`
+    if (exitCode !== 0 && !doRetry) {
+      process.exitCode = exitCode;
+    }
   } catch (e) {
     doRetry = includes(e.toString(), "@prisma/client did not initialize yet");
     log.error(e);

@@ -22,7 +22,9 @@ export default async function executePrismaCommand(
 
   const command = [
     prismaPath,
-    ...params.command.split(" "),
+    // `apicult prisma` passes an empty command: filter it out,
+    // otherwise Prisma receives `""` as command and fails with `Unknown command ""`
+    ...params.command.split(" ").filter(Boolean),
     ...params.args,
     "--schema",
     resolve(params.apicult.prismaSchemaFile),
@@ -30,13 +32,16 @@ export default async function executePrismaCommand(
 
   await params.apicult.startPrismaMirrorServer();
 
-  await executeCommand({
-    command,
-    apicult: params.apicult,
-    verbose: params.verbose,
-  });
-
-  await params.apicult.stopPrismaMirrorServer();
+  try {
+    // Exit code of the Prisma CLI (0 = success)
+    return await executeCommand({
+      command,
+      apicult: params.apicult,
+      verbose: params.verbose,
+    });
+  } finally {
+    await params.apicult.stopPrismaMirrorServer();
+  }
 }
 
 export function existsPrismaFolder() {

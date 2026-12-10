@@ -15,6 +15,8 @@ import { resolve } from "path";
 import executePrismaCommand from "./executePrismaCommand";
 
 // types
+import { log } from "@/classes/Apicult";
+
 import type { Apicult } from "@/classes/Apicult";
 interface PrismaAttributeConfig {
   model: string;
@@ -218,10 +220,18 @@ export default async function generatePrismaSchema(
   writeFileSync(apicult.prismaSchemaFile, prismaSchemaContent.join("\n"));
 
   // Formats this prismaSchemaFile
-  await executePrismaCommand({
+  const exitCode = await executePrismaCommand({
     apicult,
     verbose,
     command: "format",
     args: [],
   });
+
+  // A failed format is not fatal (the schema is valid, just not formatted),
+  // but it usually means the Prisma CLI or its engines are not available
+  if (exitCode !== 0) {
+    log.warn(
+      `\`prisma format\` exited with code ${exitCode}. Prisma schema was generated but not formatted: ${apicult.prismaSchemaFile}`
+    );
+  }
 }

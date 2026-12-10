@@ -19,14 +19,22 @@ export default async function deploy(
   copySync(apicult.migrationsDir, dest, { overwrite: true, recursive: true });
 
   try {
-    await executePrismaCommand({
+    const exitCode = await executePrismaCommand({
       command: "migrate deploy",
       apicult,
       verbose: true,
       args: [],
     });
+
+    // Make `apicult deploy` fail when migrations fail,
+    // so CI/CD pipelines stop instead of deploying with a half-migrated database
+    if (exitCode !== 0) {
+      log.error(`\`prisma migrate deploy\` failed with exit code ${exitCode}`);
+      process.exitCode = exitCode;
+    }
   } catch (e) {
     log.error(e);
+    process.exitCode = 1;
   }
 
   return false;

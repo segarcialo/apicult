@@ -3,7 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from "fs";
 import { resolve } from "path";
 
 // classes
-import { Apicult } from "@/classes/Apicult";
+import { Apicult, log } from "@/classes/Apicult";
 import copyPrismaDotModulesFolder, {
   existsDotPrismaFolder,
   isPrismaClientInitialized,
@@ -44,15 +44,30 @@ export default async (params: ApicultCliParameters) => {
     !newPrismaSchema ||
     oldPrismaSchema !== newPrismaSchema
   ) {
-    await executePrismaCommand({
+    const exitCode = await executePrismaCommand({
       apicult,
       verbose,
       command: "generate",
       args: [],
     });
-    copyPrismaDotModulesFolder(apicult);
 
-    writeFileSync(hashFilePath, newPrismaSchema);
+    if (exitCode !== 0) {
+      // Not fatal to keep previous behaviour, but the Prisma Client may be
+      // outdated or missing. The schema hash is not saved so that the next
+      // start tries to generate it again
+      log.error(
+        `\`prisma generate\` failed with exit code ${exitCode}. Prisma Client may be outdated or not generated`
+      );
+    }
+
+    // If generation failed there may be nothing to copy
+    if (existsSync(resolve(apicult.nodeModulesDir, ".prisma"))) {
+      copyPrismaDotModulesFolder(apicult);
+    }
+
+    if (exitCode === 0) {
+      writeFileSync(hashFilePath, newPrismaSchema);
+    }
   }
 
   return apicult;
